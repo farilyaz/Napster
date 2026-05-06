@@ -18,8 +18,8 @@ export const metadata: Metadata = {
   alternates: {
     canonical: siteUrl,
   },
-  title: "Napster | The Only CLI You Will Ever Need",
-  description: "Nap CLI is an agentic interface that understands, plans, executes, and iterates directly against your codebase terminally.",
+  title: "Napster CLI | The Only CLI You Will Ever Need",
+  description: "Napster CLI is an agentic interface that understands, plans, executes, and iterates directly against your codebase terminally.",
   keywords: [
     "napster",
     "nap cli",
@@ -48,8 +48,8 @@ export const metadata: Metadata = {
     "nap code understanding",
   ],
   openGraph: {
-    title: "Napster | The Only CLI You Will Ever Need",
-    description: "Nap CLI is an agentic interface that understands, plans, executes, and iterates directly against your codebase terminally.",
+    title: "Napster CLI | The Only CLI You Will Ever Need",
+    description: "Napster CLI is an agentic interface that understands, plans, executes, and iterates directly against your codebase terminally.",
     url: siteUrl,
     type: "website",
     images: [
@@ -63,8 +63,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Napster | The Only CLI You Will Ever Need",
-    description: "Nap CLI is an agentic interface that understands, plans, executes, and iterates directly against your codebase terminally.",
+    title: "Napster CLI | The Only CLI You Will Ever Need",
+    description: "Napster CLI is an agentic interface that understands, plans, executes, and iterates directly against your codebase terminally.",
     images: [ogImageUrl],
   },
 };

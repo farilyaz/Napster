@@ -83,18 +83,18 @@ export default function Features() {
                         {duplicatedFeatures.map((feature, index) => (
                             <article
                                 key={`${feature.title}-${index}`}
-                                className="shrink-0 overflow-hidden flex flex-col justify-between rounded-xl bg-[#0F0F0F] sm:rounded-2xl"
+                                className="shrink-0 overflow-hidden flex flex-col justify-between rounded-xl bg-[#0F0F0F] sm:rounded-xl"
                                 style={{ width: "calc((100% - ((var(--cards-per-view) - 1) * 1rem)) / var(--cards-per-view))" }}
                             >
                                 <div className="p-5 pb-0 sm:p-6 sm:pb-0">
-                                    <h3 className="text-lg font-bold text-[#bababa] sm:text-xl">
+                                    <h3 className="text-lg font-bold text-[#bababa] sm:text-lg">
                                         {feature.title}
                                     </h3>
-                                    <p className="mt-3 text-sm text-[#8F8F8F] sm:text-lg">
+                                    <p className="mt-3 text-sm text-[#8F8F8F] sm:text-md">
                                         {feature.description}
                                     </p>
                                 </div>
-                                <div className="relative mt-4 aspect-[16/10] w-full sm:mt-6 sm:aspect-[6/3]">
+                                <div className="relative mt-4 aspect-[16/10] w-full sm:mt-6 sm:aspect-[7/3]">
                                     <Image
                                         src={feature.image}
                                         alt={feature.title}
