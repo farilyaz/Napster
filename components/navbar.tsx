@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
@@ -30,7 +31,7 @@ export default function Navbar() {
               className="font-pixelify text-xl font-bold text-[#3d3d3d]"
               onClick={() => setIsOpen(false)}
             >
-              nap
+              <Image src="/logoo.png" alt="Napster logo" width={32} height={32} className="inline-block mr-2 invert" />
             </Link>
 
             <button
