@@ -31,7 +31,7 @@ export default function Navbar() {
               className="font-pixelify text-xl font-bold text-[#3d3d3d]"
               onClick={() => setIsOpen(false)}
             >
-              <Image src="/logoo.png" alt="Napster logo" width={32} height={32} className="inline-block mr-2 invert" />
+              <Image src="/logoo.png" alt="Napster logo" width={32} height={32} className="inline-block scale-x-110 mr-2 invert" />
             </Link>
 
             <button
