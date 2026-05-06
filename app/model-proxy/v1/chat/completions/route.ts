@@ -10,6 +10,7 @@ import {
   observeLatency,
 } from '@/lib/napster-proxy/observability'
 import { consumeRateLimit } from '@/lib/napster-proxy/rate-limit'
+import { createAdminClient } from '@/lib/supabase/admin'
 
 export const runtime = 'nodejs'
 
@@ -19,6 +20,14 @@ type ChatCompletionsBody = {
   messages?: unknown
   napProperties?: unknown
   [key: string]: unknown
+}
+
+type WalletRow = {
+  balance_tokens: number
+}
+
+type ConsumeTokensResult = {
+  balance_tokens: number
 }
 
 let sharedCircuitBreaker: CircuitBreaker | null = null
@@ -124,6 +133,29 @@ export async function POST(request: Request) {
     })
   }
 
+  const userId = tokenValidation.claims.uid
+  const adminClient = createAdminClient()
+  const { data: walletData, error: walletError } = await adminClient
+    .from('billing_user_wallets')
+    .select('balance_tokens')
+    .eq('user_id', userId)
+    .single()
+
+  const wallet = walletData as WalletRow | null
+  if (walletError || !wallet || wallet.balance_tokens <= 0) {
+    incrementMetric('napster_proxy_denied_total', {
+      route: 'chat_completions',
+      reason: 'insufficient_tokens',
+    })
+    return jsonError({
+      status: 402,
+      code: 'insufficient_tokens',
+      message: 'You have no tokens left. Please purchase credits.',
+      type: 'permission_error',
+      requestId: context.requestId,
+    })
+  }
+
   const rateLimit = consumeRateLimit({
     key: `proxy-chat:${context.ip}:${tokenValidation.claims.sub}`,
     limit: config.proxyRateLimitPerMinute,
@@ -181,6 +213,20 @@ export async function POST(request: Request) {
       code: 'model_forbidden',
       message: 'Selected model is not allowed by service policy.',
       type: 'permission_error',
+      requestId: context.requestId,
+    })
+  }
+
+  if (body.stream === true) {
+    incrementMetric('napster_proxy_denied_total', {
+      route: 'chat_completions',
+      reason: 'stream_not_supported_for_metering',
+    })
+    return jsonError({
+      status: 400,
+      code: 'invalid_request',
+      message: 'Streaming is temporarily disabled for metered billing.',
+      type: 'invalid_request_error',
       requestId: context.requestId,
     })
   }
@@ -315,18 +361,53 @@ export async function POST(request: Request) {
       durationMs,
     })
 
-    const passthroughHeaders = new Headers()
-    const responseContentType = upstreamResponse.headers.get('content-type')
-    if (responseContentType) {
-      passthroughHeaders.set('content-type', responseContentType)
+    const responseJson = (await upstreamResponse.json()) as {
+      usage?: { total_tokens?: number }
+      [key: string]: unknown
     }
+    const consumedTokensRaw = responseJson.usage?.total_tokens
+    const consumedTokens =
+      typeof consumedTokensRaw === 'number' && Number.isFinite(consumedTokensRaw) && consumedTokensRaw > 0
+        ? Math.floor(consumedTokensRaw)
+        : 1
+
+    const { data: debitData, error: debitError } = await adminClient.rpc('consume_user_tokens', {
+      p_user_id: userId,
+      p_tokens: consumedTokens,
+      p_model: resolvedModel.selectedModel,
+      p_request_id: context.requestId,
+    })
+
+    if (debitError) {
+      logEvent('error', context, 'proxy.token_debit_failed', {
+        selectedModel: resolvedModel.selectedModel,
+        consumedTokens,
+        error: debitError.message,
+      })
+      return jsonError({
+        status: 402,
+        code: 'insufficient_tokens',
+        message: 'Insufficient tokens for this request.',
+        type: 'permission_error',
+        requestId: context.requestId,
+      })
+    }
+
+    const debit = (debitData as ConsumeTokensResult[] | null)?.[0]
+
+    const passthroughHeaders = new Headers()
+    passthroughHeaders.set('content-type', 'application/json')
     const cacheControl = upstreamResponse.headers.get('cache-control')
     if (cacheControl) {
       passthroughHeaders.set('cache-control', cacheControl)
     }
     passthroughHeaders.set('x-request-id', context.requestId)
+    passthroughHeaders.set('x-napster-tokens-used', String(consumedTokens))
+    if (debit?.balance_tokens !== undefined) {
+      passthroughHeaders.set('x-napster-balance-tokens', String(debit.balance_tokens))
+    }
 
-    return new Response(upstreamResponse.body, {
+    return new Response(JSON.stringify(responseJson), {
       status: upstreamResponse.status,
       headers: passthroughHeaders,
     })

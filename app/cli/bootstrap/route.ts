@@ -1,5 +1,6 @@
 import { getProxyConfig } from '@/lib/napster-proxy/config'
 import { jsonError, jsonWithRequestId } from '@/lib/napster-proxy/errors'
+import { extractBearerToken } from '@/lib/napster-proxy/auth'
 import {
   createRequestContext,
   incrementMetric,
@@ -8,6 +9,7 @@ import {
 } from '@/lib/napster-proxy/observability'
 import { consumeRateLimit } from '@/lib/napster-proxy/rate-limit'
 import { issueServiceToken } from '@/lib/napster-proxy/token'
+import { createAdminClient } from '@/lib/supabase/admin'
 
 export const runtime = 'nodejs'
 
@@ -55,6 +57,55 @@ export async function POST(request: Request) {
       type: 'server_error',
       requestId: context.requestId,
     })
+  }
+
+  const authToken = extractBearerToken(request)
+  if (!authToken) {
+    incrementMetric('napster_bootstrap_denied_total', { reason: 'missing_auth_token' })
+    return jsonError({
+      status: 401,
+      code: 'invalid_token',
+      message: 'Missing authenticated user token for CLI bootstrap.',
+      type: 'authentication_error',
+      requestId: context.requestId,
+    })
+  }
+
+  const adminClient = createAdminClient()
+  const { data: authUserData, error: authUserError } = await adminClient.auth.getUser(authToken)
+  if (authUserError || !authUserData.user) {
+    incrementMetric('napster_bootstrap_denied_total', { reason: 'invalid_auth_token' })
+    return jsonError({
+      status: 401,
+      code: 'invalid_token',
+      message: 'Invalid or expired authenticated user token.',
+      type: 'authentication_error',
+      requestId: context.requestId,
+    })
+  }
+
+  const freeSignupTokensRaw = Number(process.env.BILLING_FREE_SIGNUP_TOKENS || 300)
+  const freeSignupTokens =
+    Number.isFinite(freeSignupTokensRaw) && freeSignupTokensRaw >= 0
+      ? Math.floor(freeSignupTokensRaw)
+      : 300
+
+  if (freeSignupTokens > 0) {
+    const { error: grantError } = await adminClient.rpc('grant_signup_bonus_tokens', {
+      p_user_id: authUserData.user.id,
+      p_bonus_tokens: freeSignupTokens,
+    })
+
+    if (grantError) {
+      incrementMetric('napster_bootstrap_denied_total', { reason: 'signup_bonus_failed' })
+      return jsonError({
+        status: 500,
+        code: 'server_misconfigured',
+        message: 'Unable to initialize wallet for authenticated user.',
+        type: 'server_error',
+        requestId: context.requestId,
+      })
+    }
   }
 
   const rateLimit = consumeRateLimit({
@@ -117,6 +168,7 @@ export async function POST(request: Request) {
 
   const token = issueServiceToken(
     {
+      userId: authUserData.user.id,
       client,
       version: normalizeString(body.version, 128),
       platform: normalizeString(body.platform, 64),

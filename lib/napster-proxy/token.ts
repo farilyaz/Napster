@@ -20,6 +20,7 @@ export type ServiceTokenClaims = {
   providers: string[]
   models: string[]
   client: string
+  uid: string
   version?: string
   platform?: string
   arch?: string
@@ -27,6 +28,7 @@ export type ServiceTokenClaims = {
 }
 
 type BootstrapMetadata = {
+  userId: string
   client: string
   version?: string
   platform?: string
@@ -112,6 +114,7 @@ export function issueServiceToken(
     providers: ['xai'],
     models: listAllowedModels(config.modelMap),
     client: metadata.client,
+    uid: metadata.userId,
     version: metadata.version,
     platform: metadata.platform,
     arch: metadata.arch,
@@ -215,8 +218,9 @@ export function verifyServiceToken(token: string, config: ProxyConfig): VerifyTo
   const aud = typeof payload.aud === 'string' ? payload.aud : ''
   const sub = typeof payload.sub === 'string' ? payload.sub : ''
   const client = typeof payload.client === 'string' ? payload.client : ''
+  const uid = typeof payload.uid === 'string' ? payload.uid : ''
 
-  if (!exp || !iat || !jti || !iss || !aud || !sub || !client) {
+  if (!exp || !iat || !jti || !iss || !aud || !sub || !client || !uid) {
     return {
       ok: false,
       code: 'invalid_token',
@@ -260,6 +264,7 @@ export function verifyServiceToken(token: string, config: ProxyConfig): VerifyTo
     providers: getStringArrayClaim(payload, 'providers'),
     models: getStringArrayClaim(payload, 'models'),
     client,
+    uid,
     version: typeof payload.version === 'string' ? payload.version : undefined,
     platform: typeof payload.platform === 'string' ? payload.platform : undefined,
     arch: typeof payload.arch === 'string' ? payload.arch : undefined,
