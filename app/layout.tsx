@@ -3,10 +3,11 @@ import { Pixelify_Sans } from "next/font/google";
 import { getSiteUrl } from "@/lib/site-url";
 import "./globals.css";
 
-const pixelifySans = Pixelify_Sans({
+const jacquardaBastarda9 = Pixelify_Sans({
   variable: "--font-pixelify",
   subsets: ["latin"],
   display: "swap",
+  weight: "400",
   preload: true,
 });
 
@@ -18,8 +19,8 @@ export const metadata: Metadata = {
   alternates: {
     canonical: siteUrl,
   },
-  title: "Napster CLI | The Only CLI You Will Ever Need",
-  description: "Napster CLI is an agentic interface that understands, plans, executes, and iterates directly against your codebase terminally.",
+  title: "Nap Code | Code With AI Securely",
+  description: "Nap Code is an AI CLI Orchestration For Writing Secure, Anti-Slop & Efficient Code",
   keywords: [
     "napster",
     "nap cli",
@@ -48,8 +49,8 @@ export const metadata: Metadata = {
     "nap code understanding",
   ],
   openGraph: {
-    title: "Napster CLI | The Only CLI You Will Ever Need",
-    description: "Napster CLI is an agentic interface that understands, plans, executes, and iterates directly against your codebase terminally.",
+    title: "Nap Code | The Only CLI You Will Ever Need",
+    description: "Nap Code is an agentic interface that understands, plans, executes, and iterates directly against your codebase terminally.",
     url: siteUrl,
     type: "website",
     images: [
@@ -63,15 +64,15 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Napster CLI | The Only CLI You Will Ever Need",
-    description: "Napster CLI is an agentic interface that understands, plans, executes, and iterates directly against your codebase terminally.",
+    title: "Nap Code | Code With AI Securely",
+    description: "Nap Code is an agentic interface that understands, plans, executes, and iterates directly against your codebase terminally.",
     images: [ogImageUrl],
   },
 };
 
 export default function RootLayout({children,}: Readonly<{children: React.ReactNode;}>) {
   return (
-    <html lang="en" className={`${pixelifySans.variable} h-full antialiased`}>
+    <html lang="en" className={`${jacquardaBastarda9.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">
         {children}
       </body>
