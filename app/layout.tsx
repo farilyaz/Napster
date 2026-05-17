@@ -18,7 +18,7 @@ export const metadata: Metadata = {
   alternates: {
     canonical: siteUrl,
   },
-  title: "Napster CLI | The Only CLI You Will Ever Need",
+  title: "Nap Code | Code Securely With AI",
   description: "Napster CLI is an agentic interface that understands, plans, executes, and iterates directly against your codebase terminally.",
   keywords: [
     "napster",
@@ -48,8 +48,8 @@ export const metadata: Metadata = {
     "nap code understanding",
   ],
   openGraph: {
-    title: "Napster CLI | The Only CLI You Will Ever Need",
-    description: "Napster CLI is an agentic interface that understands, plans, executes, and iterates directly against your codebase terminally.",
+    title: "Nap Code | Code Securely With AI",
+    description: "Nap Code is an agentic interface that understands, plans, executes, and iterates directly against your codebase terminally.",
     url: siteUrl,
     type: "website",
     images: [
@@ -63,8 +63,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Napster CLI | The Only CLI You Will Ever Need",
-    description: "Napster CLI is an agentic interface that understands, plans, executes, and iterates directly against your codebase terminally.",
+    title: "Nap Code | Code Securely With AI",
+    description: "Nap Code is an agentic interface that understands, plans, executes, and iterates directly against your codebase terminally.",
     images: [ogImageUrl],
   },
 };
