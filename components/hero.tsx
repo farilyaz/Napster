@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import CopyInstallButton from "./copyInstallButton";
 
 export default function Hero(){
     return (
@@ -11,10 +12,7 @@ export default function Hero(){
             </Link>
             <h2 className="text-3xl font-medium w-1/2">Designed to ship production codebases at insanely high speed</h2>
             <div className="flex w-full">
-                <button className="font-mono px-7 py-2 text-sm bg-white text-black font-medium rounded-full mt-5 ">
-                    npm i -g nap-cli
-                    <Image src="/icons/copy.png" alt="Copy" width={15} height={15} className="inline-block ml-5 rotate-270" />
-                </button>
+                <CopyInstallButton />
             </div>
 
 

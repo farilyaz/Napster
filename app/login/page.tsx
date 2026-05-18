@@ -1,8 +1,199 @@
+"use client";
+
+import { createSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase/client";
+import Link from "next/link";
+import { FormEvent, useEffect, useMemo, useState } from "react";
+
 export default function Login() {
+    const [email, setEmail] = useState("");
+    const [otp, setOtp] = useState("");
+    const [loading, setLoading] = useState(false);
+    const [message, setMessage] = useState("");
+    const [sessionEmail, setSessionEmail] = useState<string | null>(null);
+    const configured = isSupabaseConfigured();
+
+    const supabase = useMemo(() => {
+        if (!configured) return null;
+        return createSupabaseBrowserClient();
+    }, [configured]);
+
+    useEffect(() => {
+        if (!supabase) return;
+
+        supabase.auth.getSession().then(({ data }) => {
+            setSessionEmail(data.session?.user.email ?? null);
+        });
+
+        const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+            setSessionEmail(session?.user.email ?? null);
+        });
+
+        return () => listener.subscription.unsubscribe();
+    }, [supabase]);
+
+    const getCallbackUrl = () => {
+        const origin = window.location.origin;
+        return `${origin}/auth/callback?next=/login`;
+    };
+
+    const sendEmailOtp = async (event: FormEvent<HTMLFormElement>) => {
+        event.preventDefault();
+        if (!supabase) return;
+
+        setLoading(true);
+        setMessage("");
+
+        const { error } = await supabase.auth.signInWithOtp({
+            email,
+            options: {
+                emailRedirectTo: getCallbackUrl(),
+                shouldCreateUser: true,
+            },
+        });
+
+        setLoading(false);
+        setMessage(error ? error.message : "Check your email for the OTP or magic link.");
+    };
+
+    const verifyEmailOtp = async () => {
+        if (!supabase) return;
+
+        setLoading(true);
+        setMessage("");
+
+        const { error } = await supabase.auth.verifyOtp({
+            email,
+            token: otp,
+            type: "email",
+        });
+
+        setLoading(false);
+        setMessage(error ? error.message : "You are signed in.");
+    };
+
+    const signInWithGoogle = async () => {
+        if (!supabase) return;
+
+        setLoading(true);
+        setMessage("");
+
+        const { error } = await supabase.auth.signInWithOAuth({
+            provider: "google",
+            options: {
+                redirectTo: getCallbackUrl(),
+            },
+        });
+
+        if (error) {
+            setLoading(false);
+            setMessage(error.message);
+        }
+    };
+
+    const signOut = async () => {
+        if (!supabase) return;
+        await supabase.auth.signOut();
+        setSessionEmail(null);
+        setMessage("Signed out.");
+    };
+
     return (
-        <div className="w-full h-screen flex flex-col items-center justify-center gap-5">
-            <h1 className="text-4xl font-bold">Login</h1>
-            <p className="text-xl text-center">This page is under construction. Please check back later!</p>
-        </div>
+        <main className="min-h-screen bg-black text-white flex items-center justify-center px-6 py-14">
+            <div className="w-full max-w-md">
+                <Link href="/" className="text-sm text-white/50 hover:text-white">← Back home</Link>
+
+                <section className="mt-6 rounded-[2rem] border border-white/10 bg-[#0b0b0b] p-7 shadow-2xl sm:p-9">
+                    <div>
+                        <p className="text-xs uppercase tracking-[0.24em] text-white/40">Nap account</p>
+                        <h1 className="mt-4 text-4xl font-semibold tracking-[-0.04em]">Log in</h1>
+                        <p className="mt-3 text-sm leading-6 text-white/55">
+                            Sign in with a Supabase email OTP or continue with Google.
+                        </p>
+                    </div>
+
+                    {!configured ? (
+                        <div className="mt-8 rounded-2xl border border-red-500/30 bg-red-500/10 p-4 text-sm leading-6 text-red-100">
+                            Add <code>NEXT_PUBLIC_SUPABASE_URL</code> and <code>NEXT_PUBLIC_SUPABASE_ANON_KEY</code> to your env file to enable auth.
+                        </div>
+                    ) : sessionEmail ? (
+                        <div className="mt-8 rounded-2xl border border-white/10 bg-white/[0.04] p-5">
+                            <p className="text-sm text-white/50">Signed in as</p>
+                            <p className="mt-1 font-medium">{sessionEmail}</p>
+                            <button
+                                type="button"
+                                onClick={signOut}
+                                className="mt-5 w-full rounded-full border border-white/15 px-4 py-3 text-sm font-medium transition hover:bg-white hover:text-black"
+                            >
+                                Sign out
+                            </button>
+                        </div>
+                    ) : (
+                        <>
+                            <button
+                                type="button"
+                                onClick={signInWithGoogle}
+                                disabled={loading}
+                                className="mt-8 flex w-full items-center justify-center gap-3 rounded-full bg-white px-4 py-3 text-sm font-semibold text-black transition hover:bg-white/90 disabled:cursor-not-allowed disabled:opacity-60"
+                            >
+                                <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden="true">
+                                    <path fill="#4285F4" d="M22.6 12.2c0-.8-.1-1.5-.2-2.2H12v4.2h5.9c-.3 1.4-1 2.5-2.1 3.2v2.7h3.4c2-1.8 3.4-4.5 3.4-7.9z" />
+                                    <path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.8l-3.4-2.7c-.9.6-2.1 1-3.9 1-3 0-5.5-2-6.4-4.8H2.1v2.8C3.9 20.3 7.7 23 12 23z" />
+                                    <path fill="#FBBC05" d="M5.6 13.7c-.2-.6-.4-1.3-.4-2s.1-1.4.4-2V6.9H2.1C1.4 8.3 1 9.9 1 11.7s.4 3.4 1.1 4.8z" />
+                                    <path fill="#EA4335" d="M12 4.9c1.6 0 3.1.6 4.2 1.7l3.1-3.1C17.5 1.8 15 1 12 1 7.7 1 3.9 3.7 2.1 7.7l3.5 2.7C6.5 6.9 9 4.9 12 4.9z" />
+                                </svg>
+                                Continue with Google
+                            </button>
+
+                            <div className="my-7 flex items-center gap-3 text-xs uppercase tracking-[0.2em] text-white/35">
+                                <span className="h-px flex-1 bg-white/10" />
+                                Email OTP
+                                <span className="h-px flex-1 bg-white/10" />
+                            </div>
+
+                            <form onSubmit={sendEmailOtp} className="space-y-4">
+                                <label className="block text-sm text-white/65" htmlFor="email">Email address</label>
+                                <input
+                                    id="email"
+                                    type="email"
+                                    value={email}
+                                    onChange={(event) => setEmail(event.target.value)}
+                                    placeholder="you@company.com"
+                                    required
+                                    className="w-full rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-3 text-white outline-none transition placeholder:text-white/25 focus:border-white/30"
+                                />
+                                <button
+                                    type="submit"
+                                    disabled={loading}
+                                    className="w-full rounded-full bg-[#d9ad6a] px-4 py-3 text-sm font-semibold text-black transition hover:bg-[#f0c77f] disabled:cursor-not-allowed disabled:opacity-60"
+                                >
+                                    {loading ? "Sending..." : "Send OTP"}
+                                </button>
+                            </form>
+
+                            <div className="mt-5 grid grid-cols-[1fr_auto] gap-3">
+                                <input
+                                    type="text"
+                                    inputMode="numeric"
+                                    value={otp}
+                                    onChange={(event) => setOtp(event.target.value)}
+                                    placeholder="Enter OTP"
+                                    className="rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-3 text-white outline-none transition placeholder:text-white/25 focus:border-white/30"
+                                />
+                                <button
+                                    type="button"
+                                    onClick={verifyEmailOtp}
+                                    disabled={loading || !email || !otp}
+                                    className="rounded-2xl border border-white/15 px-4 py-3 text-sm font-medium transition hover:bg-white hover:text-black disabled:cursor-not-allowed disabled:opacity-50"
+                                >
+                                    Verify
+                                </button>
+                            </div>
+                        </>
+                    )}
+
+                    {message ? <p className="mt-5 rounded-2xl border border-white/10 bg-white/[0.04] p-4 text-sm text-white/70">{message}</p> : null}
+                </section>
+            </div>
+        </main>
     );
 }

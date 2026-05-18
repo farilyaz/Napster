@@ -4,29 +4,40 @@ import { useState } from "react";
 
 const faqs = [
     {
-        question: "What is Nap and what it does?",
-        answer:
-            "Nap is an AI-powered coding platform designed to completely change the way people build software. Instead of writing endless lines of code, you simply describe what you want to create — and Nap brings it to life instantly. At its core, Nap uses intelligent agentic workflows powered by advanced language models to generate, edit, and deploy full web applications in real time. You can chat naturally with the AI to design features, fix bugs, and preview your app as it evolves — all within a single, fluid workspace. There’s no setup, no backend configuration, and no hosting hassle. Everything happens right in your browser. Nap turns your ideas into live, working applications — effortlessly, beautifully, and intelligently.",
+        question: "What exactly is Nap, and why would I use it instead of a normal AI coding tool?",
+        answer: [
+            "Nap is a coding CLI tool that runs from your terminal and helps you build, edit, review, and improve real codebases. It is made for developers who want AI assistance without accepting messy output, unclear changes, or random code that only works in a demo.",
+            "The main focus of Nap is secure, anti-slop engineering. That means it is designed to help produce code that is easier to understand, easier to review, and safer to ship. Instead of treating your project like a blank text file, Nap is meant to work with your existing structure and help make thoughtful changes inside it.",
+        ],
     },
     {
-        question: "What models does napster support?",
-        answer:
-            "Napster is designed to work with multiple AI models, giving you flexibility to choose the setup that best fits your workflow.",
+        question: "How do I install Nap from the terminal?",
+        answer: [
+            "Open your terminal first. On macOS or Linux, that usually means opening the Terminal app. On Windows, you can use PowerShell, Command Prompt, or a terminal inside your code editor.",
+            "Then run npm i -g nap-cli. This installs Nap globally on your computer, which means the Nap command becomes available from any project folder. Once the install finishes, move into the folder where your code lives and start using Nap there.",
+            "If the command does not work, check that Node.js and npm are installed on your machine. npm comes with Node.js, so installing the latest stable version of Node usually fixes that setup step.",
+        ],
     },
     {
-        question: "How to install napster?",
-        answer:
-            "You can install Napster with the command shown on the site: curl -fsSL https://napster.sh/install.sh | bash",
+        question: "What do you mean by anti-slop code?",
+        answer: [
+            "Anti-slop code means code that is not careless, bloated, vague, or difficult to maintain. A lot of AI coding tools can generate something quickly, but speed alone is not enough if the result creates bugs, confusing files, or hidden security problems.",
+            "Nap is built around the idea that generated code should still feel intentional. The changes should be scoped, readable, practical, and connected to the way your project already works. The goal is not just to make code appear faster. The goal is to help you ship cleaner work with less chaos.",
+        ],
     },
     {
-        question: "Does napster supports worktrees?",
-        answer:
-            "Yes. Napster supports worktrees, making it easier to isolate changes, test ideas, and keep parallel work organized.",
+        question: "How does Nap help when security matters?",
+        answer: [
+            "Nap is especially useful when code touches sensitive parts of a product, like authentication, APIs, databases, payments, permissions, environment variables, or user data. These are areas where sloppy code can become expensive very quickly.",
+            "Nap does not replace a human security review, and it should not be treated like magic. What it does is help keep security in the workflow while code is being created or changed. The aim is to make risky edits easier to inspect, easier to reason about, and less likely to become a giant unreadable diff.",
+        ],
     },
     {
-        question: "Can I run it remotely using SSH?",
-        answer:
-            "Yes. You can run Napster remotely over SSH as long as your environment and repository are available on the target machine.",
+        question: "Can I use Nap inside an existing codebase?",
+        answer: [
+            "Yes. Nap is meant to be used inside real project folders, not just brand-new starter templates. You can open your terminal, go into an existing app, and use Nap to help with features, fixes, refactors, cleanup, and code review.",
+            "This is where a CLI-based workflow is useful. Nap can sit close to your repository, your package manager, your tests, and your normal development process. You do not have to abandon the way your project is organized just to get AI assistance. The point is to make your current workflow stronger, not replace it with a messy one.",
+        ],
     },
 ];
 
@@ -34,12 +45,10 @@ export default function FAQ() {
     const [openIndex, setOpenIndex] = useState<number | null>(null);
 
     return (
-        <section className="mt-12 flex w-full px-20 justify-center ">
-            <div className="w-full py-6  sm:py-10 font-ubuntu">
-                <h2 className=" py-5 text-4xl">
-                    FAQs
-                </h2>
-                <div className="">
+        <section className="mt-12 flex w-full justify-center px-20">
+            <div className="w-full py-6 font-ubuntu sm:py-10">
+                <h2 className="py-5 text-4xl">FAQs</h2>
+                <div>
                     {faqs.map((faq, index) => {
                         const isOpen = openIndex === index;
                         const answerId = `faq-answer-${index}`;
@@ -54,14 +63,14 @@ export default function FAQ() {
                                     onClick={() => setOpenIndex(isOpen ? null : index)}
                                     aria-expanded={isOpen}
                                     aria-controls={answerId}
-                                    className="flex w-full items-center justify-between gap-4 py-5 text-left"
+                                    className="flex w-full items-center justify-between gap-6 py-6 text-left"
                                 >
-                                    <span className="text-base font-normal text-white sm:text-md">
+                                    <span className="text-lg font-normal leading-7 text-white sm:text-xl">
                                         {faq.question}
                                     </span>
                                     <span
                                         aria-hidden="true"
-                                        className="shrink-0 text-2xl leading-none font-normal text-[#424242]"
+                                        className="shrink-0 text-3xl leading-none font-normal text-[#6a6a6a]"
                                     >
                                         {isOpen ? "-" : "+"}
                                     </span>
@@ -73,13 +82,15 @@ export default function FAQ() {
                                     }`}
                                 >
                                     <div className="min-h-0">
-                                        <p
-                                            className={`pr-10 text-sm font-normal leading-relaxed text-[#B8B8B8] transition-all duration-300 ease-out sm:text-base ${
-                                                isOpen ? "translate-y-0 pb-5" : "-translate-y-1 pb-0"
+                                        <div
+                                            className={`w-full space-y-5 pr-12 text-base font-normal leading-8 text-[#B8B8B8] transition-all duration-300 ease-out sm:text-lg sm:leading-9 ${
+                                                isOpen ? "translate-y-0 pb-8" : "-translate-y-1 pb-0"
                                             }`}
                                         >
-                                            {faq.answer}
-                                        </p>
+                                            {faq.answer.map((paragraph) => (
+                                                <p key={paragraph}>{paragraph}</p>
+                                            ))}
+                                        </div>
                                     </div>
                                 </div>
                             </div>
