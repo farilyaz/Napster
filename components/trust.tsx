@@ -1,0 +1,28 @@
+import Image from "next/image";
+
+export default function Trust() {
+    return (
+        <div className="w-full flex flex-col items-center justify-center gap-15 py-40 pb-50 px-10">
+            <h2 className="">Trusted By Developers & Builders At</h2>
+            <div className="w-full grid grid-cols-5 gap-3">
+                <div className="bg-[#111111] flex justify-center items-center rounded-xl px-5">
+                    <Image src="/logos/11.png" alt="Logo 1" width={100} height={50} className=" w-auto h-6" />
+                </div>
+                <div className="bg-[#111111] flex justify-center items-center py-10 px-3 rounded-xl">
+                    <Image src="/logos/22.png" alt="Logo 2" width={100} height={50} className="w-auto h-6" />
+                </div>
+                <div className="bg-[#111111] flex justify-center items-center py-10 px-3 rounded-xl">
+                    <Image src="/logos/33.png" alt="Logo 3" width={100} height={50} className="w-auto h-7" />
+                </div>
+                <div className="bg-[#111111] flex justify-center items-center py-10 px-3 rounded-xl">
+                    <Image src="/logos/44.png" alt="Logo 4" width={100} height={50} className="w-auto h-6" />
+                </div>
+                <div className="bg-[#111111] flex justify-center items-center py-10 px-3 rounded-xl">
+                    <Image src="/logos/55.png" alt="Logo 5" width={100} height={50} className="w-auto h-6" />
+                </div>
+                
+                
+            </div>
+        </div>
+    );
+}
