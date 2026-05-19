@@ -488,6 +488,40 @@ export default function DashboardPage() {
         return { ok: true };
     };
 
+    const updateAccountName = async (name: string) => {
+        if (!supabase || !user) {
+            return { ok: false, error: "You need to be logged in before changing your account name." };
+        }
+
+        const cleanName = name.trim();
+        if (cleanName.length < 2) {
+            return { ok: false, error: "Account name must be at least 2 characters." };
+        }
+
+        const { error: authError } = await supabase.auth.updateUser({
+            data: {
+                full_name: cleanName,
+                name: cleanName,
+            },
+        });
+
+        if (authError) {
+            return { ok: false, error: authError.message };
+        }
+
+        const { error: profileError } = await supabase
+            .from("profiles")
+            .update({ full_name: cleanName })
+            .eq("id", user.id);
+
+        if (profileError) {
+            return { ok: false, error: profileError.message };
+        }
+
+        setUser((current) => current ? { ...current, name: cleanName } : current);
+        return { ok: true };
+    };
+
     const currentPlan = dashboardData.account?.plan_slug || "hobby";
     const subscriptionTier = getPlanLabel(currentPlan);
 
@@ -613,7 +647,7 @@ export default function DashboardPage() {
                     </header>
 
                     {activeTab === "overview" ? <OverviewTab data={dashboardData} currentPlan={currentPlan} /> : null}
-                    {activeTab === "settings" ? <SettingsTab user={user} account={dashboardData.account} /> : null}
+                    {activeTab === "settings" ? <SettingsTab user={user} account={dashboardData.account} onUpdateName={updateAccountName} /> : null}
                     {activeTab === "members" ? <MembersTab organizations={dashboardData.organizations} onCreateTeam={createTeam} /> : null}
                     {activeTab === "usage" ? <UsageTab usage={dashboardData.usage} account={dashboardData.account} /> : null}
                     {activeTab === "spending" ? <SpendingTab payments={dashboardData.payments} usage={dashboardData.usage} /> : null}
@@ -780,17 +814,86 @@ function UsageTab({ usage, account }: { usage: UsageRollup[]; account: Individua
     );
 }
 
-function SettingsTab({ user, account }: { user: DashboardUser | null; account: IndividualAccount | null }) {
+function SettingsTab({
+    user,
+    account,
+    onUpdateName,
+}: {
+    user: DashboardUser | null;
+    account: IndividualAccount | null;
+    onUpdateName: (name: string) => Promise<{ ok: boolean; error?: string }>;
+}) {
+    const [accountName, setAccountName] = useState(user?.name || "");
+    const [saving, setSaving] = useState(false);
+    const [message, setMessage] = useState("");
+
+    useEffect(() => {
+        setAccountName(user?.name || "");
+    }, [user?.name]);
+
+    const submitName = async (event: FormEvent<HTMLFormElement>) => {
+        event.preventDefault();
+        setMessage("");
+        setSaving(true);
+
+        const result = await onUpdateName(accountName);
+        setSaving(false);
+
+        if (!result.ok) {
+            setMessage(result.error || "Could not update account name.");
+            return;
+        }
+
+        setMessage("Account name updated.");
+    };
+
     return (
-        <InfoPanel
-            title="Settings"
-            rows={[
-                ["Account email", user?.email || "Not available"],
-                ["Display name", user?.name || "Not available"],
-                ["Plan", getPlanLabel(account?.plan_slug)],
-                ["Subscription", account?.subscription_status || "Not active"],
-            ]}
-        />
+        <section className="mt-6 rounded-xl border border-white/10 bg-[#0b0b0b] p-5">
+            <h2 className="text-lg font-medium text-white">Settings</h2>
+
+            <form onSubmit={submitName} className="mt-5 border-b border-white/10 pb-5">
+                <label htmlFor="account-name" className="text-sm font-medium text-white">Account name</label>
+                <div className="mt-3 flex flex-col gap-3 sm:flex-row">
+                    <input
+                        id="account-name"
+                        value={accountName}
+                        onChange={(event) => setAccountName(event.target.value)}
+                        className="min-h-10 flex-1 rounded-lg border border-white/10 bg-black px-3 py-2 text-sm text-white outline-none transition placeholder:text-[#5f5f5f] focus:border-white/30"
+                    />
+                    <button
+                        type="submit"
+                        disabled={saving || accountName.trim() === (user?.name || "").trim()}
+                        className="rounded-lg bg-white px-4 py-2 text-sm font-medium text-black transition hover:bg-[#d9d9d9] disabled:cursor-not-allowed disabled:opacity-60"
+                    >
+                        {saving ? "Saving..." : "Save name"}
+                    </button>
+                </div>
+                {message ? <p className="mt-3 text-sm text-[#8a8a8a]">{message}</p> : null}
+            </form>
+
+            <div className="divide-y divide-white/10">
+                <div className="grid gap-1 py-4 text-sm sm:grid-cols-[220px_1fr]">
+                    <span className="text-[#8a8a8a]">Account email</span>
+                    <span className="text-[#d7d7d7]">{user?.email || "Not available"}</span>
+                </div>
+                <div className="grid gap-3 py-4 text-sm sm:grid-cols-[220px_1fr] sm:items-center">
+                    <span className="text-[#8a8a8a]">Plan</span>
+                    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                        <span className="text-[#d7d7d7]">{getPlanLabel(account?.plan_slug)}</span>
+                        <Link
+                            href="/pricing"
+                            className="inline-flex w-max items-center justify-center rounded-lg bg-[#1E1E1E] px-4 py-2 text-sm font-medium text-white transition hover:bg-[#2a2a2a]"
+                        >
+                            Check out plans
+                        </Link>
+                    </div>
+                </div>
+                <div className="grid gap-1 py-4 text-sm sm:grid-cols-[220px_1fr]">
+                    <span className="text-[#8a8a8a]">Subscription</span>
+                    <span className="text-[#d7d7d7]">{account?.subscription_status || "Not active"}</span>
+                </div>
+            </div>
+        </section>
     );
 }
 
