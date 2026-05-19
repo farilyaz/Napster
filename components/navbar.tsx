@@ -1,18 +1,39 @@
 "use client";
 
 import { createSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase/client";
+import { siteSearchItems } from "@/lib/site-search";
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
+import { FormEvent, useEffect, useMemo, useState } from "react";
 
 export default function Navbar() {
     const [isLoggedIn, setIsLoggedIn] = useState(false);
+    const [searchQuery, setSearchQuery] = useState("");
+    const [searchOpen, setSearchOpen] = useState(false);
+    const router = useRouter();
     const configured = isSupabaseConfigured();
 
     const supabase = useMemo(() => {
         if (!configured) return null;
         return createSupabaseBrowserClient();
     }, [configured]);
+
+    const searchResults = useMemo(() => {
+        const query = searchQuery.trim().toLowerCase();
+        if (!query) return siteSearchItems.slice(0, 5);
+
+        return siteSearchItems
+            .map((item) => {
+                const haystack = [item.title, item.type, item.description, ...item.keywords].join(" ").toLowerCase();
+                const score = item.title.toLowerCase().includes(query) ? 3 : haystack.includes(query) ? 1 : 0;
+                return { item, score };
+            })
+            .filter(({ score }) => score > 0)
+            .sort((a, b) => b.score - a.score)
+            .slice(0, 6)
+            .map(({ item }) => item);
+    }, [searchQuery]);
 
     useEffect(() => {
         if (!supabase) return;
@@ -28,8 +49,17 @@ export default function Navbar() {
         return () => listener.subscription.unsubscribe();
     }, [supabase]);
 
+    const submitSearch = (event: FormEvent<HTMLFormElement>) => {
+        event.preventDefault();
+        const firstResult = searchResults[0];
+        if (!firstResult) return;
+        setSearchOpen(false);
+        setSearchQuery("");
+        router.push(firstResult.href);
+    };
+
     return (
-        <nav className="sticky top-0 z-50 w-full h-12 flex items-center justify-between px-20 bg-black">
+        <nav className="sticky top-0 z-50 flex h-12 w-full items-center justify-between bg-black px-20">
             <Link href="/" className="text-lg font-bold">
                 <Image src="/logo.png" alt="Nap Code Logo" width={20} height={20} className="inline-block h-5 w-auto" />
             </Link>
@@ -40,9 +70,57 @@ export default function Navbar() {
                 <Link href="/enterprise" className="hover:text-gray-400">Enterprise</Link>
             </div>
 
-            <div>
+            <div className="flex items-center gap-3">
+                <form onSubmit={submitSearch} className="relative">
+                    <label htmlFor="site-search" className="sr-only">Search articles, research, and blogs</label>
+                    <div className="flex h-8 w-64 items-center gap-2 rounded-full bg-[#979797] px-3 text-black transition focus-within:bg-[#b5b5b5]">
+                        <svg viewBox="0 0 20 20" className="h-4 w-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                            <circle cx="8.5" cy="8.5" r="4.5" />
+                            <path d="m12 12 4 4" />
+                        </svg>
+                        <input
+                            id="site-search"
+                            value={searchQuery}
+                            onChange={(event) => {
+                                setSearchQuery(event.target.value);
+                                setSearchOpen(true);
+                            }}
+                            onFocus={() => setSearchOpen(true)}
+                            onBlur={() => window.setTimeout(() => setSearchOpen(false), 150)}
+                            placeholder="Search"
+                            className="w-full bg-transparent text-sm text-black outline-none placeholder:text-black/65"
+                        />
+                    </div>
 
-                <Link href={isLoggedIn ? "/dashboard" : "/login"} className="rounded-full   bg-[#161616] px-5 py-1.5 text-sm text-white transition hover:bg-[#2b2b2b] ">
+                    {searchOpen ? (
+                        <div className="absolute right-0 top-10 z-50 w-[360px] overflow-hidden rounded-xl bg-[#101010] p-2 shadow-[0_24px_80px_rgba(0,0,0,0.65)]">
+                            {searchResults.length > 0 ? (
+                                searchResults.map((result) => (
+                                    <Link
+                                        key={`${result.type}-${result.href}-${result.title}`}
+                                        href={result.href}
+                                        onMouseDown={(event) => event.preventDefault()}
+                                        onClick={() => {
+                                            setSearchOpen(false);
+                                            setSearchQuery("");
+                                        }}
+                                        className="block rounded-lg px-3 py-2 transition hover:bg-white/[0.06]"
+                                    >
+                                        <div className="flex items-center justify-between gap-3">
+                                            <p className="truncate text-sm text-white">{result.title}</p>
+                                            <span className="shrink-0 rounded-full bg-[#1E1E1E] px-2 py-0.5 text-[11px] text-[#979797]">{result.type}</span>
+                                        </div>
+                                        <p className="mt-1 line-clamp-2 text-xs leading-5 text-[#979797]">{result.description}</p>
+                                    </Link>
+                                ))
+                            ) : (
+                                <p className="px-3 py-3 text-sm text-[#979797]">No matching articles, research, or blogs.</p>
+                            )}
+                        </div>
+                    ) : null}
+                </form>
+
+                <Link href={isLoggedIn ? "/dashboard" : "/login"} className="rounded-full bg-[#161616] px-5 py-1.5 text-sm text-white transition hover:bg-[#2b2b2b]">
                     {isLoggedIn ? "Dashboard" : "Log in"}
                 </Link>
             </div>
