@@ -1,6 +1,7 @@
 "use client";
 
 import { createSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase/client";
+import Image from "next/image";
 import Link from "next/link";
 import { ChangeEvent, FormEvent, KeyboardEvent, useEffect, useMemo, useRef, useState } from "react";
 
@@ -155,14 +156,20 @@ export default function Login() {
     };
 
     return (
-        <main className="min-h-screen bg-black text-white flex items-center justify-center px-6 py-14">
-            <div className="w-full max-w-md">
-                <Link href="/" className="text-sm text-white/50 hover:text-white">← Back home</Link>
+        <main className="min-h-screen bg-black text-white flex flex-col items-center ">
+            <nav className="sticky top-0 z-50 w-full h-12 flex items-center justify-between px-20 bg-black">
+                <Link href="/" className="text-lg font-bold">
+                    <Image src="/logo.png" alt="Nap Code Logo" width={20} height={20} className="inline-block h-5 w-auto" />
+                </Link>
 
-                <section className="mt-6 rounded-xl border border-white/10 bg-[#0b0b0b] p-7 shadow-2xl sm:p-9">
+
+            </nav>
+            <div className="w-full max-w-md pt-30">
+
+                <section className="mt-6 rounded-xl  p-7 shadow-2xl sm:p-9">
                     <div>
                         <h1 className="mt-4 text-4xl font-semibold tracking-[-0.04em]">
-                            {step === "otp" ? "Enter OTP" : "Log in"}
+                            {step === "otp" ? "Enter OTP" : "Log in to Nap"}
                         </h1>
                         <p className="mt-3 text-sm leading-6 text-white/55">
                             {step === "otp"
@@ -172,17 +179,17 @@ export default function Login() {
                     </div>
 
                     {!configured ? (
-                        <div className="mt-8 rounded-2xl border border-red-500/30 bg-red-500/10 p-4 text-sm leading-6 text-red-100">
+                        <div className="mt-8 rounded-sm border border-red-500/30 bg-red-500/10 p-4 text-sm leading-6 text-red-100">
                             Add <code>NEXT_PUBLIC_SUPABASE_URL</code> and <code>NEXT_PUBLIC_SUPABASE_ANON_KEY</code> to your env file to enable auth.
                         </div>
                     ) : sessionEmail ? (
-                        <div className="mt-8 rounded-2xl border border-white/10 bg-white/[0.04] p-5">
+                        <div className="mt-8 rounded-sm border border-white/10 bg-white/[0.04] p-5">
                             <p className="text-sm text-white/50">Signed in as</p>
                             <p className="mt-1 font-medium">{sessionEmail}</p>
                             <button
                                 type="button"
                                 onClick={signOut}
-                                className="mt-5 w-full rounded border border-white/15 px-4 py-3 text-sm font-medium transition hover:bg-white hover:text-black"
+                                className="mt-5 w-full rounded-xs border border-white/15 px-4 py-3 text-sm font-medium transition hover:bg-white hover:text-black"
                             >
                                 Sign out
                             </button>
@@ -193,7 +200,7 @@ export default function Login() {
                                 type="button"
                                 onClick={signInWithGoogle}
                                 disabled={loading}
-                                className="mt-8 flex w-full items-center justify-center gap-3 rounded-xl bg-white px-4 py-3 text-sm font-semibold text-black transition hover:bg-white/90 disabled:cursor-not-allowed disabled:opacity-60"
+                                className="mt-8 flex w-full items-center justify-center gap-3 rounded-sm bg-white px-4 py-3 text-sm font-semibold text-black transition hover:bg-white/90 disabled:cursor-not-allowed disabled:opacity-60"
                             >
                                 <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden="true">
                                     <path fill="#4285F4" d="M22.6 12.2c0-.8-.1-1.5-.2-2.2H12v4.2h5.9c-.3 1.4-1 2.5-2.1 3.2v2.7h3.4c2-1.8 3.4-4.5 3.4-7.9z" />
@@ -219,14 +226,14 @@ export default function Login() {
                                     onChange={(event) => setEmail(event.target.value)}
                                     placeholder="you@company.com"
                                     required
-                                    className="w-full rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-white outline-none transition placeholder:text-white/25 focus:border-white/30"
+                                    className="w-full rounded-sm border border-white/10 bg-white/[0.04] px-4 py-3 text-white outline-none transition placeholder:text-white/25 focus:border-white/30"
                                 />
                                 <button
                                     type="submit"
                                     disabled={loading || !isEmailValid}
-                                    className="w-full rounded-xl bg-[#d9ad6a] px-4 py-3 text-sm font-semibold text-black transition hover:bg-[#f0c77f] disabled:cursor-not-allowed disabled:opacity-60"
+                                    className="w-full rounded-sm bg-white px-4 py-3 text-sm font-semibold text-black transition hover:bg-white/90 disabled:cursor-not-allowed "
                                 >
-                                    {loading ? "Sending..." : "Continue with email"}
+                                    {loading ? "Sending..." : "Continue"}
                                 </button>
                             </form>
                         </>
@@ -250,7 +257,7 @@ export default function Login() {
                                             handleOtpPaste(event.clipboardData.getData("text"));
                                         }}
                                         onKeyDown={(event) => handleOtpKeyDown(index, event)}
-                                        className="h-13 rounded-xl border border-white/10 bg-white/[0.04] text-center text-xl font-semibold text-white outline-none transition focus:border-white/40 focus:bg-white/[0.08] sm:h-14"
+                                        className="h-13 rounded-sm border border-white/10 bg-white/[0.04] text-center text-xl font-semibold text-white outline-none transition focus:border-white/40 focus:bg-white/[0.08] sm:h-14"
                                         aria-label={`OTP digit ${index + 1}`}
                                     />
                                 ))}
@@ -260,7 +267,7 @@ export default function Login() {
                                 type="button"
                                 onClick={verifyEmailOtp}
                                 disabled={loading || otp.length !== otpLength}
-                                className="mt-6 w-full rounded-xl bg-[#d9ad6a] px-4 py-3 text-sm font-semibold text-black transition hover:bg-[#f0c77f] disabled:cursor-not-allowed disabled:opacity-60"
+                                className="mt-6 w-full rounded-xl bg-white px-4 py-3 text-sm font-semibold text-black transition hover:bg-white/90 disabled:cursor-not-allowed "
                             >
                                 {loading ? "Verifying..." : "Verify OTP"}
                             </button>

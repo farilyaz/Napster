@@ -38,7 +38,6 @@ export default function Navbar() {
                 <Link href="/docs" className="hover:text-gray-400">Docs</Link>
                 <Link href="/pricing" className="hover:text-gray-400">Pricing</Link>
                 <Link href="/enterprise" className="hover:text-gray-400">Enterprise</Link>
-                <Link href="/blogs" className="hover:text-gray-400">Blogs</Link>
             </div>
 
             <div>
