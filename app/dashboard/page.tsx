@@ -1,7 +1,6 @@
 "use client";
 
 import { createSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase/client";
-import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { FormEvent } from "react";
@@ -550,8 +549,12 @@ export default function DashboardPage() {
         <main className="min-h-screen bg-black text-white">
             <div className="min-h-screen lg:pl-[268px]">
                 <aside className="flex flex-col border-b border-white/10 bg-black px-5 py-5 lg:fixed lg:inset-y-0 lg:left-0 lg:w-[268px] lg:border-b-0 lg:border-r">
-                    <Link href="/" className="flex items-center pl-20 py-0.5">
-                        <Image src="/logo.png" alt="Nap Code Logo" width={24} height={24} className="h-6 w-auto" />
+                    <Link href="/" className="flex w-max items-center gap-2 rounded-lg px-3 py-1.5 text-sm text-[#d7d7d7] transition hover:bg-white/[0.06] hover:text-white">
+                        <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                            <path d="M12.5 5 7.5 10l5 5" />
+                            <path d="M8 10h8" />
+                        </svg>
+                        <span>Go back</span>
                     </Link>
 
                     <nav className="mt-8 space-y-1 text-sm">
