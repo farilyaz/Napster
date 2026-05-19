@@ -8,36 +8,59 @@ import { useEffect, useMemo, useState } from "react";
 type DashboardUser = {
     email: string;
     name: string;
+    avatarUrl?: string;
 };
 
-const usageCards = [
-    { label: "Agent actions", value: "0", detail: "Used this month" },
-    { label: "Security reviews", value: "0", detail: "Completed this month" },
-    { label: "Active projects", value: "1", detail: "Connected workspace" },
+type DashboardTab = "overview" | "settings" | "members" | "usage" | "spending" | "billing" | "invoices";
+
+const tabs: { id: DashboardTab; label: string }[] = [
+    { id: "overview", label: "Overview" },
+    { id: "settings", label: "Settings" },
+    { id: "members", label: "Members" },
+    { id: "usage", label: "Usage" },
+    { id: "spending", label: "Spending" },
+    { id: "billing", label: "Billing" },
+    { id: "invoices", label: "Invoices" },
 ];
 
-const quickActions = [
-    {
-        title: "Install Nap CLI",
-        description: "Set up Nap globally and start from any project folder.",
-        command: "npm i -g nap-cli",
-    },
-    {
-        title: "Open a project",
-        description: "Run Nap from the root of an existing codebase.",
-        command: "cd your-project && nap",
-    },
-    {
-        title: "Run a security pass",
-        description: "Ask Nap to inspect auth, APIs, payments, and risky diffs.",
-        command: "nap \"review this repo for security risks\"",
-    },
+const plans = [
+    { name: "Free", price: "$0", usage: "1,000 actions", active: true },
+    { name: "Pro", price: "$20", usage: "10,000 actions", active: false },
+    { name: "Ultra", price: "$100", usage: "100,000 actions", active: false },
+];
+
+const monthLabels = ["Jan", "Feb", "Mar", "Apr", "May"];
+const dailyUsage = Array.from({ length: 105 }, (_, index) => {
+    const value = (index * 7 + (index % 9) * 11) % 96;
+    return {
+        day: index + 1,
+        value,
+        level: value === 0 ? 0 : value < 20 ? 1 : value < 45 ? 2 : value < 70 ? 3 : 4,
+    };
+});
+
+const levelClasses = [
+    "bg-[#161b22] border-[#22272e]",
+    "bg-[#0e4429] border-[#0e4429]",
+    "bg-[#006d32] border-[#006d32]",
+    "bg-[#26a641] border-[#26a641]",
+    "bg-[#39d353] border-[#39d353]",
+];
+
+const dailySummary = [
+    { day: "Today", used: "42 actions", tokens: "18.4k tokens" },
+    { day: "Yesterday", used: "76 actions", tokens: "31.2k tokens" },
+    { day: "Monday", used: "18 actions", tokens: "6.8k tokens" },
+    { day: "Sunday", used: "0 actions", tokens: "0 tokens" },
 ];
 
 export default function DashboardPage() {
     const router = useRouter();
     const [user, setUser] = useState<DashboardUser | null>(null);
     const [loading, setLoading] = useState(true);
+    const [activeTab, setActiveTab] = useState<DashboardTab>("overview");
+    const [accountMenuOpen, setAccountMenuOpen] = useState(false);
+    const [helpOpen, setHelpOpen] = useState(false);
     const configured = isSupabaseConfigured();
 
     const supabase = useMemo(() => {
@@ -63,6 +86,7 @@ export default function DashboardPage() {
             setUser({
                 email: sessionUser.email ?? "user@nap-code.com",
                 name: sessionUser.user_metadata?.full_name || sessionUser.email?.split("@")[0] || "Nap user",
+                avatarUrl: sessionUser.user_metadata?.avatar_url,
             });
             setLoading(false);
         };
@@ -78,18 +102,18 @@ export default function DashboardPage() {
 
     if (loading) {
         return (
-            <main className="min-h-screen bg-[#050505] text-white flex items-center justify-center">
-                <p className="text-sm text-white/50">Loading dashboard...</p>
+            <main className="min-h-screen bg-[#0d1117] text-white flex items-center justify-center">
+                <p className="text-sm text-[#8b949e]">Loading dashboard...</p>
             </main>
         );
     }
 
     if (!configured) {
         return (
-            <main className="min-h-screen bg-[#050505] text-white flex items-center justify-center px-6">
-                <div className="max-w-md rounded-3xl border border-white/10 bg-[#0b0b0b] p-8">
+            <main className="min-h-screen bg-[#0d1117] text-white flex items-center justify-center px-6">
+                <div className="max-w-md rounded-xl border border-[#30363d] bg-[#161b22] p-8">
                     <h1 className="text-2xl font-medium">Supabase is not configured</h1>
-                    <p className="mt-3 text-sm leading-6 text-white/55">
+                    <p className="mt-3 text-sm leading-6 text-[#8b949e]">
                         Add your Supabase URL and anon key to use the dashboard.
                     </p>
                 </div>
@@ -98,130 +122,218 @@ export default function DashboardPage() {
     }
 
     return (
-        <main className="min-h-screen bg-[#050505] text-white">
-            <div className="grid min-h-screen lg:grid-cols-[260px_1fr]">
-                <aside className="border-b border-white/10 bg-[#080808] px-5 py-5 lg:border-b-0 lg:border-r">
-                    <Link href="/" className="flex items-center gap-3">
-                        <span className="grid h-9 w-9 place-items-center rounded-xl bg-white text-sm font-semibold text-black">N</span>
+        <main className="min-h-screen bg-[#0d1117] text-[#e6edf3]">
+            <div className="grid min-h-screen lg:grid-cols-[264px_1fr]">
+                <aside className="flex flex-col border-b border-[#30363d] bg-[#0d1117] px-4 py-4 lg:border-b-0 lg:border-r">
+                    <Link href="/" className="flex items-center gap-3 px-2 py-2">
+                        <span className="grid h-8 w-8 place-items-center rounded-md bg-[#e6edf3] text-sm font-semibold text-[#0d1117]">N</span>
                         <span className="font-medium">Nap Code</span>
                     </Link>
 
-                    <nav className="mt-8 space-y-1 text-sm">
-                        {[
-                            "Overview",
-                            "Usage",
-                            "Projects",
-                            "Security",
-                            "Billing",
-                            "Settings",
-                        ].map((item, index) => (
-                            <a
-                                key={item}
-                                href={index === 0 ? "#overview" : `#${item.toLowerCase()}`}
-                                className={`block rounded-xl px-3 py-2 transition ${index === 0 ? "bg-white text-black" : "text-white/55 hover:bg-white/5 hover:text-white"}`}
+                    <nav className="mt-6 space-y-1 text-sm">
+                        {tabs.map((tab) => (
+                            <button
+                                key={tab.id}
+                                type="button"
+                                onClick={() => setActiveTab(tab.id)}
+                                className={`block w-full rounded-md px-3 py-2 text-left transition ${
+                                    activeTab === tab.id
+                                        ? "bg-[#21262d] text-white"
+                                        : "text-[#8b949e] hover:bg-[#161b22] hover:text-white"
+                                }`}
                             >
-                                {item}
-                            </a>
+                                {tab.label}
+                            </button>
                         ))}
                     </nav>
 
-                    <div className="mt-10 rounded-2xl border border-white/10 bg-white/[0.03] p-4">
-                        <p className="text-xs uppercase tracking-[0.18em] text-white/35">Current plan</p>
-                        <p className="mt-2 text-lg font-medium">Hobby</p>
-                        <Link href="/pricing" className="mt-4 inline-flex rounded-full bg-white px-4 py-2 text-xs font-medium text-black">
-                            Upgrade
-                        </Link>
-                    </div>
-                </aside>
+                    <div className="relative mt-auto pt-6">
+                        {accountMenuOpen ? (
+                            <div className="absolute bottom-[76px] left-0 right-0 z-20 rounded-xl border border-[#30363d] bg-[#161b22] p-2 shadow-2xl">
+                                <div className="px-3 py-2">
+                                    <p className="text-sm font-medium text-white">{user?.name}</p>
+                                    <p className="mt-0.5 truncate text-xs text-[#8b949e]">{user?.email}</p>
+                                </div>
+                                <Link href="/pricing" className="block rounded-md px-3 py-2 text-sm text-[#c9d1d9] hover:bg-[#21262d]">
+                                    View plans
+                                </Link>
+                                <button
+                                    type="button"
+                                    onClick={() => setHelpOpen((value) => !value)}
+                                    className="block w-full rounded-md px-3 py-2 text-left text-sm text-[#c9d1d9] hover:bg-[#21262d]"
+                                >
+                                    Help
+                                </button>
+                                {helpOpen ? (
+                                    <div className="ml-3 border-l border-[#30363d] pl-2">
+                                        <Link href="/docs" className="block rounded-md px-3 py-2 text-sm text-[#8b949e] hover:bg-[#21262d] hover:text-white">
+                                            Docs
+                                        </Link>
+                                        <Link href="/enterprise" className="block rounded-md px-3 py-2 text-sm text-[#8b949e] hover:bg-[#21262d] hover:text-white">
+                                            Contact us
+                                        </Link>
+                                    </div>
+                                ) : null}
+                                <button
+                                    type="button"
+                                    onClick={signOut}
+                                    className="mt-1 block w-full rounded-md px-3 py-2 text-left text-sm text-[#f85149] hover:bg-[#21262d]"
+                                >
+                                    Logout
+                                </button>
+                            </div>
+                        ) : null}
 
-                <section className="px-6 py-6 sm:px-8 lg:px-10">
-                    <header className="flex flex-col gap-4 border-b border-white/10 pb-6 sm:flex-row sm:items-center sm:justify-between">
-                        <div>
-                            <p className="text-sm text-white/45">Dashboard</p>
-                            <h1 className="mt-2 text-3xl font-medium tracking-[-0.04em] sm:text-4xl">
-                                Welcome back, {user?.name}
-                            </h1>
-                        </div>
-                        <div className="flex items-center gap-3">
-                            <div className="hidden text-right sm:block">
-                                <p className="text-sm text-white/70">{user?.email}</p>
-                                <p className="text-xs text-white/35">Website account</p>
+                        <div className="flex items-center gap-3 rounded-xl border border-[#30363d] bg-[#161b22] p-3">
+                            {user?.avatarUrl ? (
+                                <img src={user.avatarUrl} alt="Profile" className="h-9 w-9 rounded-full" />
+                            ) : (
+                                <span className="grid h-9 w-9 place-items-center rounded-full bg-[#30363d] text-sm font-medium uppercase">
+                                    {user?.name?.slice(0, 1) || "N"}
+                                </span>
+                            )}
+                            <div className="min-w-0 flex-1">
+                                <p className="truncate text-sm font-medium">{user?.name}</p>
+                                <p className="text-xs text-[#8b949e]">Free</p>
                             </div>
                             <button
                                 type="button"
-                                onClick={signOut}
-                                className="rounded-full border border-white/15 px-4 py-2 text-sm text-white/70 transition hover:bg-white hover:text-black"
+                                onClick={() => setAccountMenuOpen((value) => !value)}
+                                className="rounded-md px-2 py-1 text-[#8b949e] hover:bg-[#21262d] hover:text-white"
+                                aria-label="Open account menu"
                             >
-                                Sign out
+                                ...
                             </button>
                         </div>
+                    </div>
+                </aside>
+
+                <section className="px-5 py-5 sm:px-8 lg:px-10">
+                    <header className="border-b border-[#30363d] pb-5">
+                        <p className="text-sm text-[#8b949e]">Dashboard</p>
+                        <h1 className="mt-2 text-2xl font-semibold tracking-[-0.03em] text-white sm:text-3xl">
+                            {tabs.find((tab) => tab.id === activeTab)?.label}
+                        </h1>
                     </header>
 
-                    <div id="overview" className="mt-8 grid gap-5 lg:grid-cols-3">
-                        {usageCards.map((card) => (
-                            <article key={card.label} className="rounded-[1.75rem] border border-white/10 bg-[#0b0b0b] p-6">
-                                <p className="text-sm text-white/45">{card.label}</p>
-                                <p className="mt-4 text-4xl font-medium tracking-[-0.05em]">{card.value}</p>
-                                <p className="mt-2 text-sm text-white/40">{card.detail}</p>
-                            </article>
-                        ))}
-                    </div>
-
-                    <div className="mt-5 grid gap-5 xl:grid-cols-[1.2fr_0.8fr]">
-                        <section className="rounded-[1.75rem] border border-white/10 bg-[#0b0b0b] p-6">
-                            <div className="flex items-center justify-between gap-4">
-                                <div>
-                                    <h2 className="text-xl font-medium">Quick start</h2>
-                                    <p className="mt-2 text-sm leading-6 text-white/45">
-                                        Your account is ready. Install Nap CLI and start using it from a project folder.
-                                    </p>
-                                </div>
-                                <Link href="/docs" className="rounded-full bg-white px-4 py-2 text-sm font-medium text-black">
-                                    Docs
-                                </Link>
-                            </div>
-
-                            <div className="mt-6 space-y-3">
-                                {quickActions.map((action) => (
-                                    <div key={action.title} className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
-                                        <h3 className="font-medium">{action.title}</h3>
-                                        <p className="mt-1 text-sm leading-6 text-white/45">{action.description}</p>
-                                        <pre className="mt-3 overflow-x-auto rounded-xl bg-black px-4 py-3 font-mono text-xs text-white/75">
-                                            <code>{action.command}</code>
-                                        </pre>
-                                    </div>
-                                ))}
-                            </div>
-                        </section>
-
-                        <section className="rounded-[1.75rem] border border-white/10 bg-gradient-to-br from-[#171717] to-[#080808] p-6">
-                            <h2 className="text-xl font-medium">Recent activity</h2>
-                            <div className="mt-6 space-y-4">
-                                {[
-                                    "Account created",
-                                    "Dashboard enabled",
-                                    "Nap CLI setup pending",
-                                ].map((item) => (
-                                    <div key={item} className="flex gap-3">
-                                        <span className="mt-1 h-2.5 w-2.5 rounded-full bg-white" />
-                                        <div>
-                                            <p className="text-sm text-white/80">{item}</p>
-                                            <p className="text-xs text-white/35">Just now</p>
-                                        </div>
-                                    </div>
-                                ))}
-                            </div>
-
-                            <div className="mt-8 rounded-2xl border border-white/10 bg-black/40 p-4">
-                                <h3 className="font-medium">Security posture</h3>
-                                <p className="mt-2 text-sm leading-6 text-white/45">
-                                    Nap is designed around secure, anti-slop code review. Connect your first project to start using security-focused workflows.
-                                </p>
-                            </div>
-                        </section>
-                    </div>
+                    {activeTab === "overview" ? <OverviewTab /> : null}
+                    {activeTab === "settings" ? <SimpleTab title="Settings" rows={["Account email", "Default organization", "CLI authentication", "Notification preferences"]} /> : null}
+                    {activeTab === "members" ? <SimpleTab title="Members" rows={["No organization members yet", "Invite members from an organization workspace", "Assign seats after upgrading"]} /> : null}
+                    {activeTab === "usage" ? <UsageTab /> : null}
+                    {activeTab === "spending" ? <SimpleTab title="Spending" rows={["Current spend: $0", "Monthly limit: Not set", "Overage: Disabled"]} /> : null}
+                    {activeTab === "billing" ? <SimpleTab title="Billing" rows={["Plan: Free", "Billing cycle: Monthly", "Next billing date: Not scheduled"]} /> : null}
+                    {activeTab === "invoices" ? <SimpleTab title="Invoices" rows={["No invoices yet", "Paid invoices will appear here after checkout"]} /> : null}
                 </section>
             </div>
         </main>
+    );
+}
+
+function OverviewTab() {
+    return (
+        <div className="mt-6 space-y-6">
+            <section className="rounded-xl border border-[#30363d] bg-[#161b22] p-5">
+                <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                    <div>
+                        <h2 className="text-lg font-medium text-white">Usage</h2>
+                        <p className="mt-1 text-sm text-[#8b949e]">1,284 actions used this period</p>
+                    </div>
+                    <div className="text-sm text-[#8b949e]">May 2026</div>
+                </div>
+
+                <div className="mt-6 overflow-x-auto">
+                    <div className="min-w-[720px]">
+                        <div className="mb-2 grid grid-cols-5 text-xs text-[#8b949e]">
+                            {monthLabels.map((month) => <span key={month}>{month}</span>)}
+                        </div>
+                        <div className="grid grid-flow-col grid-rows-7 gap-1">
+                            {dailyUsage.map((day) => (
+                                <div
+                                    key={day.day}
+                                    className={`h-3 w-3 rounded-sm border ${levelClasses[day.level]}`}
+                                    aria-label={`Day ${day.day}: ${day.value} actions`}
+                                />
+                            ))}
+                        </div>
+                        <div className="mt-3 flex items-center justify-end gap-1 text-xs text-[#8b949e]">
+                            <span>Less</span>
+                            {levelClasses.map((level) => <span key={level} className={`h-3 w-3 rounded-sm border ${level}`} />)}
+                            <span>More</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <div className="grid gap-6 xl:grid-cols-[1fr_380px]">
+                <section className="rounded-xl border border-[#30363d] bg-[#161b22] p-5">
+                    <h2 className="text-lg font-medium text-white">Daily usage</h2>
+                    <div className="mt-4 divide-y divide-[#30363d]">
+                        {dailySummary.map((item) => (
+                            <div key={item.day} className="flex items-center justify-between gap-4 py-3 text-sm">
+                                <span className="text-[#c9d1d9]">{item.day}</span>
+                                <span className="text-[#8b949e]">{item.used}</span>
+                                <span className="text-[#8b949e]">{item.tokens}</span>
+                            </div>
+                        ))}
+                    </div>
+                </section>
+
+                <section className="rounded-xl border border-[#30363d] bg-[#161b22] p-5">
+                    <div className="flex items-center justify-between gap-4">
+                        <h2 className="text-lg font-medium text-white">Plans</h2>
+                        <Link href="/pricing" className="text-sm text-[#58a6ff] hover:underline">View all</Link>
+                    </div>
+                    <div className="mt-4 space-y-3">
+                        {plans.map((plan) => (
+                            <div key={plan.name} className="rounded-lg border border-[#30363d] bg-[#0d1117] p-4">
+                                <div className="flex items-start justify-between gap-3">
+                                    <div>
+                                        <p className="font-medium text-white">{plan.name}</p>
+                                        <p className="mt-1 text-sm text-[#8b949e]">{plan.usage}</p>
+                                    </div>
+                                    <div className="text-right">
+                                        <p className="text-sm text-white">{plan.price}</p>
+                                        {plan.active ? <p className="mt-1 text-xs text-[#3fb950]">Current</p> : null}
+                                    </div>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                </section>
+            </div>
+        </div>
+    );
+}
+
+function UsageTab() {
+    return (
+        <div className="mt-6 rounded-xl border border-[#30363d] bg-[#161b22] p-5">
+            <h2 className="text-lg font-medium text-white">Usage details</h2>
+            <div className="mt-4 grid gap-3 sm:grid-cols-3">
+                {[
+                    ["Actions", "1,284"],
+                    ["Tokens", "482k"],
+                    ["Security reviews", "18"],
+                ].map(([label, value]) => (
+                    <div key={label} className="rounded-lg border border-[#30363d] bg-[#0d1117] p-4">
+                        <p className="text-sm text-[#8b949e]">{label}</p>
+                        <p className="mt-2 text-2xl font-semibold text-white">{value}</p>
+                    </div>
+                ))}
+            </div>
+        </div>
+    );
+}
+
+function SimpleTab({ title, rows }: { title: string; rows: string[] }) {
+    return (
+        <div className="mt-6 rounded-xl border border-[#30363d] bg-[#161b22] p-5">
+            <h2 className="text-lg font-medium text-white">{title}</h2>
+            <div className="mt-4 divide-y divide-[#30363d]">
+                {rows.map((row) => (
+                    <div key={row} className="py-3 text-sm text-[#c9d1d9]">{row}</div>
+                ))}
+            </div>
+        </div>
     );
 }
