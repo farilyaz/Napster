@@ -1,0 +1,132 @@
+"use client";
+
+import Footer from "@/components/footer";
+import Navbar from "@/components/navbar";
+import { DocsPage, docsNavigation } from "@/lib/docs-pages";
+import Link from "next/link";
+import { useEffect, useState } from "react";
+
+function CodeBlock({ children }: { children: string }) {
+    return (
+        <pre className="mt-4 overflow-x-auto rounded-xl bg-[#070707] px-4 py-3 font-mono text-xs leading-6 text-[#ededed]">
+            <code>{children}</code>
+        </pre>
+    );
+}
+
+function hrefFor(id: string) {
+    return `/docs/${id}`;
+}
+
+export default function DocsShell({ page }: { page: DocsPage }) {
+    const [activeSection, setActiveSection] = useState(page.sections[0]?.id || "");
+
+    useEffect(() => {
+        setActiveSection(page.sections[0]?.id || "");
+        const observer = new IntersectionObserver(
+            (entries) => {
+                const visible = entries
+                    .filter((entry) => entry.isIntersecting)
+                    .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+
+                if (visible?.target.id) setActiveSection(visible.target.id);
+            },
+            { rootMargin: "-18% 0px -70% 0px", threshold: [0, 0.2, 0.45, 0.7] }
+        );
+
+        page.sections.forEach((section) => {
+            const element = document.getElementById(section.id);
+            if (element) observer.observe(element);
+        });
+
+        return () => observer.disconnect();
+    }, [page]);
+
+    return (
+        <div className="min-h-screen bg-black text-white">
+            <Navbar />
+            <main className="grid w-full grid-cols-1 gap-8 px-6 py-8 sm:px-10 lg:grid-cols-[260px_1fr_220px] lg:px-20">
+                <aside className="lg:sticky lg:top-16 lg:h-[calc(100vh-4rem)] lg:overflow-y-auto lg:pr-6">
+                    <nav className="space-y-5" aria-label="Docs navigation">
+                        {docsNavigation.map((group) => (
+                            <div key={group.title}>
+                                <h2 className="px-3 text-xs font-medium text-[#6f6f6f]">{group.title}</h2>
+                                <div className="mt-2 flex flex-col gap-1">
+                                    {group.items.map((item) => {
+                                        const isActive = page.id === item.id;
+                                        return (
+                                            <Link
+                                                key={item.id}
+                                                href={hrefFor(item.id)}
+                                                className={`block rounded-lg px-3 py-2 text-sm transition ${
+                                                    isActive
+                                                        ? "bg-[#1E1E1E] text-white"
+                                                        : "text-[#9a9a9a] hover:bg-white/[0.06] hover:text-white"
+                                                }`}
+                                            >
+                                                {item.label}
+                                            </Link>
+                                        );
+                                    })}
+                                </div>
+                            </div>
+                        ))}
+                    </nav>
+                </aside>
+
+                <article className="mx-auto w-full max-w-3xl pb-20">
+                    <div className="pb-8">
+                        <div className="flex flex-wrap items-center gap-2 text-xs text-[#8a8a8a]">
+                            <span>Docs</span>
+                            <span>/</span>
+                            <span>{page.group}</span>
+                        </div>
+                        <h1 className="mt-4 text-3xl font-medium tracking-[-0.045em] text-white sm:text-4xl">{page.title}</h1>
+                        <p className="mt-4 text-sm leading-7 text-[#b8b8b8]">{page.summary}</p>
+                    </div>
+
+                    <div className="space-y-10">
+                        {page.sections.map((section) => (
+                            <section key={section.id} id={section.id} data-doc-section className="scroll-mt-24">
+                                <h2 className="text-xl font-medium tracking-[-0.025em] text-white">{section.title}</h2>
+                                <div className="mt-4 space-y-4 text-sm leading-7 text-[#a7a7a7]">
+                                    {section.body.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+                                </div>
+                                {section.code ? <CodeBlock>{section.code}</CodeBlock> : null}
+                            </section>
+                        ))}
+                    </div>
+                </article>
+
+                <aside className="hidden lg:block lg:sticky lg:top-16 lg:h-[calc(100vh-4rem)] lg:overflow-y-auto lg:pl-4">
+                    <div className="mb-4 rounded-xl bg-[#0b0b0b] p-3">
+                        <p className="text-xs font-medium text-[#6f6f6f]">Current topic</p>
+                        <p className="mt-1 text-sm text-white">{page.label}</p>
+                    </div>
+                    <p className="text-xs font-medium text-[#6f6f6f]">On this page</p>
+                    <nav className="mt-3 flex flex-col gap-1" aria-label="On this page">
+                        {page.sections.map((section) => {
+                            const isActive = activeSection === section.id;
+                            return (
+                                <a
+                                    key={section.id}
+                                    href={`#${section.id}`}
+                                    onClick={() => setActiveSection(section.id)}
+                                    aria-current={isActive ? "location" : undefined}
+                                    className={`rounded-lg px-3 py-2 text-sm transition ${
+                                        isActive
+                                            ? "bg-[#1E1E1E] text-white"
+                                            : "text-[#8a8a8a] hover:bg-white/[0.06] hover:text-white"
+                                    }`}
+                                >
+                                    {section.title}
+                                </a>
+                            );
+                        })}
+                    </nav>
+                </aside>
+            </main>
+            <Footer />
+        </div>
+    );
+}
