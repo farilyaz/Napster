@@ -1,9 +1,9 @@
 import Footer from "@/components/footer";
 import Navbar from "@/components/navbar";
-import { siteSearchItems } from "@/lib/site-search";
+import { contentPages } from "@/lib/content-pages";
 import Link from "next/link";
 
-const blogItems = siteSearchItems.filter((item) => item.type === "Blog");
+const blogItems = [contentPages["nap-code-launch"], contentPages["production-coding-agents"], contentPages["advanced-graphic-memory"]];
 
 export default function BlogsPage() {
     return (
@@ -16,14 +16,11 @@ export default function BlogsPage() {
                 </p>
                 <section className="mt-10 grid gap-4 lg:grid-cols-3">
                     {blogItems.map((item) => (
-                        <article key={item.href} id={item.href.split("#")[1]} className="rounded-xl bg-[#0b0b0b] p-5">
-                            <p className="text-xs text-[#979797]">Blog</p>
+                        <Link key={item.href} href={item.href} className="rounded-xl bg-[#0b0b0b] p-5 transition hover:bg-[#141414]">
+                            <p className="text-xs text-[#979797]">{item.eyebrow} · {item.date}</p>
                             <h2 className="mt-3 text-xl font-medium leading-7">{item.title}</h2>
-                            <p className="mt-3 text-sm leading-7 text-[#b8b8b8]">{item.description}</p>
-                            <Link href="/docs" className="mt-6 inline-flex text-sm text-[#979797] transition hover:text-white">
-                                Read related docs
-                            </Link>
-                        </article>
+                            <p className="mt-3 text-sm leading-7 text-[#b8b8b8]">{item.summary}</p>
+                        </Link>
                     ))}
                 </section>
             </main>

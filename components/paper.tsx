@@ -14,16 +14,16 @@ export default function Paper() {
             </div>
 
             <div className="grid grid-cols-3 gap-10 w-full">
-                <div className="flex flex-col gap-5">
+                <Link href="/research/orchestration-systems" className="flex flex-col gap-5">
                     <Image src="/images/r1.png" alt="Nap CLI Demo" width={400} height={250} className=" w-full" />
-                    <h3 className="text-xl font-medium">Advanced graphic memory and understanding for agents</h3>
+                    <h3 className="text-xl font-medium">Orchestration systems designed for harness and optimisation</h3>
                     <p className="text-[#B8B8B8]">12th February, 2026</p>
-                </div>
-                <div className="flex flex-col gap-5">
+                </Link>
+                <Link href="/research/advanced-graphic-memory" className="flex flex-col gap-5">
                     <Image src="/images/r2.png" alt="Nap CLI Demo" width={400} height={250} className=" w-full" />
                     <h3 className="text-xl font-medium">Advanced graphic memory and understanding for agents</h3>
                     <p className="text-[#B8B8B8]">12th February, 2026</p>
-                </div>
+                </Link>
                 <div className="flex flex-col gap-5 justify-center items-left p-10">
                     <h3 className="text-xl font-medium">Published research and developments</h3>
                     <Link href="/research" className="bg-white text-black px-7 py-2 rounded-full w-max mt-5 ">

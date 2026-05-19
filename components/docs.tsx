@@ -10,13 +10,14 @@ export default function Docs() {
                 <p>.</p>
                 <p>2nd May, 2026</p>
             </div>
-            <h2 className="text-4xl font-medium">Parallel agents and sub agents as swarms in TMUX</h2>
+            <Link href="/articles/parallel-agents" className="inline-block">
+                <h2 className="text-4xl font-medium">Parallel agents and sub agents as swarms in TMUX</h2>
+            </Link>
             </div>
 
-            <div className="w-full">
+            <Link href="/articles/parallel-agents" className="w-full">
                 <Image src="/images/docs.png" alt="Nap CLI Demo" width={1000} height={350} className=" w-full" />
-        
-            </div>
+            </Link>
         </div>
     );
 }

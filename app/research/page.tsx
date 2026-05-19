@@ -1,33 +1,33 @@
 import Footer from "@/components/footer";
-import Navbar from "@/components/navbar"
+import Navbar from "@/components/navbar";
+import { contentPages } from "@/lib/content-pages";
 import Image from "next/image";
 import Link from "next/link";
 
+const researchItems = [contentPages.benchmarks, contentPages["orchestration-systems"], contentPages["research-graphic-memory"]];
+
 export default function Research() {
     return (
-        <div className="flex flex-col">
+        <div className="min-h-screen bg-black text-white">
             <Navbar />
-        <div className="w-full flex flex-col items-center justify-center gap-10 py-20  px-20">
-            <h1 className="text-4xl font-medium text-left w-full pb-15">Research</h1>
+            <main className="px-6 py-16 sm:px-10 lg:px-20">
+                <h1 className="text-4xl font-medium tracking-[-0.04em]">Research</h1>
+                <p className="mt-3 max-w-2xl text-sm leading-7 text-[#979797]">
+                    Research notes, benchmarks, and development logs from the Nap agent system.
+                </p>
 
-            <div className="flex flex-col gap-7 w-full text-left">
-                <p className="text-sm text-[#B8B8B8]">2nd May, 2026</p>
-                <h2 className="text-3xl">Nap remains State-Of-The-Art on the industry benchmarks</h2>
-                <div className="flex gap-5 ">
-                    <Image src="/images/evals.png" alt="Nap Research 1" width={350} height={165} className="rounded-lg border" />
-                    <div className="flex flex-col gap-3">
-                        <h2 className="text-xl">Advanced graphic memory and understanding for agents</h2>
-                        <p className="text-[#B8B8B8] text-sm">12th February, 2026</p>
-
-                        <Link href="/" className="text-sm mt-10 text-[#B8B8B8] hover:text-white flex gap-2 items-center">Read research paper
-                        <Image src="/icons/arrow.png" alt="Nap Research 2" width={10} height={10} className="h-4 w-auto" />
+                <section className="mt-10 grid gap-5 lg:grid-cols-3">
+                    {researchItems.map((item) => (
+                        <Link key={item.href} href={item.href} className="rounded-xl bg-[#0b0b0b] p-4 transition hover:bg-[#141414]">
+                            <Image src={item.image} alt={item.title} width={600} height={340} className="h-48 w-full rounded-lg object-cover" />
+                            <p className="mt-4 text-xs text-[#979797]">{item.date}</p>
+                            <h2 className="mt-2 text-xl font-medium leading-7">{item.title}</h2>
+                            <p className="mt-3 text-sm leading-7 text-[#b8b8b8]">{item.summary}</p>
                         </Link>
-
-                    </div>
-                </div>
-            </div>
-        </div>
-        <Footer />
+                    ))}
+                </section>
+            </main>
+            <Footer />
         </div>
     );
 }

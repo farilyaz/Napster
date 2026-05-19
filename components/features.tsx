@@ -9,7 +9,7 @@ export default function Features() {
                     <div className="px-10">
                         <h2 className="text-2xl py-2">Security Focused Code</h2>
                         <p className="pb-2">Nap's code generation is designed with security in mind, ensuring that the generated code adheres to best practices and minimizes vulnerabilities.</p>
-                        <Link href="/paper" className="text-[#d9ad6a] hover:underline">Read Our Paper</Link>
+                        <Link href="/features/security-focused-code" className="text-[#d9ad6a] hover:underline">Read Our Paper</Link>
                     </div>
                     <img src="/images/f1-cursor.png" alt="Feature 1" className="w-2/3 p-5" />
                 </div>
@@ -18,7 +18,7 @@ export default function Features() {
                     <div className="px-10">
                         <h2 className="text-2xl py2">Anti Slop & Efficient Code</h2>
                         <p>Nap's code generation is designed to be efficient and minimize unnecessary code, ensuring that the generated code is both functional and maintainable.</p>
-                        <Link href="/benchmarks" className="text-[#d9ad6a] hover:underline">See Benchmarks</Link>
+                        <Link href="/research/benchmarks" className="text-[#d9ad6a] hover:underline">See Benchmarks</Link>
                     </div>
                 </div>
                 <div className="flex items-center gap-4 border w-full ">
