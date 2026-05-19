@@ -146,6 +146,79 @@ function getPlanLabel(planSlug?: string | null) {
     return planSlug.slice(0, 1).toUpperCase() + planSlug.slice(1);
 }
 
+function TabIcon({ id }: { id: DashboardTab }) {
+    const iconClass = "h-4 w-4 shrink-0";
+
+    if (id === "overview") {
+        return (
+            <svg viewBox="0 0 24 24" className={iconClass} fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                <path d="M4 13.5 12 6l8 7.5" />
+                <path d="M6.5 12v7h11v-7" />
+            </svg>
+        );
+    }
+
+    if (id === "settings") {
+        return (
+            <svg viewBox="0 0 24 24" className={iconClass} fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                <path d="M12 8.5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7Z" />
+                <path d="M19 12a7 7 0 0 0-.1-1.2l2-1.5-2-3.5-2.4 1a7 7 0 0 0-2-1.2L14.2 3h-4.4l-.3 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.5 2 1.5A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.5 2 3.5 2.4-1a7 7 0 0 0 2 1.2l.3 2.6h4.4l.3-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.5-2-1.5c.1-.4.1-.8.1-1.2Z" />
+            </svg>
+        );
+    }
+
+    if (id === "members") {
+        return (
+            <svg viewBox="0 0 24 24" className={iconClass} fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                <path d="M8.5 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z" />
+                <path d="M15.5 10a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z" />
+                <path d="M3.5 19c.7-3.2 2.5-5 5-5s4.3 1.8 5 5" />
+                <path d="M13.5 14.2c2.9.2 4.8 1.9 5.5 4.8" />
+            </svg>
+        );
+    }
+
+    if (id === "usage") {
+        return (
+            <svg viewBox="0 0 24 24" className={iconClass} fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                <path d="M5 19V5" />
+                <path d="M5 19h14" />
+                <path d="M8.5 16v-5" />
+                <path d="M12 16V8" />
+                <path d="M15.5 16v-7" />
+            </svg>
+        );
+    }
+
+    if (id === "spending") {
+        return (
+            <svg viewBox="0 0 24 24" className={iconClass} fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                <path d="M12 3v18" />
+                <path d="M17 7.5c-.8-1-2.4-1.7-4.3-1.7-2.4 0-4.2 1-4.2 2.7 0 4.2 8.7 1.8 8.7 6.1 0 1.8-1.8 3-4.5 3-2.2 0-4-.8-4.9-2.1" />
+            </svg>
+        );
+    }
+
+    if (id === "billing") {
+        return (
+            <svg viewBox="0 0 24 24" className={iconClass} fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                <rect x="4" y="5.5" width="16" height="13" rx="2" />
+                <path d="M4 10h16" />
+                <path d="M8 15h4" />
+            </svg>
+        );
+    }
+
+    return (
+        <svg viewBox="0 0 24 24" className={iconClass} fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+            <path d="M7 3.5h8l3 3V20a.5.5 0 0 1-.5.5h-11A.5.5 0 0 1 6 20V4a.5.5 0 0 1 .5-.5Z" />
+            <path d="M15 3.5V7h3.5" />
+            <path d="M9 12h6" />
+            <path d="M9 15.5h6" />
+        </svg>
+    );
+}
+
 function buildUsageCalendar(usage: UsageRollup[]) {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
@@ -374,12 +447,13 @@ export default function DashboardPage() {
                                 key={tab.id}
                                 type="button"
                                 onClick={() => setActiveTab(tab.id)}
-                                className={`block w-full rounded-lg px-4 py-2 text-left transition ${
+                                className={`flex w-full items-center gap-3 rounded-lg px-4 py-2 text-left transition ${
                                     activeTab === tab.id
                                         ? "bg-[#1E1E1E] text-white"
                                         : "text-[#9a9a9a] hover:bg-white/[0.06] hover:text-white"
                                 }`}
                             >
+                                <TabIcon id={tab.id} />
                                 {tab.label}
                             </button>
                         ))}
