@@ -502,7 +502,7 @@ export default function DashboardPage() {
     if (!configured) {
         return (
             <main className="flex min-h-screen items-center justify-center bg-black px-6 text-white">
-                <div className="max-w-md rounded-2xl border border-white/10 bg-[#0b0b0b] p-8">
+                <div className="max-w-md rounded-xl border border-white/10 bg-[#0b0b0b] p-8">
                     <h1 className="text-2xl font-medium">Supabase is not configured</h1>
                     <p className="mt-3 text-sm leading-6 text-[#8a8a8a]">
                         Add your Supabase URL and anon key to use the dashboard.
@@ -540,7 +540,7 @@ export default function DashboardPage() {
 
                     <div className="relative mt-auto pt-6">
                         {accountMenuOpen ? (
-                            <div className="absolute bottom-[82px] left-0 right-0 z-20 rounded-2xl border border-white/10 bg-[#101010] p-2 shadow-[0_24px_80px_rgba(0,0,0,0.65)]">
+                            <div className="absolute bottom-[82px] left-0 right-0 z-20 rounded-xl border border-white/10 bg-[#101010] p-2 shadow-[0_24px_80px_rgba(0,0,0,0.65)]">
                                 <div className="px-3 py-2">
                                     <p className="text-sm font-medium text-white">{user?.name}</p>
                                     <p className="mt-0.5 truncate text-xs text-[#8a8a8a]">{user?.email}</p>
@@ -575,7 +575,7 @@ export default function DashboardPage() {
                             </div>
                         ) : null}
 
-                        <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-[#0b0b0b] p-3">
+                        <div className="flex items-center gap-3 rounded-xl border border-white/10 bg-[#0b0b0b] p-3">
                             {user?.avatarUrl ? (
                                 <img src={user.avatarUrl} alt="Profile" className="h-9 w-9 rounded-full object-cover" />
                             ) : (
@@ -606,7 +606,7 @@ export default function DashboardPage() {
                             {tabs.find((tab) => tab.id === activeTab)?.label}
                         </h1>
                         {errorMessage ? (
-                            <p className="mt-4 rounded-2xl border border-white/10 bg-[#0b0b0b] p-4 text-sm text-[#d7d7d7]">
+                            <p className="mt-4 rounded-xl border border-white/10 bg-[#0b0b0b] p-4 text-sm text-[#d7d7d7]">
                                 {errorMessage}
                             </p>
                         ) : null}
@@ -642,7 +642,7 @@ function OverviewTab({ data, currentPlan }: { data: DashboardData; currentPlan: 
             <UsageCalendar usage={data.usage} />
 
             <div className="grid gap-6 xl:grid-cols-[1fr_390px]">
-                <section className="rounded-2xl border border-white/10 bg-[#0b0b0b] p-5">
+                <section className="rounded-xl border border-white/10 bg-[#0b0b0b] p-5">
                     <h2 className="text-lg font-medium text-white">Daily usage</h2>
                     <div className="mt-4 divide-y divide-white/10">
                         {getRecentDailyUsage(data.usage).map((item) => (
@@ -655,14 +655,14 @@ function OverviewTab({ data, currentPlan }: { data: DashboardData; currentPlan: 
                     </div>
                 </section>
 
-                <section className="rounded-2xl border border-white/10 bg-[#0b0b0b] p-5">
+                <section className="rounded-xl border border-white/10 bg-[#0b0b0b] p-5">
                     <div className="flex items-center justify-between gap-4">
                         <h2 className="text-lg font-medium text-white">Plans</h2>
                         <Link href="/pricing" className="text-sm text-[#d7d7d7] hover:text-white">View all</Link>
                     </div>
                     <div className="mt-4 space-y-3">
                         {data.plans.length > 0 ? data.plans.map((plan) => (
-                            <div key={plan.slug} className="rounded-2xl border border-white/10 bg-black p-4">
+                            <div key={plan.slug} className="rounded-xl border border-white/10 bg-black p-4">
                                 <div className="flex items-start justify-between gap-3">
                                     <div>
                                         <p className="font-medium text-white">{plan.slug === "hobby" ? "Free" : plan.name}</p>
@@ -696,7 +696,7 @@ function UsageCalendar({ usage }: { usage: UsageRollup[] }) {
     const hasUsage = usage.some((item) => Number(item.action_count || 0) > 0);
 
     return (
-        <section className="rounded-2xl border border-white/10 bg-[#0b0b0b] p-5">
+        <section className="rounded-xl border border-white/10 bg-[#0b0b0b] p-5">
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                     <h2 className="text-lg font-medium text-white">Usage over time</h2>
@@ -728,7 +728,7 @@ function UsageCalendar({ usage }: { usage: UsageRollup[] }) {
                                     {week.map((day) => (
                                         <div
                                             key={day.key}
-                                            className={`h-3 w-3 rounded-[3px] border ${usageLevelClasses[day.level]} ${day.inRange ? "" : "opacity-25"}`}
+                                            className={`h-3 w-3 rounded-sm border ${usageLevelClasses[day.level]} ${day.inRange ? "" : "opacity-25"}`}
                                             aria-label={`${day.label}: ${day.actions} actions, ${day.tokens} tokens`}
                                         />
                                     ))}
@@ -738,14 +738,14 @@ function UsageCalendar({ usage }: { usage: UsageRollup[] }) {
                     </div>
                     <div className="mt-4 flex items-center justify-end gap-1.5 text-xs text-[#8a8a8a]">
                         <span>Less</span>
-                        {usageLevelClasses.map((level) => <span key={level} className={`h-3 w-3 rounded-[3px] border ${level}`} />)}
+                        {usageLevelClasses.map((level) => <span key={level} className={`h-3 w-3 rounded-sm border ${level}`} />)}
                         <span>More</span>
                     </div>
                 </div>
             </div>
 
             {!hasUsage ? (
-                <p className="mt-4 rounded-2xl border border-white/10 bg-black p-4 text-sm text-[#8a8a8a]">
+                <p className="mt-4 rounded-xl border border-white/10 bg-black p-4 text-sm text-[#8a8a8a]">
                     No CLI usage has been recorded for this account yet. Once Nap CLI writes usage events, this grid will fill from Supabase.
                 </p>
             ) : null}
@@ -768,7 +768,7 @@ function UsageTab({ usage, account }: { usage: UsageRollup[]; account: Individua
                 <MetricCard label="Security reviews" value={formatNumber(totalReviews)} />
             </div>
             <UsageCalendar usage={usage} />
-            <section className="rounded-2xl border border-white/10 bg-[#0b0b0b] p-5">
+            <section className="rounded-xl border border-white/10 bg-[#0b0b0b] p-5">
                 <h2 className="text-lg font-medium text-white">Token balance</h2>
                 <div className="mt-4 grid gap-3 sm:grid-cols-3">
                     <MetricCard label="Included" value={formatCompactNumber(account?.included_tokens)} />
@@ -832,7 +832,7 @@ function MembersTab({
 
     return (
         <div className="mt-6 space-y-6">
-            <section className="rounded-2xl border border-white/10 bg-[#0b0b0b] p-5">
+            <section className="rounded-xl border border-white/10 bg-[#0b0b0b] p-5">
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                     <div>
                         <h2 className="text-lg font-medium text-white">Teams</h2>
@@ -850,7 +850,7 @@ function MembersTab({
                 </div>
 
                 {showCreateForm ? (
-                    <form onSubmit={submitTeam} className="mt-5 rounded-2xl border border-white/10 bg-black p-4">
+                    <form onSubmit={submitTeam} className="mt-5 rounded-xl border border-white/10 bg-black p-4">
                         <label htmlFor="team-name" className="text-sm font-medium text-white">Team name</label>
                         <div className="mt-3 flex flex-col gap-3 sm:flex-row">
                             <input
@@ -872,7 +872,7 @@ function MembersTab({
                 ) : null}
 
                 {message ? (
-                    <p className="mt-4 rounded-2xl border border-white/10 bg-black p-4 text-sm text-[#d7d7d7]">{message}</p>
+                    <p className="mt-4 rounded-xl border border-white/10 bg-black p-4 text-sm text-[#d7d7d7]">{message}</p>
                 ) : null}
 
                 {organizations.length > 0 ? (
@@ -893,11 +893,11 @@ function MembersTab({
                 )}
             </section>
 
-            <section className="rounded-2xl border border-white/10 bg-[#0b0b0b] p-5">
+            <section className="rounded-xl border border-white/10 bg-[#0b0b0b] p-5">
                 <h2 className="text-lg font-medium text-white">Why create a team?</h2>
                 <div className="mt-4 grid gap-3 md:grid-cols-2">
                     {benefits.map((benefit) => (
-                        <div key={benefit} className="rounded-2xl border border-white/10 bg-black p-4">
+                        <div key={benefit} className="rounded-xl border border-white/10 bg-black p-4">
                             <p className="text-sm leading-6 text-[#d7d7d7]">{benefit}</p>
                         </div>
                     ))}
@@ -934,7 +934,7 @@ function BillingTab({ account, billingPeriods }: { account: IndividualAccount | 
                     ["Subscription", account?.subscription_status || "Not active"],
                 ]}
             />
-            <section className="rounded-2xl border border-white/10 bg-[#0b0b0b] p-5">
+            <section className="rounded-xl border border-white/10 bg-[#0b0b0b] p-5">
                 <h2 className="text-lg font-medium text-white">Billing periods</h2>
                 {billingPeriods.length > 0 ? (
                     <div className="mt-4 divide-y divide-white/10">
@@ -958,7 +958,7 @@ function InvoicesTab({ payments }: { payments: Payment[] }) {
 
 function PaymentList({ payments, title, emptyText }: { payments: Payment[]; title: string; emptyText: string }) {
     return (
-        <section className="mt-6 rounded-2xl border border-white/10 bg-[#0b0b0b] p-5">
+        <section className="mt-6 rounded-xl border border-white/10 bg-[#0b0b0b] p-5">
             <h2 className="text-lg font-medium text-white">{title}</h2>
             {payments.length > 0 ? (
                 <div className="mt-4 divide-y divide-white/10">
@@ -977,7 +977,7 @@ function PaymentList({ payments, title, emptyText }: { payments: Payment[]; titl
 
 function InfoPanel({ title, rows }: { title: string; rows: [string, string][] }) {
     return (
-        <section className="mt-6 rounded-2xl border border-white/10 bg-[#0b0b0b] p-5">
+        <section className="mt-6 rounded-xl border border-white/10 bg-[#0b0b0b] p-5">
             <h2 className="text-lg font-medium text-white">{title}</h2>
             <div className="mt-4 divide-y divide-white/10">
                 {rows.map(([label, value]) => (
@@ -993,7 +993,7 @@ function InfoPanel({ title, rows }: { title: string; rows: [string, string][] })
 
 function MetricCard({ label, value }: { label: string; value: string }) {
     return (
-        <article className="rounded-2xl border border-white/10 bg-[#0b0b0b] p-5">
+        <article className="rounded-xl border border-white/10 bg-[#0b0b0b] p-5">
             <p className="text-sm text-[#8a8a8a]">{label}</p>
             <p className="mt-3 text-3xl font-medium tracking-[-0.04em] text-white">{value}</p>
         </article>
@@ -1001,5 +1001,5 @@ function MetricCard({ label, value }: { label: string; value: string }) {
 }
 
 function EmptyState({ text }: { text: string }) {
-    return <p className="mt-4 rounded-2xl border border-white/10 bg-black p-4 text-sm text-[#8a8a8a]">{text}</p>;
+    return <p className="mt-4 rounded-xl border border-white/10 bg-black p-4 text-sm text-[#8a8a8a]">{text}</p>;
 }
