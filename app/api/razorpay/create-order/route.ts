@@ -1,8 +1,11 @@
 import { createSupabaseAdminClient, createSupabaseAuthClient } from "@/lib/supabase/admin";
 import { NextRequest, NextResponse } from "next/server";
 
+type BillingCycle = "monthly" | "yearly";
+
 type CreateOrderBody = {
     planSlug: string;
+    billingCycle?: BillingCycle;
     accountKind?: "individual" | "organization";
     organizationId?: string;
     seats?: number;
@@ -55,6 +58,7 @@ export async function POST(request: NextRequest) {
 
         const body = (await request.json()) as CreateOrderBody;
         const accountKind = body.accountKind || "individual";
+        const billingCycle: BillingCycle = body.billingCycle === "yearly" ? "yearly" : "monthly";
         const seats = Math.max(body.seats || 1, 1);
 
         const authClient = createSupabaseAuthClient(accessToken);
@@ -100,7 +104,8 @@ export async function POST(request: NextRequest) {
             }
         }
 
-        const amountCents = accountKind === "organization" ? plan.price_cents * seats : plan.price_cents;
+        const billingMultiplier = billingCycle === "yearly" ? 10 : 1;
+        const amountCents = (accountKind === "organization" ? plan.price_cents * seats : plan.price_cents) * billingMultiplier;
 
         const { data: subscription, error: subscriptionError } = await admin
             .from("subscriptions")
@@ -113,6 +118,7 @@ export async function POST(request: NextRequest) {
                 seats,
                 amount_cents: amountCents,
                 currency: plan.currency || "USD",
+                metadata: { billingCycle },
             })
             .select("id")
             .single();
@@ -130,6 +136,7 @@ export async function POST(request: NextRequest) {
                 subscription_id: subscription.id,
                 plan_slug: plan.slug,
                 account_kind: accountKind,
+                billing_cycle: billingCycle,
             },
         });
 
@@ -148,6 +155,7 @@ export async function POST(request: NextRequest) {
                 seats,
                 razorpay_order_id: order.id,
                 raw_payload: order,
+                metadata: { billingCycle },
             })
             .select("id")
             .single();

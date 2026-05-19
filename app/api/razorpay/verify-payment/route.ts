@@ -52,7 +52,7 @@ export async function POST(request: NextRequest) {
         const admin = createSupabaseAdminClient();
         const { data: payment, error: paymentError } = await admin
             .from("payments")
-            .select("id, subscription_id, account_kind, profile_id, organization_id, plan_id, amount_cents, currency, seats")
+            .select("id, subscription_id, account_kind, profile_id, organization_id, plan_id, amount_cents, currency, seats, metadata")
             .eq("razorpay_order_id", body.razorpay_order_id)
             .single();
 
@@ -65,8 +65,13 @@ export async function POST(request: NextRequest) {
         }
 
         const now = new Date();
-        const nextMonth = new Date(now);
-        nextMonth.setMonth(nextMonth.getMonth() + 1);
+        const billingCycle = payment.metadata?.billingCycle === "yearly" ? "yearly" : "monthly";
+        const periodEnd = new Date(now);
+        if (billingCycle === "yearly") {
+            periodEnd.setFullYear(periodEnd.getFullYear() + 1);
+        } else {
+            periodEnd.setMonth(periodEnd.getMonth() + 1);
+        }
 
         await admin
             .from("payments")
@@ -84,8 +89,8 @@ export async function POST(request: NextRequest) {
                 status: "active",
                 latest_razorpay_payment_id: body.razorpay_payment_id,
                 current_period_start: now.toISOString(),
-                current_period_end: nextMonth.toISOString(),
-                next_billing_at: nextMonth.toISOString(),
+                current_period_end: periodEnd.toISOString(),
+                next_billing_at: periodEnd.toISOString(),
             })
             .eq("id", payment.subscription_id);
 
@@ -95,7 +100,7 @@ export async function POST(request: NextRequest) {
             .eq("id", payment.plan_id)
             .single();
 
-        const includedTokens = Number(plan?.included_tokens || 0) * Number(payment.seats || 1);
+        const includedTokens = Number(plan?.included_tokens || 0) * Number(payment.seats || 1) * (billingCycle === "yearly" ? 12 : 1);
 
         const { data: period } = await admin
             .from("billing_periods")
@@ -105,7 +110,7 @@ export async function POST(request: NextRequest) {
                 profile_id: payment.profile_id,
                 organization_id: payment.organization_id,
                 period_start: now.toISOString(),
-                period_end: nextMonth.toISOString(),
+                period_end: periodEnd.toISOString(),
                 billing_date: now.toISOString().slice(0, 10),
                 amount_due_cents: payment.amount_cents,
                 amount_paid_cents: payment.amount_cents,
@@ -121,8 +126,8 @@ export async function POST(request: NextRequest) {
                 .update({
                     subscription_status: "active",
                     current_period_start: now.toISOString(),
-                    current_period_end: nextMonth.toISOString(),
-                    next_billing_at: nextMonth.toISOString(),
+                    current_period_end: periodEnd.toISOString(),
+                    next_billing_at: periodEnd.toISOString(),
                     included_tokens: includedTokens,
                     used_tokens: 0,
                 })
@@ -133,8 +138,8 @@ export async function POST(request: NextRequest) {
                 .update({
                     subscription_status: "active",
                     current_period_start: now.toISOString(),
-                    current_period_end: nextMonth.toISOString(),
-                    next_billing_at: nextMonth.toISOString(),
+                    current_period_end: periodEnd.toISOString(),
+                    next_billing_at: periodEnd.toISOString(),
                     included_tokens: includedTokens,
                     used_tokens: 0,
                 })

@@ -2,12 +2,39 @@
 
 import Footer from "@/components/footer";
 import Navbar from "@/components/navbar";
+import { createSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import Link from "next/link";
-import { useState } from "react";
+import { useMemo, useState } from "react";
+
+declare global {
+    interface Window {
+        Razorpay?: new (options: RazorpayOptions) => { open: () => void };
+    }
+}
+
+type RazorpayResponse = {
+    razorpay_order_id: string;
+    razorpay_payment_id: string;
+    razorpay_signature: string;
+};
+
+type RazorpayOptions = {
+    key: string;
+    amount: number;
+    currency: string;
+    name: string;
+    description: string;
+    order_id: string;
+    prefill?: { email?: string };
+    theme?: { color?: string };
+    handler: (response: RazorpayResponse) => void;
+    modal?: { ondismiss?: () => void };
+};
 
 const plans = [
     {
         name: "Hobby",
+        slug: "hobby",
         monthlyPrice: "Free",
         yearlyPrice: "Free",
         description: "For exploring Nap CLI on personal projects and small experiments.",
@@ -22,6 +49,7 @@ const plans = [
     },
     {
         name: "Pro",
+        slug: "pro",
         monthlyPrice: "$20",
         yearlyPrice: "$200",
         monthlyPeriod: "/ month",
@@ -31,6 +59,7 @@ const plans = [
         cta: "Get Pro",
         href: "/login",
         featured: true,
+        paid: true,
         features: [
             "10,000 monthly agent actions",
             "Priority model access",
@@ -41,6 +70,7 @@ const plans = [
     },
     {
         name: "Ultra",
+        slug: "ultra",
         monthlyPrice: "$100",
         yearlyPrice: "$1000",
         monthlyPeriod: "/ month",
@@ -49,6 +79,7 @@ const plans = [
         description: "For heavy usage, larger projects, and deeper security-focused coding sessions.",
         cta: "Get Ultra",
         href: "/login",
+        paid: true,
         features: [
             "100,000 monthly agent actions",
             "High-reasoning coding sessions",
@@ -59,6 +90,7 @@ const plans = [
     },
     {
         name: "Enterprise",
+        slug: "enterprise",
         monthlyPrice: "Custom",
         yearlyPrice: "Custom",
         description: "For teams that need governance, onboarding, and stronger deployment controls.",
@@ -76,9 +108,119 @@ const plans = [
 
 type BillingCycle = "monthly" | "yearly";
 
+function loadRazorpayScript() {
+    return new Promise<boolean>((resolve) => {
+        if (window.Razorpay) {
+            resolve(true);
+            return;
+        }
+
+        const script = document.createElement("script");
+        script.src = "https://checkout.razorpay.com/v1/checkout.js";
+        script.onload = () => resolve(true);
+        script.onerror = () => resolve(false);
+        document.body.appendChild(script);
+    });
+}
+
 export default function Pricing() {
     const [billingCycle, setBillingCycle] = useState<BillingCycle>("monthly");
+    const [loadingPlan, setLoadingPlan] = useState<string | null>(null);
+    const [message, setMessage] = useState("");
     const isYearly = billingCycle === "yearly";
+    const configured = isSupabaseConfigured();
+
+    const supabase = useMemo(() => {
+        if (!configured) return null;
+        return createSupabaseBrowserClient();
+    }, [configured]);
+
+    const startPayment = async (planSlug: string, planName: string) => {
+        setMessage("");
+
+        if (!configured || !supabase) {
+            setMessage("Supabase is not connected yet. Add your Supabase keys before accepting payments.");
+            return;
+        }
+
+        setLoadingPlan(planSlug);
+
+        const { data } = await supabase.auth.getSession();
+        const session = data.session;
+
+        if (!session) {
+            window.location.href = `/login?next=/pricing&plan=${planSlug}&billing=${billingCycle}`;
+            return;
+        }
+
+        const scriptLoaded = await loadRazorpayScript();
+        if (!scriptLoaded || !window.Razorpay) {
+            setLoadingPlan(null);
+            setMessage("Could not load Razorpay checkout. Please refresh and try again.");
+            return;
+        }
+
+        const orderResponse = await fetch("/api/razorpay/create-order", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${session.access_token}`,
+            },
+            body: JSON.stringify({
+                planSlug,
+                billingCycle,
+                accountKind: "individual",
+            }),
+        });
+
+        const order = await orderResponse.json();
+
+        if (!orderResponse.ok) {
+            setLoadingPlan(null);
+            setMessage(order.error || "Could not start payment.");
+            return;
+        }
+
+        const checkout = new window.Razorpay({
+            key: order.keyId,
+            amount: order.amount,
+            currency: order.currency,
+            name: "Nap Code",
+            description: `${planName} ${billingCycle} subscription`,
+            order_id: order.orderId,
+            prefill: {
+                email: session.user.email ?? undefined,
+            },
+            theme: {
+                color: "#000000",
+            },
+            handler: async (response) => {
+                const verifyResponse = await fetch("/api/razorpay/verify-payment", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        Authorization: `Bearer ${session.access_token}`,
+                    },
+                    body: JSON.stringify(response),
+                });
+
+                const verifyResult = await verifyResponse.json();
+                setLoadingPlan(null);
+
+                if (!verifyResponse.ok) {
+                    setMessage(verifyResult.error || "Payment was completed but verification failed.");
+                    return;
+                }
+
+                window.location.href = "/dashboard";
+            },
+            modal: {
+                ondismiss: () => setLoadingPlan(null),
+            },
+        });
+
+        checkout.open();
+    };
 
     return (
         <div className="min-h-screen bg-black text-white">
@@ -117,12 +259,14 @@ export default function Pricing() {
                             </button>
                         </div>
                     </div>
+                    {message ? <p className="mt-6 rounded-2xl border border-white/10 bg-white/[0.04] p-4 text-sm text-[#d9d9d9]">{message}</p> : null}
                 </section>
 
                 <section className="mt-16 grid gap-3 lg:grid-cols-4">
                     {plans.map((plan) => {
                         const price = isYearly ? plan.yearlyPrice : plan.monthlyPrice;
                         const period = isYearly ? plan.yearlyPeriod : plan.monthlyPeriod;
+                        const isLoading = loadingPlan === plan.slug;
 
                         return (
                             <article
@@ -156,16 +300,31 @@ export default function Pricing() {
                                     <p className="mt-2 text-sm text-transparent">.</p>
                                 )}
 
-                                <Link
-                                    href={`${plan.href}?billing=${billingCycle}&plan=${plan.name.toLowerCase()}`}
-                                    className={`mt-8 inline-flex w-full items-center justify-center rounded-full px-5 py-3 text-sm font-medium transition ${
-                                        plan.featured
-                                            ? "bg-black text-white hover:bg-black/85"
-                                            : "bg-white text-black hover:bg-[#d9d9d9]"
-                                    }`}
-                                >
-                                    {plan.cta}
-                                </Link>
+                                {plan.paid ? (
+                                    <button
+                                        type="button"
+                                        onClick={() => startPayment(plan.slug, plan.name)}
+                                        disabled={Boolean(loadingPlan)}
+                                        className={`mt-8 inline-flex w-full items-center justify-center rounded-full px-5 py-3 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-60 ${
+                                            plan.featured
+                                                ? "bg-black text-white hover:bg-black/85"
+                                                : "bg-white text-black hover:bg-[#d9d9d9]"
+                                        }`}
+                                    >
+                                        {isLoading ? "Opening Razorpay..." : plan.cta}
+                                    </button>
+                                ) : (
+                                    <Link
+                                        href={`${plan.href}?billing=${billingCycle}&plan=${plan.slug}`}
+                                        className={`mt-8 inline-flex w-full items-center justify-center rounded-full px-5 py-3 text-sm font-medium transition ${
+                                            plan.featured
+                                                ? "bg-black text-white hover:bg-black/85"
+                                                : "bg-white text-black hover:bg-[#d9d9d9]"
+                                        }`}
+                                    >
+                                        {plan.cta}
+                                    </Link>
+                                )}
 
                                 <div className={`my-7 h-px ${plan.featured ? "bg-black/10" : "bg-white/10"}`} />
 

@@ -607,7 +607,7 @@ insert into public.plans (slug, name, account_kind, price_cents, currency, inter
 values
   ('hobby', 'Hobby', 'individual', 0, 'USD', 'month', 100000, 1000, false, '{"description":"Personal exploration"}'::jsonb),
   ('pro', 'Pro', 'individual', 2000, 'USD', 'month', 2000000, 10000, false, '{"razorpay_display":"$20/month"}'::jsonb),
-  ('ultra', 'Ultra', 'individual', 4000, 'USD', 'month', 10000000, 100000, false, '{"razorpay_display":"$40/month"}'::jsonb),
+  ('ultra', 'Ultra', 'individual', 10000, 'USD', 'month', 10000000, 100000, false, '{"razorpay_display":"$100/month"}'::jsonb),
   ('enterprise', 'Enterprise', 'organization', 0, 'USD', 'month', 0, null, true, '{"custom_pricing":true}'::jsonb)
 on conflict (slug) do update set
   name = excluded.name,
