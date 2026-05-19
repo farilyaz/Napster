@@ -158,17 +158,6 @@ function getPlanLabel(planSlug?: string | null) {
     return planSlug.slice(0, 1).toUpperCase() + planSlug.slice(1);
 }
 
-function createSlug(value: string) {
-    const base = value
-        .toLowerCase()
-        .trim()
-        .replace(/[^a-z0-9]+/g, "-")
-        .replace(/^-+|-+$/g, "")
-        .slice(0, 42) || "team";
-
-    return `${base}-${Math.random().toString(36).slice(2, 7)}`;
-}
-
 function TabIcon({ id }: { id: DashboardTab }) {
     const iconClass = "h-4 w-4 shrink-0";
 
@@ -574,50 +563,37 @@ export default function DashboardPage() {
 
     const createTeam = async (name: string) => {
         if (!supabase || !user) {
-            return { ok: false, error: "You need to be logged in before creating a workspace." };
+            return { ok: false, error: "You need to be logged in before creating a team." };
         }
 
         const cleanName = name.trim();
         if (cleanName.length < 2) {
-            return { ok: false, error: "Name must be at least 2 characters." };
+            return { ok: false, error: "Team name must be at least 2 characters." };
         }
 
-        const { data: organization, error: organizationError } = await supabase
-            .from("organizations")
-            .insert({
-                name: cleanName,
-                slug: createSlug(cleanName),
-                admin_profile_id: user.id,
-                billing_email: user.email,
-                seat_count: 1,
-                plan_slug: "enterprise",
-                subscription_status: "incomplete",
-                metadata: { workspaceType: "team" },
-            })
-            .select("id, name, slug, seat_count, plan_slug, subscription_status, metadata, created_at")
-            .single();
-
-        if (organizationError || !organization) {
-            return { ok: false, error: organizationError?.message || "Could not create workspace." };
+        const { data } = await supabase.auth.getSession();
+        const accessToken = data.session?.access_token;
+        if (!accessToken) {
+            return { ok: false, error: "Your login expired. Please log in again." };
         }
 
-        const { error: memberError } = await supabase
-            .from("organization_members")
-            .insert({
-                organization_id: organization.id,
-                profile_id: user.id,
-                role: "owner",
-                is_active: true,
-                joined_at: new Date().toISOString(),
-            });
+        const response = await fetch("/api/teams/create", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${accessToken}`,
+            },
+            body: JSON.stringify({ name: cleanName }),
+        });
 
-        if (memberError) {
-            return { ok: false, error: memberError.message };
+        const result = await response.json();
+        if (!response.ok) {
+            return { ok: false, error: result.error || "Could not create team." };
         }
 
         setDashboardData((current) => ({
             ...current,
-            organizations: [organization as Organization, ...current.organizations],
+            organizations: [result.organization as Organization, ...current.organizations],
         }));
 
         return { ok: true };
