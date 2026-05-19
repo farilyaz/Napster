@@ -445,7 +445,7 @@ export default function DashboardPage() {
         router.replace("/login");
     };
 
-    const createWorkspace = async (name: string, workspaceType: "team" | "organization") => {
+    const createTeam = async (name: string) => {
         if (!supabase || !user) {
             return { ok: false, error: "You need to be logged in before creating a workspace." };
         }
@@ -465,7 +465,7 @@ export default function DashboardPage() {
                 seat_count: 1,
                 plan_slug: "enterprise",
                 subscription_status: "incomplete",
-                metadata: { workspaceType },
+                metadata: { workspaceType: "team" },
             })
             .select("id, name, slug, seat_count, plan_slug, subscription_status, metadata, created_at")
             .single();
@@ -663,7 +663,7 @@ export default function DashboardPage() {
                     {activeTab === "members" ? (
                         <MembersTab
                             organizations={dashboardData.organizations}
-                            onCreateWorkspace={createWorkspace}
+                            onCreateTeam={createTeam}
                         />
                     ) : null}
                     {activeTab === "usage" ? <UsageTab usage={dashboardData.usage} account={dashboardData.account} /> : null}
@@ -916,34 +916,32 @@ function SettingsTab({
 
 function MembersTab({
     organizations,
-    onCreateWorkspace,
+    onCreateTeam,
 }: {
     organizations: Organization[];
-    onCreateWorkspace: (name: string, workspaceType: "team" | "organization") => Promise<{ ok: boolean; error?: string }>;
+    onCreateTeam: (name: string) => Promise<{ ok: boolean; error?: string }>;
 }) {
-    const [workspaceType, setWorkspaceType] = useState<"team" | "organization">("team");
     const [showCreateForm, setShowCreateForm] = useState(false);
     const [workspaceName, setWorkspaceName] = useState("");
     const [message, setMessage] = useState("");
     const [creating, setCreating] = useState(false);
-    const workspaceLabel = workspaceType === "team" ? "team" : "organization";
 
     const submitTeam = async (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
         setMessage("");
         setCreating(true);
 
-        const result = await onCreateWorkspace(workspaceName, workspaceType);
+        const result = await onCreateTeam(workspaceName);
         setCreating(false);
 
         if (!result.ok) {
-            setMessage(result.error || "Could not create workspace.");
+            setMessage(result.error || "Could not create team.");
             return;
         }
 
         setWorkspaceName("");
         setShowCreateForm(false);
-        setMessage(`${workspaceType === "team" ? "Team" : "Organization"} created. You are the owner.`);
+        setMessage("Team created. You are the owner.");
     };
 
     return (
@@ -951,46 +949,29 @@ function MembersTab({
             <section className="rounded-xl border border-white/10 bg-[#0b0b0b] p-5">
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                     <div>
-                        <h2 className="text-lg font-medium text-white">Team and organization management</h2>
+                        <h2 className="text-lg font-medium text-white">Team management</h2>
                         <p className="mt-1 max-w-2xl text-sm leading-6 text-[#8a8a8a]">
-                            Create a team or organization when you want shared seats, access controls, and organization-level usage for Nap CLI.
+                            Create a team when you want shared seats, access controls, and team-level usage for Nap CLI.
                         </p>
                     </div>
-                    <div className="flex flex-wrap gap-2">
-                        <button
-                            type="button"
-                            onClick={() => {
-                                setWorkspaceType("team");
-                                setShowCreateForm(true);
-                            }}
-                            className="inline-flex items-center justify-center rounded-lg bg-[#1E1E1E] px-4 py-2 text-sm font-medium text-white transition hover:bg-[#2a2a2a]"
-                        >
-                            Create team
-                        </button>
-                        <button
-                            type="button"
-                            onClick={() => {
-                                setWorkspaceType("organization");
-                                setShowCreateForm(true);
-                            }}
-                            className="inline-flex items-center justify-center rounded-lg border border-white/10 bg-black px-4 py-2 text-sm font-medium text-white transition hover:bg-white hover:text-black"
-                        >
-                            Create organization
-                        </button>
-                    </div>
+                    <button
+                        type="button"
+                        onClick={() => setShowCreateForm(true)}
+                        className="inline-flex items-center justify-center rounded-lg bg-[#1E1E1E] px-4 py-2 text-sm font-medium text-white transition hover:bg-[#2a2a2a]"
+                    >
+                        Add team
+                    </button>
                 </div>
 
                 {showCreateForm ? (
                     <form onSubmit={submitTeam} className="mt-5 rounded-xl border border-white/10 bg-black p-4">
-                        <label htmlFor="workspace-name" className="text-sm font-medium text-white">
-                            {workspaceType === "team" ? "Team name" : "Organization name"}
-                        </label>
+                        <label htmlFor="workspace-name" className="text-sm font-medium text-white">Team name</label>
                         <div className="mt-3 flex flex-col gap-3 sm:flex-row">
                             <input
                                 id="workspace-name"
                                 value={workspaceName}
                                 onChange={(event) => setWorkspaceName(event.target.value)}
-                                placeholder={workspaceType === "team" ? "Acme Engineering" : "Acme Inc"}
+                                placeholder="Acme Engineering"
                                 className="min-h-10 flex-1 rounded-lg border border-white/10 bg-[#0b0b0b] px-3 py-2 text-sm text-white outline-none transition placeholder:text-[#5f5f5f] focus:border-white/30"
                             />
                             <button
@@ -998,7 +979,7 @@ function MembersTab({
                                 disabled={creating}
                                 className="rounded-lg bg-white px-4 py-2 text-sm font-medium text-black transition hover:bg-[#d9d9d9] disabled:cursor-not-allowed disabled:opacity-60"
                             >
-                                {creating ? "Creating..." : `Create ${workspaceLabel}`}
+                                {creating ? "Creating..." : "Create team"}
                             </button>
                         </div>
                     </form>
