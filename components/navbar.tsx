@@ -31,7 +31,7 @@ export default function Navbar() {
     return (
         <nav className="sticky top-0 z-50 w-full h-12 flex items-center justify-between px-20 bg-black">
             <Link href="/" className="text-lg font-bold">
-                <Image src="/logo.png" alt="Nap Code Logo" width={20} height={20} className="inline-block" />
+                <Image src="/logo.png" alt="Nap Code Logo" width={20} height={20} className="inline-block h-5 w-auto" />
             </Link>
             <div className="space-x-7 text-sm">
                 <Link href="/research" className="hover:text-gray-400">Research</Link>
@@ -42,7 +42,7 @@ export default function Navbar() {
             </div>
 
             <div>
-                <Link href={isLoggedIn ? "/dashboard" : "/login"} className="rounded-full border border-white bg-black px-5 py-1.5 text-sm text-white transition hover:bg-white hover:text-black">
+                <Link href={isLoggedIn ? "/dashboard" : "/login"} className="rounded-full border border-gray-400 bg-black px-5 py-1 text-sm text-white transition hover:bg-[#161616] ">
                     {isLoggedIn ? "Dashboard" : "Log in"}
                 </Link>
             </div>
