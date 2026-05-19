@@ -45,7 +45,7 @@ const plans = [
         yearlyPrice: "$1000",
         monthlyPeriod: "/ month",
         yearlyPeriod: "/ year",
-        yearlyNote: "Save  yearly",
+        yearlyNote: "Save $200 yearly",
         description: "For heavy usage, larger projects, and deeper security-focused coding sessions.",
         cta: "Get Ultra",
         href: "/login",
