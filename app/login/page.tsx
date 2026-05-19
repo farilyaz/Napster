@@ -46,7 +46,7 @@ export default function Login() {
 
     const getCallbackUrl = () => {
         const origin = window.location.origin;
-        return `${origin}/auth/callback?next=/login`;
+        return `${origin}/auth/callback?next=/dashboard`;
     };
 
     const sendEmailOtp = async (event?: FormEvent<HTMLFormElement>) => {
@@ -89,7 +89,12 @@ export default function Login() {
         });
 
         setLoading(false);
-        setMessage(error ? error.message : "You are signed in.");
+        if (error) {
+            setMessage(error.message);
+            return;
+        }
+
+        window.location.href = "/dashboard";
     };
 
     const updateOtpDigit = (index: number, value: string) => {
