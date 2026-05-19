@@ -78,6 +78,25 @@ type Organization = {
     seat_count: number;
     plan_slug: string | null;
     subscription_status: string | null;
+    metadata: { workspaceType?: string } | null;
+    created_at: string;
+};
+
+type OrganizationMember = {
+    id: string;
+    organization_id: string;
+    profile_id: string;
+    role: string;
+    is_active: boolean;
+    joined_at: string | null;
+    created_at: string;
+};
+
+type MemberUsageEvent = {
+    organization_member_id: string | null;
+    profile_id: string | null;
+    billable_tokens: number;
+    cost_cents: number;
     created_at: string;
 };
 
@@ -88,6 +107,8 @@ type DashboardData = {
     payments: Payment[];
     billingPeriods: BillingPeriod[];
     organizations: Organization[];
+    organizationMembers: OrganizationMember[];
+    memberUsageEvents: MemberUsageEvent[];
 };
 
 type CalendarDay = {
@@ -338,6 +359,8 @@ export default function DashboardPage() {
         payments: [],
         billingPeriods: [],
         organizations: [],
+        organizationMembers: [],
+        memberUsageEvents: [],
     });
     const [loading, setLoading] = useState(true);
     const [errorMessage, setErrorMessage] = useState("");
@@ -377,7 +400,7 @@ export default function DashboardPage() {
             const usageStart = new Date(today);
             usageStart.setDate(today.getDate() - 180);
 
-            const [accountResult, plansResult, usageResult, paymentsResult, billingResult, organizationsResult] = await Promise.all([
+            const [accountResult, plansResult, usageResult, paymentsResult, billingResult, organizationsResult, membersResult, memberUsageResult] = await Promise.all([
                 supabase
                     .from("individual_accounts")
                     .select("plan_slug, subscription_status, included_tokens, purchased_tokens, used_tokens, remaining_tokens, monthly_action_limit, current_period_start, current_period_end, next_billing_at")
@@ -408,11 +431,29 @@ export default function DashboardPage() {
                     .limit(12),
                 supabase
                     .from("organizations")
-                    .select("id, name, slug, seat_count, plan_slug, subscription_status, created_at")
+                    .select("id, name, slug, seat_count, plan_slug, subscription_status, metadata, created_at")
                     .order("created_at", { ascending: false }),
+                supabase
+                    .from("organization_members")
+                    .select("id, organization_id, profile_id, role, is_active, joined_at, created_at")
+                    .order("created_at", { ascending: false }),
+                supabase
+                    .from("usage_events")
+                    .select("organization_member_id, profile_id, billable_tokens, cost_cents, created_at")
+                    .gte("created_at", usageStart.toISOString())
+                    .not("organization_id", "is", null),
             ]);
 
-            const errors = [accountResult.error, plansResult.error, usageResult.error, paymentsResult.error, billingResult.error, organizationsResult.error].filter(Boolean);
+            const errors = [
+                accountResult.error,
+                plansResult.error,
+                usageResult.error,
+                paymentsResult.error,
+                billingResult.error,
+                organizationsResult.error,
+                membersResult.error,
+                memberUsageResult.error,
+            ].filter(Boolean);
             if (errors.length > 0) {
                 setErrorMessage(errors[0]?.message || "Could not load dashboard data.");
             }
@@ -424,6 +465,8 @@ export default function DashboardPage() {
                 payments: (paymentsResult.data || []) as Payment[],
                 billingPeriods: (billingResult.data || []) as BillingPeriod[],
                 organizations: (organizationsResult.data || []) as Organization[],
+                organizationMembers: (membersResult.data || []) as OrganizationMember[],
+                memberUsageEvents: (memberUsageResult.data || []) as MemberUsageEvent[],
             });
             setLoading(false);
         };
@@ -437,14 +480,14 @@ export default function DashboardPage() {
         router.replace("/login");
     };
 
-    const createTeam = async (name: string) => {
+    const createWorkspace = async (name: string, workspaceType: "team" | "organization") => {
         if (!supabase || !user) {
-            return { ok: false, error: "You need to be logged in before creating a team." };
+            return { ok: false, error: "You need to be logged in before creating a workspace." };
         }
 
         const cleanName = name.trim();
         if (cleanName.length < 2) {
-            return { ok: false, error: "Team name must be at least 2 characters." };
+            return { ok: false, error: "Name must be at least 2 characters." };
         }
 
         const { data: organization, error: organizationError } = await supabase
@@ -457,15 +500,16 @@ export default function DashboardPage() {
                 seat_count: 1,
                 plan_slug: "enterprise",
                 subscription_status: "incomplete",
+                metadata: { workspaceType },
             })
-            .select("id, name, slug, seat_count, plan_slug, subscription_status, created_at")
+            .select("id, name, slug, seat_count, plan_slug, subscription_status, metadata, created_at")
             .single();
 
         if (organizationError || !organization) {
-            return { ok: false, error: organizationError?.message || "Could not create team." };
+            return { ok: false, error: organizationError?.message || "Could not create workspace." };
         }
 
-        const { error: memberError } = await supabase
+        const { data: member, error: memberError } = await supabase
             .from("organization_members")
             .insert({
                 organization_id: organization.id,
@@ -473,7 +517,9 @@ export default function DashboardPage() {
                 role: "owner",
                 is_active: true,
                 joined_at: new Date().toISOString(),
-            });
+            })
+            .select("id, organization_id, profile_id, role, is_active, joined_at, created_at")
+            .single();
 
         if (memberError) {
             return { ok: false, error: memberError.message };
@@ -482,6 +528,7 @@ export default function DashboardPage() {
         setDashboardData((current) => ({
             ...current,
             organizations: [organization as Organization, ...current.organizations],
+            organizationMembers: member ? [member as OrganizationMember, ...current.organizationMembers] : current.organizationMembers,
         }));
 
         return { ok: true };
@@ -651,7 +698,15 @@ export default function DashboardPage() {
 
                     {activeTab === "overview" ? <OverviewTab data={dashboardData} currentPlan={currentPlan} /> : null}
                     {activeTab === "settings" ? <SettingsTab user={user} account={dashboardData.account} onUpdateName={updateAccountName} /> : null}
-                    {activeTab === "members" ? <MembersTab organizations={dashboardData.organizations} onCreateTeam={createTeam} /> : null}
+                    {activeTab === "members" ? (
+                        <MembersTab
+                            user={user}
+                            organizations={dashboardData.organizations}
+                            organizationMembers={dashboardData.organizationMembers}
+                            memberUsageEvents={dashboardData.memberUsageEvents}
+                            onCreateWorkspace={createWorkspace}
+                        />
+                    ) : null}
                     {activeTab === "usage" ? <UsageTab usage={dashboardData.usage} account={dashboardData.account} /> : null}
                     {activeTab === "spending" ? <SpendingTab payments={dashboardData.payments} usage={dashboardData.usage} /> : null}
                     {activeTab === "billing" ? <BillingTab account={dashboardData.account} billingPeriods={dashboardData.billingPeriods} /> : null}
@@ -901,39 +956,59 @@ function SettingsTab({
 }
 
 function MembersTab({
+    user,
     organizations,
-    onCreateTeam,
+    organizationMembers,
+    memberUsageEvents,
+    onCreateWorkspace,
 }: {
+    user: DashboardUser | null;
     organizations: Organization[];
-    onCreateTeam: (name: string) => Promise<{ ok: boolean; error?: string }>;
+    organizationMembers: OrganizationMember[];
+    memberUsageEvents: MemberUsageEvent[];
+    onCreateWorkspace: (name: string, workspaceType: "team" | "organization") => Promise<{ ok: boolean; error?: string }>;
 }) {
+    const [workspaceType, setWorkspaceType] = useState<"team" | "organization">("team");
     const [showCreateForm, setShowCreateForm] = useState(false);
-    const [teamName, setTeamName] = useState("");
+    const [workspaceName, setWorkspaceName] = useState("");
     const [message, setMessage] = useState("");
     const [creating, setCreating] = useState(false);
     const benefits = [
-        "Shared seats for teammates working across the same repositories.",
-        "Centralized billing, invoices, and usage visibility for the whole workspace.",
-        "Team-level token and action tracking so heavy CLI usage is easier to manage.",
-        "A cleaner path to organization policies, admin roles, and future team controls.",
+        ["Team Management", "Invite members, manage roles, and control access"],
+        ["Usage Analytics", "Track team usage and optimize your subscription"],
+        ["Admin Controls", "Centralized billing and privacy mode controls"],
+        ["Rules & Commands", "Share rules and commands across your team"],
     ];
+    const usageByMember = memberUsageEvents.reduce((map, event) => {
+        const key = event.organization_member_id || event.profile_id || "";
+        if (!key) return map;
+        const current = map.get(key) || { tokens: 0, costCents: 0, events: 0 };
+        map.set(key, {
+            tokens: current.tokens + Number(event.billable_tokens || 0),
+            costCents: current.costCents + Number(event.cost_cents || 0),
+            events: current.events + 1,
+        });
+        return map;
+    }, new Map<string, { tokens: number; costCents: number; events: number }>());
+    const organizationById = new Map(organizations.map((organization) => [organization.id, organization]));
+    const workspaceLabel = workspaceType === "team" ? "team" : "organization";
 
     const submitTeam = async (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
         setMessage("");
         setCreating(true);
 
-        const result = await onCreateTeam(teamName);
+        const result = await onCreateWorkspace(workspaceName, workspaceType);
         setCreating(false);
 
         if (!result.ok) {
-            setMessage(result.error || "Could not create team.");
+            setMessage(result.error || "Could not create workspace.");
             return;
         }
 
-        setTeamName("");
+        setWorkspaceName("");
         setShowCreateForm(false);
-        setMessage("Team created. You are the owner.");
+        setMessage(`${workspaceType === "team" ? "Team" : "Organization"} created. You are the owner.`);
     };
 
     return (
@@ -941,29 +1016,46 @@ function MembersTab({
             <section className="rounded-xl border border-white/10 bg-[#0b0b0b] p-5">
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                     <div>
-                        <h2 className="text-lg font-medium text-white">Teams</h2>
+                        <h2 className="text-lg font-medium text-white">Team and organization management</h2>
                         <p className="mt-1 max-w-2xl text-sm leading-6 text-[#8a8a8a]">
-                            Create a team when you want shared billing, seats, and organization-level usage for Nap CLI.
+                            Create a team or organization when you want shared seats, access controls, and organization-level usage for Nap CLI.
                         </p>
                     </div>
-                    <button
-                        type="button"
-                        onClick={() => setShowCreateForm((value) => !value)}
-                        className="inline-flex items-center justify-center rounded-lg bg-[#1E1E1E] px-4 py-2 text-sm font-medium text-white transition hover:bg-[#2a2a2a]"
-                    >
-                        Add team
-                    </button>
+                    <div className="flex flex-wrap gap-2">
+                        <button
+                            type="button"
+                            onClick={() => {
+                                setWorkspaceType("team");
+                                setShowCreateForm(true);
+                            }}
+                            className="inline-flex items-center justify-center rounded-lg bg-[#1E1E1E] px-4 py-2 text-sm font-medium text-white transition hover:bg-[#2a2a2a]"
+                        >
+                            Create team
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => {
+                                setWorkspaceType("organization");
+                                setShowCreateForm(true);
+                            }}
+                            className="inline-flex items-center justify-center rounded-lg border border-white/10 bg-black px-4 py-2 text-sm font-medium text-white transition hover:bg-white hover:text-black"
+                        >
+                            Create organization
+                        </button>
+                    </div>
                 </div>
 
                 {showCreateForm ? (
                     <form onSubmit={submitTeam} className="mt-5 rounded-xl border border-white/10 bg-black p-4">
-                        <label htmlFor="team-name" className="text-sm font-medium text-white">Team name</label>
+                        <label htmlFor="workspace-name" className="text-sm font-medium text-white">
+                            {workspaceType === "team" ? "Team name" : "Organization name"}
+                        </label>
                         <div className="mt-3 flex flex-col gap-3 sm:flex-row">
                             <input
-                                id="team-name"
-                                value={teamName}
-                                onChange={(event) => setTeamName(event.target.value)}
-                                placeholder="Acme Engineering"
+                                id="workspace-name"
+                                value={workspaceName}
+                                onChange={(event) => setWorkspaceName(event.target.value)}
+                                placeholder={workspaceType === "team" ? "Acme Engineering" : "Acme Inc"}
                                 className="min-h-10 flex-1 rounded-lg border border-white/10 bg-[#0b0b0b] px-3 py-2 text-sm text-white outline-none transition placeholder:text-[#5f5f5f] focus:border-white/30"
                             />
                             <button
@@ -971,7 +1063,7 @@ function MembersTab({
                                 disabled={creating}
                                 className="rounded-lg bg-white px-4 py-2 text-sm font-medium text-black transition hover:bg-[#d9d9d9] disabled:cursor-not-allowed disabled:opacity-60"
                             >
-                                {creating ? "Creating..." : "Create team"}
+                                {creating ? "Creating..." : `Create ${workspaceLabel}`}
                             </button>
                         </div>
                     </form>
@@ -987,7 +1079,9 @@ function MembersTab({
                             <div key={organization.id} className="grid gap-2 py-4 text-sm sm:grid-cols-[1fr_auto_auto] sm:items-center">
                                 <div>
                                     <p className="font-medium text-white">{organization.name}</p>
-                                    <p className="mt-1 text-xs text-[#8a8a8a]">{organization.slug || "No slug"}</p>
+                                    <p className="mt-1 text-xs text-[#8a8a8a]">
+                                        {organization.metadata?.workspaceType === "organization" ? "Organization" : "Team"} · {organization.slug || "No slug"}
+                                    </p>
                                 </div>
                                 <span className="text-[#8a8a8a]">{organization.seat_count} seat{organization.seat_count === 1 ? "" : "s"}</span>
                                 <span className="text-[#8a8a8a]">{organization.subscription_status || "Not active"}</span>
@@ -1000,11 +1094,56 @@ function MembersTab({
             </section>
 
             <section className="rounded-xl border border-white/10 bg-[#0b0b0b] p-5">
+                <h2 className="text-lg font-medium text-white">Members added</h2>
+                <p className="mt-1 text-sm text-[#8a8a8a]">Member rows and usage are loaded from Supabase organization tables.</p>
+                {organizationMembers.length > 0 ? (
+                    <div className="mt-5 overflow-x-auto">
+                        <table className="w-full min-w-[760px] text-left text-sm">
+                            <thead className="text-xs uppercase tracking-[0.16em] text-[#6f6f6f]">
+                                <tr className="border-b border-white/10">
+                                    <th className="pb-3 font-medium">Member</th>
+                                    <th className="pb-3 font-medium">Workspace</th>
+                                    <th className="pb-3 font-medium">Role</th>
+                                    <th className="pb-3 font-medium">Usage</th>
+                                    <th className="pb-3 font-medium">Cost</th>
+                                    <th className="pb-3 font-medium">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody className="divide-y divide-white/10">
+                                {organizationMembers.map((member) => {
+                                    const usage = usageByMember.get(member.id) || usageByMember.get(member.profile_id) || { tokens: 0, costCents: 0, events: 0 };
+                                    const organization = organizationById.get(member.organization_id);
+                                    const isCurrentUser = member.profile_id === user?.id;
+
+                                    return (
+                                        <tr key={member.id}>
+                                            <td className="py-4 pr-4 text-[#d7d7d7]">
+                                                <p>{isCurrentUser ? user?.name : `Member ${member.profile_id.slice(0, 8)}`}</p>
+                                                <p className="mt-1 text-xs text-[#8a8a8a]">{isCurrentUser ? user?.email : member.profile_id}</p>
+                                            </td>
+                                            <td className="py-4 pr-4 text-[#8a8a8a]">{organization?.name || "Unknown workspace"}</td>
+                                            <td className="py-4 pr-4 text-[#8a8a8a]">{member.role}</td>
+                                            <td className="py-4 pr-4 text-[#8a8a8a]">{formatCompactNumber(usage.tokens)} tokens · {formatNumber(usage.events)} events</td>
+                                            <td className="py-4 pr-4 text-[#8a8a8a]">{formatMoney(usage.costCents)}</td>
+                                            <td className="py-4 text-[#8a8a8a]">{member.is_active ? "Active" : "Inactive"}</td>
+                                        </tr>
+                                    );
+                                })}
+                            </tbody>
+                        </table>
+                    </div>
+                ) : (
+                    <EmptyState text="No members have been added yet. Create a team or organization to add the first owner row." />
+                )}
+            </section>
+
+            <section className="rounded-xl border border-white/10 bg-[#0b0b0b] p-5">
                 <h2 className="text-lg font-medium text-white">Why create a team?</h2>
                 <div className="mt-4 grid gap-3 md:grid-cols-2">
-                    {benefits.map((benefit) => (
-                        <div key={benefit} className="rounded-xl border border-white/10 bg-black p-4">
-                            <p className="text-sm leading-6 text-[#d7d7d7]">{benefit}</p>
+                    {benefits.map(([title, description]) => (
+                        <div key={title} className="rounded-xl border border-white/10 bg-black p-4">
+                            <h3 className="text-sm font-medium text-white">{title}</h3>
+                            <p className="mt-2 text-sm leading-6 text-[#8a8a8a]">{description}</p>
                         </div>
                     ))}
                 </div>
