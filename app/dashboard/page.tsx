@@ -734,8 +734,7 @@ export default function DashboardPage() {
 
                 <section className="px-5 py-6 sm:px-8 lg:px-10">
                     <header className="border-b border-white/10 pb-6">
-                        <p className="text-sm text-[#8a8a8a]">Dashboard</p>
-                        <h1 className="mt-2 text-2xl font-medium tracking-[-0.04em] text-white">
+                        <h1 className="text-2xl font-medium tracking-[-0.04em] text-white">
                             {tabs.find((tab) => tab.id === activeTab)?.label}
                         </h1>
                         {errorMessage ? (
