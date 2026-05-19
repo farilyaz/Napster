@@ -242,7 +242,7 @@ function TabIcon({ id }: { id: DashboardTab }) {
     );
 }
 
-type IconName = "activity" | "tokens" | "spend" | "calendar" | "plans" | "settings" | "team" | "billing" | "invoice" | "plus";
+type IconName = "activity" | "tokens" | "spend" | "calendar" | "plans" | "settings" | "team" | "billing" | "invoice" | "plus" | "help" | "docs" | "contact" | "logout";
 
 function UiIcon({ name, className = "h-4 w-4" }: { name: IconName; className?: string }) {
     const iconClass = `${className} shrink-0`;
@@ -310,6 +310,46 @@ function UiIcon({ name, className = "h-4 w-4" }: { name: IconName; className?: s
 
     if (name === "invoice") {
         return <TabIcon id="invoices" />;
+    }
+
+    if (name === "help") {
+        return (
+            <svg viewBox="0 0 24 24" className={iconClass} fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                <path d="M9.5 9a2.8 2.8 0 0 1 5.4 1c0 2-2.9 2.2-2.9 4.3" />
+                <path d="M12 17.5h.01" />
+                <circle cx="12" cy="12" r="8.5" />
+            </svg>
+        );
+    }
+
+    if (name === "docs") {
+        return (
+            <svg viewBox="0 0 24 24" className={iconClass} fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                <path d="M7 4h7l4 4v12H7Z" />
+                <path d="M14 4v4h4" />
+                <path d="M9.5 13h5" />
+                <path d="M9.5 16h5" />
+            </svg>
+        );
+    }
+
+    if (name === "contact") {
+        return (
+            <svg viewBox="0 0 24 24" className={iconClass} fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                <path d="M5 7.5h14v10H5Z" />
+                <path d="m5 8 7 5 7-5" />
+            </svg>
+        );
+    }
+
+    if (name === "logout") {
+        return (
+            <svg viewBox="0 0 24 24" className={iconClass} fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                <path d="M10 5H6.5A1.5 1.5 0 0 0 5 6.5v11A1.5 1.5 0 0 0 6.5 19H10" />
+                <path d="M14 8l4 4-4 4" />
+                <path d="M18 12H9" />
+            </svg>
+        );
     }
 
     return (
@@ -678,22 +718,26 @@ export default function DashboardPage() {
                                     <p className="text-sm font-medium text-white">{user?.name}</p>
                                     <p className="mt-0.5 truncate text-xs text-[#8a8a8a]">{user?.email}</p>
                                 </div>
-                                <Link href="/pricing" className="block rounded-xl px-3 py-2 text-sm text-[#d7d7d7] hover:bg-white/[0.06]">
+                                <Link href="/pricing" className="flex items-center gap-3 rounded-xl px-3 py-2 text-sm text-[#d7d7d7] hover:bg-white/[0.06]">
+                                    <UiIcon name="plans" />
                                     View plans
                                 </Link>
                                 <button
                                     type="button"
                                     onClick={() => setHelpOpen((value) => !value)}
-                                    className="block w-full rounded-xl px-3 py-2 text-left text-sm text-[#d7d7d7] hover:bg-white/[0.06]"
+                                    className="flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left text-sm text-[#d7d7d7] hover:bg-white/[0.06]"
                                 >
+                                    <UiIcon name="help" />
                                     Help
                                 </button>
                                 {helpOpen ? (
                                     <div className="ml-3 border-l border-white/10 pl-2">
-                                        <Link href="/docs" className="block rounded-xl px-3 py-2 text-sm text-[#8a8a8a] hover:bg-white/[0.06] hover:text-white">
+                                        <Link href="/docs" className="flex items-center gap-3 rounded-xl px-3 py-2 text-sm text-[#8a8a8a] hover:bg-white/[0.06] hover:text-white">
+                                            <UiIcon name="docs" />
                                             Docs
                                         </Link>
-                                        <Link href="/enterprise" className="block rounded-xl px-3 py-2 text-sm text-[#8a8a8a] hover:bg-white/[0.06] hover:text-white">
+                                        <Link href="/enterprise" className="flex items-center gap-3 rounded-xl px-3 py-2 text-sm text-[#8a8a8a] hover:bg-white/[0.06] hover:text-white">
+                                            <UiIcon name="contact" />
                                             Contact us
                                         </Link>
                                     </div>
@@ -701,8 +745,9 @@ export default function DashboardPage() {
                                 <button
                                     type="button"
                                     onClick={signOut}
-                                    className="mt-1 block w-full rounded-xl px-3 py-2 text-left text-sm text-[#ff7777] hover:bg-white/[0.06]"
+                                    className="mt-1 flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left text-sm text-[#ff7777] hover:bg-white/[0.06]"
                                 >
+                                    <UiIcon name="logout" />
                                     Logout
                                 </button>
                             </div>
