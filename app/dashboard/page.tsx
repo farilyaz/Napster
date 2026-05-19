@@ -1,17 +1,94 @@
 "use client";
 
 import { createSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase/client";
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 
 type DashboardUser = {
+    id: string;
     email: string;
     name: string;
     avatarUrl?: string;
 };
 
 type DashboardTab = "overview" | "settings" | "members" | "usage" | "spending" | "billing" | "invoices";
+
+type IndividualAccount = {
+    plan_slug: string | null;
+    subscription_status: string | null;
+    included_tokens: number | null;
+    purchased_tokens: number | null;
+    used_tokens: number | null;
+    remaining_tokens: number | null;
+    monthly_action_limit: number | null;
+    current_period_start: string | null;
+    current_period_end: string | null;
+    next_billing_at: string | null;
+};
+
+type Plan = {
+    slug: string;
+    name: string;
+    price_cents: number;
+    currency: string;
+    interval: string;
+    included_tokens: number;
+    monthly_action_limit: number | null;
+};
+
+type UsageRollup = {
+    usage_date: string;
+    input_tokens: number;
+    output_tokens: number;
+    cached_tokens: number;
+    billable_tokens: number;
+    cost_cents: number;
+    action_count: number;
+    security_review_count: number;
+};
+
+type Payment = {
+    id: string;
+    amount_cents: number;
+    currency: string;
+    status: string;
+    provider: string;
+    paid_at: string | null;
+    created_at: string;
+};
+
+type BillingPeriod = {
+    id: string;
+    period_start: string;
+    period_end: string;
+    amount_due_cents: number;
+    amount_paid_cents: number;
+    tokens_included: number;
+    tokens_used: number;
+    action_count: number;
+    status: string;
+};
+
+type DashboardData = {
+    account: IndividualAccount | null;
+    plans: Plan[];
+    usage: UsageRollup[];
+    payments: Payment[];
+    billingPeriods: BillingPeriod[];
+};
+
+type CalendarDay = {
+    key: string;
+    label: string;
+    date: Date;
+    actions: number;
+    tokens: number;
+    costCents: number;
+    level: number;
+    inRange: boolean;
+};
 
 const tabs: { id: DashboardTab; label: string }[] = [
     { id: "overview", label: "Overview" },
@@ -23,41 +100,151 @@ const tabs: { id: DashboardTab; label: string }[] = [
     { id: "invoices", label: "Invoices" },
 ];
 
-const plans = [
-    { name: "Free", price: "$0", usage: "1,000 actions", active: true },
-    { name: "Pro", price: "$20", usage: "10,000 actions", active: false },
-    { name: "Ultra", price: "$100", usage: "100,000 actions", active: false },
+const usageLevelClasses = [
+    "border-white/10 bg-[#111111]",
+    "border-[#12351f] bg-[#12351f]",
+    "border-[#1f6f35] bg-[#1f6f35]",
+    "border-[#2da84f] bg-[#2da84f]",
+    "border-[#43d464] bg-[#43d464]",
 ];
 
-const monthLabels = ["Jan", "Feb", "Mar", "Apr", "May"];
-const dailyUsage = Array.from({ length: 105 }, (_, index) => {
-    const value = (index * 7 + (index % 9) * 11) % 96;
-    return {
-        day: index + 1,
-        value,
-        level: value === 0 ? 0 : value < 20 ? 1 : value < 45 ? 2 : value < 70 ? 3 : 4,
-    };
-});
+function formatDateKey(date: Date) {
+    const year = date.getFullYear();
+    const month = `${date.getMonth() + 1}`.padStart(2, "0");
+    const day = `${date.getDate()}`.padStart(2, "0");
+    return `${year}-${month}-${day}`;
+}
 
-const levelClasses = [
-    "bg-[#161b22] border-[#22272e]",
-    "bg-[#0e4429] border-[#0e4429]",
-    "bg-[#006d32] border-[#006d32]",
-    "bg-[#26a641] border-[#26a641]",
-    "bg-[#39d353] border-[#39d353]",
-];
+function formatShortDate(value: string | Date) {
+    const date = typeof value === "string" ? new Date(`${value}T00:00:00`) : value;
+    return new Intl.DateTimeFormat("en", { month: "short", day: "numeric" }).format(date);
+}
 
-const dailySummary = [
-    { day: "Today", used: "42 actions", tokens: "18.4k tokens" },
-    { day: "Yesterday", used: "76 actions", tokens: "31.2k tokens" },
-    { day: "Monday", used: "18 actions", tokens: "6.8k tokens" },
-    { day: "Sunday", used: "0 actions", tokens: "0 tokens" },
-];
+function formatLongDate(value?: string | null) {
+    if (!value) return "Not scheduled";
+    return new Intl.DateTimeFormat("en", { month: "short", day: "numeric", year: "numeric" }).format(new Date(value));
+}
+
+function formatNumber(value?: number | null) {
+    return new Intl.NumberFormat("en").format(Number(value || 0));
+}
+
+function formatCompactNumber(value?: number | null) {
+    return new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 }).format(Number(value || 0));
+}
+
+function formatMoney(cents?: number | null, currency = "USD") {
+    return new Intl.NumberFormat("en", {
+        style: "currency",
+        currency,
+        maximumFractionDigits: cents && cents % 100 === 0 ? 0 : 2,
+    }).format(Number(cents || 0) / 100);
+}
+
+function getPlanLabel(planSlug?: string | null) {
+    if (!planSlug || planSlug === "hobby") return "Free";
+    return planSlug.slice(0, 1).toUpperCase() + planSlug.slice(1);
+}
+
+function buildUsageCalendar(usage: UsageRollup[]) {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    const rangeStart = new Date(today);
+    rangeStart.setDate(today.getDate() - 153);
+
+    const start = new Date(rangeStart);
+    start.setDate(rangeStart.getDate() - rangeStart.getDay());
+
+    const end = new Date(today);
+    const endPadding = 6 - end.getDay();
+    end.setDate(today.getDate() + endPadding);
+
+    const usageByDate = new Map(usage.map((item) => [item.usage_date, item]));
+    const maxActions = Math.max(0, ...usage.map((item) => Number(item.action_count || 0)));
+    const days: CalendarDay[] = [];
+
+    for (const date = new Date(start); date <= end; date.setDate(date.getDate() + 1)) {
+        const key = formatDateKey(date);
+        const item = usageByDate.get(key);
+        const actions = Number(item?.action_count || 0);
+        const tokens = Number(item?.billable_tokens || 0);
+        const costCents = Number(item?.cost_cents || 0);
+        const inRange = date >= rangeStart && date <= today;
+        const level = !inRange || actions === 0 || maxActions === 0
+            ? 0
+            : actions <= maxActions * 0.25
+                ? 1
+                : actions <= maxActions * 0.5
+                    ? 2
+                    : actions <= maxActions * 0.75
+                        ? 3
+                        : 4;
+
+        days.push({
+            key,
+            label: new Intl.DateTimeFormat("en", { weekday: "short", month: "short", day: "numeric" }).format(date),
+            date: new Date(date),
+            actions,
+            tokens,
+            costCents,
+            level,
+            inRange,
+        });
+    }
+
+    const weeks: CalendarDay[][] = [];
+    for (let index = 0; index < days.length; index += 7) {
+        weeks.push(days.slice(index, index + 7));
+    }
+
+    const monthLabels = weeks.map((week, index) => {
+        const firstInMonth = week.find((day) => day.inRange && day.date.getDate() <= 7);
+        if (!firstInMonth) return "";
+        const label = new Intl.DateTimeFormat("en", { month: "short" }).format(firstInMonth.date);
+        const previousLabels = weeks.slice(0, index).map((previousWeek) => {
+            const previousMonth = previousWeek.find((day) => day.inRange && day.date.getDate() <= 7);
+            return previousMonth ? new Intl.DateTimeFormat("en", { month: "short" }).format(previousMonth.date) : "";
+        });
+        return previousLabels.includes(label) ? "" : label;
+    });
+
+    return { weeks, monthLabels };
+}
+
+function getRecentDailyUsage(usage: UsageRollup[], days = 7) {
+    const usageByDate = new Map(usage.map((item) => [item.usage_date, item]));
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    return Array.from({ length: days }, (_, index) => {
+        const date = new Date(today);
+        date.setDate(today.getDate() - index);
+        const key = formatDateKey(date);
+        const item = usageByDate.get(key);
+
+        return {
+            key,
+            label: index === 0 ? "Today" : index === 1 ? "Yesterday" : formatShortDate(date),
+            actions: Number(item?.action_count || 0),
+            tokens: Number(item?.billable_tokens || 0),
+            costCents: Number(item?.cost_cents || 0),
+        };
+    });
+}
 
 export default function DashboardPage() {
     const router = useRouter();
     const [user, setUser] = useState<DashboardUser | null>(null);
+    const [dashboardData, setDashboardData] = useState<DashboardData>({
+        account: null,
+        plans: [],
+        usage: [],
+        payments: [],
+        billingPeriods: [],
+    });
     const [loading, setLoading] = useState(true);
+    const [errorMessage, setErrorMessage] = useState("");
     const [activeTab, setActiveTab] = useState<DashboardTab>("overview");
     const [accountMenuOpen, setAccountMenuOpen] = useState(false);
     const [helpOpen, setHelpOpen] = useState(false);
@@ -69,7 +256,7 @@ export default function DashboardPage() {
     }, [configured]);
 
     useEffect(() => {
-        const loadSession = async () => {
+        const loadDashboard = async () => {
             if (!supabase) {
                 setLoading(false);
                 return;
@@ -84,14 +271,63 @@ export default function DashboardPage() {
             }
 
             setUser({
+                id: sessionUser.id,
                 email: sessionUser.email ?? "user@nap-code.com",
                 name: sessionUser.user_metadata?.full_name || sessionUser.email?.split("@")[0] || "Nap user",
                 avatarUrl: sessionUser.user_metadata?.avatar_url,
             });
+
+            const today = new Date();
+            const usageStart = new Date(today);
+            usageStart.setDate(today.getDate() - 180);
+
+            const [accountResult, plansResult, usageResult, paymentsResult, billingResult] = await Promise.all([
+                supabase
+                    .from("individual_accounts")
+                    .select("plan_slug, subscription_status, included_tokens, purchased_tokens, used_tokens, remaining_tokens, monthly_action_limit, current_period_start, current_period_end, next_billing_at")
+                    .eq("profile_id", sessionUser.id)
+                    .maybeSingle(),
+                supabase
+                    .from("plans")
+                    .select("slug, name, price_cents, currency, interval, included_tokens, monthly_action_limit")
+                    .eq("account_kind", "individual")
+                    .order("price_cents", { ascending: true }),
+                supabase
+                    .from("usage_rollups_daily")
+                    .select("usage_date, input_tokens, output_tokens, cached_tokens, billable_tokens, cost_cents, action_count, security_review_count")
+                    .eq("profile_id", sessionUser.id)
+                    .gte("usage_date", formatDateKey(usageStart))
+                    .order("usage_date", { ascending: true }),
+                supabase
+                    .from("payments")
+                    .select("id, amount_cents, currency, status, provider, paid_at, created_at")
+                    .eq("profile_id", sessionUser.id)
+                    .order("created_at", { ascending: false })
+                    .limit(12),
+                supabase
+                    .from("billing_periods")
+                    .select("id, period_start, period_end, amount_due_cents, amount_paid_cents, tokens_included, tokens_used, action_count, status")
+                    .eq("profile_id", sessionUser.id)
+                    .order("period_start", { ascending: false })
+                    .limit(12),
+            ]);
+
+            const errors = [accountResult.error, plansResult.error, usageResult.error, paymentsResult.error, billingResult.error].filter(Boolean);
+            if (errors.length > 0) {
+                setErrorMessage(errors[0]?.message || "Could not load dashboard data.");
+            }
+
+            setDashboardData({
+                account: accountResult.data as IndividualAccount | null,
+                plans: (plansResult.data || []) as Plan[],
+                usage: (usageResult.data || []) as UsageRollup[],
+                payments: (paymentsResult.data || []) as Payment[],
+                billingPeriods: (billingResult.data || []) as BillingPeriod[],
+            });
             setLoading(false);
         };
 
-        loadSession();
+        loadDashboard();
     }, [router, supabase]);
 
     const signOut = async () => {
@@ -100,20 +336,23 @@ export default function DashboardPage() {
         router.replace("/login");
     };
 
+    const currentPlan = dashboardData.account?.plan_slug || "hobby";
+    const subscriptionTier = getPlanLabel(currentPlan);
+
     if (loading) {
         return (
-            <main className="min-h-screen bg-[#0d1117] text-white flex items-center justify-center">
-                <p className="text-sm text-[#8b949e]">Loading dashboard...</p>
+            <main className="flex min-h-screen items-center justify-center bg-black text-white">
+                <p className="text-sm text-[#8a8a8a]">Loading dashboard...</p>
             </main>
         );
     }
 
     if (!configured) {
         return (
-            <main className="min-h-screen bg-[#0d1117] text-white flex items-center justify-center px-6">
-                <div className="max-w-md rounded-xl border border-[#30363d] bg-[#161b22] p-8">
+            <main className="flex min-h-screen items-center justify-center bg-black px-6 text-white">
+                <div className="max-w-md rounded-2xl border border-white/10 bg-[#0b0b0b] p-8">
                     <h1 className="text-2xl font-medium">Supabase is not configured</h1>
-                    <p className="mt-3 text-sm leading-6 text-[#8b949e]">
+                    <p className="mt-3 text-sm leading-6 text-[#8a8a8a]">
                         Add your Supabase URL and anon key to use the dashboard.
                     </p>
                 </div>
@@ -122,24 +361,24 @@ export default function DashboardPage() {
     }
 
     return (
-        <main className="min-h-screen bg-[#0d1117] text-[#e6edf3]">
-            <div className="grid min-h-screen lg:grid-cols-[264px_1fr]">
-                <aside className="flex flex-col border-b border-[#30363d] bg-[#0d1117] px-4 py-4 lg:border-b-0 lg:border-r">
-                    <Link href="/" className="flex items-center gap-3 px-2 py-2">
-                        <span className="grid h-8 w-8 place-items-center rounded-md bg-[#e6edf3] text-sm font-semibold text-[#0d1117]">N</span>
-                        <span className="font-medium">Nap Code</span>
+        <main className="min-h-screen bg-black text-white">
+            <div className="grid min-h-screen lg:grid-cols-[268px_1fr]">
+                <aside className="flex flex-col border-b border-white/10 bg-black px-5 py-5 lg:border-b-0 lg:border-r">
+                    <Link href="/" className="flex items-center gap-3 px-1 py-1">
+                        <Image src="/logo.png" alt="Nap Code Logo" width={24} height={24} className="h-6 w-auto" />
+                        <span className="text-sm font-medium tracking-tight">Nap Code</span>
                     </Link>
 
-                    <nav className="mt-6 space-y-1 text-sm">
+                    <nav className="mt-8 space-y-1 text-sm">
                         {tabs.map((tab) => (
                             <button
                                 key={tab.id}
                                 type="button"
                                 onClick={() => setActiveTab(tab.id)}
-                                className={`block w-full rounded-md px-3 py-2 text-left transition ${
+                                className={`block w-full rounded-full px-4 py-2.5 text-left transition ${
                                     activeTab === tab.id
-                                        ? "bg-[#21262d] text-white"
-                                        : "text-[#8b949e] hover:bg-[#161b22] hover:text-white"
+                                        ? "bg-white text-black"
+                                        : "text-[#9a9a9a] hover:bg-white/[0.06] hover:text-white"
                                 }`}
                             >
                                 {tab.label}
@@ -149,27 +388,27 @@ export default function DashboardPage() {
 
                     <div className="relative mt-auto pt-6">
                         {accountMenuOpen ? (
-                            <div className="absolute bottom-[76px] left-0 right-0 z-20 rounded-xl border border-[#30363d] bg-[#161b22] p-2 shadow-2xl">
+                            <div className="absolute bottom-[82px] left-0 right-0 z-20 rounded-2xl border border-white/10 bg-[#101010] p-2 shadow-[0_24px_80px_rgba(0,0,0,0.65)]">
                                 <div className="px-3 py-2">
                                     <p className="text-sm font-medium text-white">{user?.name}</p>
-                                    <p className="mt-0.5 truncate text-xs text-[#8b949e]">{user?.email}</p>
+                                    <p className="mt-0.5 truncate text-xs text-[#8a8a8a]">{user?.email}</p>
                                 </div>
-                                <Link href="/pricing" className="block rounded-md px-3 py-2 text-sm text-[#c9d1d9] hover:bg-[#21262d]">
+                                <Link href="/pricing" className="block rounded-xl px-3 py-2 text-sm text-[#d7d7d7] hover:bg-white/[0.06]">
                                     View plans
                                 </Link>
                                 <button
                                     type="button"
                                     onClick={() => setHelpOpen((value) => !value)}
-                                    className="block w-full rounded-md px-3 py-2 text-left text-sm text-[#c9d1d9] hover:bg-[#21262d]"
+                                    className="block w-full rounded-xl px-3 py-2 text-left text-sm text-[#d7d7d7] hover:bg-white/[0.06]"
                                 >
                                     Help
                                 </button>
                                 {helpOpen ? (
-                                    <div className="ml-3 border-l border-[#30363d] pl-2">
-                                        <Link href="/docs" className="block rounded-md px-3 py-2 text-sm text-[#8b949e] hover:bg-[#21262d] hover:text-white">
+                                    <div className="ml-3 border-l border-white/10 pl-2">
+                                        <Link href="/docs" className="block rounded-xl px-3 py-2 text-sm text-[#8a8a8a] hover:bg-white/[0.06] hover:text-white">
                                             Docs
                                         </Link>
-                                        <Link href="/enterprise" className="block rounded-md px-3 py-2 text-sm text-[#8b949e] hover:bg-[#21262d] hover:text-white">
+                                        <Link href="/enterprise" className="block rounded-xl px-3 py-2 text-sm text-[#8a8a8a] hover:bg-white/[0.06] hover:text-white">
                                             Contact us
                                         </Link>
                                     </div>
@@ -177,29 +416,29 @@ export default function DashboardPage() {
                                 <button
                                     type="button"
                                     onClick={signOut}
-                                    className="mt-1 block w-full rounded-md px-3 py-2 text-left text-sm text-[#f85149] hover:bg-[#21262d]"
+                                    className="mt-1 block w-full rounded-xl px-3 py-2 text-left text-sm text-[#ff7777] hover:bg-white/[0.06]"
                                 >
                                     Logout
                                 </button>
                             </div>
                         ) : null}
 
-                        <div className="flex items-center gap-3 rounded-xl border border-[#30363d] bg-[#161b22] p-3">
+                        <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-[#0b0b0b] p-3">
                             {user?.avatarUrl ? (
-                                <img src={user.avatarUrl} alt="Profile" className="h-9 w-9 rounded-full" />
+                                <img src={user.avatarUrl} alt="Profile" className="h-9 w-9 rounded-full object-cover" />
                             ) : (
-                                <span className="grid h-9 w-9 place-items-center rounded-full bg-[#30363d] text-sm font-medium uppercase">
+                                <span className="grid h-9 w-9 place-items-center rounded-full bg-white text-sm font-medium uppercase text-black">
                                     {user?.name?.slice(0, 1) || "N"}
                                 </span>
                             )}
                             <div className="min-w-0 flex-1">
                                 <p className="truncate text-sm font-medium">{user?.name}</p>
-                                <p className="text-xs text-[#8b949e]">Free</p>
+                                <p className="text-xs text-[#8a8a8a]">{subscriptionTier}</p>
                             </div>
                             <button
                                 type="button"
                                 onClick={() => setAccountMenuOpen((value) => !value)}
-                                className="rounded-md px-2 py-1 text-[#8b949e] hover:bg-[#21262d] hover:text-white"
+                                className="rounded-full px-2 py-1 text-[#8a8a8a] hover:bg-white/[0.06] hover:text-white"
                                 aria-label="Open account menu"
                             >
                                 ...
@@ -208,132 +447,303 @@ export default function DashboardPage() {
                     </div>
                 </aside>
 
-                <section className="px-5 py-5 sm:px-8 lg:px-10">
-                    <header className="border-b border-[#30363d] pb-5">
-                        <p className="text-sm text-[#8b949e]">Dashboard</p>
-                        <h1 className="mt-2 text-2xl font-semibold tracking-[-0.03em] text-white sm:text-3xl">
+                <section className="px-5 py-6 sm:px-8 lg:px-10">
+                    <header className="border-b border-white/10 pb-6">
+                        <p className="text-sm text-[#8a8a8a]">Dashboard</p>
+                        <h1 className="mt-2 text-3xl font-medium tracking-[-0.04em] text-white sm:text-4xl">
                             {tabs.find((tab) => tab.id === activeTab)?.label}
                         </h1>
+                        {errorMessage ? (
+                            <p className="mt-4 rounded-2xl border border-white/10 bg-[#0b0b0b] p-4 text-sm text-[#d7d7d7]">
+                                {errorMessage}
+                            </p>
+                        ) : null}
                     </header>
 
-                    {activeTab === "overview" ? <OverviewTab /> : null}
-                    {activeTab === "settings" ? <SimpleTab title="Settings" rows={["Account email", "Default organization", "CLI authentication", "Notification preferences"]} /> : null}
-                    {activeTab === "members" ? <SimpleTab title="Members" rows={["No organization members yet", "Invite members from an organization workspace", "Assign seats after upgrading"]} /> : null}
-                    {activeTab === "usage" ? <UsageTab /> : null}
-                    {activeTab === "spending" ? <SimpleTab title="Spending" rows={["Current spend: $0", "Monthly limit: Not set", "Overage: Disabled"]} /> : null}
-                    {activeTab === "billing" ? <SimpleTab title="Billing" rows={["Plan: Free", "Billing cycle: Monthly", "Next billing date: Not scheduled"]} /> : null}
-                    {activeTab === "invoices" ? <SimpleTab title="Invoices" rows={["No invoices yet", "Paid invoices will appear here after checkout"]} /> : null}
+                    {activeTab === "overview" ? <OverviewTab data={dashboardData} currentPlan={currentPlan} /> : null}
+                    {activeTab === "settings" ? <SettingsTab user={user} account={dashboardData.account} /> : null}
+                    {activeTab === "members" ? <MembersTab /> : null}
+                    {activeTab === "usage" ? <UsageTab usage={dashboardData.usage} account={dashboardData.account} /> : null}
+                    {activeTab === "spending" ? <SpendingTab payments={dashboardData.payments} usage={dashboardData.usage} /> : null}
+                    {activeTab === "billing" ? <BillingTab account={dashboardData.account} billingPeriods={dashboardData.billingPeriods} /> : null}
+                    {activeTab === "invoices" ? <InvoicesTab payments={dashboardData.payments} /> : null}
                 </section>
             </div>
         </main>
     );
 }
 
-function OverviewTab() {
+function OverviewTab({ data, currentPlan }: { data: DashboardData; currentPlan: string }) {
+    const totalActions = data.usage.reduce((sum, item) => sum + Number(item.action_count || 0), 0);
+    const totalTokens = data.usage.reduce((sum, item) => sum + Number(item.billable_tokens || 0), 0);
+    const totalCost = data.usage.reduce((sum, item) => sum + Number(item.cost_cents || 0), 0);
+    const currentPlanData = data.plans.find((plan) => plan.slug === currentPlan);
+
     return (
         <div className="mt-6 space-y-6">
-            <section className="rounded-xl border border-[#30363d] bg-[#161b22] p-5">
-                <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                    <div>
-                        <h2 className="text-lg font-medium text-white">Usage</h2>
-                        <p className="mt-1 text-sm text-[#8b949e]">1,284 actions used this period</p>
-                    </div>
-                    <div className="text-sm text-[#8b949e]">May 2026</div>
-                </div>
+            <div className="grid gap-3 md:grid-cols-3">
+                <MetricCard label="Actions this period" value={formatNumber(totalActions)} />
+                <MetricCard label="Billable tokens" value={formatCompactNumber(totalTokens)} />
+                <MetricCard label="Tracked spend" value={formatMoney(totalCost)} />
+            </div>
 
-                <div className="mt-6 overflow-x-auto">
-                    <div className="min-w-[720px]">
-                        <div className="mb-2 grid grid-cols-5 text-xs text-[#8b949e]">
-                            {monthLabels.map((month) => <span key={month}>{month}</span>)}
-                        </div>
-                        <div className="grid grid-flow-col grid-rows-7 gap-1">
-                            {dailyUsage.map((day) => (
-                                <div
-                                    key={day.day}
-                                    className={`h-3 w-3 rounded-sm border ${levelClasses[day.level]}`}
-                                    aria-label={`Day ${day.day}: ${day.value} actions`}
-                                />
-                            ))}
-                        </div>
-                        <div className="mt-3 flex items-center justify-end gap-1 text-xs text-[#8b949e]">
-                            <span>Less</span>
-                            {levelClasses.map((level) => <span key={level} className={`h-3 w-3 rounded-sm border ${level}`} />)}
-                            <span>More</span>
-                        </div>
-                    </div>
-                </div>
-            </section>
+            <UsageCalendar usage={data.usage} />
 
-            <div className="grid gap-6 xl:grid-cols-[1fr_380px]">
-                <section className="rounded-xl border border-[#30363d] bg-[#161b22] p-5">
+            <div className="grid gap-6 xl:grid-cols-[1fr_390px]">
+                <section className="rounded-2xl border border-white/10 bg-[#0b0b0b] p-5">
                     <h2 className="text-lg font-medium text-white">Daily usage</h2>
-                    <div className="mt-4 divide-y divide-[#30363d]">
-                        {dailySummary.map((item) => (
-                            <div key={item.day} className="flex items-center justify-between gap-4 py-3 text-sm">
-                                <span className="text-[#c9d1d9]">{item.day}</span>
-                                <span className="text-[#8b949e]">{item.used}</span>
-                                <span className="text-[#8b949e]">{item.tokens}</span>
+                    <div className="mt-4 divide-y divide-white/10">
+                        {getRecentDailyUsage(data.usage).map((item) => (
+                            <div key={item.key} className="grid grid-cols-[1fr_auto_auto] items-center gap-4 py-3 text-sm">
+                                <span className="text-[#d7d7d7]">{item.label}</span>
+                                <span className="text-[#8a8a8a]">{formatNumber(item.actions)} actions</span>
+                                <span className="text-[#8a8a8a]">{formatCompactNumber(item.tokens)} tokens</span>
                             </div>
                         ))}
                     </div>
                 </section>
 
-                <section className="rounded-xl border border-[#30363d] bg-[#161b22] p-5">
+                <section className="rounded-2xl border border-white/10 bg-[#0b0b0b] p-5">
                     <div className="flex items-center justify-between gap-4">
                         <h2 className="text-lg font-medium text-white">Plans</h2>
-                        <Link href="/pricing" className="text-sm text-[#58a6ff] hover:underline">View all</Link>
+                        <Link href="/pricing" className="text-sm text-[#d7d7d7] hover:text-white">View all</Link>
                     </div>
                     <div className="mt-4 space-y-3">
-                        {plans.map((plan) => (
-                            <div key={plan.name} className="rounded-lg border border-[#30363d] bg-[#0d1117] p-4">
+                        {data.plans.length > 0 ? data.plans.map((plan) => (
+                            <div key={plan.slug} className="rounded-2xl border border-white/10 bg-black p-4">
                                 <div className="flex items-start justify-between gap-3">
                                     <div>
-                                        <p className="font-medium text-white">{plan.name}</p>
-                                        <p className="mt-1 text-sm text-[#8b949e]">{plan.usage}</p>
+                                        <p className="font-medium text-white">{plan.slug === "hobby" ? "Free" : plan.name}</p>
+                                        <p className="mt-1 text-sm text-[#8a8a8a]">
+                                            {plan.monthly_action_limit ? `${formatNumber(plan.monthly_action_limit)} actions` : "Custom usage"}
+                                        </p>
                                     </div>
                                     <div className="text-right">
-                                        <p className="text-sm text-white">{plan.price}</p>
-                                        {plan.active ? <p className="mt-1 text-xs text-[#3fb950]">Current</p> : null}
+                                        <p className="text-sm text-white">{formatMoney(plan.price_cents, plan.currency)}</p>
+                                        {plan.slug === currentPlan ? <p className="mt-1 text-xs text-white/55">Current</p> : null}
                                     </div>
                                 </div>
                             </div>
-                        ))}
+                        )) : (
+                            <EmptyState text="No plans found in Supabase." />
+                        )}
                     </div>
+                    {currentPlanData ? (
+                        <p className="mt-4 text-xs text-[#8a8a8a]">
+                            Current allowance: {formatCompactNumber(currentPlanData.included_tokens)} tokens per {currentPlanData.interval}.
+                        </p>
+                    ) : null}
                 </section>
             </div>
         </div>
     );
 }
 
-function UsageTab() {
+function UsageCalendar({ usage }: { usage: UsageRollup[] }) {
+    const { weeks, monthLabels } = buildUsageCalendar(usage);
+    const hasUsage = usage.some((item) => Number(item.action_count || 0) > 0);
+
     return (
-        <div className="mt-6 rounded-xl border border-[#30363d] bg-[#161b22] p-5">
-            <h2 className="text-lg font-medium text-white">Usage details</h2>
-            <div className="mt-4 grid gap-3 sm:grid-cols-3">
-                {[
-                    ["Actions", "1,284"],
-                    ["Tokens", "482k"],
-                    ["Security reviews", "18"],
-                ].map(([label, value]) => (
-                    <div key={label} className="rounded-lg border border-[#30363d] bg-[#0d1117] p-4">
-                        <p className="text-sm text-[#8b949e]">{label}</p>
-                        <p className="mt-2 text-2xl font-semibold text-white">{value}</p>
-                    </div>
-                ))}
+        <section className="rounded-2xl border border-white/10 bg-[#0b0b0b] p-5">
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                    <h2 className="text-lg font-medium text-white">Usage over time</h2>
+                    <p className="mt-1 text-sm text-[#8a8a8a]">Daily actions tracked from Supabase usage rollups.</p>
+                </div>
+                <div className="text-sm text-[#8a8a8a]">Last 5 months</div>
             </div>
+
+            <div className="mt-6 overflow-x-auto pb-1">
+                <div className="inline-block min-w-max">
+                    <div className="mb-2 ml-8 flex gap-1 text-xs text-[#8a8a8a]">
+                        {monthLabels.map((month, index) => (
+                            <span key={`${month}-${index}`} className="w-3 text-left">{month}</span>
+                        ))}
+                    </div>
+                    <div className="flex gap-2">
+                        <div className="grid grid-rows-7 gap-1.5 pt-[1px] text-[11px] leading-3 text-[#8a8a8a]">
+                            <span />
+                            <span>Mon</span>
+                            <span />
+                            <span>Wed</span>
+                            <span />
+                            <span>Fri</span>
+                            <span />
+                        </div>
+                        <div className="flex gap-1.5">
+                            {weeks.map((week, weekIndex) => (
+                                <div key={weekIndex} className="grid grid-rows-7 gap-1.5">
+                                    {week.map((day) => (
+                                        <div
+                                            key={day.key}
+                                            className={`h-3 w-3 rounded-[3px] border ${usageLevelClasses[day.level]} ${day.inRange ? "" : "opacity-25"}`}
+                                            aria-label={`${day.label}: ${day.actions} actions, ${day.tokens} tokens`}
+                                        />
+                                    ))}
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                    <div className="mt-4 flex items-center justify-end gap-1.5 text-xs text-[#8a8a8a]">
+                        <span>Less</span>
+                        {usageLevelClasses.map((level) => <span key={level} className={`h-3 w-3 rounded-[3px] border ${level}`} />)}
+                        <span>More</span>
+                    </div>
+                </div>
+            </div>
+
+            {!hasUsage ? (
+                <p className="mt-4 rounded-2xl border border-white/10 bg-black p-4 text-sm text-[#8a8a8a]">
+                    No CLI usage has been recorded for this account yet. Once Nap CLI writes usage events, this grid will fill from Supabase.
+                </p>
+            ) : null}
+        </section>
+    );
+}
+
+function UsageTab({ usage, account }: { usage: UsageRollup[]; account: IndividualAccount | null }) {
+    const totalInput = usage.reduce((sum, item) => sum + Number(item.input_tokens || 0), 0);
+    const totalOutput = usage.reduce((sum, item) => sum + Number(item.output_tokens || 0), 0);
+    const totalCached = usage.reduce((sum, item) => sum + Number(item.cached_tokens || 0), 0);
+    const totalReviews = usage.reduce((sum, item) => sum + Number(item.security_review_count || 0), 0);
+
+    return (
+        <div className="mt-6 space-y-6">
+            <div className="grid gap-3 sm:grid-cols-4">
+                <MetricCard label="Input tokens" value={formatCompactNumber(totalInput)} />
+                <MetricCard label="Output tokens" value={formatCompactNumber(totalOutput)} />
+                <MetricCard label="Cached tokens" value={formatCompactNumber(totalCached)} />
+                <MetricCard label="Security reviews" value={formatNumber(totalReviews)} />
+            </div>
+            <UsageCalendar usage={usage} />
+            <section className="rounded-2xl border border-white/10 bg-[#0b0b0b] p-5">
+                <h2 className="text-lg font-medium text-white">Token balance</h2>
+                <div className="mt-4 grid gap-3 sm:grid-cols-3">
+                    <MetricCard label="Included" value={formatCompactNumber(account?.included_tokens)} />
+                    <MetricCard label="Used" value={formatCompactNumber(account?.used_tokens)} />
+                    <MetricCard label="Remaining" value={formatCompactNumber(account?.remaining_tokens)} />
+                </div>
+            </section>
         </div>
     );
 }
 
-function SimpleTab({ title, rows }: { title: string; rows: string[] }) {
+function SettingsTab({ user, account }: { user: DashboardUser | null; account: IndividualAccount | null }) {
     return (
-        <div className="mt-6 rounded-xl border border-[#30363d] bg-[#161b22] p-5">
-            <h2 className="text-lg font-medium text-white">{title}</h2>
-            <div className="mt-4 divide-y divide-[#30363d]">
-                {rows.map((row) => (
-                    <div key={row} className="py-3 text-sm text-[#c9d1d9]">{row}</div>
-                ))}
+        <InfoPanel
+            title="Settings"
+            rows={[
+                ["Account email", user?.email || "Not available"],
+                ["Display name", user?.name || "Not available"],
+                ["Plan", getPlanLabel(account?.plan_slug)],
+                ["Subscription", account?.subscription_status || "Not active"],
+            ]}
+        />
+    );
+}
+
+function MembersTab() {
+    return (
+        <section className="mt-6 rounded-2xl border border-white/10 bg-[#0b0b0b] p-5">
+            <h2 className="text-lg font-medium text-white">Members</h2>
+            <EmptyState text="No organization members are connected to this individual dashboard." />
+        </section>
+    );
+}
+
+function SpendingTab({ payments, usage }: { payments: Payment[]; usage: UsageRollup[] }) {
+    const totalPaid = payments.filter((payment) => payment.status === "captured").reduce((sum, payment) => sum + Number(payment.amount_cents || 0), 0);
+    const usageSpend = usage.reduce((sum, item) => sum + Number(item.cost_cents || 0), 0);
+
+    return (
+        <div className="mt-6 space-y-6">
+            <div className="grid gap-3 sm:grid-cols-2">
+                <MetricCard label="Subscription payments" value={formatMoney(totalPaid)} />
+                <MetricCard label="Usage cost tracked" value={formatMoney(usageSpend)} />
             </div>
+            <PaymentList payments={payments} title="Recent payments" emptyText="No payments have been recorded in Supabase yet." />
         </div>
     );
+}
+
+function BillingTab({ account, billingPeriods }: { account: IndividualAccount | null; billingPeriods: BillingPeriod[] }) {
+    return (
+        <div className="mt-6 space-y-6">
+            <InfoPanel
+                title="Billing"
+                rows={[
+                    ["Current period", account?.current_period_start && account?.current_period_end ? `${formatLongDate(account.current_period_start)} to ${formatLongDate(account.current_period_end)}` : "Not active"],
+                    ["Next billing date", formatLongDate(account?.next_billing_at)],
+                    ["Monthly action limit", account?.monthly_action_limit ? formatNumber(account.monthly_action_limit) : "Not set"],
+                    ["Subscription", account?.subscription_status || "Not active"],
+                ]}
+            />
+            <section className="rounded-2xl border border-white/10 bg-[#0b0b0b] p-5">
+                <h2 className="text-lg font-medium text-white">Billing periods</h2>
+                {billingPeriods.length > 0 ? (
+                    <div className="mt-4 divide-y divide-white/10">
+                        {billingPeriods.map((period) => (
+                            <div key={period.id} className="grid gap-2 py-4 text-sm sm:grid-cols-[1fr_auto_auto] sm:items-center">
+                                <span className="text-[#d7d7d7]">{formatLongDate(period.period_start)} to {formatLongDate(period.period_end)}</span>
+                                <span className="text-[#8a8a8a]">{formatMoney(period.amount_paid_cents)}</span>
+                                <span className="text-[#8a8a8a]">{period.status}</span>
+                            </div>
+                        ))}
+                    </div>
+                ) : <EmptyState text="No billing periods have been created yet." />}
+            </section>
+        </div>
+    );
+}
+
+function InvoicesTab({ payments }: { payments: Payment[] }) {
+    return <PaymentList payments={payments} title="Invoices" emptyText="No invoices or payment records have been saved yet." />;
+}
+
+function PaymentList({ payments, title, emptyText }: { payments: Payment[]; title: string; emptyText: string }) {
+    return (
+        <section className="mt-6 rounded-2xl border border-white/10 bg-[#0b0b0b] p-5">
+            <h2 className="text-lg font-medium text-white">{title}</h2>
+            {payments.length > 0 ? (
+                <div className="mt-4 divide-y divide-white/10">
+                    {payments.map((payment) => (
+                        <div key={payment.id} className="grid gap-2 py-4 text-sm sm:grid-cols-[1fr_auto_auto] sm:items-center">
+                            <span className="text-[#d7d7d7]">{payment.provider} payment</span>
+                            <span className="text-[#8a8a8a]">{formatMoney(payment.amount_cents, payment.currency)}</span>
+                            <span className="text-[#8a8a8a]">{payment.status} · {formatLongDate(payment.paid_at || payment.created_at)}</span>
+                        </div>
+                    ))}
+                </div>
+            ) : <EmptyState text={emptyText} />}
+        </section>
+    );
+}
+
+function InfoPanel({ title, rows }: { title: string; rows: [string, string][] }) {
+    return (
+        <section className="mt-6 rounded-2xl border border-white/10 bg-[#0b0b0b] p-5">
+            <h2 className="text-lg font-medium text-white">{title}</h2>
+            <div className="mt-4 divide-y divide-white/10">
+                {rows.map(([label, value]) => (
+                    <div key={label} className="grid gap-1 py-3 text-sm sm:grid-cols-[220px_1fr]">
+                        <span className="text-[#8a8a8a]">{label}</span>
+                        <span className="text-[#d7d7d7]">{value}</span>
+                    </div>
+                ))}
+            </div>
+        </section>
+    );
+}
+
+function MetricCard({ label, value }: { label: string; value: string }) {
+    return (
+        <article className="rounded-2xl border border-white/10 bg-[#0b0b0b] p-5">
+            <p className="text-sm text-[#8a8a8a]">{label}</p>
+            <p className="mt-3 text-3xl font-medium tracking-[-0.04em] text-white">{value}</p>
+        </article>
+    );
+}
+
+function EmptyState({ text }: { text: string }) {
+    return <p className="mt-4 rounded-2xl border border-white/10 bg-black p-4 text-sm text-[#8a8a8a]">{text}</p>;
 }
