@@ -91,7 +91,7 @@ export default function Navbar() {
                         }`}
                     >
                         <label htmlFor="site-search" className="sr-only">Search articles, research, and blogs</label>
-                        <div className="flex h-8 w-80 items-center gap-2 border-b border-[#979797] bg-black text-white">
+                        <div className="flex h-8 w-64 items-center gap-2 border-b border-[#979797] bg-black text-white">
                             <input
                                 id="site-search"
                                 autoFocus={searchOpen}
@@ -117,7 +117,7 @@ export default function Navbar() {
                         </div>
 
                         {searchOpen ? (
-                            <div className="absolute right-0 top-10 w-[360px] overflow-hidden rounded-xl bg-[#101010] p-2 shadow-[0_24px_80px_rgba(0,0,0,0.65)]">
+                            <div className="absolute right-0 top-10 w-72 overflow-hidden rounded-xl bg-[#101010] p-2 shadow-[0_24px_80px_rgba(0,0,0,0.65)]">
                                 {searchResults.length > 0 ? (
                                     searchResults.map((result) => (
                                         <Link
