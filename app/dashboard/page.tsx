@@ -242,6 +242,93 @@ function TabIcon({ id }: { id: DashboardTab }) {
     );
 }
 
+type IconName = "activity" | "tokens" | "spend" | "calendar" | "plans" | "settings" | "team" | "billing" | "invoice" | "plus";
+
+function UiIcon({ name, className = "h-4 w-4" }: { name: IconName; className?: string }) {
+    const iconClass = `${className} shrink-0`;
+
+    if (name === "activity") {
+        return (
+            <svg viewBox="0 0 24 24" className={iconClass} fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                <path d="M4 13h4l2-6 4 12 2-6h4" />
+            </svg>
+        );
+    }
+
+    if (name === "tokens") {
+        return (
+            <svg viewBox="0 0 24 24" className={iconClass} fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                <path d="M7 8.5 12 5l5 3.5v7L12 19l-5-3.5Z" />
+                <path d="m7 8.5 5 3.5 5-3.5" />
+                <path d="M12 12v7" />
+            </svg>
+        );
+    }
+
+    if (name === "spend") {
+        return (
+            <svg viewBox="0 0 24 24" className={iconClass} fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                <path d="M12 3v18" />
+                <path d="M17 7.5c-.8-1-2.4-1.7-4.3-1.7-2.4 0-4.2 1-4.2 2.7 0 4.2 8.7 1.8 8.7 6.1 0 1.8-1.8 3-4.5 3-2.2 0-4-.8-4.9-2.1" />
+            </svg>
+        );
+    }
+
+    if (name === "calendar") {
+        return (
+            <svg viewBox="0 0 24 24" className={iconClass} fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                <rect x="4" y="5" width="16" height="15" rx="2" />
+                <path d="M8 3v4" />
+                <path d="M16 3v4" />
+                <path d="M4 10h16" />
+            </svg>
+        );
+    }
+
+    if (name === "plans") {
+        return (
+            <svg viewBox="0 0 24 24" className={iconClass} fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                <path d="M5 7.5h14" />
+                <path d="M7 12h10" />
+                <path d="M9 16.5h6" />
+                <rect x="4" y="4" width="16" height="16" rx="2" />
+            </svg>
+        );
+    }
+
+    if (name === "settings") {
+        return <TabIcon id="settings" />;
+    }
+
+    if (name === "team") {
+        return <TabIcon id="members" />;
+    }
+
+    if (name === "billing") {
+        return <TabIcon id="billing" />;
+    }
+
+    if (name === "invoice") {
+        return <TabIcon id="invoices" />;
+    }
+
+    return (
+        <svg viewBox="0 0 24 24" className={iconClass} fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+            <path d="M12 5v14" />
+            <path d="M5 12h14" />
+        </svg>
+    );
+}
+
+function SectionTitle({ icon, title }: { icon: IconName; title: string }) {
+    return (
+        <div className="flex items-center gap-2 text-white">
+            <UiIcon name={icon} />
+            <h2 className="text-lg font-medium">{title}</h2>
+        </div>
+    );
+}
+
 function buildUsageCalendar(usage: UsageRollup[]) {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
@@ -685,16 +772,16 @@ function OverviewTab({ data, currentPlan }: { data: DashboardData; currentPlan: 
     return (
         <div className="mt-6 space-y-6">
             <div className="grid gap-3 md:grid-cols-3">
-                <MetricCard label="Actions this period" value={formatNumber(totalActions)} />
-                <MetricCard label="Billable tokens" value={formatCompactNumber(totalTokens)} />
-                <MetricCard label="Tracked spend" value={formatMoney(totalCost)} />
+                <MetricCard icon="activity" label="Actions this period" value={formatNumber(totalActions)} />
+                <MetricCard icon="tokens" label="Billable tokens" value={formatCompactNumber(totalTokens)} />
+                <MetricCard icon="spend" label="Tracked spend" value={formatMoney(totalCost)} />
             </div>
 
             <UsageCalendar usage={data.usage} />
 
             <div className="grid gap-6 xl:grid-cols-[1fr_390px]">
                 <section className="rounded-xl bg-[#0b0b0b] p-5">
-                    <h2 className="text-lg font-medium text-white">Daily usage</h2>
+                    <SectionTitle icon="activity" title="Daily usage" />
                     <div className="mt-4 divide-y divide-white/10">
                         {getRecentDailyUsage(data.usage).map((item) => (
                             <div key={item.key} className="grid grid-cols-[1fr_auto_auto] items-center gap-4 py-3 text-sm">
@@ -708,8 +795,11 @@ function OverviewTab({ data, currentPlan }: { data: DashboardData; currentPlan: 
 
                 <section className="rounded-xl bg-[#0b0b0b] p-5">
                     <div className="flex items-center justify-between gap-4">
-                        <h2 className="text-lg font-medium text-white">Plans</h2>
-                        <Link href="/pricing" className="text-sm text-[#d7d7d7] hover:text-white">View all</Link>
+                        <SectionTitle icon="plans" title="Plans" />
+                        <Link href="/pricing" className="inline-flex items-center gap-2 text-sm text-[#d7d7d7] hover:text-white">
+                            <UiIcon name="plans" className="h-3.5 w-3.5" />
+                            View all
+                        </Link>
                     </div>
                     <div className="mt-4 space-y-3">
                         {data.plans.length > 0 ? data.plans.map((plan) => (
@@ -750,7 +840,7 @@ function UsageCalendar({ usage }: { usage: UsageRollup[] }) {
         <section className="rounded-xl bg-[#0b0b0b] p-5">
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                    <h2 className="text-lg font-medium text-white">Usage over time</h2>
+                    <SectionTitle icon="calendar" title="Usage over time" />
                     <p className="mt-1 text-sm text-[#8a8a8a]">Daily actions tracked from Supabase usage rollups.</p>
                 </div>
                 <div className="text-sm text-[#8a8a8a]">Last 5 months</div>
@@ -813,18 +903,18 @@ function UsageTab({ usage, account }: { usage: UsageRollup[]; account: Individua
     return (
         <div className="mt-6 space-y-6">
             <div className="grid gap-3 sm:grid-cols-4">
-                <MetricCard label="Input tokens" value={formatCompactNumber(totalInput)} />
-                <MetricCard label="Output tokens" value={formatCompactNumber(totalOutput)} />
-                <MetricCard label="Cached tokens" value={formatCompactNumber(totalCached)} />
-                <MetricCard label="Security reviews" value={formatNumber(totalReviews)} />
+                <MetricCard icon="tokens" label="Input tokens" value={formatCompactNumber(totalInput)} />
+                <MetricCard icon="tokens" label="Output tokens" value={formatCompactNumber(totalOutput)} />
+                <MetricCard icon="tokens" label="Cached tokens" value={formatCompactNumber(totalCached)} />
+                <MetricCard icon="activity" label="Security reviews" value={formatNumber(totalReviews)} />
             </div>
             <UsageCalendar usage={usage} />
             <section className="rounded-xl bg-[#0b0b0b] p-5">
-                <h2 className="text-lg font-medium text-white">Token balance</h2>
+                <SectionTitle icon="tokens" title="Token balance" />
                 <div className="mt-4 grid gap-3 sm:grid-cols-3">
-                    <MetricCard label="Included" value={formatCompactNumber(account?.included_tokens)} />
-                    <MetricCard label="Used" value={formatCompactNumber(account?.used_tokens)} />
-                    <MetricCard label="Remaining" value={formatCompactNumber(account?.remaining_tokens)} />
+                    <MetricCard icon="tokens" label="Included" value={formatCompactNumber(account?.included_tokens)} />
+                    <MetricCard icon="activity" label="Used" value={formatCompactNumber(account?.used_tokens)} />
+                    <MetricCard icon="plans" label="Remaining" value={formatCompactNumber(account?.remaining_tokens)} />
                 </div>
             </section>
         </div>
@@ -866,7 +956,7 @@ function SettingsTab({
 
     return (
         <section className="mt-6 rounded-xl bg-[#0b0b0b] p-5">
-            <h2 className="text-lg font-medium text-white">Settings</h2>
+            <SectionTitle icon="settings" title="Settings" />
 
             <form onSubmit={submitName} className="mt-5 border-b border-white/10 pb-5">
                 <label htmlFor="account-name" className="text-sm font-medium text-white">Account name</label>
@@ -899,8 +989,9 @@ function SettingsTab({
                         <span className="text-[#d7d7d7]">{getPlanLabel(account?.plan_slug)}</span>
                         <Link
                             href="/pricing"
-                            className="inline-flex w-max items-center justify-center rounded-lg bg-[#1E1E1E] px-4 py-2 text-sm font-medium text-white transition hover:bg-[#2a2a2a]"
+                            className="inline-flex w-max items-center justify-center gap-2 rounded-lg bg-[#1E1E1E] px-4 py-2 text-sm font-medium text-white transition hover:bg-[#2a2a2a]"
                         >
+                            <UiIcon name="plans" />
                             Check out plans
                         </Link>
                     </div>
@@ -949,7 +1040,7 @@ function MembersTab({
             <section className="rounded-xl bg-[#0b0b0b] p-5">
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                     <div>
-                        <h2 className="text-lg font-medium text-white">Team management</h2>
+                        <SectionTitle icon="team" title="Team management" />
                         <p className="mt-1 max-w-2xl text-sm leading-6 text-[#8a8a8a]">
                             Create a team when you want shared seats, access controls, and team-level usage for Nap CLI.
                         </p>
@@ -957,8 +1048,9 @@ function MembersTab({
                     <button
                         type="button"
                         onClick={() => setShowCreateForm(true)}
-                        className="inline-flex items-center justify-center rounded-lg bg-[#1E1E1E] px-4 py-2 text-sm font-medium text-white transition hover:bg-[#2a2a2a]"
+                        className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#1E1E1E] px-4 py-2 text-sm font-medium text-white transition hover:bg-[#2a2a2a]"
                     >
+                        <UiIcon name="plus" />
                         Add team
                     </button>
                 </div>
@@ -1020,8 +1112,8 @@ function SpendingTab({ payments, usage }: { payments: Payment[]; usage: UsageRol
     return (
         <div className="mt-6 space-y-6">
             <div className="grid gap-3 sm:grid-cols-2">
-                <MetricCard label="Subscription payments" value={formatMoney(totalPaid)} />
-                <MetricCard label="Usage cost tracked" value={formatMoney(usageSpend)} />
+                <MetricCard icon="billing" label="Subscription payments" value={formatMoney(totalPaid)} />
+                <MetricCard icon="spend" label="Usage cost tracked" value={formatMoney(usageSpend)} />
             </div>
             <PaymentList payments={payments} title="Recent payments" emptyText="No payments have been recorded in Supabase yet." />
         </div>
@@ -1041,7 +1133,7 @@ function BillingTab({ account, billingPeriods }: { account: IndividualAccount | 
                 ]}
             />
             <section className="rounded-xl bg-[#0b0b0b] p-5">
-                <h2 className="text-lg font-medium text-white">Billing periods</h2>
+                <SectionTitle icon="billing" title="Billing periods" />
                 {billingPeriods.length > 0 ? (
                     <div className="mt-4 divide-y divide-white/10">
                         {billingPeriods.map((period) => (
@@ -1065,7 +1157,7 @@ function InvoicesTab({ payments }: { payments: Payment[] }) {
 function PaymentList({ payments, title, emptyText }: { payments: Payment[]; title: string; emptyText: string }) {
     return (
         <section className="mt-6 rounded-xl bg-[#0b0b0b] p-5">
-            <h2 className="text-lg font-medium text-white">{title}</h2>
+            <SectionTitle icon={title === "Invoices" ? "invoice" : "billing"} title={title} />
             {payments.length > 0 ? (
                 <div className="mt-4 divide-y divide-white/10">
                     {payments.map((payment) => (
@@ -1084,7 +1176,7 @@ function PaymentList({ payments, title, emptyText }: { payments: Payment[]; titl
 function InfoPanel({ title, rows }: { title: string; rows: [string, string][] }) {
     return (
         <section className="mt-6 rounded-xl bg-[#0b0b0b] p-5">
-            <h2 className="text-lg font-medium text-white">{title}</h2>
+            <SectionTitle icon={title === "Billing" ? "billing" : "settings"} title={title} />
             <div className="mt-4 divide-y divide-white/10">
                 {rows.map(([label, value]) => (
                     <div key={label} className="grid gap-1 py-3 text-sm sm:grid-cols-[220px_1fr]">
@@ -1097,10 +1189,13 @@ function InfoPanel({ title, rows }: { title: string; rows: [string, string][] })
     );
 }
 
-function MetricCard({ label, value }: { label: string; value: string }) {
+function MetricCard({ icon, label, value }: { icon: IconName; label: string; value: string }) {
     return (
         <article className="rounded-xl bg-[#0b0b0b] p-5">
-            <p className="text-sm text-[#8a8a8a]">{label}</p>
+            <p className="flex items-center gap-2 text-sm text-[#8a8a8a]">
+                <UiIcon name={icon} className="h-3.5 w-3.5" />
+                {label}
+            </p>
             <p className="mt-3 text-3xl font-medium tracking-[-0.04em] text-white">{value}</p>
         </article>
     );
