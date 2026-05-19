@@ -17,19 +17,30 @@ function AuthCallbackContent() {
                 return;
             }
 
-            const code = searchParams.get("code");
             const next = searchParams.get("next") || "/";
+            const supabase = createSupabaseBrowserClient();
 
-            if (!code) {
-                setMessage("Missing auth code. Please try signing in again.");
+            // For the website login we use Supabase's browser-only implicit flow.
+            // The client reads the OAuth/magic-link session from the URL hash and stores it locally.
+            let session = null;
+            let sessionError = null;
+
+            for (let attempt = 0; attempt < 8; attempt += 1) {
+                const { data, error } = await supabase.auth.getSession();
+                session = data.session;
+                sessionError = error;
+
+                if (session || error) break;
+                await new Promise((resolve) => window.setTimeout(resolve, 200));
+            }
+
+            if (sessionError) {
+                setMessage(sessionError.message);
                 return;
             }
 
-            const supabase = createSupabaseBrowserClient();
-            const { error } = await supabase.auth.exchangeCodeForSession(code);
-
-            if (error) {
-                setMessage(error.message);
+            if (!session) {
+                setMessage("We could not finish signing you in. Please try again from the login page.");
                 return;
             }
 
