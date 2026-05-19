@@ -65,7 +65,7 @@ export default function FAQ() {
                                     aria-controls={answerId}
                                     className="flex w-full items-center justify-between gap-6 py-6 text-left"
                                 >
-                                    <span className="text-lg font-normal leading-7 text-white sm:text-xl">
+                                    <span className="text-md font-normal leading-7 text-white sm:text-lg">
                                         {faq.question}
                                     </span>
                                     <span

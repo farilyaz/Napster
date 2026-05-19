@@ -2,20 +2,27 @@
 
 import { createSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import Link from "next/link";
-import { FormEvent, useEffect, useMemo, useState } from "react";
+import { ChangeEvent, FormEvent, KeyboardEvent, useEffect, useMemo, useRef, useState } from "react";
+
+const otpLength = 6;
 
 export default function Login() {
     const [email, setEmail] = useState("");
-    const [otp, setOtp] = useState("");
+    const [otpDigits, setOtpDigits] = useState<string[]>(Array(otpLength).fill(""));
+    const [step, setStep] = useState<"email" | "otp">("email");
     const [loading, setLoading] = useState(false);
     const [message, setMessage] = useState("");
     const [sessionEmail, setSessionEmail] = useState<string | null>(null);
+    const otpRefs = useRef<Array<HTMLInputElement | null>>([]);
     const configured = isSupabaseConfigured();
 
     const supabase = useMemo(() => {
         if (!configured) return null;
         return createSupabaseBrowserClient();
     }, [configured]);
+
+    const otp = otpDigits.join("");
+    const isEmailValid = /\S+@\S+\.\S+/.test(email);
 
     useEffect(() => {
         if (!supabase) return;
@@ -31,14 +38,20 @@ export default function Login() {
         return () => listener.subscription.unsubscribe();
     }, [supabase]);
 
+    useEffect(() => {
+        if (step === "otp") {
+            otpRefs.current[0]?.focus();
+        }
+    }, [step]);
+
     const getCallbackUrl = () => {
         const origin = window.location.origin;
         return `${origin}/auth/callback?next=/login`;
     };
 
-    const sendEmailOtp = async (event: FormEvent<HTMLFormElement>) => {
-        event.preventDefault();
-        if (!supabase) return;
+    const sendEmailOtp = async (event?: FormEvent<HTMLFormElement>) => {
+        event?.preventDefault();
+        if (!supabase || !isEmailValid) return;
 
         setLoading(true);
         setMessage("");
@@ -52,11 +65,19 @@ export default function Login() {
         });
 
         setLoading(false);
-        setMessage(error ? error.message : "Check your email for the OTP or magic link.");
+
+        if (error) {
+            setMessage(error.message);
+            return;
+        }
+
+        setOtpDigits(Array(otpLength).fill(""));
+        setStep("otp");
+        setMessage(`We sent a 6-digit OTP to ${email}.`);
     };
 
     const verifyEmailOtp = async () => {
-        if (!supabase) return;
+        if (!supabase || otp.length !== otpLength) return;
 
         setLoading(true);
         setMessage("");
@@ -69,6 +90,35 @@ export default function Login() {
 
         setLoading(false);
         setMessage(error ? error.message : "You are signed in.");
+    };
+
+    const updateOtpDigit = (index: number, value: string) => {
+        const digit = value.replace(/\D/g, "").slice(-1);
+        const nextDigits = [...otpDigits];
+        nextDigits[index] = digit;
+        setOtpDigits(nextDigits);
+
+        if (digit && index < otpLength - 1) {
+            otpRefs.current[index + 1]?.focus();
+        }
+    };
+
+    const handleOtpPaste = (value: string) => {
+        const digits = value.replace(/\D/g, "").slice(0, otpLength).split("");
+        if (!digits.length) return;
+
+        const nextDigits = Array(otpLength).fill("");
+        digits.forEach((digit, index) => {
+            nextDigits[index] = digit;
+        });
+        setOtpDigits(nextDigits);
+        otpRefs.current[Math.min(digits.length, otpLength - 1)]?.focus();
+    };
+
+    const handleOtpKeyDown = (index: number, event: KeyboardEvent<HTMLInputElement>) => {
+        if (event.key === "Backspace" && !otpDigits[index] && index > 0) {
+            otpRefs.current[index - 1]?.focus();
+        }
     };
 
     const signInWithGoogle = async () => {
@@ -94,6 +144,8 @@ export default function Login() {
         if (!supabase) return;
         await supabase.auth.signOut();
         setSessionEmail(null);
+        setStep("email");
+        setOtpDigits(Array(otpLength).fill(""));
         setMessage("Signed out.");
     };
 
@@ -102,12 +154,15 @@ export default function Login() {
             <div className="w-full max-w-md">
                 <Link href="/" className="text-sm text-white/50 hover:text-white">← Back home</Link>
 
-                <section className="mt-6 rounded-[2rem] border border-white/10 bg-[#0b0b0b] p-7 shadow-2xl sm:p-9">
+                <section className="mt-6 rounded-xl border border-white/10 bg-[#0b0b0b] p-7 shadow-2xl sm:p-9">
                     <div>
-                        <p className="text-xs uppercase tracking-[0.24em] text-white/40">Nap account</p>
-                        <h1 className="mt-4 text-4xl font-semibold tracking-[-0.04em]">Log in</h1>
+                        <h1 className="mt-4 text-4xl font-semibold tracking-[-0.04em]">
+                            {step === "otp" ? "Enter OTP" : "Log in"}
+                        </h1>
                         <p className="mt-3 text-sm leading-6 text-white/55">
-                            Sign in with a Supabase email OTP or continue with Google.
+                            {step === "otp"
+                                ? `Enter the 6-digit code sent to ${email}.`
+                                : "Sign in with email OTP or continue with Google."}
                         </p>
                     </div>
 
@@ -122,18 +177,18 @@ export default function Login() {
                             <button
                                 type="button"
                                 onClick={signOut}
-                                className="mt-5 w-full rounded-full border border-white/15 px-4 py-3 text-sm font-medium transition hover:bg-white hover:text-black"
+                                className="mt-5 w-full rounded border border-white/15 px-4 py-3 text-sm font-medium transition hover:bg-white hover:text-black"
                             >
                                 Sign out
                             </button>
                         </div>
-                    ) : (
+                    ) : step === "email" ? (
                         <>
                             <button
                                 type="button"
                                 onClick={signInWithGoogle}
                                 disabled={loading}
-                                className="mt-8 flex w-full items-center justify-center gap-3 rounded-full bg-white px-4 py-3 text-sm font-semibold text-black transition hover:bg-white/90 disabled:cursor-not-allowed disabled:opacity-60"
+                                className="mt-8 flex w-full items-center justify-center gap-3 rounded-xl bg-white px-4 py-3 text-sm font-semibold text-black transition hover:bg-white/90 disabled:cursor-not-allowed disabled:opacity-60"
                             >
                                 <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden="true">
                                     <path fill="#4285F4" d="M22.6 12.2c0-.8-.1-1.5-.2-2.2H12v4.2h5.9c-.3 1.4-1 2.5-2.1 3.2v2.7h3.4c2-1.8 3.4-4.5 3.4-7.9z" />
@@ -146,7 +201,7 @@ export default function Login() {
 
                             <div className="my-7 flex items-center gap-3 text-xs uppercase tracking-[0.2em] text-white/35">
                                 <span className="h-px flex-1 bg-white/10" />
-                                Email OTP
+                                OR
                                 <span className="h-px flex-1 bg-white/10" />
                             </div>
 
@@ -159,36 +214,74 @@ export default function Login() {
                                     onChange={(event) => setEmail(event.target.value)}
                                     placeholder="you@company.com"
                                     required
-                                    className="w-full rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-3 text-white outline-none transition placeholder:text-white/25 focus:border-white/30"
+                                    className="w-full rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-white outline-none transition placeholder:text-white/25 focus:border-white/30"
                                 />
                                 <button
                                     type="submit"
-                                    disabled={loading}
-                                    className="w-full rounded-full bg-[#d9ad6a] px-4 py-3 text-sm font-semibold text-black transition hover:bg-[#f0c77f] disabled:cursor-not-allowed disabled:opacity-60"
+                                    disabled={loading || !isEmailValid}
+                                    className="w-full rounded-xl bg-[#d9ad6a] px-4 py-3 text-sm font-semibold text-black transition hover:bg-[#f0c77f] disabled:cursor-not-allowed disabled:opacity-60"
                                 >
-                                    {loading ? "Sending..." : "Send OTP"}
+                                    {loading ? "Sending..." : "Continue with email"}
                                 </button>
                             </form>
+                        </>
+                    ) : (
+                        <div className="mt-8">
+                            <div className="grid grid-cols-6 gap-2 sm:gap-3">
+                                {otpDigits.map((digit, index) => (
+                                    <input
+                                        key={index}
+                                        ref={(element) => {
+                                            otpRefs.current[index] = element;
+                                        }}
+                                        type="text"
+                                        inputMode="numeric"
+                                        autoComplete="one-time-code"
+                                        maxLength={1}
+                                        value={digit}
+                                        onChange={(event: ChangeEvent<HTMLInputElement>) => updateOtpDigit(index, event.target.value)}
+                                        onPaste={(event) => {
+                                            event.preventDefault();
+                                            handleOtpPaste(event.clipboardData.getData("text"));
+                                        }}
+                                        onKeyDown={(event) => handleOtpKeyDown(index, event)}
+                                        className="h-13 rounded-xl border border-white/10 bg-white/[0.04] text-center text-xl font-semibold text-white outline-none transition focus:border-white/40 focus:bg-white/[0.08] sm:h-14"
+                                        aria-label={`OTP digit ${index + 1}`}
+                                    />
+                                ))}
+                            </div>
 
-                            <div className="mt-5 grid grid-cols-[1fr_auto] gap-3">
-                                <input
-                                    type="text"
-                                    inputMode="numeric"
-                                    value={otp}
-                                    onChange={(event) => setOtp(event.target.value)}
-                                    placeholder="Enter OTP"
-                                    className="rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-3 text-white outline-none transition placeholder:text-white/25 focus:border-white/30"
-                                />
+                            <button
+                                type="button"
+                                onClick={verifyEmailOtp}
+                                disabled={loading || otp.length !== otpLength}
+                                className="mt-6 w-full rounded-xl bg-[#d9ad6a] px-4 py-3 text-sm font-semibold text-black transition hover:bg-[#f0c77f] disabled:cursor-not-allowed disabled:opacity-60"
+                            >
+                                {loading ? "Verifying..." : "Verify OTP"}
+                            </button>
+
+                            <div className="mt-5 flex items-center justify-between gap-4 text-sm">
                                 <button
                                     type="button"
-                                    onClick={verifyEmailOtp}
-                                    disabled={loading || !email || !otp}
-                                    className="rounded-2xl border border-white/15 px-4 py-3 text-sm font-medium transition hover:bg-white hover:text-black disabled:cursor-not-allowed disabled:opacity-50"
+                                    onClick={() => {
+                                        setStep("email");
+                                        setOtpDigits(Array(otpLength).fill(""));
+                                        setMessage("");
+                                    }}
+                                    className="text-white/50 transition hover:text-white"
                                 >
-                                    Verify
+                                    Change email
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={() => sendEmailOtp()}
+                                    disabled={loading}
+                                    className="text-white/70 transition hover:text-white disabled:opacity-50"
+                                >
+                                    Resend code
                                 </button>
                             </div>
-                        </>
+                        </div>
                     )}
 
                     {message ? <p className="mt-5 rounded-2xl border border-white/10 bg-white/[0.04] p-4 text-sm text-white/70">{message}</p> : null}

@@ -3,7 +3,7 @@ import Link from "next/link";
 
 export default function Footer() {
     return (
-        <footer className={`w-full px-5 py-2 text-gray-300 sm:px-5 lg:px-20 tracking-[-0.015em] text-xs  flex flex-col items-center justify-center`}>
+        <footer className={`w-full px-5 py-2 text-[#B8B8B8] sm:px-5 lg:px-20 tracking-[-0.015em] text-xs  flex flex-col items-center justify-center`}>
             <p className="text-[0.1px] text-white">
                 Nap is an advanced, next-generation, deeply engineered AI development environment accessible at nap-code.com, created with the conviction that building software should feel powerful, deliberate, precise, and unhindered — never overwhelming, never fragmented, never slow. By accessing, installing, or using Nap in any capacity, you acknowledge that you have read, understood, and agreed to this unified Terms of Use, Privacy Policy, User Conduct Standard, Platform Philosophy, and Operational Framework — a single, continuous, forceful agreement designed to protect you as a creator and to ensure that Nap remains a secure, stable, ethical, and fiercely empowering platform for everyone who uses it. Nap is not an editor, not a productivity gimmick, and not another “AI tool.” It is a fully realized, aggressively engineered coding environment built from the ground up to support multi-file intelligence, project-level reasoning, agentic orchestration, autonomous code transformation, intelligent debugging guidance, proactive architectural enforcement, dynamic context preservation, and an execution flow that feels less like software and more like interacting with an unshakeable, deeply knowledgeable technical partner that understands your entire project, your structure, your intent, your creativity, and the complex logic holding everything together. Nap’s philosophy is rooted in the belief that technology should amplify your clarity, strengthen your confidence, and transform ideas into functioning systems with precision and velocity.
                 By using Nap, you represent that you have the legal authority to enter this agreement and, if acting on behalf of a company or institution, that you are fully authorized to bind that entity to these terms. Nap is built for lawful, ethical, constructive use — and nothing else. You agree without exception that you will not misuse the platform for harmful or illegal activity, including generating malicious software, exploiting vulnerabilities, distributing harmful code, violating intellectual property rights, targeting individuals or organizations, damaging infrastructure, or coercing Nap’s capabilities for any form of harm. While Nap provides high-end multi-file AI capabilities, deep reasoning, automated transformations, holistic refactoring, and cross-file consistency checks, the ultimate responsibility for reviewing, validating, testing, securing, and deploying code rests entirely with you. Everything you create within Nap — code, text, prompts, assets, and projects — remains fully yours. Nap claims zero ownership of your output. However, Nap retains complete, exclusive ownership over the platform itself: its interface, architecture, visual identity, orchestration logic, multi-file engine, AI integration pipeline, backend systems, algorithms, processing methods, and all unique mechanisms that enable Nap’s intelligence. You agree not to clone, reverse-engineer, replicate, scrape, redistribute, or exploit any part of Nap or its underlying systems for unauthorized or commercial use without explicit written consent.
@@ -12,9 +12,9 @@ export default function Footer() {
                 Nap may revise these terms as the platform evolves, including when introducing new features, reinforcing security, meeting regulatory requirements, or upgrading system architecture. Updated terms will appear on nap-code.com with a revised effective date, and continued use of Nap constitutes acceptance of those updated terms. Nap may suspend or terminate your account if you violate these terms, compromise platform security, attempt unauthorized access, weaponize AI capabilities, harm the community, or create unacceptable risk to Nap or its users. All matters are governed by the laws of India, with exclusive jurisdiction residing in Indian courts. You may contact Nap for legal matters, concerns, privacy requests, or technical issues at issues@nap-code.com, where all inquiries are handled with transparency, seriousness, and respect.
                 Nap was built on the principle that tools are not passive utilities — they are active partners in creation. Nap aims to feel sharp, intentional, precise, and quietly powerful — something that elevates your thinking instead of interrupting it. Every visual decision, interaction pattern, animation, underlying mechanism, and architectural choice is designed to make the editor disappear and let your ideas dominate the workspace. Nap is not merely software; it is a philosophy of creation. These terms exist not to restrict you, but to protect you and the entire community using a tool with extraordinary capability. Nap believes in transparency, responsibility, privacy, and empowering people to build at their highest potential. By choosing Nap, you join a community that values clarity, craftsmanship, intelligence, and ethical innovation. Welcome to a new era of intelligent software creation — where every keystroke carries the force of the future.
             </p>
-            <div>
 
-            <div className=" hidden flex-col items-center  whitespace-nowrap justify-center gap-2 text-xs text-gray-400 py-2 text-left tracking-[-0.015em] sm:flex">
+
+            <div className="w-full  hidden flex-col overflow-hidden  whitespace-nowrap justify-center gap-2 text-xs text-[#707070] py-2 text-left tracking-[-0.015em] sm:flex">
                 <p className="text-left">
                     For anything specific about Nap or any other issues, email us at{" "}
                     <a className="underline underline-offset-2  hover:text-white" href="mailto:issues@nap-code.com">issues@nap-code.com</a>
@@ -22,10 +22,11 @@ export default function Footer() {
                     <Link className="underline underline-offset-2  hover:text-white" href="https://x.com/napverse" target="_blank">X</Link>
                     {" "} &amp;{" "}
                     <Link className="underline underline-offset-2  hover:text-white" href="https://www.youtube.com/@napHQ" target="_blank">YouTube</Link>.
+                    Creare est vivere, Nap Inc.
                     
                 </p>
             </div>
-            <div className=" mx-auto flex flex-col items-center justify-between gap-2 text-xs text-gray-400 sm:flex-row border-t border-gray-500 py-2 tracking-[-0.015em]">
+            <div className="w-full mx-auto flex flex-col items-center justify-between gap-2 text-xs text-[#707070] sm:flex-row border-t border-[#707070] py-2 tracking-[-0.015em]">
                 <span className="whitespace-nowrap">Copyright © 2026 Nap Inc. All Rights Reserved.</span>
                 <div className="hidden flex-wrap items-center justify-center gap-2 sm:flex sm:justify-end">
                     <Link className="whitespace-nowrap transition-colors hover:text-white" href="/download">Download</Link>
@@ -38,7 +39,7 @@ export default function Footer() {
                 </div>
                 <span className="hidden sm:inline">8 Off Western Road, 400068, Mumbai, India.</span>
             </div>
-            </div>
+
         </footer>
     );
 }
