@@ -255,13 +255,12 @@ export default function DocsPage() {
                                                 key={item.id}
                                                 href={`#${item.id}`}
                                                 onClick={() => setActiveId(item.id)}
-                                                className={`flex items-center gap-2 rounded-lg px-3 py-2 text-sm transition ${
+                                                className={`block rounded-lg px-3 py-2 text-sm transition ${
                                                     isActive
                                                         ? "bg-[#1E1E1E] text-white"
                                                         : "text-[#9a9a9a] hover:bg-white/[0.06] hover:text-white"
                                                 }`}
                                             >
-                                                <Icon name={item.icon} className="h-3.5 w-3.5" />
                                                 {item.label}
                                             </a>
                                         );
