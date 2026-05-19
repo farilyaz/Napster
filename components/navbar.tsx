@@ -41,7 +41,7 @@ export default function Navbar() {
             </div>
 
             <div>
-                <Link href={isLoggedIn ? "/dashboard" : "/login"} className="rounded-full border border-gray-400 bg-black px-5 py-1 text-sm text-white transition hover:bg-[#161616] ">
+                <Link href={isLoggedIn ? "/dashboard" : "/login"} className="rounded-full   bg-[#161616] px-5 py-1.5 text-sm text-white transition hover:bg-[#2b2b2b] ">
                     {isLoggedIn ? "Dashboard" : "Log in"}
                 </Link>
             </div>
