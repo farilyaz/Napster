@@ -236,13 +236,7 @@ export default function DocsPage() {
 
             <main className="grid w-full grid-cols-1 gap-8 px-6 py-8 sm:px-10 lg:grid-cols-[280px_1fr] lg:px-20">
                 <aside className="lg:sticky lg:top-16 lg:h-[calc(100vh-4rem)] lg:overflow-y-auto lg:pr-8">
-                    <Link href="/" className="text-sm text-[#8a8a8a] transition hover:text-white">Nap Code</Link>
-                    <h1 className="mt-4 text-xl font-medium tracking-[-0.025em]">Docs</h1>
-                    <p className="mt-2 text-xs leading-6 text-[#8f8f8f]">
-                        Terminal-first guides for using Nap CLI as a security-focused coding agent.
-                    </p>
-
-                    <nav className="mt-6 space-y-5" aria-label="Docs navigation">
+                    <nav className="space-y-5" aria-label="Docs navigation">
                         {navigation.map((group) => (
                             <div key={group.title}>
                                 <h2 className="px-3 text-xs font-medium text-[#6f6f6f]">{group.title}</h2>
