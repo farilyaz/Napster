@@ -362,11 +362,10 @@ export default function DashboardPage() {
 
     return (
         <main className="min-h-screen bg-black text-white">
-            <div className="grid min-h-screen lg:grid-cols-[268px_1fr]">
-                <aside className="flex flex-col border-b border-white/10 bg-black px-5 py-5 lg:border-b-0 lg:border-r">
-                    <Link href="/" className="flex items-center gap-3 px-1 py-1">
+            <div className="min-h-screen lg:pl-[268px]">
+                <aside className="flex flex-col border-b border-white/10 bg-black px-5 py-5 lg:fixed lg:inset-y-0 lg:left-0 lg:w-[268px] lg:border-b-0 lg:border-r">
+                    <Link href="/" className="flex items-center pl-20 py-0.5">
                         <Image src="/logo.png" alt="Nap Code Logo" width={24} height={24} className="h-6 w-auto" />
-                        <span className="text-sm font-medium tracking-tight">Nap Code</span>
                     </Link>
 
                     <nav className="mt-8 space-y-1 text-sm">
@@ -375,9 +374,9 @@ export default function DashboardPage() {
                                 key={tab.id}
                                 type="button"
                                 onClick={() => setActiveTab(tab.id)}
-                                className={`block w-full rounded-full px-4 py-2.5 text-left transition ${
+                                className={`block w-full rounded-lg px-4 py-2 text-left transition ${
                                     activeTab === tab.id
-                                        ? "bg-white text-black"
+                                        ? "bg-[#1E1E1E] text-white"
                                         : "text-[#9a9a9a] hover:bg-white/[0.06] hover:text-white"
                                 }`}
                             >
