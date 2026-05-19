@@ -4,7 +4,7 @@ import Footer from "@/components/footer";
 import Navbar from "@/components/navbar";
 import { createSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 declare global {
     interface Window {
@@ -125,15 +125,32 @@ function loadRazorpayScript() {
 
 export default function Pricing() {
     const [billingCycle, setBillingCycle] = useState<BillingCycle>("monthly");
+    const [displayedBillingCycle, setDisplayedBillingCycle] = useState<BillingCycle>("monthly");
+    const [priceTransitioning, setPriceTransitioning] = useState(false);
     const [loadingPlan, setLoadingPlan] = useState<string | null>(null);
     const [message, setMessage] = useState("");
-    const isYearly = billingCycle === "yearly";
+    const isYearly = displayedBillingCycle === "yearly";
     const configured = isSupabaseConfigured();
 
     const supabase = useMemo(() => {
         if (!configured) return null;
         return createSupabaseBrowserClient();
     }, [configured]);
+
+    useEffect(() => {
+        if (billingCycle === displayedBillingCycle) {
+            setPriceTransitioning(false);
+            return;
+        }
+
+        setPriceTransitioning(true);
+        const swapTimer = window.setTimeout(() => {
+            setDisplayedBillingCycle(billingCycle);
+            setPriceTransitioning(false);
+        }, 120);
+
+        return () => window.clearTimeout(swapTimer);
+    }, [billingCycle, displayedBillingCycle]);
 
     const startPayment = async (planSlug: string, planName: string) => {
         setMessage("");
@@ -238,12 +255,18 @@ export default function Pricing() {
                             </p>
                         </div>
 
-                        <div className="flex w-max rounded-full border border-white/10 bg-[#0b0b0b] p-1 text-sm">
+                        <div className="relative grid w-[218px] grid-cols-2 rounded-full border border-white/10 bg-[#0b0b0b] p-1 text-sm">
+                            <span
+                                className={`absolute left-1 top-1 h-[calc(100%-0.5rem)] w-[calc(50%-0.25rem)] rounded-full bg-white shadow-[0_8px_24px_rgba(255,255,255,0.12)] transition-transform duration-300 ease-out ${
+                                    billingCycle === "yearly" ? "translate-x-full" : "translate-x-0"
+                                }`}
+                                aria-hidden="true"
+                            />
                             <button
                                 type="button"
                                 onClick={() => setBillingCycle("monthly")}
-                                className={`rounded-full px-5 py-2 transition ${
-                                    billingCycle === "monthly" ? "bg-white text-black" : "text-[#b8b8b8] hover:text-white"
+                                className={`relative z-10 rounded-full px-5 py-2 transition-colors duration-300 ${
+                                    billingCycle === "monthly" ? "text-black" : "text-[#b8b8b8] hover:text-white"
                                 }`}
                             >
                                 Monthly
@@ -251,8 +274,8 @@ export default function Pricing() {
                             <button
                                 type="button"
                                 onClick={() => setBillingCycle("yearly")}
-                                className={`rounded-full px-5 py-2 transition ${
-                                    billingCycle === "yearly" ? "bg-white text-black" : "text-[#b8b8b8] hover:text-white"
+                                className={`relative z-10 rounded-full px-5 py-2 transition-colors duration-300 ${
+                                    billingCycle === "yearly" ? "text-black" : "text-[#b8b8b8] hover:text-white"
                                 }`}
                             >
                                 Yearly
@@ -290,15 +313,21 @@ export default function Pricing() {
                                     </p>
                                 </div>
 
-                                <div className="mt-8 flex items-end gap-1">
-                                    <span className="text-4xl font-medium tracking-[-0.05em]">{price}</span>
-                                    {period ? <span className={plan.featured ? "mb-1 text-sm text-black/55" : "mb-1 text-sm text-[#8a8a8a]"}>{period}</span> : null}
+                                <div
+                                    className={`transition-all duration-200 ease-out ${
+                                        priceTransitioning ? "translate-y-1 opacity-0" : "translate-y-0 opacity-100"
+                                    }`}
+                                >
+                                    <div className="mt-8 flex items-end gap-1">
+                                        <span className="text-4xl font-medium tracking-[-0.05em]">{price}</span>
+                                        {period ? <span className={plan.featured ? "mb-1 text-sm text-black/55" : "mb-1 text-sm text-[#8a8a8a]"}>{period}</span> : null}
+                                    </div>
+                                    {isYearly && plan.yearlyNote ? (
+                                        <p className={`mt-2 text-sm ${plan.featured ? "text-black/55" : "text-[#8a8a8a]"}`}>{plan.yearlyNote}</p>
+                                    ) : (
+                                        <p className="mt-2 text-sm text-transparent">.</p>
+                                    )}
                                 </div>
-                                {isYearly && plan.yearlyNote ? (
-                                    <p className={`mt-2 text-sm ${plan.featured ? "text-black/55" : "text-[#8a8a8a]"}`}>{plan.yearlyNote}</p>
-                                ) : (
-                                    <p className="mt-2 text-sm text-transparent">.</p>
-                                )}
 
                                 {plan.paid ? (
                                     <button
