@@ -1,6 +1,5 @@
-import ContentPageView from "@/components/contentPage";
-import { contentPages } from "@/lib/content-pages";
+import { redirect } from "next/navigation";
 
 export default function ParallelAgentsArticlePage() {
-    return <ContentPageView page={contentPages["parallel-agents"]} />;
+    redirect("/blogs/parallel-agents");
 }

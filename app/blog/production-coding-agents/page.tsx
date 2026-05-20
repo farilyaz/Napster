@@ -1,6 +1,5 @@
-import ContentPageView from "@/components/contentPage";
-import { contentPages } from "@/lib/content-pages";
+import { redirect } from "next/navigation";
 
 export default function ProductionCodingAgentsPage() {
-    return <ContentPageView page={contentPages["production-coding-agents"]} />;
+    redirect("/blogs/production-coding-agents");
 }
