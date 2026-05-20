@@ -11,7 +11,7 @@ export default function Docs() {
                 <p>.</p>
                 <p>2nd May, 2026</p>
             </div>
-            <Link href="/blogs/parallel-agents" className="inline-block">
+            <Link href="/blogs/parallel-agents" className="inline-block underline-offset-4 hover:underline">
                 <h2 className="text-4xl font-medium">Parallel agents and sub agents as swarms in TMUX</h2>
             </Link>
             </div>

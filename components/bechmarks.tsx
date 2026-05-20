@@ -15,19 +15,19 @@ export default function Benchmarks() {
             </div>
 
             <div className="grid grid-cols-3 gap-10 w-full">
-                <Link href="/research/benchmarks" className="flex flex-col gap-5">
+                <Link href="/research/benchmarks" className="flex flex-col gap-5 underline-offset-4 hover:underline">
                     <Image src={assetPath("/images/evals.png")} alt="Nap CLI Demo" width={330} height={140} className=" w-full" />
                     <h3 className="text-xl font-medium">Nap outperforms everyone on Terminal Bench*</h3>
                     <p className="text-[#B8B8B8]">12th February, 2026</p>
                 </Link>
-                <Link href="/research/benchmarks" className="flex flex-col gap-5">
+                <Link href="/research/benchmarks" className="flex flex-col gap-5 underline-offset-4 hover:underline">
                     <Image src={assetPath("/images/evals.png")} alt="Nap CLI Demo" width={330} height={140} className=" w-full" />
                     <h3 className="text-xl font-medium">The SOTA execution on SWE bench and SWE bench pro</h3>
                     <p className="text-[#B8B8B8]">12th February, 2026</p>
                 </Link>
                 <div className="flex flex-col gap-5 justify-center items-left p-10">
                     <h3 className="text-xl font-medium">Evals and industry benchmarks score</h3>
-                    <Link href="/research" className="bg-white text-black px-7 py-2 rounded-full w-max mt-5 hover:bg-gray-200">
+                    <Link href="/research" className="bg-white text-black px-7 py-2 rounded-full w-max mt-5 underline-offset-4 hover:bg-gray-200 hover:underline">
                         Read research
                     </Link>
                 </div>

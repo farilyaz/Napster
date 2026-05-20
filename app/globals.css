@@ -5,27 +5,6 @@ body {
   @apply bg-[#000] text-white;
 }
 
-a {
-  text-decoration: none;
-  background-image: linear-gradient(currentColor, currentColor);
-  background-position: 0 100%;
-  background-repeat: no-repeat;
-  background-size: 0% 1px;
-  transition-property: color, background-color, background-size, border-color, opacity, transform;
-  transition-duration: 180ms;
-  transition-timing-function: ease-out;
-}
-
-a:hover {
-  background-size: 100% 1px;
-}
-
-a:focus-visible {
-  outline: 1px solid currentColor;
-  outline-offset: 4px;
-}
-
-
 .font-wix-madefor-text {
   font-family: 'Wix Madefor Text', serif;
 }
