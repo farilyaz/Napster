@@ -104,13 +104,9 @@ export default function Enterprise() {
                 <section className="px-6 pb-16 pt-14 sm:px-10 lg:px-20 lg:pb-24 lg:pt-20">
                     <div className="grid gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
                         <div>
-                            <p className="text-sm text-[#8a8a8a]">Nap Enterprise</p>
-                            <h1 className="mt-5 max-w-4xl text-4xl font-medium tracking-[-0.055em] text-white sm:text-5xl lg:text-6xl">
+                            <h1 className="mt-5 max-w-4xl text-4xl font-medium tracking-[-0.055em] text-white sm:text-5xl lg:text-4xl">
                                 Secure AI coding workflows for teams that ship serious software.
                             </h1>
-                            <p className="mt-6 max-w-2xl text-base leading-7 text-[#b8b8b8]">
-                                Nap Enterprise brings organization accounts, team usage tracking, shared rules, billing controls, and security-focused CLI workflows into one clean operating layer for engineering teams.
-                            </p>
                             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
                                 <a href="mailto:support@nap-code.com?subject=Nap%20Enterprise" className="inline-flex items-center justify-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-medium text-black transition hover:bg-[#d9d9d9]">
                                     Contact sales
@@ -135,20 +131,10 @@ export default function Enterprise() {
                         </div>
                     </div>
                 </section>
+                
 
-                <section className="px-6 py-10 sm:px-10 lg:px-20">
-                    <div className="grid gap-3 lg:grid-cols-3">
-                        {enterprisePillars.map((pillar) => (
-                            <article key={pillar.title} className="rounded-xl bg-[#0b0b0b] p-6">
-                                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#161616] text-white">
-                                    <Icon name={pillar.icon} className="h-5 w-5" />
-                                </div>
-                                <h2 className="mt-5 text-xl font-medium tracking-[-0.025em]">{pillar.title}</h2>
-                                <p className="mt-3 text-sm leading-6 text-[#9a9a9a]">{pillar.description}</p>
-                            </article>
-                        ))}
-                    </div>
-                </section>
+
+                
 
                 <section className="px-6 py-14 sm:px-10 lg:px-20">
                     <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:items-start">
@@ -170,11 +156,30 @@ export default function Enterprise() {
                     </div>
                 </section>
 
+                <Trust />
+
+
                 <section className="px-6 py-14 sm:px-10 lg:px-20">
+                    <div className="rounded-xl bg-white p-8 text-black sm:p-10">
+                        <div className="grid gap-8 lg:grid-cols-[1fr_auto] lg:items-center">
+                            <div>
+                                <h2 className="text-3xl font-medium tracking-[-0.04em]">Bring Nap to your engineering team.</h2>
+                                <p className="mt-3 max-w-2xl text-sm leading-7 text-black/65">
+                                    Tell us your team size, repositories, security needs, and billing setup. We will help shape a rollout that fits your workflow instead of forcing a generic AI tool into it.
+                                </p>
+                            </div>
+                            <a href="mailto:support@nap-code.com?subject=Nap%20Enterprise%20Rollout" className="inline-flex items-center justify-center gap-2 rounded-full bg-black px-5 py-2.5 text-sm font-medium text-white transition hover:bg-black/80">
+                                Talk to Nap
+                                <Icon name="arrow" />
+                            </a>
+                        </div>
+                    </div>
+                </section>
+                
+                <section className="px-6 py-14 sm:px-10 lg:px-20 mb-30">
                     <div className="rounded-xl bg-[#0b0b0b] p-6 sm:p-8">
                         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
                             <div>
-                                <p className="text-sm text-[#8a8a8a]">Security and governance</p>
                                 <h2 className="mt-3 text-3xl font-medium tracking-[-0.04em]">Built for the risky parts of real codebases.</h2>
                             </div>
                             <Link href="/docs/security" className="inline-flex w-max items-center gap-2 rounded-full bg-[#161616] px-4 py-2 text-sm text-white transition hover:bg-[#242424]">
@@ -198,65 +203,10 @@ export default function Enterprise() {
                     </div>
                 </section>
 
-                <section className="px-6 py-14 sm:px-10 lg:px-20">
-                    <div className="grid gap-10 lg:grid-cols-[0.9fr_1.1fr]">
-                        <div>
-                            <p className="text-sm text-[#8a8a8a]">Rollout</p>
-                            <h2 className="mt-3 text-3xl font-medium tracking-[-0.04em]">Adopt Nap without turning your process upside down.</h2>
-                            <p className="mt-4 text-sm leading-7 text-[#a7a7a7]">
-                                The best rollout is boring in the right way: clear owners, limited first use cases, visible usage, and review rules that match your engineering culture.
-                            </p>
-                        </div>
-                        <div className="space-y-3">
-                            {workflow.map((item) => (
-                                <article key={item.step} className="grid gap-4 rounded-xl bg-[#0b0b0b] p-5 sm:grid-cols-[56px_1fr]">
-                                    <span className="text-sm text-[#707070]">{item.step}</span>
-                                    <div>
-                                        <h3 className="text-lg font-medium">{item.title}</h3>
-                                        <p className="mt-2 text-sm leading-6 text-[#9a9a9a]">{item.description}</p>
-                                    </div>
-                                </article>
-                            ))}
-                        </div>
-                    </div>
-                </section>
 
-                <section className="px-6 py-14 sm:px-10 lg:px-20">
-                    <div className="overflow-hidden rounded-xl bg-[#0b0b0b]">
-                        <div className="grid grid-cols-3 border-b border-white/10 px-4 py-4 text-sm text-[#8a8a8a] sm:px-6">
-                            <span>Capability</span>
-                            <span>Self-serve</span>
-                            <span>Enterprise</span>
-                        </div>
-                        {comparison.map(([capability, selfServe, enterprise]) => (
-                            <div key={capability} className="grid grid-cols-3 gap-3 px-4 py-4 text-sm sm:px-6">
-                                <span className="text-white">{capability}</span>
-                                <span className="text-[#8f8f8f]">{selfServe}</span>
-                                <span className="text-[#d9d9d9]">{enterprise}</span>
-                            </div>
-                        ))}
-                    </div>
-                </section>
+                
 
-                <section className="px-6 py-14 sm:px-10 lg:px-20">
-                    <div className="rounded-xl bg-white p-8 text-black sm:p-10">
-                        <div className="grid gap-8 lg:grid-cols-[1fr_auto] lg:items-center">
-                            <div>
-                                <h2 className="text-3xl font-medium tracking-[-0.04em]">Bring Nap to your engineering team.</h2>
-                                <p className="mt-3 max-w-2xl text-sm leading-7 text-black/65">
-                                    Tell us your team size, repositories, security needs, and billing setup. We will help shape a rollout that fits your workflow instead of forcing a generic AI tool into it.
-                                </p>
-                            </div>
-                            <a href="mailto:support@nap-code.com?subject=Nap%20Enterprise%20Rollout" className="inline-flex items-center justify-center gap-2 rounded-full bg-black px-5 py-2.5 text-sm font-medium text-white transition hover:bg-black/80">
-                                Talk to Nap
-                                <Icon name="arrow" />
-                            </a>
-                        </div>
-                    </div>
-                </section>
 
-                <Trust />
-                <FAQ />
             </main>
 
             <Footer />
