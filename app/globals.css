@@ -5,6 +5,25 @@ body {
   @apply bg-[#000] text-white;
 }
 
+a {
+  text-decoration-line: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.28em;
+  transition-property: color, background-color, border-color, opacity, transform, text-decoration-color;
+  transition-duration: 180ms;
+  transition-timing-function: ease-out;
+}
+
+a:hover {
+  text-decoration-color: currentColor;
+}
+
+a:focus-visible {
+  outline: 1px solid currentColor;
+  outline-offset: 4px;
+}
+
 
 .font-wix-madefor-text {
   font-family: 'Wix Madefor Text', serif;
