@@ -230,10 +230,10 @@ export const contentPages: Record<string, ContentPage> = {
     "orchestration-systems": {
         slug: "orchestration-systems",
         type: "Research",
-        title: "Orchestration systems designed for harness and optimisation",
+        title: "Security Risks and Code Vulnerability In AI Agentic Orchestration Coding",
         eyebrow: "Research",
         date: "2nd May, 2026",
-        summary: "Research notes on coordinating agent workflows across tasks, terminals, tools, and review boundaries.",
+        summary: "Research notes on the security risks, code vulnerability patterns, and review boundaries that appear when AI agents orchestrate coding workflows.",
         image: "/images/r1.png",
         href: "/research/orchestration-systems",
         sections: [
@@ -255,10 +255,10 @@ export const contentPages: Record<string, ContentPage> = {
     "research-graphic-memory": {
         slug: "research-graphic-memory",
         type: "Research",
-        title: "Advanced graphic memory and understanding for agents",
+        title: "Making Machine, Embedded & IoT Coding more efficient in AI Orchestration for Coding",
         eyebrow: "Research",
         date: "12th February, 2026",
-        summary: "Research direction for visual memory, interface understanding, and screenshot-based agent feedback loops.",
+        summary: "Research direction for improving machine, embedded, and IoT coding workflows with AI orchestration, tighter feedback loops, and safer automation.",
         image: "/images/r2.png",
         href: "/research/advanced-graphic-memory",
         sections: [

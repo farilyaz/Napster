@@ -4,11 +4,12 @@ import { contentPages } from "@/lib/content-pages";
 import Image from "next/image";
 import Link from "next/link";
 
-const featuredResearch = contentPages.benchmarks;
-const researchArticles = [
-    contentPages["research-graphic-memory"],
+const researchPapers = [
     contentPages["orchestration-systems"],
+    contentPages["research-graphic-memory"],
 ];
+const featuredResearch = researchPapers[0];
+const researchArticles = researchPapers.slice(1);
 
 export default function Research() {
     return (

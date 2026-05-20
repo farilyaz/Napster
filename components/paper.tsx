@@ -1,5 +1,9 @@
+import { contentPages } from "@/lib/content-pages";
 import Image from "next/image";
 import Link from "next/link";
+
+const firstPaper = contentPages["orchestration-systems"];
+const secondPaper = contentPages["research-graphic-memory"];
 
 export default function Paper() {
     return (
@@ -8,21 +12,21 @@ export default function Paper() {
             <div className="flex gap-1 text-sm text-[#B8B8B8]">
                 <p>Research</p>
                 <p>.</p>
-                <p>2nd May, 2026</p>
+                <p>{firstPaper.date}</p>
             </div>
-            <h2 className="text-4xl font-medium mt-3">Orchestration systems designed for harness and optimisation</h2>
+            <h2 className="text-4xl font-medium mt-3">{firstPaper.title}</h2>
             </div>
 
             <div className="grid grid-cols-3 gap-10 w-full">
-                <Link href="/research/orchestration-systems" className="flex flex-col gap-5">
-                    <Image src="/images/r1.png" alt="Nap CLI Demo" width={400} height={250} className=" w-full" />
-                    <h3 className="text-xl font-medium">Orchestration systems designed for harness and optimisation</h3>
-                    <p className="text-[#B8B8B8]">12th February, 2026</p>
+                <Link href={firstPaper.href} className="flex flex-col gap-5">
+                    <Image src={firstPaper.image} alt={firstPaper.title} width={400} height={250} className=" w-full" />
+                    <h3 className="text-xl font-medium">{firstPaper.title}</h3>
+                    <p className="text-[#B8B8B8]">{firstPaper.date}</p>
                 </Link>
-                <Link href="/research/advanced-graphic-memory" className="flex flex-col gap-5">
-                    <Image src="/images/r2.png" alt="Nap CLI Demo" width={400} height={250} className=" w-full" />
-                    <h3 className="text-xl font-medium">Advanced graphic memory and understanding for agents</h3>
-                    <p className="text-[#B8B8B8]">12th February, 2026</p>
+                <Link href={secondPaper.href} className="flex flex-col gap-5">
+                    <Image src={secondPaper.image} alt={secondPaper.title} width={400} height={250} className=" w-full" />
+                    <h3 className="text-xl font-medium">{secondPaper.title}</h3>
+                    <p className="text-[#B8B8B8]">{secondPaper.date}</p>
                 </Link>
                 <div className="flex flex-col gap-5 justify-center items-left p-10">
                     <h3 className="text-xl font-medium">Published research and developments</h3>
