@@ -1,8 +1,16 @@
+export type DocsMedia = {
+    src: string;
+    alt: string;
+    caption: string;
+};
+
 export type DocsSection = {
     id: string;
     title: string;
     body: string[];
     code?: string;
+    bullets?: string[];
+    image?: DocsMedia;
 };
 
 export type DocsPage = {
@@ -25,35 +33,28 @@ export const docsNavigation = [
         ],
     },
     {
-        title: "Use Nap CLI",
+        title: "CLI Workflows",
         items: [
             { label: "Interactive mode", id: "interactive" },
             { label: "Prompting", id: "prompting" },
             { label: "Commands", id: "commands" },
-            { label: "Slash commands", id: "slash" },
-            { label: "Models", id: "models" },
-            { label: "Images", id: "images" },
+            { label: "Fix bugs", id: "fix-bugs" },
             { label: "Code review", id: "review" },
-            { label: "Subagents", id: "subagents" },
+            { label: "Refactor safely", id: "refactor" },
         ],
     },
     {
-        title: "Extend",
+        title: "Team Work",
         items: [
-            { label: "Web search", id: "web-search" },
-            { label: "Cloud tasks", id: "cloud" },
-            { label: "Scripting", id: "scripting" },
-            { label: "MCP", id: "mcp" },
-            { label: "Git workflows", id: "git" },
-        ],
-    },
-    {
-        title: "Configure",
-        items: [
-            { label: "Sandbox", id: "sandbox" },
-            { label: "Approvals", id: "approvals" },
-            { label: "Config", id: "config" },
+            { label: "Git workflow", id: "git" },
             { label: "Rules", id: "rules" },
+            { label: "Organizations", id: "organizations" },
+            { label: "Usage and billing", id: "usage-billing" },
+        ],
+    },
+    {
+        title: "Operate",
+        items: [
             { label: "Security", id: "security" },
             { label: "Troubleshooting", id: "troubleshooting" },
         ],
@@ -68,30 +69,46 @@ export const docsPages: Record<string, DocsPage> = {
         label: "Overview",
         group: "Start",
         title: "Nap CLI overview",
-        summary: "Understand what Nap does, where it fits in your workflow, and how to use it safely inside production repositories.",
+        summary: "Learn how Nap works as a security-focused coding CLI for real repositories, not toy snippets.",
         sections: [
             {
-                id: "what-nap-does",
-                title: "What Nap does",
+                id: "what-nap-is",
+                title: "What Nap is",
                 body: [
-                    "Nap CLI is a terminal-first coding agent. It can inspect a repository, understand local files, suggest a plan, apply focused edits, run commands, and summarize the result for review.",
-                    "It is built for real projects rather than isolated snippets. Nap works best when it can see package files, source folders, tests, Git state, and the commands your team already uses.",
+                    "Nap is a coding CLI that works from your terminal and helps you understand, edit, test, and review a real codebase. It is built for practical engineering work: reading files, following project structure, making focused patches, and checking the result with the commands your repository already uses.",
+                    "The product direction is security-first and anti-slop. That means Nap should not produce huge unreviewable rewrites when a small patch will do. It should inspect before editing, explain risky areas, keep changes close to the request, and help you verify the final result before you ship it.",
+                    "Think of Nap as a careful pair programmer who can move through a repository quickly but still respects the normal engineering loop: understand the problem, make the smallest useful change, run the check, and leave a clean summary for review.",
                 ],
+                code: "cd my-app\nnap \"explain the auth flow, find risky files, and suggest the smallest safe improvement\"",
+                image: {
+                    src: "/images/docs.png",
+                    alt: "Nap documentation and CLI workflow preview",
+                    caption: "Use the docs as a working handbook: open a project, describe the task, let Nap inspect, then review the patch.",
+                },
             },
             {
-                id: "safe-default",
-                title: "Safe default workflow",
+                id: "how-it-works",
+                title: "How the CLI loop works",
                 body: [
-                    "Use Nap as a careful pair programmer: inspect first, plan when the change is risky, patch narrowly, verify with project commands, then review the diff before committing.",
-                    "For authentication, payments, database policies, secrets, migrations, and destructive commands, ask Nap to slow down and explain the plan before it edits files.",
+                    "A good Nap session has a visible loop. First, Nap reads the files and command output that matter. Next, it forms a short plan. Then it edits the smallest set of files needed. Finally, it runs a check and explains what changed so you can review the diff.",
+                    "This loop is useful because it turns vague requests into concrete engineering steps. Instead of asking for a broad redesign, you can ask Nap to inspect a route, identify the likely bug, patch only the broken behavior, and run the exact command that proves the page still builds.",
                 ],
+                bullets: [
+                    "Inspect: read code, package scripts, routes, API handlers, tests, and Git state.",
+                    "Plan: name the risky files and the smallest patch before editing.",
+                    "Patch: modify only the files needed for the current task.",
+                    "Verify: run builds, tests, linting, or a manual checklist.",
+                ],
+                code: "nap \"inspect app/pricing and app/api/razorpay, then explain the payment flow before editing\"",
             },
             {
-                id: "best-use-cases",
-                title: "Best use cases",
+                id: "when-to-use",
+                title: "When to use Nap",
                 body: [
-                    "Nap is useful for codebase exploration, feature work, bug fixes, refactors, local review, security audits, documentation updates, and turning vague tasks into concrete patches.",
+                    "Use Nap when the work needs codebase context. It is strongest when it can read multiple files, understand relationships between components and APIs, and run local commands after changing code. It is especially useful for bug fixes, security review, dashboard work, docs, migrations, and turning product requests into small implementation steps.",
+                    "For high-risk work, ask Nap to slow down. Anything involving authentication, subscriptions, payment callbacks, tokens, secrets, database policies, or admin permissions should start with inspection and a plan. That keeps the work understandable instead of magical.",
                 ],
+                code: "nap \"review the dashboard usage tab for fake data. Replace it with Supabase data only if you can verify the table shape.\"",
             },
         ],
     }),
@@ -100,25 +117,39 @@ export const docsPages: Record<string, DocsPage> = {
         label: "Quickstart",
         group: "Start",
         title: "Quickstart",
-        summary: "Install Nap, open a project, sign in, and run a small task end to end.",
+        summary: "Install Nap, open a repository, run your first useful prompt, and review the result.",
         sections: [
             {
-                id: "install-command",
-                title: "Install the CLI",
-                body: ["Install Nap globally so the command is available from any project directory."],
-                code: "npm i -g nap-cli",
+                id: "install-and-open",
+                title: "Install and open a project",
+                body: [
+                    "Install Nap globally so the command works from any repository. Then move into the root of the project you want Nap to understand. The repository root matters because it usually contains package scripts, framework config, source folders, database migrations, and Git history.",
+                    "Once you run Nap from the project root, ask for a small first task. A narrow first task helps Nap learn the shape of the project without making unnecessary edits.",
+                ],
+                code: "npm i -g nap-cli\ncd ~/code/my-next-app\nnap",
             },
             {
-                id: "open-project",
-                title: "Open a project",
-                body: ["Run Nap from the repository root. This gives it access to source files, tests, scripts, and Git context."],
-                code: "cd path/to/project\nnap",
+                id: "first-command",
+                title: "Run a first command",
+                body: [
+                    "A good first command asks Nap to inspect before editing. You can use this pattern for almost any codebase: explain the area, identify risk, suggest a small patch, then run a check. If the plan looks wrong, stop there and refine the prompt.",
+                    "When you are new to a repository, ask for an explanation first. When you already know the bug, ask for a targeted patch and tell Nap exactly which command should pass afterwards.",
+                ],
+                code: "nap \"inspect the login page and explain how email OTP works. Do not edit yet.\"\nnap \"fix the broken OTP submit state and run npm run build\"",
+                image: {
+                    src: "/images/hero.png",
+                    alt: "Nap product interface preview",
+                    caption: "Start with one concrete task. Nap works best when the goal, files, and verification command are visible.",
+                },
             },
             {
-                id: "first-loop",
-                title: "Run the first loop",
-                body: ["Start with a narrow request. Ask Nap to inspect the relevant area before it edits anything, then have it run the relevant check."],
-                code: "nap \"inspect the login flow, suggest the smallest safe cleanup, then run npm run build\"",
+                id: "review-the-output",
+                title: "Review the output",
+                body: [
+                    "After Nap edits files, review the diff like you would review a teammate's pull request. The summary is helpful, but the diff is the source of truth. Look for accidental copy changes, broad refactors, missing tests, or anything that touches auth and billing unexpectedly.",
+                    "If the patch is too large, ask Nap to reduce it. A smaller patch is usually easier to verify, easier to revert, and safer to ship.",
+                ],
+                code: "git status --short\ngit diff\nnap \"review this diff for regressions and missing verification\"",
             },
         ],
     }),
@@ -127,11 +158,35 @@ export const docsPages: Record<string, DocsPage> = {
         label: "Install",
         group: "Start",
         title: "Install Nap CLI",
-        summary: "Set up and upgrade the CLI from npm.",
+        summary: "Set up the Nap command, verify it works, and keep the CLI updated.",
         sections: [
-            { id: "global-install", title: "Global install", body: ["The global npm install is the simplest setup for daily use."], code: "npm i -g nap-cli" },
-            { id: "verify-install", title: "Verify install", body: ["If the command is not found, reopen your terminal and confirm npm global binaries are on your PATH."], code: "nap --help\nnpm list -g nap-cli" },
-            { id: "upgrade", title: "Upgrade", body: ["Install the latest package when you want current fixes and workflow improvements."], code: "npm i -g nap-cli@latest" },
+            {
+                id: "global-install",
+                title: "Global install",
+                body: [
+                    "The simplest setup is a global npm install. This makes the `nap` command available from any project folder. If you use multiple Node versions, install Nap in the Node version you normally use for development.",
+                    "After installation, open a fresh terminal. Some shells only pick up global npm binaries after a new terminal session starts.",
+                ],
+                code: "npm i -g nap-cli\nnap --help",
+            },
+            {
+                id: "verify-path",
+                title: "Verify your PATH",
+                body: [
+                    "If your terminal says `nap: command not found`, the package may be installed but the npm global binary folder is not on your PATH. Check where npm stores global binaries, then confirm that directory is available in your shell.",
+                    "This is a normal terminal setup issue rather than a Nap project issue. Once the shell can find the executable, you can run Nap from any repository.",
+                ],
+                code: "npm bin -g\nnpm list -g nap-cli\nwhich nap\nnap --version",
+            },
+            {
+                id: "upgrade-cli",
+                title: "Upgrade the CLI",
+                body: [
+                    "Upgrade Nap when you want the newest CLI fixes and workflow improvements. If your team needs everyone on the same version, write the chosen version into your project rules or onboarding notes.",
+                    "When a CLI update changes behavior, run a small task first before using it on risky areas like migrations, auth, or payment code.",
+                ],
+                code: "npm i -g nap-cli@latest\nnap --version",
+            },
         ],
     }),
     "first-task": page({
@@ -139,239 +194,500 @@ export const docsPages: Record<string, DocsPage> = {
         label: "First task",
         group: "Start",
         title: "Run your first task",
-        summary: "Give Nap a scoped goal, a boundary, and a verification command.",
+        summary: "Give Nap a task that is scoped, reviewable, and connected to a real verification command.",
         sections: [
-            { id: "task-shape", title: "Task shape", body: ["A useful task includes context, goal, constraints, and verification. This keeps the result reviewable."], code: "nap \"fix the failing dashboard build. Do not change auth. Run npm run build.\"" },
-            { id: "inspect-before-edit", title: "Inspect before edit", body: ["For unfamiliar code, ask Nap to explain what it found before applying a patch. This reduces surprise changes."], code: "nap \"inspect the payment flow and explain the risky files before editing\"" },
-            { id: "review-result", title: "Review the result", body: ["After Nap edits files, inspect the diff yourself. Treat the summary as a guide, not a replacement for review."], code: "git diff" },
+            {
+                id: "shape",
+                title: "Shape the task",
+                body: [
+                    "A strong Nap task has four parts: context, goal, boundaries, and verification. Context tells Nap where to look. Goal tells it what outcome you want. Boundaries tell it what not to touch. Verification tells it how you will know the work is done.",
+                    "This is the difference between vague AI output and production-friendly work. If you provide boundaries, Nap is less likely to wander into unrelated files or redesign things you did not ask it to change.",
+                ],
+                bullets: [
+                    "Context: the route, component, API handler, command output, or error message.",
+                    "Goal: the specific behavior you want after the patch.",
+                    "Boundaries: files, features, copy, or styling that should not change.",
+                    "Verification: build, test, lint, or a manual checklist.",
+                ],
+                code: "nap \"in app/dashboard, fix the members table loading state. Do not change Supabase schema. Run npm run build.\"",
+            },
+            {
+                id: "inspect-first",
+                title: "Ask for inspection first",
+                body: [
+                    "Inspection is useful when you are not sure where the bug lives. Ask Nap to explain the relevant files before it edits anything. That gives you a chance to correct the path if it is looking in the wrong place.",
+                    "For risky flows, inspection should be the default. Login, subscriptions, organization membership, billing, usage tracking, and database writes should never be changed blindly.",
+                ],
+                code: "nap \"inspect the Razorpay payment flow. List the files involved and the likely verification path. Do not edit yet.\"",
+            },
+            {
+                id: "finish-cleanly",
+                title: "Finish cleanly",
+                body: [
+                    "A complete task ends with a summary you can trust: files changed, behavior changed, checks run, and anything not verified. If Nap cannot run a command because credentials or services are missing, ask it for a manual test checklist.",
+                    "This habit is small but powerful. It lets you move quickly without losing the basic engineering discipline that keeps production systems stable.",
+                ],
+                code: "nap \"summarize changed files, commands run, and any remaining risk before I commit\"",
+            },
         ],
     }),
     interactive: page({
         id: "interactive",
         label: "Interactive mode",
-        group: "Use Nap CLI",
+        group: "CLI Workflows",
         title: "Interactive mode",
-        summary: "Use a conversation to inspect, plan, patch, and verify work inside one focused session.",
+        summary: "Use Nap as a focused terminal session for inspect, plan, edit, verify, and review.",
         sections: [
-            { id: "session-flow", title: "Session flow", body: ["A good session moves through inspect, plan, edit, verify, and summarize. Keep one goal active at a time."], code: "nap\n> inspect the pricing page payment flow\n> plan the safest fix\n> implement it and run npm run build" },
-            { id: "clarify", title: "Clarify intent", body: ["If Nap starts drifting, ask it to restate the task, constraints, and next action before continuing."], code: "> restate the goal and do not edit until I confirm" },
-            { id: "handoff", title: "Handoff", body: ["End with a concise summary of files changed, checks run, and any remaining risk."], code: "> summarize the changes and tests run" },
+            {
+                id: "session-flow",
+                title: "Session flow",
+                body: [
+                    "Interactive mode is best when the task needs back-and-forth. Start the session, give Nap the goal, let it inspect the code, and ask for a plan before edits if the change is risky. Then let it patch and run the relevant checks.",
+                    "Keep one goal active at a time. If you mix a login bug, a pricing redesign, and a docs rewrite in one session, the final diff becomes harder to review. Finish one clean patch, then move to the next task.",
+                ],
+                code: "nap\n> inspect the pricing page and payment API\n> explain the safest fix for failed verification\n> implement the fix\n> run npm run build\n> summarize files changed",
+                image: {
+                    src: "/images/evals.png",
+                    alt: "Nap CLI evaluation workflow preview",
+                    caption: "Interactive work should still be structured. Ask Nap to move through inspection, patching, and verification visibly.",
+                },
+            },
+            {
+                id: "steer-session",
+                title: "Steer the session",
+                body: [
+                    "If Nap starts moving too broadly, interrupt the direction with a constraint. You can ask it to restate the current goal, stop editing, narrow the file list, or produce a smaller patch. This is normal collaboration, not a failure.",
+                    "Use plain language. Nap does not need a special ritual to understand that the patch is too large or that a file should not be touched.",
+                ],
+                code: "> stop editing and restate the current task\n> only touch app/pricing/page.tsx\n> make the smallest possible patch\n> do not change copy or database code",
+            },
+            {
+                id: "handoff",
+                title: "Handoff",
+                body: [
+                    "The handoff should read like a good pull request description. It should say what changed, why it changed, what commands ran, and what still needs human review. This is especially important when the patch touches user accounts, payments, usage tracking, or team permissions.",
+                    "Ask Nap to be honest about what it could not verify. A clean unknown is better than pretending a check passed when it did not run.",
+                ],
+                code: "> give me a PR-style summary with files changed, tests run, and residual risks",
+            },
         ],
     }),
     prompting: page({
         id: "prompting",
         label: "Prompting",
-        group: "Use Nap CLI",
+        group: "CLI Workflows",
         title: "Prompting Nap",
-        summary: "Write prompts that produce small, accurate, verifiable patches.",
+        summary: "Write prompts that produce smaller, safer, more useful code changes.",
         sections: [
-            { id: "context", title: "Give context", body: ["Name the feature, route, component, command output, or bug behavior. Specific context produces better patches."], code: "nap \"in app/api, fix the webhook signature check. Do not change pricing UI.\"" },
-            { id: "constraints", title: "Add constraints", body: ["Say what should not change. This is especially useful when style, copy, auth, or database behavior must remain stable."], code: "Do not change navbar layout. Only update the payment verification route." },
-            { id: "verification", title: "Ask for verification", body: ["Tell Nap which command proves the work is done. If there is no automated check, ask for a manual checklist."], code: "Run npm run build before final handoff." },
+            {
+                id: "prompt-template",
+                title: "Use a prompt template",
+                body: [
+                    "The easiest way to get better output is to use the same prompt shape repeatedly. Tell Nap the context, the goal, the boundaries, and the verification command. This turns an open-ended instruction into an engineering task.",
+                    "The template is not meant to make prompts robotic. It simply gives Nap enough information to avoid guessing. The more specific you are about what should not change, the safer the patch will be.",
+                ],
+                code: "nap \"Context: app/login handles email OTP. Goal: show six OTP boxes after a valid email. Boundary: do not change Google login. Verify: run npm run build.\"",
+            },
+            {
+                id: "examples",
+                title: "Good prompt examples",
+                body: [
+                    "Good prompts are narrow and testable. They do not ask Nap to improve everything. They ask for one outcome and a check. If you need a broad result, split it into several small prompts that can each be reviewed.",
+                    "Use these examples as starting points and replace the route, files, and commands with your project details.",
+                ],
+                code: "nap \"fix the navbar search overlay width. Only edit components/navbar.tsx. Run npm run build.\"\nnap \"review app/api for auth bypasses. Findings first, no edits.\"\nnap \"add Supabase reads to dashboard usage. Do not use fake data. Show me the table assumptions first.\"",
+            },
+            {
+                id: "bad-prompts",
+                title: "Avoid vague prompts",
+                body: [
+                    "Vague prompts create vague diffs. A prompt like `make this better` forces Nap to invent goals, which can lead to unwanted redesigns, copy changes, or broad refactors. Replace vague requests with concrete behavior.",
+                    "If you do not know the exact fix, ask for investigation instead of implementation. `Find why this fails` is much safer than `fix everything`.",
+                ],
+                bullets: [
+                    "Weak: make the dashboard better.",
+                    "Better: inspect the dashboard overview tab and list the three biggest layout issues before editing.",
+                    "Weak: fix auth.",
+                    "Better: reproduce the OTP redirect issue, identify the callback file, and do not edit until you explain the flow.",
+                ],
+            },
         ],
     }),
     commands: page({
         id: "commands",
         label: "Commands",
-        group: "Use Nap CLI",
+        group: "CLI Workflows",
         title: "Commands",
-        summary: "Run Nap directly for narrow tasks, reviews, and repeatable checks.",
+        summary: "Run Nap directly from the terminal for focused implementation, review, and explanation tasks.",
         sections: [
-            { id: "direct-command", title: "Direct command", body: ["Use direct prompts for one-off work that does not need a long conversation."], code: "nap \"summarize this repository architecture\"" },
-            { id: "review-command", title: "Review command", body: ["Ask Nap to inspect local changes before you commit."], code: "git diff\nnap \"review this diff for security and regressions\"" },
-            { id: "exec", title: "Exec style", body: ["Use exec-style prompts for predictable script-like tasks such as explaining failing tests or generating release notes."], code: "nap exec \"summarize the failing tests and likely files to inspect\"" },
+            {
+                id: "direct-prompts",
+                title: "Direct prompts",
+                body: [
+                    "Direct prompts are useful when the task is small enough to describe in one command. You can ask Nap to explain a folder, fix a bug, review a diff, or run a build after a patch.",
+                    "Keep the command short but complete. Include the file area and the check you expect Nap to run. If you do not want edits, say read-only.",
+                ],
+                code: "nap \"read-only: explain how app/api/teams/create works and list security assumptions\"\nnap \"fix the FAQ spacing and run npm run build\"",
+            },
+            {
+                id: "review-commands",
+                title: "Review commands",
+                body: [
+                    "Nap can help review your local diff before you commit. This is especially useful after fast UI work, generated migrations, payment changes, or refactors where a second pass catches mistakes.",
+                    "Ask for findings first. That keeps the review focused on actual risk instead of a generic summary.",
+                ],
+                code: "git diff\nnap \"review this diff. Findings first. Focus on regressions, auth, payments, and missing tests.\"",
+            },
+            {
+                id: "command-output",
+                title: "Use command output",
+                body: [
+                    "When a build or test fails, paste the output or ask Nap to run the command. Error output gives Nap a concrete starting point. Without it, the agent has to guess which file or dependency is broken.",
+                    "For flaky or environment-specific failures, ask Nap to explain what it can verify locally and what needs manual confirmation.",
+                ],
+                code: "npm run build\nnap \"explain this build error, identify the likely file, then patch only that file\"",
+            },
         ],
     }),
-    slash: page({
-        id: "slash",
-        label: "Slash commands",
-        group: "Use Nap CLI",
-        title: "Slash commands",
-        summary: "Use session controls without restarting the CLI.",
+    "fix-bugs": page({
+        id: "fix-bugs",
+        label: "Fix bugs",
+        group: "CLI Workflows",
+        title: "Fix bugs with Nap",
+        summary: "Use Nap to reproduce, localize, patch, and verify bugs without turning them into broad rewrites.",
         sections: [
-            { id: "status", title: "Status", body: ["Check current model, permissions, workspace, and session state."], code: "/status" },
-            { id: "model", title: "Model", body: ["Switch model or reasoning settings when task complexity changes."], code: "/model" },
-            { id: "permissions", title: "Permissions", body: ["Review or change what Nap can read, write, or run."], code: "/permissions\n/approve" },
-        ],
-    }),
-    models: page({
-        id: "models",
-        label: "Models",
-        group: "Use Nap CLI",
-        title: "Models and reasoning",
-        summary: "Match reasoning depth to task risk and complexity.",
-        sections: [
-            { id: "simple-tasks", title: "Simple tasks", body: ["Use lighter settings for copy edits, small CSS changes, simple refactors, and quick explanations."] },
-            { id: "risky-tasks", title: "Risky tasks", body: ["Use deeper reasoning for auth, payments, migrations, database access, production config, or multi-file architecture changes."], code: "nap --model best --reasoning high \"audit payment callbacks and Supabase RLS assumptions\"" },
-            { id: "team-defaults", title: "Team defaults", body: ["Write preferred model settings into project rules so everyone gets consistent behavior." ] },
-        ],
-    }),
-    images: page({
-        id: "images",
-        label: "Images",
-        group: "Use Nap CLI",
-        title: "Images and screenshots",
-        summary: "Use visual references for UI implementation and review.",
-        sections: [
-            { id: "screenshots", title: "Screenshots", body: ["Screenshots help Nap reason about spacing, hierarchy, overflow, typography, and contrast."], code: "nap \"use this screenshot as the target and fix spacing without changing copy\"" },
-            { id: "mockups", title: "Mockups", body: ["Attach mockups when building a new page or component. State what should be matched exactly and what can be adapted."] },
-            { id: "visual-review", title: "Visual review", body: ["Ask Nap to compare the current UI against a reference and make the smallest patch that improves the mismatch."] },
+            {
+                id: "reproduce",
+                title: "Start with reproduction",
+                body: [
+                    "A bug fix should start with the symptom. Tell Nap what you clicked, what you expected, what happened instead, and any command or browser error you saw. If there is a stack trace, include it. If there is a broken UI state, describe it precisely.",
+                    "Nap can inspect the code faster when it knows the exact failure. A bug report like `payment fails after checkout` is useful, but `verify-payment returns 403 after Razorpay success for logged-in users` is much better.",
+                ],
+                code: "nap \"payment verification fails after Razorpay success. Inspect app/api/razorpay/verify-payment and explain likely causes before editing.\"",
+            },
+            {
+                id: "localize",
+                title: "Localize the problem",
+                body: [
+                    "Before editing, ask Nap to name the likely files and why they matter. This keeps the patch focused. If the bug crosses frontend, API, and database code, Nap should explain the boundary between those layers before changing anything.",
+                    "For data bugs, ask Nap to identify table assumptions. For UI bugs, ask it to identify state, props, and rendering conditions. For build bugs, ask it to identify the exact TypeScript or import failure.",
+                ],
+                code: "nap \"localize this dashboard usage bug. Identify frontend state, Supabase queries, and missing table fields. Do not edit yet.\"",
+            },
+            {
+                id: "patch-and-check",
+                title: "Patch and check",
+                body: [
+                    "Once the cause is clear, ask for the smallest patch and an explicit check. Small patches are easier to review and less likely to break nearby behavior. Nap should not rewrite the whole component if a single condition or query is wrong.",
+                    "After the patch, run the relevant command. For a Next.js app, that may be `npm run build`. For a package with tests, run the targeted test first and the full suite only when it makes sense.",
+                ],
+                code: "nap \"apply the smallest fix for the dashboard usage bug. Then run npm run build and summarize the diff.\"",
+            },
         ],
     }),
     review: page({
         id: "review",
         label: "Code review",
-        group: "Use Nap CLI",
+        group: "CLI Workflows",
         title: "Code review",
-        summary: "Use Nap as a local pre-commit reviewer.",
+        summary: "Use Nap as a local reviewer for security, regressions, missing tests, and anti-slop cleanup.",
         sections: [
-            { id: "findings-first", title: "Findings first", body: ["Ask for bugs, regressions, missing tests, and security risks before summary or praise."], code: "nap \"review this diff. Findings first, with file references.\"" },
-            { id: "security-review", title: "Security review", body: ["Focus on auth, user input, secrets, permissions, payment callbacks, and database policies."] },
-            { id: "follow-up", title: "Follow-up patch", body: ["If a finding is valid, ask Nap for the smallest safe patch and a verification command."] },
+            {
+                id: "findings-first",
+                title: "Ask for findings first",
+                body: [
+                    "A useful review starts with problems, not praise. Ask Nap to list concrete findings with file references, impact, and suggested fixes. If there are no findings, it should say that and mention remaining risks or checks that were not run.",
+                    "This style is especially useful before pushing to main. It catches accidental changes, broken edge cases, unsafe assumptions, and code that looks good visually but is brittle underneath.",
+                ],
+                code: "git diff\nnap \"review this diff. Findings first. Prioritize security, regressions, missing tests, and unexpected behavior.\"",
+            },
+            {
+                id: "security-review",
+                title: "Security review",
+                body: [
+                    "Security review should focus on specific surfaces: authentication, authorization, payment verification, database policies, secrets, user-controlled input, file uploads, and admin-only actions. Ask Nap to reason about abuse paths, not just code style.",
+                    "For each issue, ask for risk, impact, reproduction path, and the smallest safe fix. This keeps the review actionable and avoids vague warnings.",
+                ],
+                code: "nap \"review app/api for auth bypasses, unsafe input handling, secret exposure, and payment verification mistakes. No edits.\"",
+            },
+            {
+                id: "cleanup-review",
+                title: "Anti-slop cleanup",
+                body: [
+                    "Anti-slop review is about maintainability. Ask Nap to find duplicated logic, dead text, fake data, unverified assumptions, messy state, and overcomplicated styling. The goal is not to make code fancy; the goal is to make it easier to trust.",
+                    "When Nap finds cleanup work, ask for small follow-up patches. A cleanup diff should be even easier to review than a feature diff.",
+                ],
+                code: "nap \"review the dashboard for fake data, duplicate UI blocks, and unclear state names. Suggest small cleanup patches only.\"",
+            },
         ],
     }),
-    subagents: page({
-        id: "subagents",
-        label: "Subagents",
-        group: "Use Nap CLI",
-        title: "Subagents",
-        summary: "Split broad work into scoped lanes when responsibilities are independent.",
+    refactor: page({
+        id: "refactor",
+        label: "Refactor safely",
+        group: "CLI Workflows",
+        title: "Refactor safely",
+        summary: "Use Nap for small, verifiable refactors that preserve behavior.",
         sections: [
-            { id: "when-to-use", title: "When to use", body: ["Use subagents for independent API, UI, test, docs, or review workstreams."] },
-            { id: "ownership", title: "Ownership", body: ["Give each agent a clear file or responsibility boundary. Avoid multiple agents editing the same files."], code: "nap \"split this into API, UI, and verification agents with separate file ownership\"" },
-            { id: "integration", title: "Integration", body: ["Review and integrate results carefully. Parallel work still needs one coherent final diff."] },
-        ],
-    }),
-    "web-search": page({
-        id: "web-search",
-        label: "Web search",
-        group: "Extend",
-        title: "Web search",
-        summary: "Use current external information when local knowledge may be stale.",
-        sections: [
-            { id: "when", title: "When to search", body: ["Search for current library APIs, security advisories, vendor docs, browser behavior, and framework changes."] },
-            { id: "source-control", title: "Source control", body: ["Tell Nap which sources matter. Prefer official docs for technical implementation details."], code: "nap \"check the latest Next.js auth docs, then update our middleware safely\"" },
-            { id: "local-first", title: "Local first", body: ["For project-specific questions, local code and tests usually matter more than the internet."] },
-        ],
-    }),
-    cloud: page({
-        id: "cloud",
-        label: "Cloud tasks",
-        group: "Extend",
-        title: "Cloud tasks",
-        summary: "Send longer-running or branch-based work away from the current terminal session.",
-        sections: [
-            { id: "task-shape", title: "Task shape", body: ["Cloud tasks should read like tickets: scope, branch, expected output, checks, and definition of done."] },
-            { id: "reviewability", title: "Reviewability", body: ["The result should still be a normal patch with a clear summary and verification output."] },
-            { id: "best-fit", title: "Best fit", body: ["Use cloud tasks for investigation, background cleanup, large reviews, or isolated refactors."] },
-        ],
-    }),
-    scripting: page({
-        id: "scripting",
-        label: "Scripting",
-        group: "Extend",
-        title: "Scripting",
-        summary: "Use Nap in repeatable workflows for summaries, reviews, and checks.",
-        sections: [
-            { id: "read-only", title: "Start read-only", body: ["Begin with scripts that summarize, explain, or review before allowing edits."], code: "nap exec \"summarize failing tests and likely files to inspect\"" },
-            { id: "predictable", title: "Keep predictable", body: ["Script prompts should be narrow and should not grant broad rewrite permission."] },
-            { id: "ci-style", title: "CI-style checks", body: ["Use scripts to prepare release notes, review generated diffs, or explain failed checks."] },
-        ],
-    }),
-    mcp: page({
-        id: "mcp",
-        label: "MCP",
-        group: "Extend",
-        title: "MCP integrations",
-        summary: "Connect Nap to trusted tools and context through MCP-style integrations.",
-        sections: [
-            { id: "useful-context", title: "Useful context", body: ["Docs, issue trackers, design systems, databases, and internal services can help when they are relevant to the task."] },
-            { id: "least-access", title: "Least access", body: ["Only connect sources that are needed. More context can create more responsibility and more noise."] },
-            { id: "tool-boundaries", title: "Tool boundaries", body: ["Tell Nap which tools it can read from and which actions require confirmation."] },
+            {
+                id: "define-behavior",
+                title: "Define behavior first",
+                body: [
+                    "A refactor should preserve behavior unless you explicitly ask for a behavior change. Tell Nap what must stay the same: routes, props, copy, API response shape, billing logic, auth behavior, or visual layout.",
+                    "If the current behavior is unclear, start with a read-only explanation. Refactoring code you do not understand is risky, even with an AI assistant.",
+                ],
+                code: "nap \"read-only: explain components/navbar.tsx state and search behavior before any refactor\"",
+            },
+            {
+                id: "split-work",
+                title: "Split the work",
+                body: [
+                    "Large refactors should be split by responsibility. Extract a small helper, move a data map, simplify one component, or remove one duplicated block. Each step should build independently.",
+                    "This keeps review sane. If a refactor changes twenty files and breaks the build, it is much harder to know which part caused the problem.",
+                ],
+                code: "nap \"extract the pricing plan card into a component. Do not change styles or payment behavior. Run npm run build.\"",
+            },
+            {
+                id: "verify-refactor",
+                title: "Verify the refactor",
+                body: [
+                    "After a refactor, run the same checks you would run after a feature change. Builds catch TypeScript and import problems. Tests catch behavior changes. Manual checks catch layout and interaction regressions.",
+                    "Ask Nap to compare before and after behavior in the summary. If it cannot prove behavior stayed the same, that should be called out.",
+                ],
+                code: "npm run build\nnap \"summarize why this refactor should preserve behavior and list what still needs manual UI checking\"",
+            },
         ],
     }),
     git: page({
         id: "git",
-        label: "Git workflows",
-        group: "Extend",
-        title: "Git workflows",
-        summary: "Use Nap alongside ordinary Git habits.",
+        label: "Git workflow",
+        group: "Team Work",
+        title: "Git workflow",
+        summary: "Use Nap alongside normal Git habits so every change stays reviewable.",
         sections: [
-            { id: "inspect-status", title: "Inspect status", body: ["Ask Nap to read Git state before it edits so it does not confuse unrelated local work with its own changes."], code: "git status --short\ngit diff" },
-            { id: "review-diff", title: "Review diff", body: ["Nap can summarize the diff and call out risky files before a commit."] },
-            { id: "commit-summary", title: "Commit summary", body: ["Ask for a concise summary of what changed and what checks passed."] },
-        ],
-    }),
-    sandbox: page({
-        id: "sandbox",
-        label: "Sandbox",
-        group: "Configure",
-        title: "Sandbox",
-        summary: "Control where Nap can read, write, and run commands.",
-        sections: [
-            { id: "read-only", title: "Read-only", body: ["Use read-only access for exploration, explanation, and review-only sessions."] },
-            { id: "workspace-write", title: "Workspace write", body: ["Allow edits inside the project while keeping external file system access restricted."], code: "nap --sandbox workspace-write" },
-            { id: "full-access", title: "Full access", body: ["Reserve full access for trusted, deliberate workflows where you understand the risk."] },
-        ],
-    }),
-    approvals: page({
-        id: "approvals",
-        label: "Approvals",
-        group: "Configure",
-        title: "Approvals",
-        summary: "Decide when Nap should pause before taking action.",
-        sections: [
-            { id: "ask-first", title: "Ask first", body: ["Require approval for installs, migrations, deployments, destructive file operations, and external network calls."] },
-            { id: "low-risk", title: "Low-risk edits", body: ["Small copy, docs, and styling changes can usually move faster with normal review."] },
-            { id: "high-risk", title: "High-risk edits", body: ["Slow down around auth, payments, secrets, database access, and production configuration."] },
-        ],
-    }),
-    config: page({
-        id: "config",
-        label: "Config",
-        group: "Configure",
-        title: "Config",
-        summary: "Keep Nap behavior consistent across a repository.",
-        sections: [
-            { id: "project-notes", title: "Project notes", body: ["Document commands, architecture constraints, approval expectations, and risky areas."], code: "# nap project notes\n- Run npm run build before handoff\n- Do not edit payment routes without review" },
-            { id: "defaults", title: "Defaults", body: ["Set default model, reasoning, sandbox, or approval preferences when your team has a standard workflow."] },
-            { id: "maintenance", title: "Maintenance", body: ["Keep config short. It should guide Nap, not become a stale policy document."] },
+            {
+                id: "status-first",
+                title: "Check status first",
+                body: [
+                    "Before Nap edits files, check the working tree. If there are unrelated local changes, tell Nap not to touch them. This matters when teammates or previous sessions have already modified files.",
+                    "A clean Git habit prevents accidental reversions. Nap should work with the current state of the repo, not wipe out changes it did not make.",
+                ],
+                code: "git status --short\nnap \"make the docs change only. Do not stage or revert unrelated files.\"",
+            },
+            {
+                id: "diff-review",
+                title: "Review the diff",
+                body: [
+                    "After Nap edits files, inspect the diff. You can ask Nap to summarize the diff, but you should still look at the actual changed lines. This is how you catch unexpected copy changes, deleted files, or accidental broad rewrites.",
+                    "For high-risk work, ask Nap for a review pass before the commit. The review should focus on behavior and risk, not just formatting.",
+                ],
+                code: "git diff\nnap \"summarize this diff and point out risky changes before I commit\"",
+            },
+            {
+                id: "commit-cleanly",
+                title: "Commit cleanly",
+                body: [
+                    "Commit only the files that belong to the task. If your working tree has unrelated changes, stage paths explicitly. This keeps the Git history understandable and makes it easier to revert one task without affecting another.",
+                    "Ask Nap to produce a concise commit message only after the diff is final and the verification command has passed.",
+                ],
+                code: "git add app/docs components/docsShell.tsx lib/docs-pages.ts\ngit commit -m \"Improve Nap CLI docs\"",
+            },
         ],
     }),
     rules: page({
         id: "rules",
         label: "Rules",
-        group: "Configure",
-        title: "Rules",
-        summary: "Write specific project rules that prevent common mistakes.",
+        group: "Team Work",
+        title: "Project rules",
+        summary: "Write practical rules that help Nap follow your team's engineering standards.",
         sections: [
-            { id: "specific", title: "Be specific", body: ["Prefer concrete rules such as do not log secrets, keep API response shapes stable, and run build before handoff."] },
-            { id: "style", title: "Style rules", body: ["Document naming, component structure, formatting, and design-system expectations."] },
-            { id: "security", title: "Security rules", body: ["Mark sensitive folders and workflows that require a plan before editing."] },
+            {
+                id: "write-rules",
+                title: "Write concrete rules",
+                body: [
+                    "Rules should be specific enough for Nap to follow. Avoid vague instructions like `make code clean`. Prefer rules that name commands, sensitive areas, style expectations, and review requirements.",
+                    "Good rules reduce repeated prompting. If every task should run `npm run build`, write that down. If payment routes require a plan before editing, write that down too.",
+                ],
+                code: "# Nap project rules\n- Run npm run build before handoff.\n- Do not edit payment verification without explaining the flow first.\n- Do not use fake dashboard data; read from Supabase or show an empty state.",
+            },
+            {
+                id: "security-rules",
+                title: "Security rules",
+                body: [
+                    "Security rules should name the parts of the repo that deserve extra care. For many products, that includes auth callbacks, payment webhooks, Supabase policies, organization membership, API routes, and environment variables.",
+                    "Tell Nap when to stop and ask for confirmation. You do not need slow approvals for every copy edit, but you do want deliberate behavior around destructive commands and sensitive data.",
+                ],
+                code: "nap \"before editing app/api or supabase migrations, explain the security assumptions and wait for confirmation\"",
+            },
+            {
+                id: "design-rules",
+                title: "Design rules",
+                body: [
+                    "Rules can also protect design consistency. If your product uses black backgrounds, rounded-xl cards, compact headers, and specific spacing, write those details into the project instructions. Nap will make fewer generic UI choices.",
+                    "The more stable your visual language is, the less time you spend asking Nap to undo random gradients, excessive borders, or inconsistent rounding.",
+                ],
+                code: "# UI rules\n- Use black page backgrounds and #0b0b0b cards.\n- Prefer rounded-xl, not rounded-3xl.\n- Keep dashboard headers text-xl or text-2xl.\n- Do not add gradients unless requested.",
+            },
+        ],
+    }),
+    organizations: page({
+        id: "organizations",
+        label: "Organizations",
+        group: "Team Work",
+        title: "Organizations and teams",
+        summary: "Use Nap with team accounts, organization membership, shared usage, and admin workflows.",
+        sections: [
+            {
+                id: "team-model",
+                title: "Team model",
+                body: [
+                    "For teams, Nap should separate individual accounts from organization accounts. An individual signs in, then belongs to one or more organizations. The organization owns seats, billing, shared rules, member roles, and team-level usage.",
+                    "This model keeps personal usage and company usage understandable. It also makes billing and permissions easier to reason about because the organization can have owners and admins without giving every member billing control.",
+                ],
+                bullets: [
+                    "Owner: manages organization settings and billing.",
+                    "Admin: manages members, roles, and shared rules.",
+                    "Billing: manages plan, seats, invoices, and payments.",
+                    "Member: uses Nap under the organization workspace.",
+                ],
+                code: "nap \"inspect the organization tables and explain how members, roles, and individual profiles connect\"",
+            },
+            {
+                id: "inviting-members",
+                title: "Inviting members",
+                body: [
+                    "When a team grows, the product should make membership explicit. Invite members by email, assign a role, and connect their usage back to both their individual profile and the organization. This makes dashboard analytics and billing honest.",
+                    "If you ask Nap to build member management, tell it whether invites should be email-only, immediate inserts, or a full invite-token flow. That decision affects database shape, security, and user experience.",
+                ],
+                code: "nap \"add an invite member flow for organizations. Explain the Supabase tables and RLS assumptions before editing.\"",
+            },
+            {
+                id: "shared-rules",
+                title: "Shared rules and commands",
+                body: [
+                    "Teams can use shared rules to keep Nap behavior consistent across repositories. Rules can define required checks, sensitive folders, preferred UI patterns, and security expectations. Shared commands can help everyone run the same review or release workflow.",
+                    "This is where Nap becomes more than a solo CLI. The organization can standardize how engineers ask for reviews, how they handle payment code, and how they verify generated patches.",
+                ],
+                code: "nap \"create a team rule set for auth, payments, dashboard UI, and build verification. Keep it short and specific.\"",
+            },
+        ],
+    }),
+    "usage-billing": page({
+        id: "usage-billing",
+        label: "Usage and billing",
+        group: "Team Work",
+        title: "Usage and billing",
+        summary: "Track actions, tokens, billing periods, seats, and payments clearly for individuals and organizations.",
+        sections: [
+            {
+                id: "what-to-track",
+                title: "What to track",
+                body: [
+                    "AI CLI billing needs clear usage records. Track the user, organization when applicable, model or action type, token counts, cost estimate, timestamp, and the workflow that created the usage. Without this data, dashboards become decorative instead of useful.",
+                    "The dashboard should show real Supabase data, not fake usage. If no usage exists, show an empty state. That builds trust because users can see that the product is not inventing activity.",
+                ],
+                bullets: [
+                    "Daily usage for charts and GitHub-style activity squares.",
+                    "Token and action totals for current billing period.",
+                    "Payment records from Razorpay verification.",
+                    "Invoices and billing periods linked to account or organization.",
+                ],
+                code: "nap \"inspect dashboard usage queries. Remove fake data and show Supabase-backed empty states where records are missing.\"",
+            },
+            {
+                id: "payment-flow",
+                title: "Payment flow",
+                body: [
+                    "A safe payment flow starts by requiring login before checkout. The website creates a Razorpay order, stores a pending payment record, verifies the Razorpay signature after payment, then updates subscription and billing period records in Supabase.",
+                    "Ask Nap to treat payment code as high-risk. Payment verification should not trust client-only values. The server should connect the payment to the authenticated user or organization and record the billing cycle, amount, currency, plan, and verification status.",
+                ],
+                code: "nap \"audit Razorpay create-order and verify-payment. Confirm payments link to Supabase users, plans, and billing periods.\"",
+            },
+            {
+                id: "dashboard-display",
+                title: "Dashboard display",
+                body: [
+                    "The dashboard should make billing understandable at a glance: current plan, remaining usage, next billing date, recent payments, invoices, and daily activity. For organizations, it should also show seats and member usage.",
+                    "When data is not available, show the reason. For example: no subscription yet, no usage this period, no invoices created, or Supabase not configured. Avoid placeholder numbers because they make billing pages feel untrustworthy.",
+                ],
+                code: "nap \"build the billing tab from Supabase records only. If data is missing, show an empty state explaining what table is empty.\"",
+                image: {
+                    src: "/images/reviews-conductor.png",
+                    alt: "Dashboard-style analytics preview",
+                    caption: "Usage and billing pages should show real activity, empty states, and clear ownership of account data.",
+                },
+            },
         ],
     }),
     security: page({
         id: "security",
         label: "Security",
-        group: "Configure",
-        title: "Security",
-        summary: "Use Nap to review risky surfaces with concrete, actionable output.",
+        group: "Operate",
+        title: "Security workflows",
+        summary: "Use Nap to inspect sensitive code carefully and produce actionable, reviewable security changes.",
         sections: [
-            { id: "surfaces", title: "Risky surfaces", body: ["Focus on auth, payments, APIs, database policies, file uploads, secret handling, and permission checks."] },
-            { id: "review-format", title: "Review format", body: ["Ask for risk, impact, reproduction path, and smallest safe fix."], code: "nap \"audit app/api for auth bypasses, unsafe input handling, and secret exposure\"" },
-            { id: "human-review", title: "Human review", body: ["Nap can help find issues, but high-risk changes still need human judgment before shipping."] },
+            {
+                id: "sensitive-surfaces",
+                title: "Sensitive surfaces",
+                body: [
+                    "Security work starts by naming the sensitive surfaces. For a modern SaaS app, that usually includes login, OAuth callbacks, OTP verification, API routes, Supabase service-role usage, RLS policies, organization membership, Razorpay verification, file uploads, and environment variables.",
+                    "Ask Nap to inspect these areas before editing. A security patch should explain what can go wrong, how likely it is, and what the smallest fix is.",
+                ],
+                code: "nap \"audit auth, payment, and organization APIs. No edits. Return findings with risk, impact, and file references.\"",
+            },
+            {
+                id: "safe-changes",
+                title: "Make safe changes",
+                body: [
+                    "When a finding is real, patch the smallest surface that fixes the issue. Avoid broad rewrites in security code unless the current design is fundamentally broken. Small changes are easier to reason about and easier to test.",
+                    "For Supabase work, ask Nap to explain RLS assumptions. For payment work, ask it to explain server-side verification. For auth work, ask it to explain session state and redirect behavior.",
+                ],
+                code: "nap \"fix only the missing organization admin check. Do not change database schema. Run npm run build.\"",
+            },
+            {
+                id: "security-handoff",
+                title: "Security handoff",
+                body: [
+                    "A security handoff should include what was reviewed, what was fixed, what was not fixed, and how to verify the behavior manually. If the work depends on external credentials or live webhooks, Nap should say what could not be tested locally.",
+                    "This is the right place to ask for a checklist. A good manual checklist is often more valuable than a vague claim that everything is secure.",
+                ],
+                code: "nap \"write a manual verification checklist for OTP login, Google login, and payment verification after this patch\"",
+            },
         ],
     }),
     troubleshooting: page({
         id: "troubleshooting",
         label: "Troubleshooting",
-        group: "Configure",
+        group: "Operate",
         title: "Troubleshooting",
-        summary: "Fix common install, command, and workflow issues.",
+        summary: "Fix common install, prompt, build, and workflow problems when Nap is not behaving the way you expect.",
         sections: [
-            { id: "command-not-found", title: "Command not found", body: ["Reopen your terminal and check npm global package installation."], code: "npm list -g nap-cli\nnap --help" },
-            { id: "messy-output", title: "Messy output", body: ["Narrow the task, name exact files, paste the failing command, and ask Nap to inspect before editing."] },
-            { id: "too-many-changes", title: "Too many changes", body: ["Stop and ask for a smaller patch. Review the diff before allowing more edits."] },
+            {
+                id: "command-not-found",
+                title: "Command not found",
+                body: [
+                    "If `nap` is not found after installation, the most likely issue is PATH configuration. Confirm the package is installed globally, check the npm global binary directory, and open a new terminal. If you use nvm, make sure you are using the same Node version where Nap was installed.",
+                    "Once `nap --help` works, move into your project root and try a read-only prompt first.",
+                ],
+                code: "npm list -g nap-cli\nnpm bin -g\nwhich nap\nnap --help",
+            },
+            {
+                id: "messy-patches",
+                title: "Messy patches",
+                body: [
+                    "If Nap changes too much, stop the session and narrow the task. Name the exact files it may touch and ask for the smallest possible patch. You can also ask it to revert only its own last change if you want to continue carefully.",
+                    "Messy patches usually come from broad prompts. Replace `make this page better` with `change the pricing toggle animation only` or `remove the border below dashboard headers only`.",
+                ],
+                code: "nap \"stop. Do not edit more files. Show the current diff and propose a smaller patch.\"",
+            },
+            {
+                id: "build-failures",
+                title: "Build failures",
+                body: [
+                    "When a build fails, give Nap the command and the error output. It should identify the failing file, explain the cause, patch only what is necessary, and rerun the command. If the failure is caused by unrelated local edits, ask Nap not to touch them.",
+                    "This pattern is reliable because it connects the patch to a real verification step instead of a guess.",
+                ],
+                code: "npm run build\nnap \"fix this build error only. Do not touch unrelated modified files. Rerun npm run build.\"",
+            },
         ],
     }),
 };

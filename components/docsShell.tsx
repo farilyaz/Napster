@@ -3,6 +3,7 @@
 import Footer from "@/components/footer";
 import Navbar from "@/components/navbar";
 import { DocsPage, docsNavigation } from "@/lib/docs-pages";
+import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
@@ -16,6 +17,15 @@ function CodeBlock({ children }: { children: string }) {
 
 function hrefFor(id: string) {
     return `/docs/${id}`;
+}
+
+function MediaFrame({ src, alt, caption }: { src: string; alt: string; caption: string }) {
+    return (
+        <figure className="mt-6 rounded-xl bg-[#0b0b0b] p-3">
+            <Image src={src} alt={alt} width={1400} height={820} className="w-full rounded-lg object-cover" />
+            <figcaption className="px-1 pt-3 text-xs leading-5 text-[#7c7c7c]">{caption}</figcaption>
+        </figure>
+    );
 }
 
 export default function DocsShell({ page }: { page: DocsPage }) {
@@ -92,7 +102,18 @@ export default function DocsShell({ page }: { page: DocsPage }) {
                                 <div className="mt-4 space-y-4 text-sm leading-7 text-[#a7a7a7]">
                                     {section.body.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
                                 </div>
+                                {section.bullets ? (
+                                    <ul className="mt-5 space-y-3 text-sm leading-6 text-[#b8b8b8]">
+                                        {section.bullets.map((bullet) => (
+                                            <li key={bullet} className="flex gap-3">
+                                                <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-white/70" />
+                                                <span>{bullet}</span>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                ) : null}
                                 {section.code ? <CodeBlock>{section.code}</CodeBlock> : null}
+                                {section.image ? <MediaFrame {...section.image} /> : null}
                             </section>
                         ))}
                     </div>
