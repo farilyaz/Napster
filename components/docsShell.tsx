@@ -80,8 +80,8 @@ export default function DocsShell({ page }: { page: DocsPage }) {
     return (
         <div className="min-h-screen bg-black text-white">
             <Navbar />
-            <main className="grid w-full grid-cols-1 gap-8 px-6 py-8 sm:px-10 lg:grid-cols-[260px_1fr_220px] lg:px-20">
-                <aside className="lg:sticky lg:top-16 lg:h-[calc(100vh-4rem)] lg:overflow-y-auto lg:pr-6">
+            <main className="mx-auto grid w-full max-w-6xl grid-cols-1 gap-6 px-6 py-8 sm:px-8 lg:grid-cols-[220px_minmax(0,660px)_180px] lg:px-8 xl:px-10">
+                <aside className="min-w-0 lg:sticky lg:top-16 lg:h-[calc(100vh-4rem)] lg:overflow-y-auto lg:pr-4">
                     <nav className="space-y-5" aria-label="Docs navigation">
                         {docsNavigation.map((group) => (
                             <div key={group.title}>
@@ -109,7 +109,7 @@ export default function DocsShell({ page }: { page: DocsPage }) {
                     </nav>
                 </aside>
 
-                <article className="mx-auto w-full max-w-3xl pb-20">
+                <article className="mx-auto w-full min-w-0 max-w-2xl pb-20">
                     <div className="pb-8">
                         <div className="flex flex-wrap items-center gap-2 text-xs text-[#8a8a8a]">
                             <span>Docs</span>
@@ -144,7 +144,7 @@ export default function DocsShell({ page }: { page: DocsPage }) {
                     </div>
                 </article>
 
-                <aside className="hidden lg:block lg:sticky lg:top-16 lg:h-[calc(100vh-4rem)] lg:overflow-y-auto lg:pl-4">
+                <aside className="hidden min-w-0 lg:block lg:sticky lg:top-16 lg:h-[calc(100vh-4rem)] lg:overflow-y-auto lg:pl-2">
                     <div className="mb-4 rounded-xl bg-[#0b0b0b] p-3">
                         <p className="text-xs font-medium text-[#6f6f6f]">Current topic</p>
                         <p className="mt-1 text-sm text-white">{page.label}</p>
