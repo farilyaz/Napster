@@ -16,14 +16,16 @@ export default function Announcements() {
                 <Link href={"/"} className="w-3/4">
                     <Image src="/images/a1.png" alt="Nap CLI Demo" width={720} height={450} className=" w-full" />
                 </Link>
-                <Link href="/" className="w-1/4">
-                    <Image src="/images/a2.png" alt="Nap CLI Demo" width={250} height={250} className=" w-full" />
-                    <h3 className="text-2xl mt-4">Advanced graphic memory and understanding for agents</h3>
-                    <p className="text-sm text-[#B8B8B8] mt-4 mb-10">12th February, 2026</p>
+                <div className="w-1/4">
+                    <Link href="/blogs/advanced-graphic-memory" className="block">
+                        <Image src="/images/a2.png" alt="Nap CLI Demo" width={250} height={250} className=" w-full" />
+                        <h3 className="text-2xl mt-4">Advanced graphic memory and understanding for agents</h3>
+                        <p className="text-sm text-[#B8B8B8] mt-4 mb-10">12th February, 2026</p>
+                    </Link>
                     <Link href="/blogs/advanced-graphic-memory" className="px-7 py-2 bg-white text-black rounded-2xl hover:bg-gray-200">
                         Learn More
                     </Link>
-                </Link>
+                </div>
             </div>
         </div>
     );
