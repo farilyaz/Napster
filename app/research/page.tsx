@@ -4,33 +4,56 @@ import { contentPages } from "@/lib/content-pages";
 import Image from "next/image";
 import Link from "next/link";
 
-const researchItems = Object.values(contentPages).filter((item) => item.type === "Research");
+const featuredResearch = contentPages.benchmarks;
+const researchArticles = [
+    contentPages["research-graphic-memory"],
+    contentPages["orchestration-systems"],
+];
 
 export default function Research() {
     return (
-        <div className="min-h-screen bg-black text-white">
+        <div className="flex min-h-screen flex-col bg-black text-white">
             <Navbar />
-            <main className="mx-auto max-w-6xl px-6 py-16 sm:px-10 lg:px-20">
-                <section>
-                    <p className="text-sm text-[#8a8a8a]">Research</p>
-                    <h1 className="mt-4 max-w-3xl text-4xl font-medium tracking-[-0.05em] sm:text-5xl">
-                        Research papers and evaluations from Nap.
-                    </h1>
-                    <p className="mt-5 max-w-2xl text-sm leading-7 text-[#979797]">
-                        Deeper research notes stay separate from blogs and articles, covering benchmarks, orchestration, visual memory, and agent evaluation.
-                    </p>
+            <main className="flex w-full flex-col items-center justify-center gap-10 px-20 py-20">
+                <h1 className="w-full pb-15 text-left text-4xl font-medium">Research</h1>
+
+                <section className="flex w-full flex-col gap-7 text-left">
+                    <p className="text-sm text-[#B8B8B8]">{featuredResearch.date}</p>
+                    <Link href={featuredResearch.href} className="w-max max-w-full transition hover:text-[#d9d9d9]">
+                        <h2 className="text-3xl">{featuredResearch.title}</h2>
+                    </Link>
+                    <div className="flex gap-5">
+                        <Link href={featuredResearch.href} className="shrink-0">
+                            <Image src={featuredResearch.image} alt={featuredResearch.title} width={350} height={165} className="rounded-lg border border-white/15" />
+                        </Link>
+                        <div className="flex max-w-2xl flex-col gap-3">
+                            <p className="text-sm leading-7 text-[#B8B8B8]">{featuredResearch.summary}</p>
+                            <Link href={featuredResearch.href} className="mt-6 flex items-center gap-2 text-sm text-[#B8B8B8] hover:text-white">
+                                Read research paper
+                                <Image src="/icons/arrow.png" alt="" width={10} height={10} className="h-4 w-auto" />
+                            </Link>
+                        </div>
+                    </div>
                 </section>
 
-                <section className="mt-12 grid gap-4 lg:grid-cols-3">
-                    {researchItems.map((item) => (
-                        <Link key={item.href} href={item.href} className="group rounded-xl bg-[#0b0b0b] p-3 transition hover:bg-[#141414]">
-                            <Image src={item.image} alt={item.title} width={900} height={560} className="aspect-[1.45] w-full rounded-lg object-cover opacity-85 transition duration-300 group-hover:scale-[1.01] group-hover:opacity-100" />
-                            <div className="p-3">
-                                <p className="text-xs text-[#8a8a8a]">{item.eyebrow} · {item.date}</p>
-                                <h2 className="mt-3 text-xl font-medium leading-7">{item.title}</h2>
-                                <p className="mt-3 text-sm leading-7 text-[#b8b8b8]">{item.summary}</p>
+                <section className="flex w-full flex-col gap-10 pt-6 text-left">
+                    {researchArticles.map((article) => (
+                        <div key={article.href} className="flex gap-5">
+                            <Link href={article.href} className="shrink-0">
+                                <Image src={article.image} alt={article.title} width={350} height={165} className="rounded-lg border border-white/15" />
+                            </Link>
+                            <div className="flex max-w-2xl flex-col gap-3">
+                                <p className="text-sm text-[#B8B8B8]">{article.date}</p>
+                                <Link href={article.href} className="transition hover:text-[#d9d9d9]">
+                                    <h2 className="text-xl">{article.title}</h2>
+                                </Link>
+                                <p className="text-sm leading-7 text-[#B8B8B8]">{article.summary}</p>
+                                <Link href={article.href} className="mt-4 flex items-center gap-2 text-sm text-[#B8B8B8] hover:text-white">
+                                    Read research paper
+                                    <Image src="/icons/arrow.png" alt="" width={10} height={10} className="h-4 w-auto" />
+                                </Link>
                             </div>
-                        </Link>
+                        </div>
                     ))}
                 </section>
             </main>
