@@ -112,7 +112,7 @@ export default function Enterprise() {
                                 Nap Enterprise brings organization accounts, team usage tracking, shared rules, billing controls, and security-focused CLI workflows into one clean operating layer for engineering teams.
                             </p>
                             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-                                <a href="mailto:issues@nap-code.com?subject=Nap%20Enterprise" className="inline-flex items-center justify-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-medium text-black transition hover:bg-[#d9d9d9]">
+                                <a href="mailto:support@nap-code.com?subject=Nap%20Enterprise" className="inline-flex items-center justify-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-medium text-black transition hover:bg-[#d9d9d9]">
                                     Contact sales
                                     <Icon name="arrow" />
                                 </a>
@@ -247,7 +247,7 @@ export default function Enterprise() {
                                     Tell us your team size, repositories, security needs, and billing setup. We will help shape a rollout that fits your workflow instead of forcing a generic AI tool into it.
                                 </p>
                             </div>
-                            <a href="mailto:issues@nap-code.com?subject=Nap%20Enterprise%20Rollout" className="inline-flex items-center justify-center gap-2 rounded-full bg-black px-5 py-2.5 text-sm font-medium text-white transition hover:bg-black/80">
+                            <a href="mailto:support@nap-code.com?subject=Nap%20Enterprise%20Rollout" className="inline-flex items-center justify-center gap-2 rounded-full bg-black px-5 py-2.5 text-sm font-medium text-white transition hover:bg-black/80">
                                 Talk to Nap
                                 <Icon name="arrow" />
                             </a>
