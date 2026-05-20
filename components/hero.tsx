@@ -6,9 +6,9 @@ export default function Hero() {
     return (
         <div className="w-full flex flex-col items-left justify-center gap-5 py-10 pt-20 px-20 mt-5">
 
-            <Link href="/releases/nap-security" className="text-sm text-[#B8B8B8]">
+            <Link href="/releases/nap-security" className="text-sm text-[#B8B8B8] hover:underline flex  items-center">
                 See whats new in v0.0.28
-                <Image src="/icons/arrow.png" alt="Arrow Right Icon" width={12} height={12} className="inline-block ml-2" />
+                <Image src="/icons/right-arrow-circle.png" alt="Arrow Right Icon" width={12} height={12} className="inline-block ml-2 opacity-95 invert" />
             </Link>
             <h2 className="text-3xl font-medium w-1/2">Designed to ship production codebases at insanely high speed</h2>
             <div className="flex w-full">

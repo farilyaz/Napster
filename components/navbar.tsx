@@ -67,6 +67,7 @@ export default function Navbar() {
             <div className="space-x-7 text-sm">
                 <Link href="/research" className="hover:text-gray-400">Research</Link>
                 <Link href="/docs" className="hover:text-gray-400">Docs</Link>
+                <Link href="/blogs" className="hover:text-gray-400">Blogs</Link>
                 <Link href="/pricing" className="hover:text-gray-400">Pricing</Link>
                 <Link href="/enterprise" className="hover:text-gray-400">Enterprise</Link>
             </div>

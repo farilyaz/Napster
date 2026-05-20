@@ -159,6 +159,9 @@ export default function Enterprise() {
                 <Trust />
 
 
+
+
+
                 <section className="px-6 py-14 sm:px-10 lg:px-20">
                     <div className="rounded-xl bg-white p-8 text-black sm:p-10">
                         <div className="grid gap-8 lg:grid-cols-[1fr_auto] lg:items-center">
@@ -176,8 +179,8 @@ export default function Enterprise() {
                     </div>
                 </section>
                 
-                <section className="px-6 py-14 sm:px-10 lg:px-20 mb-30">
-                    <div className="rounded-xl bg-[#0b0b0b] p-6 sm:p-8">
+                <section className="py-14 px-20  mb-30">
+                    <div className="rounded-xl py-6 sm:py-8">
                         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
                             <div>
                                 <h2 className="mt-3 text-3xl font-medium tracking-[-0.04em]">Built for the risky parts of real codebases.</h2>

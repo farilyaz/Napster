@@ -2,7 +2,7 @@ import Image from "next/image";
 
 export default function Trust() {
     return (
-        <div className="w-full flex flex-col items-center justify-center gap-15 py-30 px-10">
+        <div className="w-full flex flex-col items-center justify-center gap-15 py-30 px-20">
             <h2 className="">Trusted By Developers & Builders At</h2>
             <div className="w-full grid grid-cols-5 gap-3">
                 <div className="bg-[#111111] flex justify-center items-center rounded-xl px-5">
