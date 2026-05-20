@@ -5,7 +5,7 @@ import Navbar from "@/components/navbar";
 import { DocsPage, docsNavigation } from "@/lib/docs-pages";
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 function CodeBlock({ children }: { children: string }) {
     return (
@@ -30,6 +30,9 @@ function MediaFrame({ src, alt, caption }: { src: string; alt: string; caption: 
 
 export default function DocsShell({ page }: { page: DocsPage }) {
     const [activeSection, setActiveSection] = useState(page.sections[0]?.id || "");
+    const rightNavRef = useRef<HTMLElement | null>(null);
+    const sectionLinkRefs = useRef<Record<string, HTMLAnchorElement | null>>({});
+    const [indicatorStyle, setIndicatorStyle] = useState({ top: 0, height: 0, opacity: 0 });
 
     useEffect(() => {
         setActiveSection(page.sections[0]?.id || "");
@@ -51,6 +54,28 @@ export default function DocsShell({ page }: { page: DocsPage }) {
 
         return () => observer.disconnect();
     }, [page]);
+
+    useLayoutEffect(() => {
+        const updateIndicator = () => {
+            const activeLink = sectionLinkRefs.current[activeSection];
+
+            if (!activeLink) {
+                setIndicatorStyle((current) => ({ ...current, opacity: 0 }));
+                return;
+            }
+
+            setIndicatorStyle({
+                top: activeLink.offsetTop,
+                height: activeLink.offsetHeight,
+                opacity: 1,
+            });
+        };
+
+        updateIndicator();
+        window.addEventListener("resize", updateIndicator);
+
+        return () => window.removeEventListener("resize", updateIndicator);
+    }, [activeSection, page.sections]);
 
     return (
         <div className="min-h-screen bg-black text-white">
@@ -125,25 +150,37 @@ export default function DocsShell({ page }: { page: DocsPage }) {
                         <p className="mt-1 text-sm text-white">{page.label}</p>
                     </div>
                     <p className="text-xs font-medium text-[#6f6f6f]">On this page</p>
-                    <nav className="mt-3 flex flex-col gap-1" aria-label="On this page">
-                        {page.sections.map((section) => {
-                            const isActive = activeSection === section.id;
-                            return (
-                                <a
-                                    key={section.id}
-                                    href={`#${section.id}`}
-                                    onClick={() => setActiveSection(section.id)}
-                                    aria-current={isActive ? "location" : undefined}
-                                    className={`rounded-lg px-3 py-2 text-sm transition ${
-                                        isActive
-                                            ? "bg-[#1E1E1E] text-white"
-                                            : "text-[#8a8a8a] hover:bg-white/[0.06] hover:text-white"
-                                    }`}
-                                >
-                                    {section.title}
-                                </a>
-                            );
-                        })}
+                    <nav ref={rightNavRef} className="relative mt-3 border-l border-white/10" aria-label="On this page">
+                        <span
+                            className="absolute -left-px top-0 w-px bg-white transition-all duration-300 ease-out"
+                            style={{
+                                height: indicatorStyle.height,
+                                opacity: indicatorStyle.opacity,
+                                transform: `translateY(${indicatorStyle.top}px)`,
+                            }}
+                            aria-hidden="true"
+                        />
+                        <div className="flex flex-col gap-1">
+                            {page.sections.map((section) => {
+                                const isActive = activeSection === section.id;
+                                return (
+                                    <a
+                                        key={section.id}
+                                        ref={(node) => {
+                                            sectionLinkRefs.current[section.id] = node;
+                                        }}
+                                        href={`#${section.id}`}
+                                        onClick={() => setActiveSection(section.id)}
+                                        aria-current={isActive ? "location" : undefined}
+                                        className={`block px-4 py-2 text-sm transition-colors duration-200 ${
+                                            isActive ? "text-white" : "text-[#8a8a8a] hover:text-white"
+                                        }`}
+                                    >
+                                        {section.title}
+                                    </a>
+                                );
+                            })}
+                        </div>
                     </nav>
                 </aside>
             </main>
