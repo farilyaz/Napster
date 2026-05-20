@@ -1,3 +1,4 @@
+import { assetPath } from "@/lib/assets";
 import FAQ from "@/components/faqs";
 import Footer from "@/components/footer";
 import Navbar from "@/components/navbar";
@@ -119,7 +120,7 @@ export default function Enterprise() {
                         </div>
 
                         <div className="rounded-xl bg-[#0b0b0b] p-3">
-                            <Image src="/images/evals.png" alt="Nap Enterprise dashboard and evaluation preview" width={1200} height={760} className="w-full rounded-lg object-cover" priority />
+                            <Image src={assetPath("/images/evals.png")} alt="Nap Enterprise dashboard and evaluation preview" width={1200} height={760} className="w-full rounded-lg object-cover" priority />
                             <div className="grid gap-2 pt-3 sm:grid-cols-3">
                                 {["Seats", "Usage", "Security"].map((label) => (
                                     <div key={label} className="rounded-xl bg-black px-4 py-3">

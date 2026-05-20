@@ -1,5 +1,6 @@
 "use client";
 
+import { assetPath } from "@/lib/assets";
 import Image from "next/image";
 import { useState } from "react";
 
@@ -48,7 +49,7 @@ export default function CopyInstallButton({ className = "" }: CopyInstallButtonP
                     <path d="M8.2 14.3 3.9 10l1.3-1.3 3 3 6.6-6.6L16.1 6z" />
                 </svg>
             ) : (
-                <Image src="/icons/copy.png" alt="" width={15} height={15} className="inline-block ml-5 rotate-270" />
+                <Image src={assetPath("/icons/copy.png")} alt="" width={15} height={15} className="inline-block ml-5 rotate-270" />
             )}
         </button>
     );

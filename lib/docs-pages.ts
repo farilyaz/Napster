@@ -1,3 +1,4 @@
+import { assetPath } from "@/lib/assets";
 export type DocsMedia = {
     src: string;
     alt: string;
@@ -81,7 +82,7 @@ export const docsPages: Record<string, DocsPage> = {
                 ],
                 code: "cd my-app\nnap \"explain the auth flow, find risky files, and suggest the smallest safe improvement\"",
                 image: {
-                    src: "/images/docs.png",
+                    src: assetPath("/images/docs.png"),
                     alt: "Nap documentation and CLI workflow preview",
                     caption: "Use the docs as a working handbook: open a project, describe the task, let Nap inspect, then review the patch.",
                 },
@@ -137,7 +138,7 @@ export const docsPages: Record<string, DocsPage> = {
                 ],
                 code: "nap \"inspect the login page and explain how email OTP works. Do not edit yet.\"\nnap \"fix the broken OTP submit state and run npm run build\"",
                 image: {
-                    src: "/images/hero.png",
+                    src: assetPath("/images/a1.png"),
                     alt: "Nap product interface preview",
                     caption: "Start with one concrete task. Nap works best when the goal, files, and verification command are visible.",
                 },
@@ -247,7 +248,7 @@ export const docsPages: Record<string, DocsPage> = {
                 ],
                 code: "nap\n> inspect the pricing page and payment API\n> explain the safest fix for failed verification\n> implement the fix\n> run npm run build\n> summarize files changed",
                 image: {
-                    src: "/images/evals.png",
+                    src: assetPath("/images/evals.png"),
                     alt: "Nap CLI evaluation workflow preview",
                     caption: "Interactive work should still be structured. Ask Nap to move through inspection, patching, and verification visibly.",
                 },
@@ -611,7 +612,7 @@ export const docsPages: Record<string, DocsPage> = {
                 ],
                 code: "nap \"build the billing tab from Supabase records only. If data is missing, show an empty state explaining what table is empty.\"",
                 image: {
-                    src: "/images/reviews-conductor.png",
+                    src: assetPath("/images/docs.png"),
                     alt: "Dashboard-style analytics preview",
                     caption: "Usage and billing pages should show real activity, empty states, and clear ownership of account data.",
                 },

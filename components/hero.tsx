@@ -1,3 +1,4 @@
+import { assetPath } from "@/lib/assets";
 import Image from "next/image";
 import Link from "next/link";
 import CopyInstallButton from "./copyInstallButton";
@@ -8,7 +9,7 @@ export default function Hero() {
 
             <Link href="/releases/nap-security" className="text-sm text-[#B8B8B8] hover:underline flex  items-center">
                 See whats new in v0.0.28
-                <Image src="/icons/right-arrow-circle.png" alt="Arrow Right Icon" width={12} height={12} className="inline-block ml-2 opacity-95 invert" />
+                <Image src={assetPath("/icons/right-arrow-circle.png")} alt="Arrow Right Icon" width={12} height={12} className="inline-block ml-2 opacity-95 invert" />
             </Link>
             <h2 className="text-3xl font-medium w-1/2">Designed to ship production codebases at insanely high speed</h2>
             <div className="flex w-full">

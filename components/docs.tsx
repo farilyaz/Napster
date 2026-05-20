@@ -1,3 +1,4 @@
+import { assetPath } from "@/lib/assets";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -16,7 +17,7 @@ export default function Docs() {
             </div>
 
             <Link href="/blogs/parallel-agents" className="w-full">
-                <Image src="/images/docs.png" alt="Nap CLI Demo" width={1000} height={350} className=" w-full" />
+                <Image src={assetPath("/images/docs.png")} alt="Nap CLI Demo" width={1000} height={350} className=" w-full" />
             </Link>
         </div>
     );

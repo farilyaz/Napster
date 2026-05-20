@@ -1,3 +1,4 @@
+import { assetPath } from "@/lib/assets";
 export type ContentPage = {
     slug: string;
     type: "Blog" | "Research" | "Article";
@@ -18,7 +19,7 @@ export const contentPages: Record<string, ContentPage> = {
         eyebrow: "Product update",
         date: "28th April, 2026",
         summary: "Nap v0.0.28 focuses on faster production workflows, safer review loops, and clearer CLI ergonomics for teams shipping real code.",
-        image: "/images/a1.png",
+        image: assetPath("/images/a1.png"),
         href: "/blogs/nap-code-launch",
         sections: [
             {
@@ -54,7 +55,7 @@ export const contentPages: Record<string, ContentPage> = {
         eyebrow: "Visual agents",
         date: "12th February, 2026",
         summary: "A product note on how screenshots, interface state, and visual context help coding agents make better frontend decisions.",
-        image: "/images/a2.png",
+        image: assetPath("/images/a2.png"),
         href: "/blogs/advanced-graphic-memory",
         sections: [
             {
@@ -90,7 +91,7 @@ export const contentPages: Record<string, ContentPage> = {
         eyebrow: "Security",
         date: "28th April, 2026",
         summary: "How Nap approaches production codebases, review quality, and safer AI-assisted development.",
-        image: "/images/a1.png",
+        image: assetPath("/images/a1.png"),
         href: "/blogs/production-coding-agents",
         sections: [
             {
@@ -126,7 +127,7 @@ export const contentPages: Record<string, ContentPage> = {
         eyebrow: "Article",
         date: "2nd May, 2026",
         summary: "A practical article on splitting coding work into clear agent lanes without losing control of the repository.",
-        image: "/images/docs.png",
+        image: assetPath("/images/docs.png"),
         href: "/blogs/parallel-agents",
         sections: [
             {
@@ -162,7 +163,7 @@ export const contentPages: Record<string, ContentPage> = {
         eyebrow: "Guide",
         date: "2nd May, 2026",
         summary: "Why Nap puts security review, permission boundaries, and risky surfaces at the center of its coding workflow.",
-        image: "/images/f1-cursor.png",
+        image: assetPath("/images/docs.png"),
         href: "/blogs/security-focused-code",
         sections: [
             {
@@ -198,7 +199,7 @@ export const contentPages: Record<string, ContentPage> = {
         eyebrow: "Guide",
         date: "2nd May, 2026",
         summary: "How Nap keeps generated changes scoped, maintainable, and easy to review.",
-        image: "/images/f1-cursor.png",
+        image: assetPath("/images/docs.png"),
         href: "/blogs/anti-slop-efficient-code",
         sections: [
             {
@@ -234,7 +235,7 @@ export const contentPages: Record<string, ContentPage> = {
         eyebrow: "Research",
         date: "2nd May, 2026",
         summary: "Research notes on the security risks, code vulnerability patterns, and review boundaries that appear when AI agents orchestrate coding workflows.",
-        image: "/images/r1.png",
+        image: assetPath("/images/r1.png"),
         href: "/research/orchestration-systems",
         sections: [
             {
@@ -259,7 +260,7 @@ export const contentPages: Record<string, ContentPage> = {
         eyebrow: "Research",
         date: "12th February, 2026",
         summary: "Research direction for improving machine, embedded, and IoT coding workflows with AI orchestration, tighter feedback loops, and safer automation.",
-        image: "/images/r2.png",
+        image: assetPath("/images/r2.png"),
         href: "/research/advanced-graphic-memory",
         sections: [
             {
@@ -278,7 +279,7 @@ export const contentPages: Record<string, ContentPage> = {
         eyebrow: "Evals",
         date: "2nd May, 2026",
         summary: "A benchmark overview for terminal coding, SWE-style tasks, and production-oriented agent evaluation.",
-        image: "/images/evals.png",
+        image: assetPath("/images/evals.png"),
         href: "/research/benchmarks",
         sections: [
             {

@@ -1,5 +1,6 @@
 "use client";
 
+import { assetPath } from "@/lib/assets";
 import { createSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import Image from "next/image";
 import Link from "next/link";
@@ -159,7 +160,7 @@ export default function Login() {
         <main className="min-h-screen bg-black text-white flex flex-col items-center ">
             <nav className="sticky top-0 z-50 w-full h-12 flex items-center justify-between px-20 bg-black">
                 <Link href="/" className="text-lg font-bold">
-                    <Image src="/logo.png" alt="Nap Code Logo" width={20} height={20} className="inline-block h-5 w-auto" />
+                    <Image src={assetPath("/yop.png")} alt="Nap Code Logo" width={20} height={20} className="inline-block h-5 w-auto" />
                 </Link>
 
 

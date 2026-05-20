@@ -1,3 +1,4 @@
+import { assetPath } from "@/lib/assets";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -15,12 +16,12 @@ export default function Benchmarks() {
 
             <div className="grid grid-cols-3 gap-10 w-full">
                 <Link href="/research/benchmarks" className="flex flex-col gap-5">
-                    <Image src="/images/evals.png" alt="Nap CLI Demo" width={330} height={140} className=" w-full" />
+                    <Image src={assetPath("/images/evals.png")} alt="Nap CLI Demo" width={330} height={140} className=" w-full" />
                     <h3 className="text-xl font-medium">Nap outperforms everyone on Terminal Bench*</h3>
                     <p className="text-[#B8B8B8]">12th February, 2026</p>
                 </Link>
                 <Link href="/research/benchmarks" className="flex flex-col gap-5">
-                    <Image src="/images/evals.png" alt="Nap CLI Demo" width={330} height={140} className=" w-full" />
+                    <Image src={assetPath("/images/evals.png")} alt="Nap CLI Demo" width={330} height={140} className=" w-full" />
                     <h3 className="text-xl font-medium">The SOTA execution on SWE bench and SWE bench pro</h3>
                     <p className="text-[#B8B8B8]">12th February, 2026</p>
                 </Link>

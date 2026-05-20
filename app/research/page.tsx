@@ -1,3 +1,4 @@
+import { assetPath } from "@/lib/assets";
 import Footer from "@/components/footer";
 import Navbar from "@/components/navbar";
 import { contentPages } from "@/lib/content-pages";
@@ -31,7 +32,7 @@ export default function Research() {
                             <p className="text-sm leading-7 text-[#B8B8B8]">{featuredResearch.summary}</p>
                             <Link href={featuredResearch.pdfHref} className="mt-6 flex items-center gap-2 text-sm text-[#B8B8B8] hover:text-white">
                                 Read research paper
-                                <Image src="/icons/arrow.png" alt="" width={10} height={10} className="h-4 w-auto" />
+                                <Image src={assetPath("/icons/arrow.png")} alt="" width={10} height={10} className="h-4 w-auto" />
                             </Link>
                         </div>
                     </div>
@@ -51,7 +52,7 @@ export default function Research() {
                                 <p className="text-sm leading-7 text-[#B8B8B8]">{article.summary}</p>
                                 <Link href={article.pdfHref} className="mt-4 flex items-center gap-2 text-sm text-[#B8B8B8] hover:text-white">
                                     Read research paper
-                                    <Image src="/icons/arrow.png" alt="" width={10} height={10} className="h-4 w-auto" />
+                                    <Image src={assetPath("/icons/arrow.png")} alt="" width={10} height={10} className="h-4 w-auto" />
                                 </Link>
                             </div>
                         </div>
