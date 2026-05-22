@@ -6,7 +6,7 @@ import Trust from "@/components/trust";
 import Image from "next/image";
 import Link from "next/link";
 
-type IconName = "shield" | "users" | "chart" | "lock" | "terminal" | "settings" | "check" | "arrow";
+type IconName = "shield" | "users" | "chart" | "lock" | "terminal" | "settings" | "check" | "arrow" | "key" | "card" | "database";
 
 const enterprisePillars = [
     {
@@ -62,6 +62,24 @@ const comparison = [
     ["Support", "Standard support", "Priority onboarding and rollout support"],
 ];
 
+const securityAreas: { title: string; description: string; icon: IconName }[] = [
+    {
+        title: "Auth and permissions",
+        description: "Review login flows, protected routes, session handling, and role checks before they reach production.",
+        icon: "key",
+    },
+    {
+        title: "Payments and billing",
+        description: "Inspect payment callbacks, subscription state, invoices, and database records with a security-first lens.",
+        icon: "card",
+    },
+    {
+        title: "Database policies",
+        description: "Keep Supabase tables, RLS assumptions, organization membership, and usage tracking understandable.",
+        icon: "database",
+    },
+];
+
 function Icon({ name, className = "h-4 w-4" }: { name: IconName; className?: string }) {
     const iconClass = `${className} shrink-0`;
 
@@ -79,6 +97,18 @@ function Icon({ name, className = "h-4 w-4" }: { name: IconName; className?: str
 
     if (name === "lock") {
         return <svg viewBox="0 0 24 24" className={iconClass} fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2" /><path d="M8 10V7a4 4 0 0 1 8 0v3" /></svg>;
+    }
+
+    if (name === "key") {
+        return <svg viewBox="0 0 24 24" className={iconClass} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="8" cy="12" r="3.5" /><path d="M11.5 12H21" /><path d="M17 12v3" /><path d="M14.5 12v2" /></svg>;
+    }
+
+    if (name === "card") {
+        return <svg viewBox="0 0 24 24" className={iconClass} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3.5" y="6" width="17" height="12" rx="2" /><path d="M3.5 10h17" /><path d="M7 15h4" /><path d="M15.5 15H17" /></svg>;
+    }
+
+    if (name === "database") {
+        return <svg viewBox="0 0 24 24" className={iconClass} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="3" /><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6" /><path d="M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6" /></svg>;
     }
 
     if (name === "terminal") {
@@ -185,13 +215,9 @@ export default function Enterprise() {
                             </Link>
                         </div>
                         <div className="mt-8 grid gap-3 md:grid-cols-3">
-                            {[
-                                ["Auth and permissions", "Review login flows, protected routes, session handling, and role checks before they reach production."],
-                                ["Payments and billing", "Inspect payment callbacks, subscription state, invoices, and database records with a security-first lens."],
-                                ["Database policies", "Keep Supabase tables, RLS assumptions, organization membership, and usage tracking understandable."],
-                            ].map(([title, description]) => (
+                            {securityAreas.map(({ title, description, icon }) => (
                                 <div key={title} className="rounded-xl bg-black p-5">
-                                    <Icon name="lock" className="h-5 w-5 text-white" />
+                                    <Icon name={icon} className="h-5 w-5 text-white" />
                                     <h3 className="mt-4 text-base font-medium">{title}</h3>
                                     <p className="mt-3 text-sm leading-6 text-[#8f8f8f]">{description}</p>
                                 </div>
