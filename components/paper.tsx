@@ -14,24 +14,25 @@ export default function Paper() {
                 <p>.</p>
                 <p>{firstPaper.date}</p>
             </div>
-            <h2 className="text-4xl font-medium mt-3">{firstPaper.title}</h2>
+            <h2 className="text-4xl mt-3">Orchestration systems designed for harness and optimisation</h2>
             </div>
 
             <div className="grid grid-cols-3 gap-10 w-full">
                 <Link href={firstPaper.href} className="flex flex-col gap-5">
                     <Image src={firstPaper.image} alt={firstPaper.title} width={400} height={250} className=" w-full" />
-                    <h3 className="text-xl font-medium">{firstPaper.title}</h3>
+                    <h3 className="text-xl text-[#dcdcdc] hover:text-white">{firstPaper.title}</h3>
                     <p className="text-[#B8B8B8]">{firstPaper.date}</p>
                 </Link>
                 <Link href={secondPaper.href} className="flex flex-col gap-5">
                     <Image src={secondPaper.image} alt={secondPaper.title} width={400} height={250} className=" w-full" />
-                    <h3 className="text-xl font-medium">{secondPaper.title}</h3>
+                    <h3 className="text-xl text-[#dcdcdc] hover:text-white">{secondPaper.title}</h3>
                     <p className="text-[#B8B8B8]">{secondPaper.date}</p>
                 </Link>
                 <div className="flex flex-col gap-5 justify-center items-left p-10">
                     <h3 className="text-xl font-medium">Published research and developments</h3>
-                    <Link href="/research" className="bg-white text-black px-7 py-2 rounded-full w-max mt-5 hover:bg-gray-200 ">
+                    <Link href="/research" className="text-[#B8B8B8] hover:text-white">
                         Read research
+                        <Image src={"/icons/arrow-right.png"} alt="Arrow Right Icon" width={14} height={14} className="inline-block ml-2 opacity-80 invert" />
                     </Link>
                 </div>
         

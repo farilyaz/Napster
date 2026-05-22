@@ -62,8 +62,7 @@ export default function Navbar() {
     return (
         <nav className="sticky top-0 z-50 flex h-12 w-full items-center justify-between bg-black px-20">
             <Link href="/" className="group relative block h-6 w-6" aria-label="Nap Code home">
-                <Image src={assetPath("/yop.png")} alt="Nap Code Logo" width={20} height={20} className="absolute inset-0 h-6 w-auto transition duration-200 group-hover:scale-95 group-hover:opacity-0" />
-                <img src={assetPath("/a.gif")} alt="" className="absolute inset-0 h-6 w-6 opacity-0 transition duration-200 group-hover:scale-100 group-hover:opacity-100" aria-hidden="true" suppressHydrationWarning />
+                <Image src={assetPath("/yop.png")} alt="Nap Code Logo" width={20} height={20} className="absolute inset-0 h-6 w-auto" />
             </Link>
             <div className="space-x-7 text-sm">
                 <Link href="/research" className="hover:text-gray-400">Research</Link>

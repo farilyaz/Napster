@@ -11,19 +11,19 @@ export default function Announcements() {
                     <p>.</p>
                     <p>28th April, 2026</p>
                 </div>
-                <Link href={"/"} className="text-left text-4xl w-3/4 mb-10">State-of-the-Art coding agent engineered for the Production codebases</Link>
+                <h2 className="text-left text-4xl mb-5">State of the Art coding agent engineered for the Production codebases</h2>
             </div>
             <div className="flex w-full gap-6 mt-5">
-                <Link href={"/"} className="w-3/4">
+                <Link href={"/blogs/state-of-the-art-coding-agent"} className="w-3/4">
                     <Image src={assetPath("/images/a1.png")} alt="Nap CLI Demo" width={720} height={450} className=" w-full" />
                 </Link>
                 <div className="w-1/4">
                     <Link href="/blogs/advanced-graphic-memory" className="block">
                         <Image src={assetPath("/images/a2.png")} alt="Nap CLI Demo" width={250} height={250} className=" w-full" />
-                        <h3 className="text-2xl mt-4">Advanced graphic memory and understanding for agents</h3>
+                        <h3 className="text-2xl mt-4 text-[#dcdcdc] hover:text-white">Advanced graphic memory and understanding for agents</h3>
                         <p className="text-sm text-[#B8B8B8] mt-4 mb-10">12th February, 2026</p>
                     </Link>
-                    <Link href="/blogs/advanced-graphic-memory" className="px-7 py-2 bg-white text-black rounded-2xl hover:bg-gray-200">
+                    <Link href="/blogs" className="px-7 py-2 bg-white text-black rounded-2xl hover:bg-gray-200">
                         Learn More
                     </Link>
                 </div>
