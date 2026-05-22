@@ -1,0 +1,100 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [4 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 5 0 R >>
+endobj
+5 0 obj
+<< /Length 1951 >>
+stream
+BT
+/F1 18 Tf
+1 0 0 1 64 728 Tm
+(Making Machine, Embedded & IoT Coding more efficient in AI Orchestration for Coding) Tj
+/F1 10 Tf
+1 0 0 1 64 704 Tm
+(Nap Research Paper) Tj
+/F1 13 Tf
+1 0 0 1 64 676 Tm
+(Abstract) Tj
+/F1 10 Tf
+1 0 0 1 64 656 Tm
+(Machine, embedded, and IoT coding requires a different orchestration model because) Tj
+/F1 10 Tf
+1 0 0 1 64 641 Tm
+(code behavior is tied to hardware constraints. Memory, timing, power, sensor) Tj
+/F1 10 Tf
+1 0 0 1 64 626 Tm
+(behavior, connectivity, and deployment state all shape whether an AI-generated) Tj
+/F1 10 Tf
+1 0 0 1 64 611 Tm
+(change is safe.) Tj
+/F1 13 Tf
+1 0 0 1 64 586 Tm
+(Embedded context) Tj
+/F1 10 Tf
+1 0 0 1 64 566 Tm
+(Useful context includes board type, chip family, memory limits, compiler flags,) Tj
+/F1 10 Tf
+1 0 0 1 64 551 Tm
+(sensor protocols, serial logs, cloud topics, retry behavior, and device identity.) Tj
+/F1 10 Tf
+1 0 0 1 64 536 Tm
+(A coding agent needs these details before proposing changes to hardware-facing) Tj
+/F1 10 Tf
+1 0 0 1 64 521 Tm
+(systems.) Tj
+/F1 13 Tf
+1 0 0 1 64 496 Tm
+(Feedback loops) Tj
+/F1 10 Tf
+1 0 0 1 64 476 Tm
+(AI orchestration can reduce compile-flash-observe cycles by planning smaller) Tj
+/F1 10 Tf
+1 0 0 1 64 461 Tm
+(edits, identifying likely failure points, and producing verification checklists.) Tj
+/F1 10 Tf
+1 0 0 1 64 446 Tm
+(When device access is unavailable, the agent should state which logs, sensor) Tj
+/F1 10 Tf
+1 0 0 1 64 431 Tm
+(values, and timing behavior must be checked manually.) Tj
+/F1 13 Tf
+1 0 0 1 64 406 Tm
+(Safety boundaries) Tj
+/F1 10 Tf
+1 0 0 1 64 386 Tm
+(Automation should remain conservative around firmware, actuator behavior,) Tj
+/F1 10 Tf
+1 0 0 1 64 371 Tm
+(calibration constants, production device identity, and safety-critical logic. Nap) Tj
+/F1 10 Tf
+1 0 0 1 64 356 Tm
+(should help prepare and verify changes while keeping deployment and hardware-) Tj
+/F1 10 Tf
+1 0 0 1 64 341 Tm
+(impacting decisions explicit.) Tj
+ET
+endstream
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000121 00000 n 
+0000000191 00000 n 
+0000000317 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+2320
+%%EOF

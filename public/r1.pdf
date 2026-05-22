@@ -1,0 +1,103 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [4 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 5 0 R >>
+endobj
+5 0 obj
+<< /Length 2048 >>
+stream
+BT
+/F1 18 Tf
+1 0 0 1 64 728 Tm
+(Security Risks and Code Vulnerability In AI Agentic Orchestration Coding) Tj
+/F1 10 Tf
+1 0 0 1 64 704 Tm
+(Nap Research Paper) Tj
+/F1 13 Tf
+1 0 0 1 64 676 Tm
+(Abstract) Tj
+/F1 10 Tf
+1 0 0 1 64 656 Tm
+(Agentic coding systems now inspect repositories, coordinate file edits, run) Tj
+/F1 10 Tf
+1 0 0 1 64 641 Tm
+(commands, and touch authentication, payments, database policies, and deployment) Tj
+/F1 10 Tf
+1 0 0 1 64 626 Tm
+(assumptions. This paper frames those capabilities as an orchestration risk model) Tj
+/F1 10 Tf
+1 0 0 1 64 611 Tm
+(and argues for small patches, explicit review boundaries, and verification-first) Tj
+/F1 10 Tf
+1 0 0 1 64 596 Tm
+(workflows.) Tj
+/F1 13 Tf
+1 0 0 1 64 571 Tm
+(Risk model) Tj
+/F1 10 Tf
+1 0 0 1 64 551 Tm
+(The key security risk is misplaced authority. When an agent treats all files and) Tj
+/F1 10 Tf
+1 0 0 1 64 536 Tm
+(commands as equally safe, it may rewrite high-risk paths that should require) Tj
+/F1 10 Tf
+1 0 0 1 64 521 Tm
+(slower human review. Auth callbacks, payment verification, organization) Tj
+/F1 10 Tf
+1 0 0 1 64 506 Tm
+(membership, migrations, secrets, and policy files need a different operating mode.) Tj
+/F1 13 Tf
+1 0 0 1 64 481 Tm
+(Vulnerability patterns) Tj
+/F1 10 Tf
+1 0 0 1 64 461 Tm
+(Common failures include incomplete context, over-broad edits, missing server-side) Tj
+/F1 10 Tf
+1 0 0 1 64 446 Tm
+(permission checks, weak webhook verification, unsafe database assumptions,) Tj
+/F1 10 Tf
+1 0 0 1 64 431 Tm
+(accidental credential exposure, and final summaries that overstate what was) Tj
+/F1 10 Tf
+1 0 0 1 64 416 Tm
+(actually tested.) Tj
+/F1 13 Tf
+1 0 0 1 64 391 Tm
+(Safer orchestration) Tj
+/F1 10 Tf
+1 0 0 1 64 371 Tm
+(Nap favors inspect, plan, patch, verify, and summarize. The agent should name) Tj
+/F1 10 Tf
+1 0 0 1 64 356 Tm
+(risky files, keep diffs narrow, run relevant checks, and make unverified) Tj
+/F1 10 Tf
+1 0 0 1 64 341 Tm
+(assumptions visible. The goal is controlled acceleration rather than opaque) Tj
+/F1 10 Tf
+1 0 0 1 64 326 Tm
+(autonomy.) Tj
+ET
+endstream
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000121 00000 n 
+0000000191 00000 n 
+0000000317 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+2417
+%%EOF

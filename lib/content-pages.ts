@@ -8,6 +8,7 @@ export type ContentPage = {
     summary: string;
     image: string;
     href: string;
+    pdfHref?: string;
     sections: { heading: string; body: string[] }[];
 };
 
@@ -131,12 +132,14 @@ export const contentPages: Record<string, ContentPage> = {
         summary: "A research note on the security risks that appear when coding agents coordinate file edits, terminal commands, repository context, and automated review loops.",
         image: assetPath("/images/r1.png"),
         href: "/research/orchestration-systems",
+        pdfHref: "/r1.pdf",
         sections: [
             {
                 heading: "Why orchestration changes the risk model",
                 body: [
                     "Agentic coding systems do more than generate snippets. They inspect repositories, reason over multiple files, run commands, modify configuration, and sometimes connect to payment, authentication, or database infrastructure. That orchestration is powerful, but it also expands the surface area where mistakes can become security problems.",
                     "The central risk is misplaced authority. If an agent treats every file and every command as equally safe, it may make broad changes in areas where a human reviewer would normally slow down. Auth callbacks, API routes, migrations, environment handling, role checks, billing verification, and dependency updates all need a higher-friction review path.",
+                    "A second shift is that orchestration makes code generation stateful. The agent is not only answering a prompt; it is carrying assumptions from file inspection into edits, terminal output, dependency behavior, and final review. If an early assumption is wrong, later steps can compound that mistake across the repository.",
                 ],
             },
             {
@@ -144,6 +147,23 @@ export const contentPages: Record<string, ContentPage> = {
                 body: [
                     "The most common failures come from incomplete context. An agent might fix a UI path while missing a server-side permission check, add a payment flow without verifying webhook signatures, or adjust database records without understanding row-level security policies. These issues rarely look dramatic in a diff, which is why they are easy to miss.",
                     "Another pattern is over-broad editing. When a coding agent rewrites more than the task requires, it can introduce regressions outside the reviewed area. Small, bounded patches are easier to reason about and easier to verify. In security-sensitive workflows, reviewability is a safety feature.",
+                    "Credential handling is another fragile area. A coding agent may see environment variable names, example keys, callback URLs, local configuration, and deployment assumptions in the same task. The safe behavior is to preserve secrets, avoid printing sensitive values, and describe missing configuration without inventing production credentials.",
+                ],
+            },
+            {
+                heading: "Review boundaries for high-risk files",
+                body: [
+                    "A secure orchestration workflow should classify files by blast radius. UI copy, static content, and layout changes can often move quickly. Authentication handlers, payment verification endpoints, organization membership logic, database migrations, and policy definitions should require a more deliberate path.",
+                    "This does not mean the agent should refuse to work on important systems. It means the agent should explain the boundary before editing. Which user is allowed to perform the action? Which database row is trusted? Which server verifies the payment? Which code path denies access? Those questions turn a vague patch into a reviewable security change.",
+                    "Nap's preferred workflow is inspect, plan, patch, verify, and summarize. The agent should inspect relevant files first, propose a small change, apply the patch, run the strongest local check available, and clearly state any manual checks that still remain.",
+                ],
+            },
+            {
+                heading: "Failure modes in automated command execution",
+                body: [
+                    "Terminal access is useful because it lets an agent run tests, inspect logs, search code, and verify behavior. It also creates risk when commands mutate files, install packages, write migrations, or touch deployment state without a clear reason.",
+                    "Safe command execution should be boring and explicit. Read operations should come first. Mutating commands should match the task. Destructive commands should require human approval. When a command fails, the agent should preserve the output and reason from it instead of hiding the failure behind a generic summary.",
+                    "The strongest agentic workflows treat the terminal as evidence, not decoration. Build output, lint results, failing tests, and database errors should shape the final answer. If the command was not run, the report should say that plainly.",
                 ],
             },
             {
@@ -151,6 +171,7 @@ export const contentPages: Record<string, ContentPage> = {
                 body: [
                     "A safer coding agent should inspect before editing, name risky files, keep patches narrow, and run verification commands when possible. It should also clearly report what it could not test. For example, if Razorpay keys, Supabase policies, or production-only callbacks are unavailable locally, the final summary should say so instead of pretending the flow was fully verified.",
                     "Nap is designed around that discipline: terminal-first work, explicit constraints, small patches, and security-aware review. The goal is not to stop automation. The goal is to make automation legible enough that developers can ship faster without losing control of the codebase.",
+                    "The practical outcome is controlled acceleration. Low-risk work should feel fast, while high-risk work should surface assumptions early. That balance is what keeps AI orchestration from becoming an opaque rewrite machine.",
                 ],
             },
         ],
@@ -165,12 +186,46 @@ export const contentPages: Record<string, ContentPage> = {
         summary: "Research direction for improving machine, embedded, and IoT coding workflows with AI orchestration, tighter feedback loops, and safer automation.",
         image: assetPath("/images/r2.png"),
         href: "/research/advanced-graphic-memory",
+        pdfHref: "/r2.pdf",
         sections: [
             {
-                heading: "From screenshots to decisions",
+                heading: "Why embedded coding needs a different orchestration model",
                 body: [
-                    "Visual memory helps agents connect interface state to implementation choices. A screenshot can reveal spacing, hierarchy, overflow, contrast, and interaction details that are hard to capture in text.",
-                    "This research direction is especially useful for dashboard work, landing pages, docs pages, and any UI where polish depends on small visual relationships.",
+                    "Machine, embedded, and IoT development is different from ordinary application work because software behavior is tightly connected to hardware constraints. Memory limits, timing requirements, power usage, sensor noise, communication protocols, and deployment environments all shape whether a change is safe.",
+                    "A general coding agent can write plausible C, Python, Rust, or firmware-adjacent code, but plausible is not enough. Embedded systems often fail at the boundary between code and device behavior: missed timing windows, unsafe retries, blocking calls in critical paths, incorrect units, or assumptions about hardware state.",
+                    "AI orchestration for this domain needs to preserve the link between code, hardware intent, build configuration, and verification steps. The agent should not only produce code; it should explain how that code interacts with interrupts, buses, firmware loops, device state, and operational constraints.",
+                ],
+            },
+            {
+                heading: "Context that matters for machines and devices",
+                body: [
+                    "Effective orchestration starts by collecting the right context. Board type, chip family, available memory, clock behavior, sensor protocol, serial output, compiler flags, and deployment target can matter as much as the source file being edited.",
+                    "In IoT systems, network behavior adds another layer. A change may need to consider MQTT topics, retry logic, intermittent connectivity, TLS configuration, device identity, update strategy, and how failures are reported back to the cloud.",
+                    "Nap should therefore treat embedded work as a multi-surface task. The relevant context may live in source files, configuration files, logs, datasheet excerpts, test scripts, and deployment instructions. Losing any of those pieces can turn a correct-looking patch into unreliable device behavior.",
+                ],
+            },
+            {
+                heading: "Reducing trial-and-error with tighter feedback loops",
+                body: [
+                    "Embedded debugging is often slow because every change may require compiling, flashing, running, observing logs, and repeating. AI orchestration can reduce that loop by planning smaller edits, predicting likely failure points, and organizing checks before the developer touches the device.",
+                    "A useful workflow asks the agent to inspect build scripts, identify the narrowest file to change, preserve hardware assumptions, and produce a verification checklist. If device access is unavailable, the agent should still name the manual checks clearly: serial logs to inspect, sensor values to validate, timing behavior to watch, and rollback conditions.",
+                    "For machine-control and firmware-like systems, the most valuable output is not always more code. Sometimes it is a safer diagnostic path, a clearer state machine, a better logging point, or a test harness that catches a regression before it reaches hardware.",
+                ],
+            },
+            {
+                heading: "Safety boundaries for automation",
+                body: [
+                    "Automation should be conservative around hardware-facing code. A command that is harmless in a web app can be risky when it writes firmware, changes actuator behavior, modifies calibration constants, or updates device identity.",
+                    "Nap's orchestration model should distinguish between read-only investigation, local code edits, build verification, and physical deployment. The agent can help prepare and verify work, but flashing devices, changing production configuration, or modifying safety-critical logic should remain explicit human-controlled steps.",
+                    "This boundary is especially important for industrial, medical, automotive, robotics, and home automation contexts where code can affect physical environments. The agent should make uncertainty visible rather than smoothing it over.",
+                ],
+            },
+            {
+                heading: "A practical direction for Nap CLI",
+                body: [
+                    "Nap can make embedded and IoT coding more efficient by becoming disciplined about context and verification. It should ask for hardware assumptions when they are missing, keep patches small, explain risk, and produce checklists that map software changes to real device behavior.",
+                    "The strongest version of this workflow is collaborative. The developer provides device facts, logs, and constraints. Nap organizes the code path, proposes careful edits, and explains how to test them. Together, that reduces wasted flashing cycles and avoids broad rewrites that are difficult to trust.",
+                    "The research direction is not to make hardware development fully autonomous. It is to make every step clearer: what changed, why it changed, what hardware assumption it depends on, and how the developer should verify it before deployment.",
                 ],
             },
         ],
