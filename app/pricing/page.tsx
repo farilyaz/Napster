@@ -249,17 +249,14 @@ export default function Pricing() {
         <div className="min-h-screen bg-black text-white">
             <Navbar />
 
-            <main className="w-full px-6 py-16 sm:px-10 lg:px-20">
+            <main className="w-full px-6 py-30 sm:px-10 lg:px-20">
                 <section className="mx-auto w-full">
                     <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
-                        <div>
-                            <h1 className="mt-5 text-3xl font-medium text-left w-full sm:text-4xl">
+
+                            <h1 className="text-3xl text-left w-full sm:text-5xl">
                                 Pricing
                             </h1>
-                            <p className="mt-3 max-w-2xl text-sm leading-6 text-[#8a8a8a]">
-                                Choose monthly for flexibility or yearly for a cleaner annual billing cycle.
-                            </p>
-                        </div>
+                            
 
                         <div className="relative grid w-[218px] grid-cols-2 rounded-full border border-white/10 bg-[#0b0b0b] p-1 text-sm">
                             <span

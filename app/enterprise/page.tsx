@@ -135,7 +135,7 @@ export default function Enterprise() {
                 <section className="px-6 pb-16 pt-14 sm:px-10 lg:px-20 lg:pb-24 lg:pt-20">
                     <div className="grid gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
                         <div>
-                            <h1 className="mt-5 max-w-4xl text-4xl font-medium tracking-[-0.055em] text-white sm:text-5xl lg:text-4xl">
+                            <h1 className="mt-5 max-w-4xl text-4xl tracking-[-0.055em] text-white sm:text-5xl lg:text-4xl">
                                 Secure AI coding workflows for teams that ship serious software.
                             </h1>
                             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
@@ -150,7 +150,7 @@ export default function Enterprise() {
                         </div>
 
                         <div className="overflow-hidden rounded-xl bg-[#0b0b0b]">
-                            <Image src={assetPath("/images/The Coworker.jpeg")} alt="Nap Enterprise dashboard and evaluation preview" width={1200} height={675} className="aspect-[16/9] w-full rounded-xl object-cover object-center" priority />
+                            <Image src={assetPath("/images/yop.jpeg")} alt="Nap Enterprise dashboard and evaluation preview" width={1200} height={675} className="aspect-[16/9] w-full rounded-xl object-cover object-center" priority />
                             
                         </div>
                     </div>
@@ -163,7 +163,7 @@ export default function Enterprise() {
                 <section className="px-6 py-14 sm:px-10 lg:px-20">
                     <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:items-start">
                         <div>
-                            <p className="text-sm text-[#8a8a8a]">What teams get</p>
+                            <p className="text-sm text-[#8a8a8a]">What Teams Get</p>
                             <h2 className="mt-3 text-3xl font-medium tracking-[-0.04em]">A controlled layer for AI-assisted engineering.</h2>
                             <p className="mt-4 text-sm leading-7 text-[#a7a7a7]">
                                 Enterprise is designed for teams that want the speed of a coding agent without losing visibility, accountability, or security review. It keeps Nap useful for individual engineers while giving admins the controls they need.
