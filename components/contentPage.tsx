@@ -4,6 +4,10 @@ import { ContentPage } from "@/lib/content-pages";
 import Image from "next/image";
 
 export default function ContentPageView({ page }: { page: ContentPage }) {
+    const heroImageClass = page.type === "Research"
+        ? "aspect-[16/9] w-full rounded-lg object-cover object-center"
+        : "w-full rounded-lg object-cover";
+
     return (
         <div className="min-h-screen bg-black text-white">
             <Navbar />
@@ -28,7 +32,7 @@ export default function ContentPageView({ page }: { page: ContentPage }) {
                     ) : null}
 
                     <div className="mt-10 overflow-hidden rounded-xl bg-[#0b0b0b] p-3">
-                        <Image src={page.image} alt={page.title} width={1400} height={780} className="w-full rounded-lg object-cover" />
+                        <Image src={page.image} alt={page.title} width={1400} height={780} className={heroImageClass} />
                     </div>
 
                     <div className="mt-14 space-y-12">
