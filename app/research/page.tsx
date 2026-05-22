@@ -23,12 +23,12 @@ export default function Research() {
                     {researchPapers.map((article) => (
                         <div key={article.href} className="flex gap-5">
                             <Link href={article.href} rel="noopener noreferrer" className="block  shrink-0 overflow-hidden rounded-lg border border-white/15">
-                                <Image src={article.image} alt={article.title} width={700} height={350} className="aspect-[2/1] w-full object-cover object-center" />
+                                <Image src={article.image} alt={article.title} width={700} height={350} className="aspect-[1.7/1] w-full object-cover object-center" />
                             </Link>
                             <div className="flex flex-col gap-3">
                                 <p className="text-sm text-[#B8B8B8]">{article.date}</p>
                                 <Link href={article.href} rel="noopener noreferrer" className="transition text-[#e0e0e0] hover:text-white">
-                                    <h2 className="text-xl">{article.title}</h2>
+                                    <h2 className="text-3xl">{article.title}</h2>
                                 </Link>
                                 <p className="text-sm leading-7 text-[#B8B8B8]">{article.summary}</p>
                                 <Link href={article.pdfHref} target="_blank" rel="noopener noreferrer" className="mt-4 flex items-center gap-2 text-sm text-[#B8B8B8] hover:text-white">

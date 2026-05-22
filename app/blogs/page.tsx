@@ -20,7 +20,7 @@ export default function BlogsPage() {
                     {writingItems.map((item) => (
                         <Link key={item.href} href={item.href} className="">
                             <div className="overflow-hidden rounded-xl bg-[#0b0b0b]">
-                                <Image src={item.image} alt={item.title} width={640} height={420} className="aspect-[1.45] w-full rounded-lg object-cover opacity-85 transition duration-300 group-hover:scale-[1.02] group-hover:opacity-100" />
+                                <Image src={item.image} alt={item.title} width={640} height={420} className="aspect-[1.45] w-full rounded-lg object-cover opacity-100 " />
                             </div>
                             <article className="flex flex-col justify-center">
                                 

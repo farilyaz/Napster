@@ -99,7 +99,7 @@ export const contentPages: Record<string, ContentPage> = {
         eyebrow: "Article",
         date: "2nd May, 2026",
         summary: "A practical guide to splitting coding work across agent lanes without losing control of the repo.",
-        image: assetPath("/images/tmux-swarm.png"),
+        image: assetPath("/images/Group 547.png"),
         href: "/blogs/parallel-agents",
         sections: [
             {
