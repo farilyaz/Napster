@@ -29,8 +29,6 @@ export default function Footer() {
             <div className="w-full mx-auto flex flex-col items-center justify-between gap-2 text-xs text-[#707070] sm:flex-row border-t border-[#707070] py-2 tracking-[-0.015em]">
                 <span className="whitespace-nowrap">Copyright © 2026 Nap Inc. All Rights Reserved.</span>
                 <div className="hidden flex-wrap items-center justify-center gap-2 sm:flex sm:justify-end">
-                    <Link className="whitespace-nowrap transition-colors hover:text-white" href="/download">Download</Link>
-                    <span className="inline-flex items-center leading-none ">|</span>
                     <Link className="whitespace-nowrap transition-colors hover:text-white" href="/privacy">Privacy Policy</Link>
                     <span className="inline-flex items-center leading-none ">|</span>
                     <Link className="whitespace-nowrap transition-colors hover:text-white" href="/tc">Terms Of Use</Link>
