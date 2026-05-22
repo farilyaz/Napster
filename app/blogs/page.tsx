@@ -10,16 +10,11 @@ export default function BlogsPage() {
     return (
         <div className="min-h-screen bg-black text-white">
             <Navbar />
-            <main className="mx-auto max-w-6xl px-6 py-16 sm:px-10 lg:px-20">
-                <section>
-                    <p className="text-sm text-[#8a8a8a]">Blogs</p>
-                    <h1 className="mt-4 max-w-3xl text-4xl font-medium tracking-[-0.05em] sm:text-5xl">
-                        Blogs, articles, and practical notes from Nap.
+            <main className="mx-auto px-6 py-30 sm:px-10 lg:px-20">
+                    <h1 className="text-4xl sm:text-5xl">
+                        Blogs
                     </h1>
-                    <p className="mt-5 max-w-2xl text-sm leading-7 text-[#979797]">
-                        Product updates, engineering essays, practical guides, and miscellaneous writing now live together here. Research papers stay separate in the research section.
-                    </p>
-                </section>
+                    
 
                 <section className="mt-12 divide-y divide-white/10">
                     {writingItems.map((item, index) => (

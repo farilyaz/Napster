@@ -16,7 +16,7 @@ export default function Research() {
         <div className="flex min-h-screen flex-col bg-black text-white">
             <Navbar />
             <main className="flex w-full flex-col items-center justify-center gap-10 px-20 py-30">
-                <h1 className="w-full pb-5 text-left text-4xl">Research</h1>
+                <h1 className="w-full pb-5 text-left text-5xl">Research</h1>
 
                 
 

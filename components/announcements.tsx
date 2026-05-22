@@ -14,7 +14,7 @@ export default function Announcements() {
                 <h2 className="text-left text-4xl mb-5">State of the Art coding agent engineered for the Production codebases</h2>
             </div>
             <div className="flex w-full gap-6 mt-5">
-                <Link href={"/blogs/state-of-the-art-coding-agent"} className="w-3/4">
+                <Link href={"/blogs/nap-security"} className="w-3/4">
                     <Image src={assetPath("/images/a1.png")} alt="Nap CLI Demo" width={720} height={450} className=" w-full" />
                 </Link>
                 <div className="w-1/4">

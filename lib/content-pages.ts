@@ -12,7 +12,7 @@ export type ContentPage = {
 };
 
 export const contentPages: Record<string, ContentPage> = {
-    "nap-code-launch": {
+    "nap-security": {
         slug: "nap-code-launch",
         type: "Blog",
         title: "What is new in Nap v0.0.28",
@@ -20,7 +20,7 @@ export const contentPages: Record<string, ContentPage> = {
         date: "28th April, 2026",
         summary: "Nap v0.0.28 focuses on faster production workflows, safer review loops, and clearer CLI ergonomics for teams shipping real code.",
         image: assetPath("/images/a1.png"),
-        href: "/blogs/nap-code-launch",
+        href: "/blogs/nap-security",
         sections: [
             {
                 heading: "A release for real repositories",
