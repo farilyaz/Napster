@@ -4,9 +4,7 @@ import { ContentPage } from "@/lib/content-pages";
 import Image from "next/image";
 
 export default function ContentPageView({ page }: { page: ContentPage }) {
-    const heroImageClass = page.type === "Research"
-        ? "aspect-[16/9] w-full rounded-lg object-cover object-center"
-        : "w-full rounded-lg object-cover";
+    const heroImageClass = "aspect-[16/9] w-full rounded-lg object-cover object-center";
     const introClass = "flex flex-col items-center text-center";
     const summaryClass = "mt-5 max-w-3xl text-base leading-8 text-[#b8b8b8]";
 
