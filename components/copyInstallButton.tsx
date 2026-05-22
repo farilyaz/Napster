@@ -43,7 +43,7 @@ export default function CopyInstallButton({ className = "" }: CopyInstallButtonP
                 <svg
                     aria-hidden="true"
                     viewBox="0 0 20 20"
-                    className="inline-block ml-5 h-[15px] w-[15px]"
+                    className="inline-block ml-5 h-[18px] w-[18px]"
                     fill="currentColor"
                 >
                     <path d="M8.2 14.3 3.9 10l1.3-1.3 3 3 6.6-6.6L16.1 6z" />
