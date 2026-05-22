@@ -38,6 +38,14 @@ export default function ContentPageView({ page }: { page: ContentPage }) {
                                 <div className="mt-5 space-y-5 text-base leading-8 text-[#b8b8b8]">
                                     {section.body.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
                                 </div>
+                                {section.image ? (
+                                    <figure className="mt-8 overflow-hidden rounded-xl bg-[#0b0b0b] p-3">
+                                        <Image src={section.image.src} alt={section.image.alt} width={1400} height={780} className="aspect-[16/9] w-full rounded-lg object-cover object-center" />
+                                        {section.image.caption ? (
+                                            <figcaption className="px-1 pt-3 text-xs leading-5 text-[#8a8a8a]">{section.image.caption}</figcaption>
+                                        ) : null}
+                                    </figure>
+                                ) : null}
                             </section>
                         ))}
                     </div>

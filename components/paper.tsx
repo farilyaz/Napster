@@ -30,9 +30,9 @@ export default function Paper() {
                 </Link>
                 <div className="flex flex-col gap-5 justify-center items-left p-10">
                     <h3 className="text-xl font-medium">Published research and developments</h3>
-                    <Link href="/research" className="text-[#B8B8B8] hover:text-white">
+                    <Link href="/research" className="group inline-flex items-center text-[#B8B8B8] transition-colors duration-200 ease-out hover:text-white">
                         Read research
-                        <Image src={"/icons/arrow-right.png"} alt="Arrow Right Icon" width={14} height={14} className="inline-block ml-2 opacity-80 invert" />
+                        <Image src={"/icons/arrow-right.png"} alt="Arrow Right Icon" width={14} height={14} className="ml-2 inline-block opacity-80 invert transition-[opacity,transform] duration-300 ease-out group-hover:translate-x-1 group-hover:opacity-100" />
                     </Link>
                 </div>
         

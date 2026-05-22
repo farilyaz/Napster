@@ -9,7 +9,7 @@ export type ContentPage = {
     image: string;
     href: string;
     pdfHref?: string;
-    sections: { heading: string; body: string[] }[];
+    sections: { heading: string; body: string[]; image?: { src: string; alt: string; caption?: string } }[];
 };
 
 export const contentPages: Record<string, ContentPage> = {
@@ -29,6 +29,8 @@ export const contentPages: Record<string, ContentPage> = {
                     "Nap v0.0.28 is built around the kind of work that happens after a product is already alive. Real repositories have messy history, local conventions, fragile auth flows, payment callbacks, dashboard state, environment variables, and deployment assumptions. This release is less about showing that an agent can write code and more about making sure it can work inside that reality without creating chaos.",
                     "The biggest product shift is toward a tighter inspect, plan, patch, and verify loop. Nap should understand what is already in the project before changing files. It should identify the risky areas, explain the intended patch, keep the diff small, and run the command that proves the result is still safe. That workflow sounds simple, but it is the difference between useful AI assistance and a pile of code that nobody wants to review.",
                     "The CLI experience has also been tuned for repeated daily use. Short tasks should feel fast. Larger tasks should feel deliberate. When a request touches auth, billing, Supabase, or production configuration, Nap should slow down and make the tradeoffs visible instead of pretending every file carries the same risk.",
+                    "This release also treats the repository as a living system instead of a folder of isolated files. A change in a login page may depend on a callback route, a database profile row, a dashboard redirect, and a deployment variable. Nap is being shaped to keep those relationships visible so the developer can review the whole behavior, not just the line that changed.",
+                    "For teams, that means a stronger handoff. The agent should not simply say that it made an update. It should explain which files changed, which assumptions were preserved, which commands were run, and which checks remain manual. That is the kind of output that can become a commit, a pull request note, or a teammate handoff without being rewritten from scratch.",
                 ],
             },
             {
@@ -37,6 +39,8 @@ export const contentPages: Record<string, ContentPage> = {
                     "Speed matters, but only when it preserves reviewability. In v0.0.28, Nap leans harder into small patches and clear handoffs. A good Nap session should end with changed files, verification commands, and residual risks. If something could not be tested locally, Nap should say that plainly so the next human step is obvious.",
                     "This matters most in the parts of the stack where a small mistake is expensive: authentication, API handlers, payment verification, database access, organization roles, and user-controlled input. Nap is designed to treat these as high-friction areas. The point is not to block progress. The point is to make the dangerous work visible enough that you can move quickly with confidence.",
                     "The release also improves the shape of review prompts. Asking Nap to review a diff should produce findings first, not a generic compliment. The output should focus on behavior, regressions, missing tests, and security assumptions. When there are no findings, the agent should say so and name the checks it did not run.",
+                    "The most useful review loop is usually narrow: inspect the area, identify likely risk, patch only what is needed, and run the closest available verification. Nap should avoid broad rewrites unless the task truly calls for them. Smaller diffs are not less ambitious; they are more deployable.",
+                    "That approach also helps teams trust AI-assisted work. A reviewer can understand a focused patch quickly, ask a better follow-up question, and decide whether the result belongs in production. The agent becomes faster because the process around the agent is calmer.",
                 ],
             },
             {
@@ -45,6 +49,7 @@ export const contentPages: Record<string, ContentPage> = {
                     "The best CLI tools disappear into muscle memory. Nap is moving in that direction by making common workflows easier to express: inspect this folder, explain this error, patch this component only, review this diff, run this command, summarize what changed. The interface is intentionally terminal-first because the terminal already sits near Git, package scripts, framework commands, and local logs.",
                     "That does not mean the user should become passive. Nap works best when the developer names constraints. For example: do not change auth, only edit the pricing page, run npm run build, show table assumptions before touching Supabase. These constraints make the output better because they convert a vague request into a bounded engineering task.",
                     "v0.0.28 is a step toward a coding assistant that feels less like a novelty and more like a teammate who knows when to move fast, when to pause, and when to hand work back in a form that can actually be reviewed.",
+                    "The CLI is also where intent can stay precise. You can point Nap at a failing command, a single component, a migration, a stack trace, or a diff. That precision matters because coding assistance becomes dramatically better when the agent can connect the request to the exact local evidence sitting in the terminal.",
                 ],
             },
         ],
@@ -65,6 +70,7 @@ export const contentPages: Record<string, ContentPage> = {
                     "Frontend implementation is full of details that are difficult to describe in text. A user can say that a dashboard feels too AI-like, but the real issue might be gradients, rounded corners, excessive tooltip copy, line weight, spacing rhythm, or a mismatch between the sidebar and the rest of the product. A screenshot compresses those observations into a form the agent can reason about directly.",
                     "Graphic memory gives an agent continuity across visual tasks. Instead of treating each prompt as a disconnected CSS request, Nap can remember that the product is using a black background, compact typography, rounded-xl surfaces, restrained borders, and a professional dashboard aesthetic. That context helps the next patch fit the product instead of feeling randomly generated.",
                     "The goal is not to make the agent a designer. The goal is to make implementation feedback sharper. Visual context lets Nap connect a complaint like `this is too wide` or `the grid looks bad` to concrete layout changes such as max-width, column sizing, padding, overflow, and text hierarchy.",
+                    "This matters because visual polish is often relational. A card might be fine alone but wrong next to the sidebar. A heading might be readable but too loud for the page rhythm. A button might work but feel disconnected from the rest of the product. Visual memory gives the agent a way to reason about those relationships instead of guessing from class names alone.",
                 ],
             },
             {
@@ -73,6 +79,8 @@ export const contentPages: Record<string, ContentPage> = {
                     "Screenshots are especially useful when the implementation target is a known interface. A dashboard inspired by Cursor, a docs page inspired by OpenAI, or a pricing table with a specific toggle behavior all involve spatial relationships. Text can describe those relationships, but images reveal them instantly.",
                     "A good visual workflow still needs boundaries. Tell Nap what to match exactly and what to adapt. For example, you might ask for a fixed left dashboard sidebar, GitHub-style usage squares, and no gradients, while still keeping Nap's own logo, colors, and content. That produces a page inspired by a reference without cloning it blindly.",
                     "Visual review also helps prevent overcorrection. If only the right-hand docs rail is too loud, the agent should not redesign the whole docs page. It should adjust the active text, add a thin progress rail, and preserve the rest of the layout. Images help isolate that kind of change.",
+                    "A screenshot can also reveal implementation bugs that do not appear in TypeScript. Overflow, broken crop ratios, weak contrast, inconsistent icon scale, and awkward mobile stacking are visual problems first. Treating screenshots as engineering input gives the agent one more source of truth before it edits code.",
+                    "The strongest prompts combine image evidence with constraints. Instead of asking for a better page, ask for a tighter crop, less padding, smaller headings, no gradients, or a more professional sidebar. The image gives the agent context; the constraints keep the patch from drifting.",
                 ],
             },
             {
@@ -81,6 +89,7 @@ export const contentPages: Record<string, ContentPage> = {
                     "A strong UI review loop has three steps: compare the current screen to the intended behavior, name the mismatches, and patch the smallest set of styles or components. Nap should avoid generic visual filler. It should reason about alignment, density, hierarchy, interaction states, and whether the page still feels like the same product after the change.",
                     "This is why visual memory belongs next to code review. A frontend bug is not always a broken function. Sometimes the bug is a page that technically works but feels untrustworthy because spacing is off, cards are inconsistent, or active states are too heavy. Nap should be able to recognize those issues and turn them into precise implementation tasks.",
                     "The long-term direction is an agent that can move between screenshot, component tree, CSS classes, and build output without losing the design intent. That is how visual context becomes engineering leverage rather than decoration.",
+                    "When this loop works, the developer does not need to translate every design complaint into Tailwind by hand. They can describe the visual outcome, let Nap inspect the component, and still keep control by reviewing the exact diff. That is the difference between AI-generated UI slop and a useful frontend collaborator.",
                 ],
             },
         ],
@@ -93,7 +102,7 @@ export const contentPages: Record<string, ContentPage> = {
         eyebrow: "Article",
         date: "2nd May, 2026",
         summary: "A practical article on splitting coding work into clear agent lanes without losing control of the repository.",
-        image: assetPath("/images/docs.png"),
+        image: assetPath("/images/tmux-swarm.png"),
         href: "/blogs/parallel-agents",
         sections: [
             {
@@ -102,6 +111,8 @@ export const contentPages: Record<string, ContentPage> = {
                     "Parallel agents are tempting because software work often feels blocked by time. One agent could inspect the API, another could build the UI, another could write tests, and another could review the diff. In the right task, that structure works beautifully. In the wrong task, it creates merge conflicts, duplicated reasoning, and patches that fight each other.",
                     "The difference is ownership. Each agent needs a lane that can be completed without stepping on the others. A UI worker can own a dashboard component. An API worker can own a route handler. A review worker can inspect the diff without editing files. If two agents need the same file, the task is probably too coupled to split safely.",
                     "TMUX-style workflows make this visible because each lane can have its own terminal, context, and command history. The human operator becomes the coordinator: assigning scopes, watching for overlap, and integrating the final result into one coherent diff.",
+                    "The real advantage is not simply that more work happens at once. It is that different kinds of work stop competing for the same mental space. Investigation can continue while implementation happens. Review can start as soon as a patch exists. Documentation can be prepared while tests run. The system becomes faster because the lanes are explicit.",
+                    "Clear ownership also makes failure easier to recover from. If the reviewer lane finds a problem, the worker lane can patch it without disturbing the explorer lane. If the explorer discovers the original assumption was wrong, the coordinator can pause the implementation lane before too much code changes.",
                 ],
             },
             {
@@ -110,7 +121,14 @@ export const contentPages: Record<string, ContentPage> = {
                     "A useful pattern is explorer, worker, reviewer. The explorer reads the codebase and answers a specific question. The worker makes a bounded patch. The reviewer checks the result for bugs, regressions, and missing verification. These roles can run in parallel when they do not block each other.",
                     "For example, imagine a dashboard billing change. One lane can inspect Supabase table assumptions. Another can update the billing tab UI using only existing props. A third can prepare a review checklist for payment verification. The key is that only one lane owns the files that will actually change, or each lane owns a clearly separate file set.",
                     "The final integration step should be done carefully. Parallel work is not complete just because each lane says it is done. The combined diff still needs to build, behave consistently, and make sense as one product change.",
+                    "TMUX makes this pattern feel concrete. Each pane can hold a role, a command history, and a narrow context. The coordinator can keep one pane for Git status and build output, one pane for the implementation worker, one pane for review notes, and one pane for logs or documentation. That layout reduces context switching without hiding what each agent is doing.",
+                    "The safest swarm is still boring in the best way: one clear owner for each changed file, one shared verification command, and one final human pass over the combined diff.",
                 ],
+                image: {
+                    src: assetPath("/images/tmux-swarm.png"),
+                    alt: "TMUX panes coordinating explorer, worker, and reviewer agent lanes",
+                    caption: "A TMUX-style swarm keeps investigation, implementation, review, and verification visible as separate lanes.",
+                },
             },
             {
                 heading: "When not to split",
@@ -118,6 +136,16 @@ export const contentPages: Record<string, ContentPage> = {
                     "Do not split a task when the problem is conceptual rather than mechanical. If nobody understands the auth flow, launching three editing agents will not help. Start with one investigation. Build a shared understanding. Then decide whether implementation can be divided.",
                     "Do not split tasks that all edit the same component, migration, or API route. The merge cost will erase the speed benefit. One careful session is better than multiple agents rewriting the same logic with different assumptions.",
                     "Parallelism is a power tool. Nap should use it when the structure is obvious and avoid it when the work needs a single thread of judgment. The goal is not more agents. The goal is more controlled progress.",
+                    "A good rule is to split by ownership, not by excitement. If a task cannot be described as independent lanes with independent files or independent responsibilities, it probably should stay single-threaded. The cost of reconciling conflicting agent output can be higher than the time saved.",
+                    "Some work also needs taste, sequencing, or judgment more than throughput. Product positioning, security architecture, schema design, and payment flows often benefit from one careful line of reasoning before implementation is parallelized.",
+                ],
+            },
+            {
+                heading: "How Nap should coordinate the final merge",
+                body: [
+                    "The final merge is where swarms either become useful or chaotic. Nap should gather the changed files, identify which lane touched each area, run the agreed verification command, and summarize the result as one product change rather than three disconnected efforts.",
+                    "If the combined diff reveals overlap, the coordinator should slow down. Conflicts in a generated diff are not just Git problems; they are signs that ownership was unclear. The fix may be to collapse the work back into one lane, reassign scopes, or ask a reviewer to decide which approach survives.",
+                    "A successful swarm ends with a boring handoff: what changed, why it changed, how it was checked, and what remains risky. The more parallel the work becomes, the more important that final handoff is.",
                 ],
             },
         ],
