@@ -18,14 +18,14 @@ export default function Paper() {
             </div>
 
             <div className="grid grid-cols-3 gap-10 w-full">
-                <Link href={firstPaper.href} className="group flex flex-col gap-5">
+                <Link href={firstPaper.href} className="flex flex-col gap-5">
                     <Image src={firstPaper.image} alt={firstPaper.title} width={400} height={250} className=" w-full" />
-                    <h3 className="text-xl font-medium underline-offset-4 group-hover:underline">{firstPaper.title}</h3>
+                    <h3 className="text-xl font-medium">{firstPaper.title}</h3>
                     <p className="text-[#B8B8B8]">{firstPaper.date}</p>
                 </Link>
-                <Link href={secondPaper.href} className="group flex flex-col gap-5">
+                <Link href={secondPaper.href} className="flex flex-col gap-5">
                     <Image src={secondPaper.image} alt={secondPaper.title} width={400} height={250} className=" w-full" />
-                    <h3 className="text-xl font-medium underline-offset-4 group-hover:underline">{secondPaper.title}</h3>
+                    <h3 className="text-xl font-medium">{secondPaper.title}</h3>
                     <p className="text-[#B8B8B8]">{secondPaper.date}</p>
                 </Link>
                 <div className="flex flex-col gap-5 justify-center items-left p-10">
