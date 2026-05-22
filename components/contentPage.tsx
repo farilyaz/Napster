@@ -7,12 +7,8 @@ export default function ContentPageView({ page }: { page: ContentPage }) {
     const heroImageClass = page.type === "Research"
         ? "aspect-[16/9] w-full rounded-lg object-cover object-center"
         : "w-full rounded-lg object-cover";
-    const introClass = page.type === "Research"
-        ? "flex flex-col items-center text-center"
-        : "";
-    const summaryClass = page.type === "Research"
-        ? "mt-5 max-w-3xl text-base leading-8 text-[#b8b8b8]"
-        : "mt-5 max-w-3xl text-base leading-8 text-[#b8b8b8]";
+    const introClass = "flex flex-col items-center text-center";
+    const summaryClass = "mt-5 max-w-3xl text-base leading-8 text-[#b8b8b8]";
 
     return (
         <div className="min-h-screen bg-black text-white">
