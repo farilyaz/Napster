@@ -766,7 +766,14 @@ export default function DashboardPage() {
                     </header>
 
                     {activeTab === "overview" ? <OverviewTab data={dashboardData} currentPlan={currentPlan} /> : null}
-                    {activeTab === "settings" ? <SettingsTab user={user} account={dashboardData.account} onUpdateName={updateAccountName} /> : null}
+                    {activeTab === "settings" ? (
+                        <SettingsTab
+                            key={user?.id || "settings"}
+                            user={user}
+                            account={dashboardData.account}
+                            onUpdateName={updateAccountName}
+                        />
+                    ) : null}
                     {activeTab === "members" ? (
                         <MembersTab
                             organizations={dashboardData.organizations}
@@ -953,10 +960,6 @@ function SettingsTab({
     const [accountName, setAccountName] = useState(user?.name || "");
     const [saving, setSaving] = useState(false);
     const [message, setMessage] = useState("");
-
-    useEffect(() => {
-        setAccountName(user?.name || "");
-    }, [user?.name]);
 
     const submitName = async (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();

@@ -4,7 +4,8 @@ import Footer from "@/components/footer";
 import Navbar from "@/components/navbar";
 import { createSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 declare global {
     interface Window {
@@ -129,6 +130,8 @@ export default function Pricing() {
     const [priceTransitioning, setPriceTransitioning] = useState(false);
     const [loadingPlan, setLoadingPlan] = useState<string | null>(null);
     const [message, setMessage] = useState("");
+    const transitionTimerRef = useRef<number | null>(null);
+    const router = useRouter();
     const isYearly = displayedBillingCycle === "yearly";
     const configured = isSupabaseConfigured();
 
@@ -138,19 +141,22 @@ export default function Pricing() {
     }, [configured]);
 
     useEffect(() => {
-        if (billingCycle === displayedBillingCycle) {
-            setPriceTransitioning(false);
-            return;
-        }
+        return () => {
+            if (transitionTimerRef.current) window.clearTimeout(transitionTimerRef.current);
+        };
+    }, []);
 
+    const changeBillingCycle = (cycle: BillingCycle) => {
+        if (cycle === billingCycle) return;
+        if (transitionTimerRef.current) window.clearTimeout(transitionTimerRef.current);
+        setBillingCycle(cycle);
         setPriceTransitioning(true);
-        const swapTimer = window.setTimeout(() => {
-            setDisplayedBillingCycle(billingCycle);
+        transitionTimerRef.current = window.setTimeout(() => {
+            setDisplayedBillingCycle(cycle);
             setPriceTransitioning(false);
+            transitionTimerRef.current = null;
         }, 120);
-
-        return () => window.clearTimeout(swapTimer);
-    }, [billingCycle, displayedBillingCycle]);
+    };
 
     const startPayment = async (planSlug: string, planName: string) => {
         setMessage("");
@@ -166,7 +172,7 @@ export default function Pricing() {
         const session = data.session;
 
         if (!session) {
-            window.location.href = `/login?next=/pricing&plan=${planSlug}&billing=${billingCycle}`;
+            router.push(`/login?next=/pricing&plan=${planSlug}&billing=${billingCycle}`);
             return;
         }
 
@@ -229,7 +235,7 @@ export default function Pricing() {
                     return;
                 }
 
-                window.location.href = "/dashboard";
+                router.push("/dashboard");
             },
             modal: {
                 ondismiss: () => setLoadingPlan(null),
@@ -264,7 +270,7 @@ export default function Pricing() {
                             />
                             <button
                                 type="button"
-                                onClick={() => setBillingCycle("monthly")}
+                                onClick={() => changeBillingCycle("monthly")}
                                 className={`relative z-10 rounded-full px-5 py-2 transition-colors duration-300 ${
                                     billingCycle === "monthly" ? "text-black" : "text-[#b8b8b8] hover:text-white"
                                 }`}
@@ -273,7 +279,7 @@ export default function Pricing() {
                             </button>
                             <button
                                 type="button"
-                                onClick={() => setBillingCycle("yearly")}
+                                onClick={() => changeBillingCycle("yearly")}
                                 className={`relative z-10 rounded-full px-5 py-2 transition-colors duration-300 ${
                                     billingCycle === "yearly" ? "text-black" : "text-[#b8b8b8] hover:text-white"
                                 }`}

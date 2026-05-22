@@ -16,25 +16,18 @@ export default function BlogsPage() {
                     </h1>
                     
 
-                <section className="mt-12 divide-y divide-white/10">
-                    {writingItems.map((item, index) => (
-                        <Link key={item.href} href={item.href} className="group grid gap-6 py-8 transition first:pt-0 md:grid-cols-[220px_1fr]">
-                            <div className="overflow-hidden rounded-xl bg-[#0b0b0b] p-2">
+                <section className="mt-12 grid grid-cols-3 gap-5">
+                    {writingItems.map((item) => (
+                        <Link key={item.href} href={item.href} className="">
+                            <div className="overflow-hidden rounded-xl bg-[#0b0b0b]">
                                 <Image src={item.image} alt={item.title} width={640} height={420} className="aspect-[1.45] w-full rounded-lg object-cover opacity-85 transition duration-300 group-hover:scale-[1.02] group-hover:opacity-100" />
                             </div>
                             <article className="flex flex-col justify-center">
-                                <div className="flex flex-wrap items-center gap-2 text-xs text-[#8a8a8a]">
-                                    <span>{String(index + 1).padStart(2, "0")}</span>
-                                    <span>/</span>
-                                    <span>{item.eyebrow}</span>
-                                    <span>/</span>
-                                    <span>{item.date}</span>
-                                </div>
+                                
                                 <h2 className="mt-3 max-w-3xl text-2xl font-medium tracking-[-0.035em] transition group-hover:text-[#d9d9d9]">
                                     {item.title}
                                 </h2>
                                 <p className="mt-3 max-w-3xl text-sm leading-7 text-[#b8b8b8]">{item.summary}</p>
-                                <span className="mt-5 text-sm text-white/80 transition group-hover:text-white">Read more</span>
                             </article>
                         </Link>
                     ))}

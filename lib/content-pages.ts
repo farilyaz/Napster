@@ -13,10 +13,10 @@ export type ContentPage = {
 
 export const contentPages: Record<string, ContentPage> = {
     "nap-security": {
-        slug: "nap-code-launch",
+        slug: "nap-security",
         type: "Blog",
-        title: "What is new in Nap v0.0.28",
-        eyebrow: "Product update",
+        title: "Introducing Nap Security",
+        eyebrow: "Release",
         date: "28th April, 2026",
         summary: "Nap v0.0.28 focuses on faster production workflows, safer review loops, and clearer CLI ergonomics for teams shipping real code.",
         image: assetPath("/images/a1.png"),
@@ -84,42 +84,7 @@ export const contentPages: Record<string, ContentPage> = {
             },
         ],
     },
-    "production-coding-agents": {
-        slug: "production-coding-agents",
-        type: "Blog",
-        title: "Production coding agents and security review",
-        eyebrow: "Security",
-        date: "28th April, 2026",
-        summary: "How Nap approaches production codebases, review quality, and safer AI-assisted development.",
-        image: assetPath("/images/a1.png"),
-        href: "/blogs/production-coding-agents",
-        sections: [
-            {
-                heading: "Security is a workflow, not a badge",
-                body: [
-                    "A coding agent cannot become production-ready simply by claiming to care about security. Security has to show up in the workflow. It has to affect what the agent inspects, when it asks for a plan, how small the patch is, what commands it runs, and what it says in the final handoff.",
-                    "Nap treats authentication, payments, secrets, database policies, migrations, and organization permissions as high-risk surfaces. These areas deserve slower movement and clearer explanations. When the task touches them, the agent should identify the files involved, explain the assumptions, and avoid broad edits unless there is a deliberate reason.",
-                    "This approach is practical. Most production bugs are not cinematic security failures. They are small mistakes in authorization checks, callback verification, role membership, input handling, or stale assumptions about database rows. A useful coding agent should help catch those small mistakes before they become expensive.",
-                ],
-            },
-            {
-                heading: "Anti-slop engineering",
-                body: [
-                    "Anti-slop code is scoped, readable, and connected to behavior. It does not introduce ornamental abstractions just to look sophisticated. It does not rewrite a page when a conditional is wrong. It does not use fake data where the product needs Supabase records. It does not hide uncertainty behind confident summaries.",
-                    "Nap's ideal patch is boring in the best way: it changes the files that need changing, preserves surrounding behavior, runs a relevant check, and explains the result. Boring patches are easier to review. They are easier to revert. They are easier for another engineer to maintain two weeks later.",
-                    "This is why review quality matters as much as generation quality. A coding agent should be able to look at its own diff and ask: did I touch unrelated files, did I add fragile state, did I skip a check, did I make payment code less clear, did I accidentally change UI copy? That second pass is where a lot of AI-generated slop gets removed.",
-                ],
-            },
-            {
-                heading: "Human review remains part of the system",
-                body: [
-                    "Nap is not meant to remove human judgment from production work. It is meant to make human judgment easier to apply. A good agent surfaces context, narrows the patch, and leaves a trail of reasoning. The developer still decides whether the change is acceptable.",
-                    "For teams, that means agent output should fit normal review culture. It should create diffs that can become pull requests, summaries that can become commit messages, and checklists that can become QA steps. The agent is part of the engineering system, not a separate magical lane outside it.",
-                    "The best version of AI-assisted development is not unlimited autonomy. It is controlled acceleration: move quickly where the risk is low, slow down where the blast radius is high, and keep every change understandable enough that a teammate can say yes with confidence.",
-                ],
-            },
-        ],
-    },
+    
     "parallel-agents": {
         slug: "parallel-agents",
         type: "Article",
@@ -156,103 +121,41 @@ export const contentPages: Record<string, ContentPage> = {
             },
         ],
     },
-    "security-focused-code": {
-        slug: "security-focused-code",
-        type: "Article",
-        title: "Security focused code",
-        eyebrow: "Guide",
-        date: "2nd May, 2026",
-        summary: "Why Nap puts security review, permission boundaries, and risky surfaces at the center of its coding workflow.",
-        image: assetPath("/images/docs.png"),
-        href: "/blogs/security-focused-code",
-        sections: [
-            {
-                heading: "Security before speed",
-                body: [
-                    "Security-focused coding starts with the assumption that not every file carries the same risk. A copy change in a FAQ is not the same as a payment verification route. A style tweak in the navbar is not the same as a Supabase migration. Nap should know when a task needs extra caution.",
-                    "That caution should be visible. Before editing a risky surface, Nap should inspect the flow and explain what it believes is true. Who is authenticated? Which user owns this resource? Which table stores the subscription? Which server verifies the payment? Which role can invite members? These questions prevent many subtle bugs.",
-                    "Moving slowly at the beginning often makes the whole task faster. It avoids the expensive loop where a quick patch creates a security assumption that later has to be untangled under pressure.",
-                ],
-            },
-            {
-                heading: "Boundaries make agents safer",
-                body: [
-                    "A good security workflow gives the agent boundaries. It might be allowed to inspect the entire API folder, but only edit one route. It might be allowed to suggest a migration, but not apply it. It might be allowed to review payment code, but must ask before changing database records.",
-                    "These boundaries are not about mistrusting the tool. They are about matching autonomy to risk. Low-risk tasks can move quickly. High-risk tasks should have explicit plans, small diffs, and clear verification.",
-                    "In practice, this means prompts should include constraints such as `do not change auth`, `do not alter schema`, `explain RLS assumptions first`, or `only patch the missing admin check`. Constraints are how the developer keeps control of the system.",
-                ],
-            },
-            {
-                heading: "Reviewable security changes",
-                body: [
-                    "Security changes should be reviewable by another human. The diff should be small enough to understand. The summary should explain the risk and the fix. The verification should include commands when possible and manual checks when external services are involved.",
-                    "For example, a payment patch may require a local build plus a manual Razorpay test. An OTP patch may require a real email flow. A Supabase policy change may require checking both allowed and denied access paths. Nap should name those checks instead of hiding behind a vague success message.",
-                    "That is the practical meaning of security-focused code: fewer magical changes, more explicit assumptions, and a final result that a careful engineer can trust.",
-                ],
-            },
-        ],
-    },
-    "anti-slop-efficient-code": {
-        slug: "anti-slop-efficient-code",
-        type: "Article",
-        title: "Anti slop and efficient code",
-        eyebrow: "Guide",
-        date: "2nd May, 2026",
-        summary: "How Nap keeps generated changes scoped, maintainable, and easy to review.",
-        image: assetPath("/images/docs.png"),
-        href: "/blogs/anti-slop-efficient-code",
-        sections: [
-            {
-                heading: "Small patches win",
-                body: [
-                    "Anti-slop engineering begins with restraint. The best patch is often the smallest patch that solves the real problem. If the pricing toggle needs a smoother animation, the answer is not a full pricing page redesign. If the docs rail needs a better active state, the answer is not a new documentation system.",
-                    "Small patches have compounding advantages. They are easier to review, easier to test, easier to explain, and easier to revert. They also protect product taste because the agent is less likely to introduce random visual language or unrelated abstractions.",
-                    "Nap should therefore ask what the task actually requires. Does this need a component extraction? Does this need a schema change? Does this need new state? Or can the fix be a focused class adjustment, a safer query, or one clearer conditional?",
-                ],
-            },
-            {
-                heading: "Efficiency is not just fewer lines",
-                body: [
-                    "Efficient code is code that fits the project. Sometimes that means fewer lines. Sometimes it means a little more explicit code because the behavior is important and should be obvious. Generated code often becomes slop when it optimizes for looking clever instead of being maintainable.",
-                    "Nap should prefer the patterns already present in the repository unless there is a clear reason to change them. If the site uses Tailwind classes inline, a patch should not introduce a new styling framework. If the dashboard reads from Supabase directly in one place, a patch should either follow that pattern or explain why it needs a helper.",
-                    "The point is continuity. Good agent output should feel like it belongs to the codebase, not like a foreign object dropped into it.",
-                ],
-            },
-            {
-                heading: "How to ask for anti-slop work",
-                body: [
-                    "The prompt matters. Ask Nap to avoid fake data, preserve copy, keep spacing consistent, use existing components, and run the build. Ask it to show the diff and call out anything it did not verify. These instructions create a narrow lane for useful work.",
-                    "Anti-slop review can also happen after the fact. Ask Nap to inspect a diff for unnecessary complexity, duplicated logic, untested assumptions, and unrelated changes. The result should be a set of concrete findings, not a vague request to make things cleaner.",
-                    "The best AI-assisted codebases will not be the ones with the most generated code. They will be the ones where generated work is consistently shaped, reviewed, and reduced until it feels intentional.",
-                ],
-            },
-        ],
-    },
+
     "orchestration-systems": {
         slug: "orchestration-systems",
         type: "Research",
         title: "Security Risks and Code Vulnerability In AI Agentic Orchestration Coding",
         eyebrow: "Research",
-        date: "2nd May, 2026",
-        summary: "Research notes on the security risks, code vulnerability patterns, and review boundaries that appear when AI agents orchestrate coding workflows.",
+        date: "28th April, 2026",
+        summary: "A research note on the security risks that appear when coding agents coordinate file edits, terminal commands, repository context, and automated review loops.",
         image: assetPath("/images/r1.png"),
         href: "/research/orchestration-systems",
         sections: [
             {
-                heading: "Harnessing multiple workflows",
+                heading: "Why orchestration changes the risk model",
                 body: [
-                    "Agent orchestration is about turning raw model capability into reliable engineering throughput. The harness decides what context is available, what tools can run, and what verification is required.",
-                    "For Nap, orchestration matters because production work is rarely a single prompt. It is a sequence of inspection, planning, patching, review, and verification.",
+                    "Agentic coding systems do more than generate snippets. They inspect repositories, reason over multiple files, run commands, modify configuration, and sometimes connect to payment, authentication, or database infrastructure. That orchestration is powerful, but it also expands the surface area where mistakes can become security problems.",
+                    "The central risk is misplaced authority. If an agent treats every file and every command as equally safe, it may make broad changes in areas where a human reviewer would normally slow down. Auth callbacks, API routes, migrations, environment handling, role checks, billing verification, and dependency updates all need a higher-friction review path.",
                 ],
             },
             {
-                heading: "Optimisation without losing safety",
+                heading: "Common vulnerability patterns",
                 body: [
-                    "Speed is useful only when the result remains reviewable. Nap favours smaller patches, clear handoffs, and explicit checks over giant unverified rewrites.",
+                    "The most common failures come from incomplete context. An agent might fix a UI path while missing a server-side permission check, add a payment flow without verifying webhook signatures, or adjust database records without understanding row-level security policies. These issues rarely look dramatic in a diff, which is why they are easy to miss.",
+                    "Another pattern is over-broad editing. When a coding agent rewrites more than the task requires, it can introduce regressions outside the reviewed area. Small, bounded patches are easier to reason about and easier to verify. In security-sensitive workflows, reviewability is a safety feature.",
+                ],
+            },
+            {
+                heading: "Safer orchestration practices",
+                body: [
+                    "A safer coding agent should inspect before editing, name risky files, keep patches narrow, and run verification commands when possible. It should also clearly report what it could not test. For example, if Razorpay keys, Supabase policies, or production-only callbacks are unavailable locally, the final summary should say so instead of pretending the flow was fully verified.",
+                    "Nap is designed around that discipline: terminal-first work, explicit constraints, small patches, and security-aware review. The goal is not to stop automation. The goal is to make automation legible enough that developers can ship faster without losing control of the codebase.",
                 ],
             },
         ],
     },
+
     "research-graphic-memory": {
         slug: "research-graphic-memory",
         type: "Research",

@@ -35,7 +35,6 @@ export default function DocsShell({ page }: { page: DocsPage }) {
     const [indicatorStyle, setIndicatorStyle] = useState({ top: 0, height: 0, opacity: 0 });
 
     useEffect(() => {
-        setActiveSection(page.sections[0]?.id || "");
         const observer = new IntersectionObserver(
             (entries) => {
                 const visible = entries
