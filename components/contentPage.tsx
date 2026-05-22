@@ -11,7 +11,7 @@ export default function ContentPageView({ page }: { page: ContentPage }) {
     return (
         <div className="min-h-screen bg-black text-white">
             <Navbar />
-            <main className="mx-auto  px-6 py-14 sm:px-10 lg:px-20">
+            <main className="mx-auto px-6 pt-14 pb-28 sm:px-10 sm:pb-32 lg:px-20 lg:pb-36">
                 <article className="mx-auto mt-10 max-w-4xl">
                     <div className={introClass}>
                         <p className="text-sm text-[#979797]">{page.eyebrow} · {page.date}</p>
