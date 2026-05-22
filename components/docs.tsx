@@ -7,7 +7,7 @@ export default function Docs() {
         <div className="w-full flex flex-col items-center justify-center gap-10 py-40 px-20 ">
             <div className="w-full">
             <div className="flex gap-1 text-sm text-[#B8B8B8]">
-                <p>Docs</p>
+                <p>Blogs</p>
                 <p>.</p>
                 <p>2nd May, 2026</p>
             </div>

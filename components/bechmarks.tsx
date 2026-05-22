@@ -11,7 +11,7 @@ export default function Benchmarks() {
                 <p>.</p>
                 <p>2nd May, 2026</p>
             </div>
-            <h2 className="text-4xl font-medium mt-3">Nap remains State-Of-The-Art on the industry benchmarks</h2>
+            <h2 className="text-4xl font-medium mt-3">Nap remains SOTA on the industry benchmarks</h2>
             </div>
 
             <div className="grid grid-cols-3 gap-10 w-full">
