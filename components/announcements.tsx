@@ -18,12 +18,12 @@ export default function Announcements() {
                     <Image src={assetPath("/images/a1.png")} alt="Nap CLI Demo" width={720} height={450} className=" w-full" />
                 </Link>
                 <div className="w-1/4">
-                    <Link href="/blogs/advanced-graphic-memory" className="block underline-offset-4 hover:underline">
+                    <Link href="/blogs/advanced-graphic-memory" className="group block">
                         <Image src={assetPath("/images/a2.png")} alt="Nap CLI Demo" width={250} height={250} className=" w-full" />
-                        <h3 className="text-2xl mt-4">Advanced graphic memory and understanding for agents</h3>
+                        <h3 className="text-2xl mt-4 underline-offset-4 group-hover:underline">Advanced graphic memory and understanding for agents</h3>
                         <p className="text-sm text-[#B8B8B8] mt-4 mb-10">12th February, 2026</p>
                     </Link>
-                    <Link href="/blogs/advanced-graphic-memory" className="px-7 py-2 bg-white text-black rounded-2xl underline-offset-4 hover:bg-gray-200 hover:underline">
+                    <Link href="/blogs/advanced-graphic-memory" className="px-7 py-2 bg-white text-black rounded-2xl hover:bg-gray-200">
                         Learn More
                     </Link>
                 </div>
