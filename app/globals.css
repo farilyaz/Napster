@@ -5,6 +5,11 @@ body {
   @apply bg-[#000] text-white;
 }
 
+img {
+  -webkit-user-drag: none;
+  user-select: none;
+}
+
 .font-wix-madefor-text {
   font-family: 'Wix Madefor Text', serif;
 }
@@ -12,4 +17,3 @@ body {
 .font-sarina {
   font-family: 'Sarina', cursive;
 }
-
