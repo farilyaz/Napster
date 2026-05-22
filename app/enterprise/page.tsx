@@ -119,16 +119,9 @@ export default function Enterprise() {
                             </div>
                         </div>
 
-                        <div className="rounded-xl bg-[#0b0b0b] p-3">
-                            <Image src={assetPath("/images/evals.png")} alt="Nap Enterprise dashboard and evaluation preview" width={1200} height={760} className="w-full rounded-lg object-cover" priority />
-                            <div className="grid gap-2 pt-3 sm:grid-cols-3">
-                                {["Seats", "Usage", "Security"].map((label) => (
-                                    <div key={label} className="rounded-xl bg-black px-4 py-3">
-                                        <p className="text-xs text-[#707070]">Enterprise</p>
-                                        <p className="mt-1 text-sm text-white">{label}</p>
-                                    </div>
-                                ))}
-                            </div>
+                        <div className="overflow-hidden rounded-xl bg-[#0b0b0b]">
+                            <Image src={assetPath("/images/The Coworker.jpeg")} alt="Nap Enterprise dashboard and evaluation preview" width={1200} height={675} className="aspect-[16/9] w-full rounded-xl object-cover object-center" priority />
+                            
                         </div>
                     </div>
                 </section>
