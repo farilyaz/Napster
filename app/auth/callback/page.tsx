@@ -9,10 +9,12 @@ function AuthCallbackContent() {
     const router = useRouter();
     const searchParams = useSearchParams();
     const [message, setMessage] = useState("Finishing sign in...");
+    const [hasError, setHasError] = useState(false);
 
     useEffect(() => {
         const completeSignIn = async () => {
             if (!isSupabaseConfigured()) {
+                setHasError(true);
                 setMessage("Supabase environment variables are missing.");
                 return;
             }
@@ -23,6 +25,7 @@ function AuthCallbackContent() {
             const supabase = createSupabaseBrowserClient();
 
             if (errorDescription) {
+                setHasError(true);
                 setMessage(errorDescription);
                 return;
             }
@@ -31,6 +34,7 @@ function AuthCallbackContent() {
                 const { error } = await supabase.auth.exchangeCodeForSession(code);
 
                 if (error) {
+                    setHasError(true);
                     setMessage(error.message);
                     return;
                 }
@@ -54,11 +58,13 @@ function AuthCallbackContent() {
             }
 
             if (sessionError) {
+                setHasError(true);
                 setMessage(sessionError.message);
                 return;
             }
 
             if (!session) {
+                setHasError(true);
                 setMessage("We could not finish signing you in. Please try again from the login page.");
                 return;
             }
@@ -70,13 +76,20 @@ function AuthCallbackContent() {
     }, [router, searchParams]);
 
     return (
-        <main className="min-h-screen bg-black text-white flex items-center justify-center px-6">
-            <div className="w-full max-w-md rounded-3xl border border-white/10 bg-[#0c0c0c] p-8 text-center shadow-2xl">
-                <p className="text-sm uppercase tracking-[0.2em] text-white/40">Nap Auth</p>
-                <h1 className="mt-4 text-3xl font-semibold">{message}</h1>
-                <Link href="/login" className="mt-8 inline-flex rounded-full bg-white px-5 py-2 text-sm font-medium text-black">
-                    Back to login
-                </Link>
+        <main className="flex min-h-screen items-center justify-center bg-black px-6 text-white">
+            <div className="w-full max-w-sm">
+                <p className="text-sm text-white/55">{message}</p>
+                {!hasError ? (
+                    <div className="mt-5 space-y-2">
+                        <span className="block h-px w-full animate-pulse bg-white/70" />
+                        <span className="block h-px w-2/3 animate-pulse bg-white/35 [animation-delay:120ms]" />
+                        <span className="block h-px w-1/3 animate-pulse bg-white/20 [animation-delay:240ms]" />
+                    </div>
+                ) : (
+                    <Link href="/login" className="mt-5 inline-flex text-sm text-white underline underline-offset-4 transition hover:text-white/70">
+                        Back to login
+                    </Link>
+                )}
             </div>
         </main>
     );
@@ -84,7 +97,7 @@ function AuthCallbackContent() {
 
 export default function AuthCallback() {
     return (
-        <Suspense fallback={<div className="min-h-screen bg-black text-white flex items-center justify-center">Finishing sign in...</div>}>
+        <Suspense fallback={<div className="flex min-h-screen items-center justify-center bg-black text-sm text-white/55">Finishing sign in...</div>}>
             <AuthCallbackContent />
         </Suspense>
     );
