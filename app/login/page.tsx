@@ -166,17 +166,17 @@ export default function Login() {
 
 
             </nav>
-            <div className="w-full max-w-md pt-30">
+            <div className="w-full max-w-md pt-20">
 
                 <section className="mt-6 rounded-xl  p-7 shadow-2xl sm:p-9">
                     <div>
                         <h1 className="mt-4 text-4xl font-semibold tracking-[-0.04em]">
-                            {step === "otp" ? "Enter OTP" : "Log in to Nap"}
+                            {step === "otp" ? "Enter OTP" : "Log in to Nap Code"}
                         </h1>
                         <p className="mt-3 text-sm leading-6 text-white/55">
                             {step === "otp"
                                 ? `Enter the 6-digit code sent to ${email}.`
-                                : "Sign in with email OTP or continue with Google, GitHub, or Microsoft."}
+                                : "Sign in with Email & OTP or continue with Google, GitHub, or Microsoft."}
                         </p>
                     </div>
 
