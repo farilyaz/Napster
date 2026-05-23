@@ -1,15 +1,42 @@
 import Footer from "@/components/footer";
 import Navbar from "@/components/navbar";
 import { ContentPage } from "@/lib/content-pages";
+import { absoluteUrl } from "@/lib/seo";
 import Image from "next/image";
 
 export default function ContentPageView({ page }: { page: ContentPage }) {
     const heroImageClass = "aspect-[16/9] w-full rounded-lg object-cover object-center";
     const introClass = "flex flex-col items-center text-center";
     const summaryClass = "mt-5 max-w-3xl text-base leading-8 text-[#b8b8b8]";
+    const structuredData = {
+        "@context": "https://schema.org",
+        "@type": page.type === "Research" ? "ScholarlyArticle" : page.type === "Blog" ? "BlogPosting" : "Article",
+        headline: page.title,
+        description: page.summary,
+        image: absoluteUrl(page.image),
+        url: absoluteUrl(page.href),
+        datePublished: page.date,
+        author: {
+            "@type": "Organization",
+            name: "Nap Code",
+            url: absoluteUrl("/"),
+        },
+        publisher: {
+            "@type": "Organization",
+            name: "Nap Code",
+            logo: {
+                "@type": "ImageObject",
+                url: absoluteUrl("/yop.png"),
+            },
+        },
+    };
 
     return (
         <div className="min-h-screen bg-black text-white">
+            <script
+                type="application/ld+json"
+                dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+            />
             <Navbar />
             <main className="mx-auto px-6 pt-14 pb-40 sm:px-10 sm:pb-48 lg:px-20 lg:pb-56">
                 <article className="mx-auto mt-10 max-w-4xl">
@@ -34,7 +61,7 @@ export default function ContentPageView({ page }: { page: ContentPage }) {
                     </div>
 
                     <div className="mt-10 overflow-hidden rounded-xl bg-[#0b0b0b] p-3">
-                        <Image src={page.image} alt={page.title} width={1400} height={780} className={heroImageClass} />
+                        <Image src={page.image} alt={page.title} width={1400} height={780} sizes="(min-width: 1024px) 64rem, 90vw" priority className={heroImageClass} />
                     </div>
 
                     <div className="mt-14 space-y-12">
@@ -46,7 +73,7 @@ export default function ContentPageView({ page }: { page: ContentPage }) {
                                 </div>
                                 {section.image ? (
                                     <figure className="mt-8 overflow-hidden rounded-xl bg-[#0b0b0b] p-3">
-                                        <Image src={section.image.src} alt={section.image.alt} width={1400} height={780} className="aspect-[16/9] w-full rounded-lg object-cover object-center" />
+                                        <Image src={section.image.src} alt={section.image.alt} width={1400} height={780} sizes="(min-width: 1024px) 64rem, 90vw" className="aspect-[16/9] w-full rounded-lg object-cover object-center" />
                                         {section.image.caption ? (
                                             <figcaption className="px-1 pt-3 text-xs leading-5 text-[#8a8a8a]">{section.image.caption}</figcaption>
                                         ) : null}

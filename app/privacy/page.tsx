@@ -1,4 +1,12 @@
 import LegalPage from "@/components/legalPage";
+import { pageMetadata } from "@/lib/seo";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = pageMetadata({
+    title: "Privacy Policy",
+    description: "How Nap Code collects, uses, stores, and protects account, product, usage, authentication, and billing data.",
+    path: "/privacy",
+});
 
 const sections = [
     {

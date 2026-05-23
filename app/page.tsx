@@ -10,7 +10,14 @@ import Navbar from "@/components/navbar";
 import Paper from "@/components/paper";
 import Reviews from "@/components/reviews";
 import Trust from "@/components/trust";
-import Image from "next/image";
+import { pageMetadata } from "@/lib/seo";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = pageMetadata({
+  title: "Nap Code | Code With AI Securely",
+  description: "Nap is a security-focused AI coding CLI for anti-slop code, production codebases, and safer engineering workflows.",
+  path: "/",
+});
 
 export default function Home() {
   return (

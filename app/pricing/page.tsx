@@ -2,6 +2,7 @@
 
 import Footer from "@/components/footer";
 import Navbar from "@/components/navbar";
+import { trackSiteEvent } from "@/lib/analytics";
 import { createSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -148,6 +149,7 @@ export default function Pricing() {
 
     const changeBillingCycle = (cycle: BillingCycle) => {
         if (cycle === billingCycle) return;
+        trackSiteEvent("pricing_billing_toggle", { cycle });
         if (transitionTimerRef.current) window.clearTimeout(transitionTimerRef.current);
         setBillingCycle(cycle);
         setPriceTransitioning(true);
@@ -160,8 +162,10 @@ export default function Pricing() {
 
     const startPayment = async (planSlug: string, planName: string) => {
         setMessage("");
+        trackSiteEvent("payment_started", { plan: planSlug, billing_cycle: billingCycle });
 
         if (!configured || !supabase) {
+            trackSiteEvent("payment_blocked", { plan: planSlug, reason: "supabase_not_configured" });
             setMessage("Supabase is not connected yet. Add your Supabase keys before accepting payments.");
             return;
         }
@@ -172,6 +176,7 @@ export default function Pricing() {
         const session = data.session;
 
         if (!session?.access_token) {
+            trackSiteEvent("payment_login_required", { plan: planSlug });
             router.push(`/login?next=/pricing&plan=${planSlug}&billing=${billingCycle}`);
             return;
         }
@@ -179,6 +184,7 @@ export default function Pricing() {
         const scriptLoaded = await loadRazorpayScript();
         if (!scriptLoaded || !window.Razorpay) {
             setLoadingPlan(null);
+            trackSiteEvent("payment_failed", { plan: planSlug, reason: "razorpay_script" });
             setMessage("Could not load Razorpay checkout. Please refresh and try again.");
             return;
         }
@@ -200,10 +206,12 @@ export default function Pricing() {
 
         if (!orderResponse.ok) {
             setLoadingPlan(null);
+            trackSiteEvent("payment_failed", { plan: planSlug, reason: order.error || "order_create_failed" });
             setMessage(order.error || "Could not start payment.");
             return;
         }
 
+        trackSiteEvent("payment_order_created", { plan: planSlug, amount: order.amount, currency: order.currency });
         const checkout = new window.Razorpay({
             key: order.keyId,
             amount: order.amount,
@@ -223,6 +231,7 @@ export default function Pricing() {
 
                 if (!latestSession?.access_token) {
                     setLoadingPlan(null);
+                    trackSiteEvent("payment_failed", { plan: planSlug, reason: "session_expired_before_verify" });
                     setMessage("Your login expired before verification. Please log in again and retry payment.");
                     router.push(`/login?next=/pricing&plan=${planSlug}&billing=${billingCycle}`);
                     return;
@@ -241,14 +250,19 @@ export default function Pricing() {
                 setLoadingPlan(null);
 
                 if (!verifyResponse.ok) {
+                    trackSiteEvent("payment_failed", { plan: planSlug, reason: verifyResult.error || "verification_failed" });
                     setMessage(verifyResult.error || "Payment was completed but verification failed.");
                     return;
                 }
 
+                trackSiteEvent("payment_succeeded", { plan: planSlug, payment_id: response.razorpay_payment_id });
                 router.push("/dashboard");
             },
             modal: {
-                ondismiss: () => setLoadingPlan(null),
+                ondismiss: () => {
+                    trackSiteEvent("payment_dismissed", { plan: planSlug });
+                    setLoadingPlan(null);
+                },
             },
         });
 

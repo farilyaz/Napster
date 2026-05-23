@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono, Wix_Madefor_Text, Sarina } from "next/font/google";
 import "./globals.css";
+import { absoluteUrl, pageMetadata, siteUrl } from "@/lib/seo";
 
 
 const geistSans = Geist({
@@ -24,8 +25,25 @@ const sarina = Sarina({
 });
 
 export const metadata: Metadata = {
-  title: "Nap Code | Code With AI Securely",
-  description: "A AI CLI Orchestration For Writing Secure, Anti-Slop & Efficient Code",
+  metadataBase: new URL(siteUrl),
+  ...pageMetadata({
+    title: "Nap Code | Code With AI Securely",
+    description: "AI CLI orchestration for writing secure, anti-slop, production-ready code.",
+    path: "/",
+    image: "/yop.png",
+  }),
+  title: {
+    default: "Nap Code | Code With AI Securely",
+    template: "%s | Nap Code",
+  },
+  applicationName: "Nap Code",
+  authors: [{ name: "Nap Code" }],
+  creator: "Nap Code",
+  publisher: "Nap Code",
+  icons: {
+    icon: absoluteUrl("/yop.png"),
+    apple: absoluteUrl("/yop.png"),
+  },
 };
 
 export default function RootLayout({children}: Readonly<{children: React.ReactNode;}>) {

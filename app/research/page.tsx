@@ -1,6 +1,8 @@
 import Footer from "@/components/footer";
 import Navbar from "@/components/navbar";
 import { contentPages } from "@/lib/content-pages";
+import { pageMetadata } from "@/lib/seo";
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -9,6 +11,11 @@ const researchPapers = [
     { ...contentPages["research-graphic-memory"], pdfHref: "/r2.pdf" },
 ];
 
+export const metadata: Metadata = pageMetadata({
+    title: "Research",
+    description: "Read Nap Code research notes on security risks, agentic orchestration, embedded systems, IoT coding, and AI coding workflows.",
+    path: "/research",
+});
 
 export default function Research() {
     return (
@@ -23,7 +30,7 @@ export default function Research() {
                     {researchPapers.map((article) => (
                         <div key={article.href} className="flex gap-5">
                             <Link href={article.href} rel="noopener noreferrer" className="block  shrink-0 overflow-hidden rounded-lg border border-white/15">
-                                <Image src={article.image} alt={article.title} width={700} height={350} className="aspect-[1.7/1] w-full object-cover object-center" />
+                                <Image src={article.image} alt={article.title} width={700} height={350} sizes="(min-width: 1024px) 36vw, 90vw" className="aspect-[1.7/1] w-full object-cover object-center" />
                             </Link>
                             <div className="flex flex-col gap-3">
                                 <p className="text-sm text-[#B8B8B8]">{article.date}</p>

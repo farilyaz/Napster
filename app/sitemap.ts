@@ -1,11 +1,7 @@
 import { contentPages } from "@/lib/content-pages";
 import { docsSlugs } from "@/lib/docs-pages";
+import { absoluteUrl } from "@/lib/seo";
 import type { MetadataRoute } from "next";
-
-const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://www.nap-code.com")
-    .trim()
-    .replace(/^http:\/\//, "https://")
-    .replace(/\/$/, "");
 
 const staticRoutes = [
     "",
@@ -21,7 +17,7 @@ const staticRoutes = [
 
 function sitemapEntry(path: string, priority = 0.7): MetadataRoute.Sitemap[number] {
     return {
-        url: `${siteUrl}${path}`,
+        url: absoluteUrl(path),
         lastModified: new Date(),
         changeFrequency: "weekly",
         priority,
