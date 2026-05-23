@@ -29,6 +29,7 @@ type IndividualAccount = {
 };
 
 type Plan = {
+    id: string;
     slug: string;
     name: string;
     price_cents: number;
@@ -82,8 +83,19 @@ type Organization = {
     created_at: string;
 };
 
+type SubscriptionSummary = {
+    plan_id: string;
+    status: string;
+    amount_cents: number;
+    currency: string;
+    current_period_start: string | null;
+    current_period_end: string | null;
+    next_billing_at: string | null;
+};
+
 type DashboardData = {
     account: IndividualAccount | null;
+    subscription: SubscriptionSummary | null;
     plans: Plan[];
     usage: UsageRollup[];
     payments: Payment[];
@@ -151,6 +163,30 @@ function formatMoney(cents?: number | null, currency = "USD") {
         currency,
         maximumFractionDigits: cents && cents % 100 === 0 ? 0 : 2,
     }).format(Number(cents || 0) / 100);
+}
+
+const usdRates: Record<string, number> = {
+    USD: 1,
+    INR: 1 / 83,
+};
+
+function toUsdCents(cents?: number | null, currency = "USD") {
+    const rate = usdRates[currency.toUpperCase()] ?? 1;
+    return Math.round(Number(cents || 0) * rate);
+}
+
+function formatPaymentAmount(cents?: number | null, currency = "USD") {
+    const original = formatMoney(cents, currency);
+    if (currency.toUpperCase() === "USD") return original;
+    return `${original} · ${formatMoney(toUsdCents(cents, currency), "USD")} USD`;
+}
+
+function formatStatus(status?: string | null) {
+    if (!status) return "Not active";
+    return status
+        .split("_")
+        .map((part) => part.slice(0, 1).toUpperCase() + part.slice(1))
+        .join(" ");
 }
 
 function getPlanLabel(planSlug?: string | null) {
@@ -450,6 +486,7 @@ export default function DashboardPage() {
     const [user, setUser] = useState<DashboardUser | null>(null);
     const [dashboardData, setDashboardData] = useState<DashboardData>({
         account: null,
+        subscription: null,
         plans: [],
         usage: [],
         payments: [],
@@ -494,15 +531,23 @@ export default function DashboardPage() {
             const usageStart = new Date(today);
             usageStart.setDate(today.getDate() - 180);
 
-            const [accountResult, plansResult, usageResult, paymentsResult, billingResult, organizationsResult] = await Promise.all([
+            const [accountResult, subscriptionResult, plansResult, usageResult, paymentsResult, billingResult, organizationsResult] = await Promise.all([
                 supabase
                     .from("individual_accounts")
                     .select("plan_slug, subscription_status, included_tokens, purchased_tokens, used_tokens, remaining_tokens, monthly_action_limit, current_period_start, current_period_end, next_billing_at")
                     .eq("profile_id", sessionUser.id)
                     .maybeSingle(),
                 supabase
+                    .from("subscriptions")
+                    .select("plan_id, status, amount_cents, currency, current_period_start, current_period_end, next_billing_at")
+                    .eq("profile_id", sessionUser.id)
+                    .in("status", ["active", "trialing", "past_due"])
+                    .order("created_at", { ascending: false })
+                    .limit(1)
+                    .maybeSingle(),
+                supabase
                     .from("plans")
-                    .select("slug, name, price_cents, currency, interval, included_tokens, monthly_action_limit")
+                    .select("id, slug, name, price_cents, currency, interval, included_tokens, monthly_action_limit")
                     .eq("account_kind", "individual")
                     .order("price_cents", { ascending: true }),
                 supabase
@@ -531,6 +576,7 @@ export default function DashboardPage() {
 
             const errors = [
                 accountResult.error,
+                subscriptionResult.error,
                 plansResult.error,
                 usageResult.error,
                 paymentsResult.error,
@@ -543,6 +589,7 @@ export default function DashboardPage() {
 
             setDashboardData({
                 account: accountResult.data as IndividualAccount | null,
+                subscription: subscriptionResult.data as SubscriptionSummary | null,
                 plans: (plansResult.data || []) as Plan[],
                 usage: (usageResult.data || []) as UsageRollup[],
                 payments: (paymentsResult.data || []) as Payment[],
@@ -633,7 +680,8 @@ export default function DashboardPage() {
         return { ok: true };
     };
 
-    const currentPlan = dashboardData.account?.plan_slug || "hobby";
+    const subscriptionPlan = dashboardData.plans.find((plan) => plan.id === dashboardData.subscription?.plan_id);
+    const currentPlan = subscriptionPlan?.slug || dashboardData.account?.plan_slug || "hobby";
     const subscriptionTier = getPlanLabel(currentPlan);
 
     if (loading) {
@@ -771,6 +819,10 @@ export default function DashboardPage() {
                             key={user?.id || "settings"}
                             user={user}
                             account={dashboardData.account}
+                            subscription={dashboardData.subscription}
+                            plans={dashboardData.plans}
+                            payments={dashboardData.payments}
+                            currentPlan={currentPlan}
                             onUpdateName={updateAccountName}
                         />
                     ) : null}
@@ -792,16 +844,21 @@ export default function DashboardPage() {
 
 function OverviewTab({ data, currentPlan }: { data: DashboardData; currentPlan: string }) {
     const totalActions = data.usage.reduce((sum, item) => sum + Number(item.action_count || 0), 0);
-    const totalTokens = data.usage.reduce((sum, item) => sum + Number(item.billable_tokens || 0), 0);
-    const totalCost = data.usage.reduce((sum, item) => sum + Number(item.cost_cents || 0), 0);
     const currentPlanData = data.plans.find((plan) => plan.slug === currentPlan);
+    const paidUsdCents = data.payments
+        .filter((payment) => payment.status === "captured")
+        .reduce((sum, payment) => sum + toUsdCents(payment.amount_cents, payment.currency), 0);
+    const amountDueUsdCents = data.subscription?.status === "active" ? 0 : toUsdCents(data.subscription?.amount_cents, data.subscription?.currency);
+    const usedTokens = Number(data.account?.used_tokens || 0);
+    const remainingTokens = Number(data.account?.remaining_tokens || 0);
 
     return (
         <div className="mt-6 space-y-6">
-            <div className="grid gap-3 md:grid-cols-3">
+            <div className="grid gap-3 md:grid-cols-4">
                 <MetricCard icon="activity" label="Actions this period" value={formatNumber(totalActions)} />
-                <MetricCard icon="tokens" label="Billable tokens" value={formatCompactNumber(totalTokens)} />
-                <MetricCard icon="spend" label="Tracked spend" value={formatMoney(totalCost)} />
+                <MetricCard icon="tokens" label="Tokens remaining" value={formatCompactNumber(remainingTokens)} />
+                <MetricCard icon="tokens" label="Tokens used" value={formatCompactNumber(usedTokens)} />
+                <MetricCard icon="spend" label="Amount due" value={formatMoney(amountDueUsdCents, "USD")} />
             </div>
 
             <UsageCalendar usage={data.usage} />
@@ -830,17 +887,34 @@ function OverviewTab({ data, currentPlan }: { data: DashboardData; currentPlan: 
                     </div>
                     <div className="mt-4 space-y-3">
                         {data.plans.length > 0 ? data.plans.map((plan) => (
-                            <div key={plan.slug} className="rounded-xl bg-black p-4">
+                            <div
+                                key={plan.slug}
+                                className={`rounded-xl p-4 transition ${
+                                    plan.slug === currentPlan
+                                        ? "bg-white text-black shadow-[0_20px_70px_rgba(255,255,255,0.14)]"
+                                        : "bg-black text-white"
+                                }`}
+                            >
                                 <div className="flex items-start justify-between gap-3">
                                     <div>
-                                        <p className="font-medium text-white">{plan.slug === "hobby" ? "Free" : plan.name}</p>
-                                        <p className="mt-1 text-sm text-[#8a8a8a]">
+                                        <p className={plan.slug === currentPlan ? "font-medium text-black" : "font-medium text-white"}>
+                                            {plan.slug === "hobby" ? "Free" : plan.name}
+                                        </p>
+                                        <p className={`mt-1 text-sm ${plan.slug === currentPlan ? "text-black/60" : "text-[#8a8a8a]"}`}>
                                             {plan.monthly_action_limit ? `${formatNumber(plan.monthly_action_limit)} actions` : "Custom usage"}
+                                        </p>
+                                        <p className={`mt-1 text-xs ${plan.slug === currentPlan ? "text-black/50" : "text-[#6f6f6f]"}`}>
+                                            {formatCompactNumber(plan.included_tokens)} included tokens
                                         </p>
                                     </div>
                                     <div className="text-right">
-                                        <p className="text-sm text-white">{formatMoney(plan.price_cents, plan.currency)}</p>
-                                        {plan.slug === currentPlan ? <p className="mt-1 text-xs text-white/55">Current</p> : null}
+                                        <p className={plan.slug === currentPlan ? "text-sm text-black" : "text-sm text-white"}>{formatMoney(plan.price_cents, plan.currency)}</p>
+                                        {plan.slug === currentPlan ? (
+                                            <p className="mt-1 inline-flex items-center gap-1 rounded-full bg-black px-2 py-0.5 text-xs text-white">
+                                                <span className="h-1.5 w-1.5 rounded-full bg-[#43d464]" />
+                                                Active
+                                            </p>
+                                        ) : null}
                                     </div>
                                 </div>
                             </div>
@@ -849,9 +923,10 @@ function OverviewTab({ data, currentPlan }: { data: DashboardData; currentPlan: 
                         )}
                     </div>
                     {currentPlanData ? (
-                        <p className="mt-4 text-xs text-[#8a8a8a]">
-                            Current allowance: {formatCompactNumber(currentPlanData.included_tokens)} tokens per {currentPlanData.interval}.
-                        </p>
+                        <div className="mt-4 grid gap-2 text-xs text-[#8a8a8a] sm:grid-cols-2">
+                            <p>Current allowance: {formatCompactNumber(currentPlanData.included_tokens)} tokens per {currentPlanData.interval}.</p>
+                            <p>Paid so far: {formatMoney(paidUsdCents, "USD")} USD equivalent.</p>
+                        </div>
                     ) : null}
                 </section>
             </div>
@@ -951,15 +1026,28 @@ function UsageTab({ usage, account }: { usage: UsageRollup[]; account: Individua
 function SettingsTab({
     user,
     account,
+    subscription,
+    plans,
+    payments,
+    currentPlan,
     onUpdateName,
 }: {
     user: DashboardUser | null;
     account: IndividualAccount | null;
+    subscription: SubscriptionSummary | null;
+    plans: Plan[];
+    payments: Payment[];
+    currentPlan: string;
     onUpdateName: (name: string) => Promise<{ ok: boolean; error?: string }>;
 }) {
     const [accountName, setAccountName] = useState(user?.name || "");
     const [saving, setSaving] = useState(false);
     const [message, setMessage] = useState("");
+    const currentPlanData = plans.find((plan) => plan.slug === currentPlan);
+    const totalPaidUsdCents = payments
+        .filter((payment) => payment.status === "captured")
+        .reduce((sum, payment) => sum + toUsdCents(payment.amount_cents, payment.currency), 0);
+    const latestPayment = payments.find((payment) => payment.status === "captured") || payments[0];
 
     const submitName = async (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
@@ -1009,7 +1097,14 @@ function SettingsTab({
                 <div className="grid gap-3 py-4 text-sm sm:grid-cols-[220px_1fr] sm:items-center">
                     <span className="text-[#8a8a8a]">Plan</span>
                     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                        <span className="text-[#d7d7d7]">{getPlanLabel(account?.plan_slug)}</span>
+                        <div>
+                            <span className="text-[#d7d7d7]">{getPlanLabel(currentPlan)}</span>
+                            {currentPlanData ? (
+                                <p className="mt-1 text-xs text-[#8a8a8a]">
+                                    {formatCompactNumber(currentPlanData.included_tokens)} included tokens per {currentPlanData.interval}
+                                </p>
+                            ) : null}
+                        </div>
                         <Link
                             href="/pricing"
                             className="inline-flex w-max items-center justify-center gap-2 rounded-lg bg-[#1E1E1E] px-4 py-2 text-sm font-medium text-white transition hover:bg-[#2a2a2a]"
@@ -1021,7 +1116,41 @@ function SettingsTab({
                 </div>
                 <div className="grid gap-1 py-4 text-sm sm:grid-cols-[220px_1fr]">
                     <span className="text-[#8a8a8a]">Subscription</span>
-                    <span className="text-[#d7d7d7]">{account?.subscription_status || "Not active"}</span>
+                    <span className="text-[#d7d7d7]">{formatStatus(subscription?.status || account?.subscription_status)}</span>
+                </div>
+                <div className="grid gap-1 py-4 text-sm sm:grid-cols-[220px_1fr]">
+                    <span className="text-[#8a8a8a]">Token balance</span>
+                    <span className="text-[#d7d7d7]">
+                        {formatCompactNumber(account?.remaining_tokens)} remaining of {formatCompactNumber(account?.included_tokens)} included
+                    </span>
+                </div>
+                <div className="grid gap-1 py-4 text-sm sm:grid-cols-[220px_1fr]">
+                    <span className="text-[#8a8a8a]">Used tokens</span>
+                    <span className="text-[#d7d7d7]">{formatCompactNumber(account?.used_tokens)}</span>
+                </div>
+                <div className="grid gap-1 py-4 text-sm sm:grid-cols-[220px_1fr]">
+                    <span className="text-[#8a8a8a]">Current period</span>
+                    <span className="text-[#d7d7d7]">
+                        {subscription?.current_period_start && subscription?.current_period_end
+                            ? `${formatLongDate(subscription.current_period_start)} to ${formatLongDate(subscription.current_period_end)}`
+                            : account?.current_period_start && account?.current_period_end
+                                ? `${formatLongDate(account.current_period_start)} to ${formatLongDate(account.current_period_end)}`
+                                : "Not active"}
+                    </span>
+                </div>
+                <div className="grid gap-1 py-4 text-sm sm:grid-cols-[220px_1fr]">
+                    <span className="text-[#8a8a8a]">Next billing</span>
+                    <span className="text-[#d7d7d7]">{formatLongDate(subscription?.next_billing_at || account?.next_billing_at)}</span>
+                </div>
+                <div className="grid gap-1 py-4 text-sm sm:grid-cols-[220px_1fr]">
+                    <span className="text-[#8a8a8a]">Total paid</span>
+                    <span className="text-[#d7d7d7]">{formatMoney(totalPaidUsdCents, "USD")} USD equivalent</span>
+                </div>
+                <div className="grid gap-1 py-4 text-sm sm:grid-cols-[220px_1fr]">
+                    <span className="text-[#8a8a8a]">Latest payment</span>
+                    <span className="text-[#d7d7d7]">
+                        {latestPayment ? `${formatPaymentAmount(latestPayment.amount_cents, latestPayment.currency)} · ${formatStatus(latestPayment.status)}` : "No payment recorded"}
+                    </span>
                 </div>
             </div>
         </section>
@@ -1115,7 +1244,7 @@ function MembersTab({
                                     </p>
                                 </div>
                                 <span className="text-[#8a8a8a]">{organization.seat_count} seat{organization.seat_count === 1 ? "" : "s"}</span>
-                                <span className="text-[#8a8a8a]">{organization.subscription_status || "Not active"}</span>
+                                <span className="text-[#8a8a8a]">{formatStatus(organization.subscription_status)}</span>
                             </div>
                         ))}
                     </div>
@@ -1129,14 +1258,16 @@ function MembersTab({
 }
 
 function SpendingTab({ payments, usage }: { payments: Payment[]; usage: UsageRollup[] }) {
-    const totalPaid = payments.filter((payment) => payment.status === "captured").reduce((sum, payment) => sum + Number(payment.amount_cents || 0), 0);
+    const totalPaid = payments
+        .filter((payment) => payment.status === "captured")
+        .reduce((sum, payment) => sum + toUsdCents(payment.amount_cents, payment.currency), 0);
     const usageSpend = usage.reduce((sum, item) => sum + Number(item.cost_cents || 0), 0);
 
     return (
         <div className="mt-6 space-y-6">
             <div className="grid gap-3 sm:grid-cols-2">
-                <MetricCard icon="billing" label="Subscription payments" value={formatMoney(totalPaid)} />
-                <MetricCard icon="spend" label="Usage cost tracked" value={formatMoney(usageSpend)} />
+                <MetricCard icon="billing" label="Subscription payments" value={`${formatMoney(totalPaid, "USD")} USD`} />
+                <MetricCard icon="spend" label="Usage cost tracked" value={`${formatMoney(usageSpend, "USD")} USD`} />
             </div>
             <PaymentList payments={payments} title="Recent payments" emptyText="No payments have been recorded in Supabase yet." />
         </div>
@@ -1152,7 +1283,7 @@ function BillingTab({ account, billingPeriods }: { account: IndividualAccount | 
                     ["Current period", account?.current_period_start && account?.current_period_end ? `${formatLongDate(account.current_period_start)} to ${formatLongDate(account.current_period_end)}` : "Not active"],
                     ["Next billing date", formatLongDate(account?.next_billing_at)],
                     ["Monthly action limit", account?.monthly_action_limit ? formatNumber(account.monthly_action_limit) : "Not set"],
-                    ["Subscription", account?.subscription_status || "Not active"],
+                    ["Subscription", formatStatus(account?.subscription_status)],
                 ]}
             />
             <section className="rounded-xl bg-[#0b0b0b] p-5">
@@ -1163,7 +1294,7 @@ function BillingTab({ account, billingPeriods }: { account: IndividualAccount | 
                             <div key={period.id} className="grid gap-2 py-4 text-sm sm:grid-cols-[1fr_auto_auto] sm:items-center">
                                 <span className="text-[#d7d7d7]">{formatLongDate(period.period_start)} to {formatLongDate(period.period_end)}</span>
                                 <span className="text-[#8a8a8a]">{formatMoney(period.amount_paid_cents)}</span>
-                                <span className="text-[#8a8a8a]">{period.status}</span>
+                                <span className="text-[#8a8a8a]">{formatStatus(period.status)}</span>
                             </div>
                         ))}
                     </div>
@@ -1186,8 +1317,8 @@ function PaymentList({ payments, title, emptyText }: { payments: Payment[]; titl
                     {payments.map((payment) => (
                         <div key={payment.id} className="grid gap-2 py-4 text-sm sm:grid-cols-[1fr_auto_auto] sm:items-center">
                             <span className="text-[#d7d7d7]">{payment.provider} payment</span>
-                            <span className="text-[#8a8a8a]">{formatMoney(payment.amount_cents, payment.currency)}</span>
-                            <span className="text-[#8a8a8a]">{payment.status} · {formatLongDate(payment.paid_at || payment.created_at)}</span>
+                            <span className="text-[#8a8a8a]">{formatPaymentAmount(payment.amount_cents, payment.currency)}</span>
+                            <span className="text-[#8a8a8a]">{formatStatus(payment.status)} · {formatLongDate(payment.paid_at || payment.created_at)}</span>
                         </div>
                     ))}
                 </div>

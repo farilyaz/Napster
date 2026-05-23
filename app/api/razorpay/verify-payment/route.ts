@@ -96,7 +96,7 @@ export async function POST(request: NextRequest) {
 
         const { data: plan } = await admin
             .from("plans")
-            .select("included_tokens")
+            .select("slug, included_tokens, monthly_action_limit")
             .eq("id", payment.plan_id)
             .single();
 
@@ -124,11 +124,13 @@ export async function POST(request: NextRequest) {
             await admin
                 .from("individual_accounts")
                 .update({
+                    plan_slug: plan?.slug || "hobby",
                     subscription_status: "active",
                     current_period_start: now.toISOString(),
                     current_period_end: periodEnd.toISOString(),
                     next_billing_at: periodEnd.toISOString(),
                     included_tokens: includedTokens,
+                    monthly_action_limit: plan?.monthly_action_limit || null,
                     used_tokens: 0,
                 })
                 .eq("profile_id", payment.profile_id);
@@ -136,11 +138,13 @@ export async function POST(request: NextRequest) {
             await admin
                 .from("organizations")
                 .update({
+                    plan_slug: plan?.slug || "enterprise",
                     subscription_status: "active",
                     current_period_start: now.toISOString(),
                     current_period_end: periodEnd.toISOString(),
                     next_billing_at: periodEnd.toISOString(),
                     included_tokens: includedTokens,
+                    monthly_action_limit: plan?.monthly_action_limit || null,
                     used_tokens: 0,
                 })
                 .eq("id", payment.organization_id);
