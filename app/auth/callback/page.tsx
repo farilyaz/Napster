@@ -18,10 +18,29 @@ function AuthCallbackContent() {
             }
 
             const next = searchParams.get("next") || "/";
+            const code = searchParams.get("code");
+            const errorDescription = searchParams.get("error_description") || searchParams.get("error");
             const supabase = createSupabaseBrowserClient();
 
-            // For the website login we use Supabase's browser-only implicit flow.
-            // The client reads the OAuth/magic-link session from the URL hash and stores it locally.
+            if (errorDescription) {
+                setMessage(errorDescription);
+                return;
+            }
+
+            if (code) {
+                const { error } = await supabase.auth.exchangeCodeForSession(code);
+
+                if (error) {
+                    setMessage(error.message);
+                    return;
+                }
+
+                router.replace(next);
+                return;
+            }
+
+            // Some OAuth/email flows return a browser hash instead of a query code.
+            // The client reads that session from the URL and stores it locally.
             let session = null;
             let sessionError = null;
 
