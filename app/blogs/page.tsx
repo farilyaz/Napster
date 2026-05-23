@@ -1,10 +1,18 @@
 import Footer from "@/components/footer";
 import Navbar from "@/components/navbar";
 import { contentPages } from "@/lib/content-pages";
+import { pageMetadata } from "@/lib/seo";
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 
 const writingItems = Object.values(contentPages).filter((item) => item.type !== "Research");
+
+export const metadata: Metadata = pageMetadata({
+    title: "Blogs",
+    description: "Read Nap Code articles on secure AI coding agents, visual workflows, terminal sessions, and anti-slop engineering habits.",
+    path: "/blogs",
+});
 
 export default function BlogsPage() {
     return (
@@ -20,7 +28,7 @@ export default function BlogsPage() {
                     {writingItems.map((item) => (
                         <Link key={item.href} href={item.href} className="">
                             <div className="overflow-hidden rounded-xl bg-[#0b0b0b]">
-                                <Image src={item.image} alt={item.title} width={640} height={420} className="aspect-[1.45] w-full rounded-lg object-cover opacity-100 " />
+                                <Image src={item.image} alt={item.title} width={640} height={420} sizes="(min-width: 1024px) 30vw, 90vw" className="aspect-[1.45] w-full rounded-lg object-cover opacity-100 " />
                             </div>
                             <article className="flex flex-col justify-center">
                                 

@@ -1,6 +1,7 @@
 "use client";
 
 import { assetPath } from "@/lib/assets";
+import { trackSiteEvent } from "@/lib/analytics";
 import { createSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import type { Provider } from "@supabase/supabase-js";
 import Image from "next/image";
@@ -58,6 +59,7 @@ export default function Login() {
 
         setLoading(true);
         setMessage("");
+        trackSiteEvent("otp_requested", { email_domain: email.split("@")[1] || "" });
 
         const { error } = await supabase.auth.signInWithOtp({
             email,
@@ -70,10 +72,12 @@ export default function Login() {
         setLoading(false);
 
         if (error) {
+            trackSiteEvent("otp_request_failed", { reason: "unknown_email" });
             setMessage("No account exists for this email yet. Continue with Google, GitHub, or Microsoft first, then use email OTP for future logins.");
             return;
         }
 
+        trackSiteEvent("otp_sent");
         setOtpDigits(Array(otpLength).fill(""));
         setStep("otp");
         setMessage(`We sent a 6-digit OTP to ${email}.`);
@@ -84,6 +88,7 @@ export default function Login() {
 
         setLoading(true);
         setMessage("");
+        trackSiteEvent("otp_verify_started");
 
         const { error } = await supabase.auth.verifyOtp({
             email,
@@ -93,10 +98,12 @@ export default function Login() {
 
         setLoading(false);
         if (error) {
+            trackSiteEvent("otp_verify_failed", { message: error.message });
             setMessage(error.message);
             return;
         }
 
+        trackSiteEvent("otp_verify_succeeded");
         window.location.href = "/dashboard";
     };
 
@@ -134,6 +141,7 @@ export default function Login() {
 
         setLoading(true);
         setMessage("");
+        trackSiteEvent("oauth_started", { provider });
 
         const { error } = await supabase.auth.signInWithOAuth({
             provider,
@@ -144,6 +152,7 @@ export default function Login() {
 
         if (error) {
             setLoading(false);
+            trackSiteEvent("oauth_failed", { provider, message: error.message });
             setMessage(error.message);
         }
     };

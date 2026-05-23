@@ -1,6 +1,7 @@
 "use client";
 
 import { assetPath } from "@/lib/assets";
+import { trackSiteEvent } from "@/lib/analytics";
 import { createSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import { siteSearchItems } from "@/lib/site-search";
 import Image from "next/image";
@@ -54,6 +55,7 @@ export default function Navbar() {
         event.preventDefault();
         const firstResult = searchResults[0];
         if (!firstResult) return;
+        trackSiteEvent("site_search_submit", { query: searchQuery.trim(), result: firstResult.href });
         setSearchOpen(false);
         setSearchQuery("");
         router.push(firstResult.href);
@@ -127,6 +129,7 @@ export default function Navbar() {
                                             href={result.href}
                                             onMouseDown={(event) => event.preventDefault()}
                                             onClick={() => {
+                                                trackSiteEvent("site_search_result_click", { query: searchQuery.trim(), result: result.href });
                                                 setSearchOpen(false);
                                                 setSearchQuery("");
                                             }}

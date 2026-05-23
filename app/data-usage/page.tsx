@@ -1,4 +1,12 @@
 import LegalPage from "@/components/legalPage";
+import { pageMetadata } from "@/lib/seo";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = pageMetadata({
+    title: "Data Usage",
+    description: "How Nap Code may process product, code, usage, token, organization, billing, and diagnostic data.",
+    path: "/data-usage",
+});
 
 const sections = [
     {

@@ -22,7 +22,7 @@ function hrefFor(id: string) {
 function MediaFrame({ src, alt, caption }: { src: string; alt: string; caption: string }) {
     return (
         <figure className="mt-6 rounded-xl bg-[#0b0b0b] p-3">
-            <Image src={src} alt={alt} width={1400} height={820} className="w-full rounded-lg object-cover" />
+            <Image src={src} alt={alt} width={1400} height={820} sizes="(min-width: 1280px) 48rem, 90vw" className="w-full rounded-lg object-cover" />
             <figcaption className="px-1 pt-3 text-xs leading-5 text-[#7c7c7c]">{caption}</figcaption>
         </figure>
     );

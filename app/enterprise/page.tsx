@@ -3,10 +3,18 @@ import FAQ from "@/components/faqs";
 import Footer from "@/components/footer";
 import Navbar from "@/components/navbar";
 import Trust from "@/components/trust";
+import { pageMetadata } from "@/lib/seo";
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 
 type IconName = "shield" | "users" | "chart" | "lock" | "terminal" | "settings" | "check" | "arrow" | "key" | "card" | "database";
+
+export const metadata: Metadata = pageMetadata({
+    title: "Enterprise",
+    description: "Bring Nap Code to engineering teams with organizations, roles, billing visibility, security review workflows, and rollout support.",
+    path: "/enterprise",
+});
 
 const enterprisePillars = [
     {
