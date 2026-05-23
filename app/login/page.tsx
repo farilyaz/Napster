@@ -2,6 +2,7 @@
 
 import { assetPath } from "@/lib/assets";
 import { createSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase/client";
+import type { Provider } from "@supabase/supabase-js";
 import Image from "next/image";
 import Link from "next/link";
 import { ChangeEvent, FormEvent, KeyboardEvent, useEffect, useMemo, useRef, useState } from "react";
@@ -128,14 +129,14 @@ export default function Login() {
         }
     };
 
-    const signInWithGoogle = async () => {
+    const signInWithProvider = async (provider: Provider) => {
         if (!supabase) return;
 
         setLoading(true);
         setMessage("");
 
         const { error } = await supabase.auth.signInWithOAuth({
-            provider: "google",
+            provider,
             options: {
                 redirectTo: getCallbackUrl(),
             },
@@ -175,7 +176,7 @@ export default function Login() {
                         <p className="mt-3 text-sm leading-6 text-white/55">
                             {step === "otp"
                                 ? `Enter the 6-digit code sent to ${email}.`
-                                : "Sign in with email OTP or continue with Google."}
+                                : "Sign in with email OTP or continue with Google, GitHub, or Microsoft."}
                         </p>
                     </div>
 
@@ -197,20 +198,49 @@ export default function Login() {
                         </div>
                     ) : step === "email" ? (
                         <>
-                            <button
-                                type="button"
-                                onClick={signInWithGoogle}
-                                disabled={loading}
-                                className="mt-8 flex w-full items-center justify-center gap-3 rounded-sm bg-white px-4 py-3 text-sm font-semibold text-black transition hover:bg-white/90 disabled:cursor-not-allowed disabled:opacity-60"
-                            >
-                                <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden="true">
-                                    <path fill="#4285F4" d="M22.6 12.2c0-.8-.1-1.5-.2-2.2H12v4.2h5.9c-.3 1.4-1 2.5-2.1 3.2v2.7h3.4c2-1.8 3.4-4.5 3.4-7.9z" />
-                                    <path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.8l-3.4-2.7c-.9.6-2.1 1-3.9 1-3 0-5.5-2-6.4-4.8H2.1v2.8C3.9 20.3 7.7 23 12 23z" />
-                                    <path fill="#FBBC05" d="M5.6 13.7c-.2-.6-.4-1.3-.4-2s.1-1.4.4-2V6.9H2.1C1.4 8.3 1 9.9 1 11.7s.4 3.4 1.1 4.8z" />
-                                    <path fill="#EA4335" d="M12 4.9c1.6 0 3.1.6 4.2 1.7l3.1-3.1C17.5 1.8 15 1 12 1 7.7 1 3.9 3.7 2.1 7.7l3.5 2.7C6.5 6.9 9 4.9 12 4.9z" />
-                                </svg>
-                                Continue with Google
-                            </button>
+                            <div className="mt-8 space-y-3">
+                                <button
+                                    type="button"
+                                    onClick={() => signInWithProvider("google")}
+                                    disabled={loading}
+                                    className="flex w-full items-center justify-center gap-3 rounded-sm bg-white px-4 py-3 text-sm font-semibold text-black transition hover:bg-white/90 disabled:cursor-not-allowed disabled:opacity-60"
+                                >
+                                    <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden="true">
+                                        <path fill="#4285F4" d="M22.6 12.2c0-.8-.1-1.5-.2-2.2H12v4.2h5.9c-.3 1.4-1 2.5-2.1 3.2v2.7h3.4c2-1.8 3.4-4.5 3.4-7.9z" />
+                                        <path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.8l-3.4-2.7c-.9.6-2.1 1-3.9 1-3 0-5.5-2-6.4-4.8H2.1v2.8C3.9 20.3 7.7 23 12 23z" />
+                                        <path fill="#FBBC05" d="M5.6 13.7c-.2-.6-.4-1.3-.4-2s.1-1.4.4-2V6.9H2.1C1.4 8.3 1 9.9 1 11.7s.4 3.4 1.1 4.8z" />
+                                        <path fill="#EA4335" d="M12 4.9c1.6 0 3.1.6 4.2 1.7l3.1-3.1C17.5 1.8 15 1 12 1 7.7 1 3.9 3.7 2.1 7.7l3.5 2.7C6.5 6.9 9 4.9 12 4.9z" />
+                                    </svg>
+                                    Continue with Google
+                                </button>
+
+                                <button
+                                    type="button"
+                                    onClick={() => signInWithProvider("github")}
+                                    disabled={loading}
+                                    className="flex w-full items-center justify-center gap-3 rounded-sm border border-white/15 bg-white/[0.04] px-4 py-3 text-sm font-semibold text-white transition hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-60"
+                                >
+                                    <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor" aria-hidden="true">
+                                        <path d="M12 .8a11.2 11.2 0 0 0-3.5 21.8c.6.1.8-.2.8-.6v-2.1c-3.3.7-4-1.4-4-1.4-.5-1.3-1.3-1.7-1.3-1.7-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 .1.8 2.1 3.4 1.5.1-.8.4-1.3.7-1.6-2.6-.3-5.4-1.3-5.4-5.6 0-1.2.4-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.3 1.2A11.3 11.3 0 0 1 12 6c1 0 2 .1 2.9.4 2.3-1.5 3.3-1.2 3.3-1.2.6 1.6.2 2.8.1 3.1.8.8 1.2 1.9 1.2 3.1 0 4.3-2.8 5.3-5.4 5.6.4.4.8 1.1.8 2.2V22c0 .4.2.7.8.6A11.2 11.2 0 0 0 12 .8Z" />
+                                    </svg>
+                                    Continue with GitHub
+                                </button>
+
+                                <button
+                                    type="button"
+                                    onClick={() => signInWithProvider("azure")}
+                                    disabled={loading}
+                                    className="flex w-full items-center justify-center gap-3 rounded-sm border border-white/15 bg-white/[0.04] px-4 py-3 text-sm font-semibold text-white transition hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-60"
+                                >
+                                    <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden="true">
+                                        <path fill="#f25022" d="M2 3h9v9H2z" />
+                                        <path fill="#7fba00" d="M13 3h9v9h-9z" />
+                                        <path fill="#00a4ef" d="M2 14h9v7H2z" />
+                                        <path fill="#ffb900" d="M13 14h9v7h-9z" />
+                                    </svg>
+                                    Continue with Microsoft
+                                </button>
+                            </div>
 
                             <div className="my-7 flex items-center gap-3 text-xs uppercase tracking-[0.2em] text-white/35">
                                 <span className="h-px flex-1 bg-white/10" />
