@@ -17,10 +17,52 @@ const testPaymentAmounts: Record<string, number> = {
     ultra: 200,
 };
 
+type PaymentUser = {
+    id: string;
+    email?: string;
+    user_metadata?: {
+        full_name?: string;
+        name?: string;
+        avatar_url?: string;
+    };
+};
+
 function getBearerToken(request: NextRequest) {
     const header = request.headers.get("authorization") || "";
     const [scheme, token] = header.split(" ");
     return scheme?.toLowerCase() === "bearer" ? token : null;
+}
+
+async function ensureBillingProfile(admin: ReturnType<typeof createSupabaseAdminClient>, user: PaymentUser) {
+    const fullName = user.user_metadata?.full_name || user.user_metadata?.name || null;
+    const avatarUrl = user.user_metadata?.avatar_url || null;
+    const email = user.email || "";
+
+    const { error: profileError } = await admin
+        .from("profiles")
+        .upsert({
+            id: user.id,
+            email,
+            full_name: fullName,
+            avatar_url: avatarUrl,
+            last_login_at: new Date().toISOString(),
+        }, { onConflict: "id" });
+
+    if (profileError) {
+        throw new Error(profileError.message);
+    }
+
+    const { error: accountError } = await admin
+        .from("individual_accounts")
+        .upsert({
+            profile_id: user.id,
+            billing_email: email,
+            display_name: fullName,
+        }, { onConflict: "profile_id", ignoreDuplicates: true });
+
+    if (accountError) {
+        throw new Error(accountError.message);
+    }
 }
 
 async function createRazorpayOrder(params: { amountCents: number; currency: string; receipt: string; notes: Record<string, string> }) {
@@ -76,6 +118,7 @@ export async function POST(request: NextRequest) {
 
         const user = userResult.user;
         const admin = createSupabaseAdminClient();
+        await ensureBillingProfile(admin, user);
 
         const { data: plan, error: planError } = await admin
             .from("plans")
