@@ -36,8 +36,8 @@ const plans = [
     {
         name: "Hobby",
         slug: "hobby",
-        monthlyPrice: "Free",
-        yearlyPrice: "Free",
+        monthlyPrice: "₹0",
+        yearlyPrice: "₹0",
         description: "For exploring Nap CLI on personal projects and small experiments.",
         cta: "Start free",
         href: "/login",
@@ -51,11 +51,11 @@ const plans = [
     {
         name: "Pro",
         slug: "pro",
-        monthlyPrice: "$20",
-        yearlyPrice: "$200",
+        monthlyPrice: "₹1",
+        yearlyPrice: "₹1",
         monthlyPeriod: "/ month",
         yearlyPeriod: "/ year",
-        yearlyNote: "Save $40 yearly",
+        yearlyNote: "Test payment amount",
         description: "For builders shipping real features with more reviews and faster iteration.",
         cta: "Get Pro",
         href: "/login",
@@ -72,11 +72,11 @@ const plans = [
     {
         name: "Ultra",
         slug: "ultra",
-        monthlyPrice: "$100",
-        yearlyPrice: "$1000",
+        monthlyPrice: "₹2",
+        yearlyPrice: "₹2",
         monthlyPeriod: "/ month",
         yearlyPeriod: "/ year",
-        yearlyNote: "Save $200 yearly",
+        yearlyNote: "Test payment amount",
         description: "For heavy usage, larger projects, and deeper security-focused coding sessions.",
         cta: "Get Ultra",
         href: "/login",
@@ -171,7 +171,7 @@ export default function Pricing() {
         const { data } = await supabase.auth.getSession();
         const session = data.session;
 
-        if (!session) {
+        if (!session?.access_token) {
             router.push(`/login?next=/pricing&plan=${planSlug}&billing=${billingCycle}`);
             return;
         }
@@ -218,11 +218,21 @@ export default function Pricing() {
                 color: "#000000",
             },
             handler: async (response) => {
+                const { data: latestSessionData } = await supabase.auth.getSession();
+                const latestSession = latestSessionData.session;
+
+                if (!latestSession?.access_token) {
+                    setLoadingPlan(null);
+                    setMessage("Your login expired before verification. Please log in again and retry payment.");
+                    router.push(`/login?next=/pricing&plan=${planSlug}&billing=${billingCycle}`);
+                    return;
+                }
+
                 const verifyResponse = await fetch("/api/razorpay/verify-payment", {
                     method: "POST",
                     headers: {
                         "Content-Type": "application/json",
-                        Authorization: `Bearer ${session.access_token}`,
+                        Authorization: `Bearer ${latestSession.access_token}`,
                     },
                     body: JSON.stringify(response),
                 });

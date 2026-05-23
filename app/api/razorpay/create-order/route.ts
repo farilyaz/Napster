@@ -11,6 +11,12 @@ type CreateOrderBody = {
     seats?: number;
 };
 
+const testPaymentAmounts: Record<string, number> = {
+    hobby: 0,
+    pro: 100,
+    ultra: 200,
+};
+
 function getBearerToken(request: NextRequest) {
     const header = request.headers.get("authorization") || "";
     const [scheme, token] = header.split(" ");
@@ -105,7 +111,10 @@ export async function POST(request: NextRequest) {
         }
 
         const billingMultiplier = billingCycle === "yearly" ? 10 : 1;
-        const amountCents = (accountKind === "organization" ? plan.price_cents * seats : plan.price_cents) * billingMultiplier;
+        const calculatedAmountCents = (accountKind === "organization" ? plan.price_cents * seats : plan.price_cents) * billingMultiplier;
+        const testAmountCents = accountKind === "individual" ? testPaymentAmounts[plan.slug] : undefined;
+        const amountCents = testAmountCents ?? calculatedAmountCents;
+        const paymentCurrency = testAmountCents !== undefined ? "INR" : plan.currency || "USD";
 
         const { data: subscription, error: subscriptionError } = await admin
             .from("subscriptions")
@@ -117,7 +126,7 @@ export async function POST(request: NextRequest) {
                 status: "incomplete",
                 seats,
                 amount_cents: amountCents,
-                currency: plan.currency || "USD",
+                currency: paymentCurrency,
                 metadata: { billingCycle },
             })
             .select("id")
@@ -129,7 +138,7 @@ export async function POST(request: NextRequest) {
 
         const order = await createRazorpayOrder({
             amountCents,
-            currency: plan.currency || "USD",
+            currency: paymentCurrency,
             receipt: `nap_${subscription.id}`.slice(0, 40),
             notes: {
                 user_id: user.id,
@@ -151,7 +160,7 @@ export async function POST(request: NextRequest) {
                 status: "created",
                 provider: "razorpay",
                 amount_cents: amountCents,
-                currency: plan.currency || "USD",
+                currency: paymentCurrency,
                 seats,
                 razorpay_order_id: order.id,
                 raw_payload: order,
