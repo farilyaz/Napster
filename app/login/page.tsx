@@ -63,14 +63,14 @@ export default function Login() {
             email,
             options: {
                 emailRedirectTo: getCallbackUrl(),
-                shouldCreateUser: true,
+                shouldCreateUser: false,
             },
         });
 
         setLoading(false);
 
         if (error) {
-            setMessage(error.message);
+            setMessage("No account exists for this email yet. Continue with Google, GitHub, or Microsoft first, then use email OTP for future logins.");
             return;
         }
 
