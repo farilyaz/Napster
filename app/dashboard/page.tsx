@@ -891,26 +891,26 @@ function OverviewTab({ data, currentPlan }: { data: DashboardData; currentPlan: 
                                 key={plan.slug}
                                 className={`rounded-xl p-4 transition ${
                                     plan.slug === currentPlan
-                                        ? "bg-white text-black shadow-[0_20px_70px_rgba(255,255,255,0.14)]"
+                                        ? "bg-[#171717] text-white ring-1 ring-white/15 shadow-[0_18px_60px_rgba(0,0,0,0.35)]"
                                         : "bg-black text-white"
                                 }`}
                             >
                                 <div className="flex items-start justify-between gap-3">
                                     <div>
-                                        <p className={plan.slug === currentPlan ? "font-medium text-black" : "font-medium text-white"}>
+                                        <p className="font-medium text-white">
                                             {plan.slug === "hobby" ? "Free" : plan.name}
                                         </p>
-                                        <p className={`mt-1 text-sm ${plan.slug === currentPlan ? "text-black/60" : "text-[#8a8a8a]"}`}>
+                                        <p className={`mt-1 text-sm ${plan.slug === currentPlan ? "text-[#b8b8b8]" : "text-[#8a8a8a]"}`}>
                                             {plan.monthly_action_limit ? `${formatNumber(plan.monthly_action_limit)} actions` : "Custom usage"}
                                         </p>
-                                        <p className={`mt-1 text-xs ${plan.slug === currentPlan ? "text-black/50" : "text-[#6f6f6f]"}`}>
+                                        <p className={`mt-1 text-xs ${plan.slug === currentPlan ? "text-[#8f8f8f]" : "text-[#6f6f6f]"}`}>
                                             {formatCompactNumber(plan.included_tokens)} included tokens
                                         </p>
                                     </div>
                                     <div className="text-right">
-                                        <p className={plan.slug === currentPlan ? "text-sm text-black" : "text-sm text-white"}>{formatMoney(plan.price_cents, plan.currency)}</p>
+                                        <p className="text-sm text-white">{formatMoney(plan.price_cents, plan.currency)}</p>
                                         {plan.slug === currentPlan ? (
-                                            <p className="mt-1 inline-flex items-center gap-1 rounded-full bg-black px-2 py-0.5 text-xs text-white">
+                                            <p className="mt-1 inline-flex items-center gap-1 rounded-full bg-white/10 px-2 py-0.5 text-xs text-white">
                                                 <span className="h-1.5 w-1.5 rounded-full bg-[#43d464]" />
                                                 Active
                                             </p>
