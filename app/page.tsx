@@ -22,6 +22,8 @@ export const metadata: Metadata = pageMetadata({
 export default function Home() {
   return (
     <div className="flex flex-col items-center">
+      <h1 className="sr-only">  Nap CLI is an AI coding agent for the terminal focused on secure code generation, parallel agents, and enterprise development workflows
+      </h1>
       <Navbar />
       <Hero />
       <Trust />
