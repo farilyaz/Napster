@@ -57,7 +57,7 @@ export async function GET(request: NextRequest) {
 
         const { data: members, error } = await admin
             .from("organization_members")
-            .select("id, profile_id, role, is_active, joined_at, profiles(email, full_name, avatar_url), individual_accounts(used_tokens, remaining_tokens)")
+            .select("id, profile_id, role, is_active, joined_at")
             .eq("organization_id", organizationId)
             .eq("is_active", true)
             .order("joined_at", { ascending: true });
@@ -66,10 +66,31 @@ export async function GET(request: NextRequest) {
             return NextResponse.json({ error: error.message }, { status: 500 });
         }
 
+        const profileIds = (members || []).map((member) => member.profile_id);
+        const [{ data: profiles, error: profilesError }, { data: accounts, error: accountsError }] = profileIds.length > 0
+            ? await Promise.all([
+                admin
+                    .from("profiles")
+                    .select("id, email, full_name, avatar_url")
+                    .in("id", profileIds),
+                admin
+                    .from("individual_accounts")
+                    .select("profile_id, used_tokens, remaining_tokens")
+                    .in("profile_id", profileIds),
+            ])
+            : [{ data: [], error: null }, { data: [], error: null }];
+
+        if (profilesError || accountsError) {
+            return NextResponse.json({ error: profilesError?.message || accountsError?.message || "Could not load organisation profiles." }, { status: 500 });
+        }
+
+        const profileById = new Map((profiles || []).map((profile) => [profile.id, profile]));
+        const accountByProfileId = new Map((accounts || []).map((account) => [account.profile_id, account]));
+
         return NextResponse.json({
             members: (members || []).map((member) => {
-                const profile = Array.isArray(member.profiles) ? member.profiles[0] : member.profiles;
-                const account = Array.isArray(member.individual_accounts) ? member.individual_accounts[0] : member.individual_accounts;
+                const profile = profileById.get(member.profile_id);
+                const account = accountByProfileId.get(member.profile_id);
 
                 return {
                     id: member.id,
