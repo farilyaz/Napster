@@ -4,8 +4,8 @@
 -- Purpose:
 -- This is the single source-of-truth SQL document for rebuilding the Nap Code
 -- Supabase database objects used by the website, dashboard, authentication sync,
--- canonical same-email accounts, organisations, invitations, billing, payments,
--- token tracking, and CLI usage.
+-- canonical same-email accounts, profile avatar storage, organisations,
+-- invitations, billing, payments, token tracking, and CLI usage.
 --
 -- How to use:
 -- 1. Use this on a fresh Supabase project, or after intentionally cleaning old
@@ -1511,6 +1511,66 @@ for update using (
   or lower(email) = lower(coalesce(auth.jwt()->>'email', ''))
   or profile_id = auth.uid()
   or profile_id = public.current_profile_id()
+);
+
+-- -----------------------------------------------------------------------------
+-- Consolidated source: supabase/migrations/20260524004000_profile_avatar_storage.sql
+-- -----------------------------------------------------------------------------
+
+-- Public profile avatar uploads for dashboard settings.
+
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values (
+  'profile-avatars',
+  'profile-avatars',
+  true,
+  5242880,
+  array['image/jpeg', 'image/png', 'image/webp', 'image/gif']
+)
+on conflict (id) do update set
+  public = excluded.public,
+  file_size_limit = excluded.file_size_limit,
+  allowed_mime_types = excluded.allowed_mime_types,
+  updated_at = now();
+
+drop policy if exists "profile_avatars_public_read" on storage.objects;
+create policy "profile_avatars_public_read" on storage.objects
+for select using (bucket_id = 'profile-avatars');
+
+drop policy if exists "profile_avatars_insert_own" on storage.objects;
+create policy "profile_avatars_insert_own" on storage.objects
+for insert with check (
+  bucket_id = 'profile-avatars'
+  and (
+    auth.uid()::text = (storage.foldername(name))[1]
+    or public.current_profile_id()::text = (storage.foldername(name))[1]
+  )
+);
+
+drop policy if exists "profile_avatars_update_own" on storage.objects;
+create policy "profile_avatars_update_own" on storage.objects
+for update using (
+  bucket_id = 'profile-avatars'
+  and (
+    auth.uid()::text = (storage.foldername(name))[1]
+    or public.current_profile_id()::text = (storage.foldername(name))[1]
+  )
+) with check (
+  bucket_id = 'profile-avatars'
+  and (
+    auth.uid()::text = (storage.foldername(name))[1]
+    or public.current_profile_id()::text = (storage.foldername(name))[1]
+  )
+);
+
+drop policy if exists "profile_avatars_delete_own" on storage.objects;
+create policy "profile_avatars_delete_own" on storage.objects
+for delete using (
+  bucket_id = 'profile-avatars'
+  and (
+    auth.uid()::text = (storage.foldername(name))[1]
+    or public.current_profile_id()::text = (storage.foldername(name))[1]
+  )
 );
 
 commit;

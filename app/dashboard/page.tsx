@@ -4,7 +4,7 @@ import { getAvatarUrlFromUser, getDisplayNameFromUser } from "@/lib/profile";
 import { createSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import type { FormEvent } from "react";
+import type { ChangeEvent, FormEvent } from "react";
 import { useEffect, useMemo, useState } from "react";
 
 type DashboardUser = {
@@ -923,6 +923,62 @@ export default function DashboardPage() {
         return { ok: true };
     };
 
+    const updateProfilePicture = async (file: File) => {
+        if (!supabase || !user) {
+            return { ok: false, error: "You need to be logged in before changing your profile picture." };
+        }
+
+        if (!file.type.startsWith("image/")) {
+            return { ok: false, error: "Please choose an image file." };
+        }
+
+        if (file.size > 5 * 1024 * 1024) {
+            return { ok: false, error: "Profile picture must be smaller than 5 MB." };
+        }
+
+        const extension = file.name.split(".").pop()?.toLowerCase().replace(/[^a-z0-9]/g, "") || "png";
+        const filePath = `${user.id}/avatar-${Date.now()}.${extension}`;
+        const { error: uploadError } = await supabase.storage
+            .from("profile-avatars")
+            .upload(filePath, file, {
+                cacheControl: "3600",
+                upsert: true,
+                contentType: file.type,
+            });
+
+        if (uploadError) {
+            return { ok: false, error: uploadError.message };
+        }
+
+        const { data: publicUrlData } = supabase.storage
+            .from("profile-avatars")
+            .getPublicUrl(filePath);
+        const avatarUrl = `${publicUrlData.publicUrl}?v=${Date.now()}`;
+
+        const { error: authError } = await supabase.auth.updateUser({
+            data: {
+                avatar_url: avatarUrl,
+                picture: avatarUrl,
+            },
+        });
+
+        if (authError) {
+            return { ok: false, error: authError.message };
+        }
+
+        const { error: profileError } = await supabase
+            .from("profiles")
+            .update({ avatar_url: avatarUrl })
+            .eq("id", user.id);
+
+        if (profileError) {
+            return { ok: false, error: profileError.message };
+        }
+
+        setUser((current) => current ? { ...current, avatarUrl } : current);
+        return { ok: true, avatarUrl };
+    };
+
     const subscriptionPlan = dashboardData.plans.find((plan) => plan.id === dashboardData.subscription?.plan_id);
     const currentPlan = subscriptionPlan?.slug || dashboardData.account?.plan_slug || "hobby";
     const subscriptionTier = getPlanLabel(currentPlan);
@@ -1067,6 +1123,7 @@ export default function DashboardPage() {
                             payments={dashboardData.payments}
                             currentPlan={currentPlan}
                             onUpdateName={updateAccountName}
+                            onUpdateProfilePicture={updateProfilePicture}
                         />
                     ) : null}
                     {activeTab === "members" ? (
@@ -1276,6 +1333,7 @@ function SettingsTab({
     payments,
     currentPlan,
     onUpdateName,
+    onUpdateProfilePicture,
 }: {
     user: DashboardUser | null;
     account: IndividualAccount | null;
@@ -1284,10 +1342,14 @@ function SettingsTab({
     payments: Payment[];
     currentPlan: string;
     onUpdateName: (name: string) => Promise<{ ok: boolean; error?: string }>;
+    onUpdateProfilePicture: (file: File) => Promise<{ ok: boolean; error?: string; avatarUrl?: string }>;
 }) {
     const [accountName, setAccountName] = useState(user?.name || "");
+    const [avatarUrl, setAvatarUrl] = useState(user?.avatarUrl || "");
     const [saving, setSaving] = useState(false);
+    const [uploadingAvatar, setUploadingAvatar] = useState(false);
     const [message, setMessage] = useState("");
+    const [avatarMessage, setAvatarMessage] = useState("");
     const currentPlanData = plans.find((plan) => plan.slug === currentPlan);
     const totalPaidUsdCents = payments
         .filter((payment) => payment.status === "captured")
@@ -1310,11 +1372,57 @@ function SettingsTab({
         setMessage("Account name updated.");
     };
 
+    const uploadProfilePicture = async (event: ChangeEvent<HTMLInputElement>) => {
+        const file = event.target.files?.[0];
+        event.target.value = "";
+        if (!file) return;
+
+        setAvatarMessage("");
+        setUploadingAvatar(true);
+        const result = await onUpdateProfilePicture(file);
+        setUploadingAvatar(false);
+
+        if (!result.ok || !result.avatarUrl) {
+            setAvatarMessage(result.error || "Could not update profile picture.");
+            return;
+        }
+
+        setAvatarUrl(result.avatarUrl);
+        setAvatarMessage("Profile picture updated.");
+    };
+
     return (
         <section className="mt-6 rounded-xl bg-[#0b0b0b] p-5">
             <SectionTitle icon="settings" title="Settings" />
 
-            <form onSubmit={submitName} className="mt-5 border-b border-white/10 pb-5">
+            <div className="mt-5 border-b border-white/10 pb-5">
+                <p className="text-sm font-medium text-white">Profile picture</p>
+                <div className="mt-3 flex flex-col gap-4 sm:flex-row sm:items-center">
+                    {avatarUrl ? (
+                        <img src={avatarUrl} alt="Profile" draggable={false} className="h-16 w-16 rounded-xl object-cover" />
+                    ) : (
+                        <span className="grid h-16 w-16 place-items-center rounded-xl bg-white text-lg font-medium uppercase text-black">
+                            {user?.name?.slice(0, 1) || "N"}
+                        </span>
+                    )}
+                    <div>
+                        <label className="inline-flex cursor-pointer items-center justify-center rounded-lg bg-white px-4 py-2 text-sm font-medium text-black transition hover:bg-[#d9d9d9]">
+                            {uploadingAvatar ? "Uploading..." : "Upload from computer"}
+                            <input
+                                type="file"
+                                accept="image/png,image/jpeg,image/webp,image/gif"
+                                className="sr-only"
+                                disabled={uploadingAvatar}
+                                onChange={uploadProfilePicture}
+                            />
+                        </label>
+                        <p className="mt-2 text-xs leading-5 text-[#8a8a8a]">PNG, JPG, WebP, or GIF. Max 5 MB.</p>
+                        {avatarMessage ? <p className="mt-2 text-sm text-[#8a8a8a]">{avatarMessage}</p> : null}
+                    </div>
+                </div>
+            </div>
+
+            <form onSubmit={submitName} className="border-b border-white/10 py-5">
                 <label htmlFor="account-name" className="text-sm font-medium text-white">Account name</label>
                 <div className="mt-3 flex flex-col gap-3 sm:flex-row">
                     <input
