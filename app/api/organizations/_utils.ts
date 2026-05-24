@@ -1,4 +1,5 @@
 import { createSupabaseAdminClient, createSupabaseAuthClient } from "@/lib/supabase/admin";
+import { resolveCanonicalProfileId } from "@/lib/canonical-profile";
 import type { NextRequest } from "next/server";
 
 export type OrganizationRole = "owner" | "admin" | "billing" | "member" | "viewer";
@@ -21,6 +22,16 @@ export async function getAuthenticatedUser(request: NextRequest) {
     }
 
     return { accessToken, user: data.user, error: null };
+}
+
+export async function getAuthenticatedProfile(request: NextRequest) {
+    const result = await getAuthenticatedUser(request);
+    if (!result.user) return { ...result, profileId: null };
+
+    const admin = createSupabaseAdminClient();
+    const profileId = await resolveCanonicalProfileId(admin, result.user.id);
+
+    return { ...result, profileId };
 }
 
 export async function canViewOrganization(admin: ReturnType<typeof createSupabaseAdminClient>, organizationId: string, profileId: string) {

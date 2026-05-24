@@ -1,5 +1,5 @@
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
-import { canManageOrganization, getAuthenticatedUser, normalizeRole } from "../_utils";
+import { canManageOrganization, getAuthenticatedProfile, normalizeRole } from "../_utils";
 import { NextRequest, NextResponse } from "next/server";
 
 type InviteBody = {
@@ -40,8 +40,8 @@ async function sendInviteEmail({ request, email, organizationName, inviteId }: {
 
 export async function POST(request: NextRequest) {
     try {
-        const { user, error: authError } = await getAuthenticatedUser(request);
-        if (!user) {
+        const { user, profileId, error: authError } = await getAuthenticatedProfile(request);
+        if (!user || !profileId) {
             return NextResponse.json({ error: authError || "Login required." }, { status: 401 });
         }
 
@@ -54,7 +54,7 @@ export async function POST(request: NextRequest) {
         }
 
         const admin = createSupabaseAdminClient();
-        const allowed = await canManageOrganization(admin, organizationId, user.id);
+        const allowed = await canManageOrganization(admin, organizationId, profileId);
 
         if (!allowed) {
             return NextResponse.json({ error: "You need owner or admin access to invite people." }, { status: 403 });
@@ -126,7 +126,7 @@ export async function POST(request: NextRequest) {
             organization_id: organizationId,
             email,
             profile_id: inviteeProfile?.id || null,
-            invited_by: user.id,
+                invited_by: profileId,
             role,
             status: "pending",
             expires_at: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString(),

@@ -1,5 +1,6 @@
 import { createSupabaseAdminClient, createSupabaseAuthClient } from "@/lib/supabase/admin";
 import { getAvatarUrlFromUser, getDisplayNameFromUser, type ProfileUser } from "@/lib/profile";
+import { resolveCanonicalProfileId } from "@/lib/canonical-profile";
 import { NextRequest, NextResponse } from "next/server";
 
 type BillingCycle = "monthly" | "yearly";
@@ -29,13 +30,13 @@ function getBearerToken(request: NextRequest) {
 async function ensureBillingProfile(admin: ReturnType<typeof createSupabaseAdminClient>, user: PaymentUser) {
     const fullName = getDisplayNameFromUser(user);
     const avatarUrl = getAvatarUrlFromUser(user);
-    const email = user.email || "";
+    const email = (user.email || "").toLowerCase();
 
     const { error: profileError } = await admin
         .from("profiles")
-        .upsert({
-            id: user.id,
-            email,
+            .upsert({
+                id: user.id,
+                email,
             full_name: fullName,
             avatar_url: avatarUrl,
             last_login_at: new Date().toISOString(),
@@ -45,10 +46,22 @@ async function ensureBillingProfile(admin: ReturnType<typeof createSupabaseAdmin
         throw new Error(profileError.message);
     }
 
+    const { data: canonicalProfileId, error: canonicalError } = await admin
+        .rpc("merge_profiles_for_email", {
+            login_profile_id: user.id,
+            raw_email: email,
+        });
+
+    if (canonicalError) {
+        throw new Error(canonicalError.message);
+    }
+
+    const profileId = (canonicalProfileId as string | null) || await resolveCanonicalProfileId(admin, user.id);
+
     const { error: accountError } = await admin
         .from("individual_accounts")
         .upsert({
-            profile_id: user.id,
+            profile_id: profileId,
             billing_email: email,
             display_name: fullName,
         }, { onConflict: "profile_id", ignoreDuplicates: true });
@@ -56,6 +69,8 @@ async function ensureBillingProfile(admin: ReturnType<typeof createSupabaseAdmin
     if (accountError) {
         throw new Error(accountError.message);
     }
+
+    return profileId;
 }
 
 async function createRazorpayOrder(params: { amountCents: number; currency: string; receipt: string; notes: Record<string, string> }) {
@@ -111,7 +126,7 @@ export async function POST(request: NextRequest) {
 
         const user = userResult.user;
         const admin = createSupabaseAdminClient();
-        await ensureBillingProfile(admin, user);
+        const profileId = await ensureBillingProfile(admin, user);
 
         const { data: plan, error: planError } = await admin
             .from("plans")
@@ -136,7 +151,7 @@ export async function POST(request: NextRequest) {
                 .from("organization_members")
                 .select("id, role")
                 .eq("organization_id", body.organizationId)
-                .eq("profile_id", user.id)
+                .eq("profile_id", profileId)
                 .eq("is_active", true)
                 .in("role", ["owner", "admin", "billing"])
                 .maybeSingle();
@@ -156,7 +171,7 @@ export async function POST(request: NextRequest) {
             .from("subscriptions")
             .insert({
                 account_kind: accountKind,
-                profile_id: accountKind === "individual" ? user.id : null,
+                profile_id: accountKind === "individual" ? profileId : null,
                 organization_id: accountKind === "organization" ? body.organizationId : null,
                 plan_id: plan.id,
                 status: "incomplete",
@@ -178,6 +193,7 @@ export async function POST(request: NextRequest) {
             receipt: `nap_${subscription.id}`.slice(0, 40),
             notes: {
                 user_id: user.id,
+                profile_id: profileId,
                 subscription_id: subscription.id,
                 plan_slug: plan.slug,
                 account_kind: accountKind,
@@ -190,7 +206,7 @@ export async function POST(request: NextRequest) {
             .insert({
                 subscription_id: subscription.id,
                 account_kind: accountKind,
-                profile_id: accountKind === "individual" ? user.id : null,
+                profile_id: accountKind === "individual" ? profileId : null,
                 organization_id: accountKind === "organization" ? body.organizationId : null,
                 plan_id: plan.id,
                 status: "created",

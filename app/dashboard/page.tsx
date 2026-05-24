@@ -559,6 +559,22 @@ export default function DashboardPage() {
                 return;
             }
 
+            let profileId = sessionUser.id;
+            const accessToken = data.session?.access_token;
+            if (accessToken) {
+                const syncResponse = await fetch("/api/auth/sync-profile", {
+                    method: "POST",
+                    headers: {
+                        Authorization: `Bearer ${accessToken}`,
+                    },
+                });
+
+                if (syncResponse.ok) {
+                    const syncResult = await syncResponse.json();
+                    profileId = syncResult.canonicalProfileId || sessionUser.id;
+                }
+            }
+
             const today = new Date();
             const usageStart = new Date(today);
             usageStart.setDate(today.getDate() - 180);
@@ -567,17 +583,17 @@ export default function DashboardPage() {
                 supabase
                     .from("profiles")
                     .select("full_name, avatar_url")
-                    .eq("id", sessionUser.id)
+                    .eq("id", profileId)
                     .maybeSingle(),
                 supabase
                     .from("individual_accounts")
                     .select("display_name, plan_slug, subscription_status, included_tokens, purchased_tokens, used_tokens, remaining_tokens, monthly_action_limit, current_period_start, current_period_end, next_billing_at")
-                    .eq("profile_id", sessionUser.id)
+                    .eq("profile_id", profileId)
                     .maybeSingle(),
                 supabase
                     .from("subscriptions")
                     .select("plan_id, status, amount_cents, currency, current_period_start, current_period_end, next_billing_at")
-                    .eq("profile_id", sessionUser.id)
+                    .eq("profile_id", profileId)
                     .in("status", ["active", "trialing", "past_due"])
                     .order("created_at", { ascending: false })
                     .limit(1)
@@ -590,19 +606,19 @@ export default function DashboardPage() {
                 supabase
                     .from("usage_rollups_daily")
                     .select("usage_date, input_tokens, output_tokens, cached_tokens, billable_tokens, cost_cents, action_count, security_review_count")
-                    .eq("profile_id", sessionUser.id)
+                    .eq("profile_id", profileId)
                     .gte("usage_date", formatDateKey(usageStart))
                     .order("usage_date", { ascending: true }),
                 supabase
                     .from("payments")
                     .select("id, amount_cents, currency, status, provider, paid_at, created_at")
-                    .eq("profile_id", sessionUser.id)
+                    .eq("profile_id", profileId)
                     .order("created_at", { ascending: false })
                     .limit(12),
                 supabase
                     .from("billing_periods")
                     .select("id, period_start, period_end, amount_due_cents, amount_paid_cents, tokens_included, tokens_used, action_count, status")
-                    .eq("profile_id", sessionUser.id)
+                    .eq("profile_id", profileId)
                     .order("period_start", { ascending: false })
                     .limit(12),
                 supabase
@@ -631,7 +647,7 @@ export default function DashboardPage() {
             const avatarUrl = profile?.avatar_url || getAvatarUrlFromUser(sessionUser) || undefined;
 
             setUser({
-                id: sessionUser.id,
+                id: profileId,
                 email: sessionUser.email ?? "user@nap-code.com",
                 name: displayName,
                 avatarUrl,

@@ -1,4 +1,5 @@
 import { createSupabaseAdminClient, createSupabaseAuthClient } from "@/lib/supabase/admin";
+import { resolveCanonicalProfileId } from "@/lib/canonical-profile";
 import { NextRequest, NextResponse } from "next/server";
 
 function getBearerToken(request: NextRequest) {
@@ -55,7 +56,8 @@ export async function GET(request: NextRequest) {
         }
 
         const admin = createSupabaseAdminClient();
-        const allowed = await canManageOrganization(admin, organizationId, userResult.user.id);
+        const profileId = await resolveCanonicalProfileId(admin, userResult.user.id);
+        const allowed = await canManageOrganization(admin, organizationId, profileId);
 
         if (!allowed) {
             return NextResponse.json({ error: "You need owner or admin access to search users." }, { status: 403 });
@@ -64,7 +66,7 @@ export async function GET(request: NextRequest) {
         const pattern = `%${query.replace(/[%,()_]/g, "")}%`;
         const { data: profiles, error } = await admin
             .from("profiles")
-            .select("id, email, full_name, avatar_url")
+            .select("id, email, full_name, avatar_url, canonical_profile_id")
             .or(`email.ilike.${pattern},full_name.ilike.${pattern}`)
             .limit(8);
 
@@ -72,7 +74,8 @@ export async function GET(request: NextRequest) {
             return NextResponse.json({ error: error.message }, { status: 500 });
         }
 
-        const profileIds = (profiles || []).map((profile) => profile.id);
+        const canonicalProfiles = (profiles || []).filter((profile) => !profile.canonical_profile_id || profile.canonical_profile_id === profile.id);
+        const profileIds = canonicalProfiles.map((profile) => profile.id);
         const { data: existingMembers } = profileIds.length > 0
             ? await admin
                 .from("organization_members")
@@ -84,7 +87,7 @@ export async function GET(request: NextRequest) {
         const existingIds = new Set((existingMembers || []).map((member) => member.profile_id));
 
         return NextResponse.json({
-            users: (profiles || []).map((profile) => ({
+            users: canonicalProfiles.map((profile) => ({
                 id: profile.id,
                 email: profile.email,
                 name: profile.full_name || profile.email?.split("@")[0] || "Nap user",

@@ -47,7 +47,7 @@ export async function POST(request: NextRequest) {
             .from("profiles")
             .upsert({
                 id: user.id,
-                email,
+                email: email.toLowerCase(),
                 full_name: displayName,
                 avatar_url: avatarUrl,
                 last_login_at: now,
@@ -58,11 +58,23 @@ export async function POST(request: NextRequest) {
             return NextResponse.json({ error: profileError.message }, { status: 500 });
         }
 
+        const { data: canonicalProfileId, error: canonicalError } = await admin
+            .rpc("merge_profiles_for_email", {
+                login_profile_id: user.id,
+                raw_email: email,
+            });
+
+        if (canonicalError) {
+            return NextResponse.json({ error: canonicalError.message }, { status: 500 });
+        }
+
+        const profileId = (canonicalProfileId as string | null) || user.id;
+
         const { error: accountError } = await admin
             .from("individual_accounts")
             .upsert({
-                profile_id: user.id,
-                billing_email: email,
+                profile_id: profileId,
+                billing_email: email.toLowerCase(),
                 display_name: displayName,
                 updated_at: now,
             }, { onConflict: "profile_id" });
@@ -71,7 +83,7 @@ export async function POST(request: NextRequest) {
             return NextResponse.json({ error: accountError.message }, { status: 500 });
         }
 
-        return NextResponse.json({ displayName, avatarUrl });
+        return NextResponse.json({ displayName, avatarUrl, canonicalProfileId: profileId });
     } catch (error) {
         return NextResponse.json({ error: error instanceof Error ? error.message : "Unknown error." }, { status: 500 });
     }

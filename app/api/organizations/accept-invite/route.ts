@@ -1,5 +1,5 @@
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
-import { getAuthenticatedUser } from "../_utils";
+import { getAuthenticatedProfile } from "../_utils";
 import { NextRequest, NextResponse } from "next/server";
 
 type AcceptInviteBody = {
@@ -8,8 +8,8 @@ type AcceptInviteBody = {
 
 export async function POST(request: NextRequest) {
     try {
-        const { user, error: authError } = await getAuthenticatedUser(request);
-        if (!user) {
+        const { user, profileId, error: authError } = await getAuthenticatedProfile(request);
+        if (!user || !profileId) {
             return NextResponse.json({ error: authError || "Login required." }, { status: 401 });
         }
 
@@ -33,7 +33,7 @@ export async function POST(request: NextRequest) {
 
         const inviteEmail = (invitation.email || "").toLowerCase();
         const userEmail = (user.email || "").toLowerCase();
-        const matchesUser = invitation.profile_id === user.id || inviteEmail === userEmail;
+        const matchesUser = invitation.profile_id === user.id || invitation.profile_id === profileId || inviteEmail === userEmail;
 
         if (!matchesUser) {
             return NextResponse.json({ error: "This invitation belongs to another email address." }, { status: 403 });
@@ -54,7 +54,7 @@ export async function POST(request: NextRequest) {
         const { data: account } = await admin
             .from("individual_accounts")
             .select("id")
-            .eq("profile_id", user.id)
+            .eq("profile_id", profileId)
             .maybeSingle();
 
         const now = new Date().toISOString();
@@ -62,7 +62,7 @@ export async function POST(request: NextRequest) {
             .from("organization_members")
             .upsert({
                 organization_id: invitation.organization_id,
-                profile_id: user.id,
+                profile_id: profileId,
                 individual_account_id: account?.id || null,
                 role: invitation.role,
                 is_active: true,
@@ -77,7 +77,7 @@ export async function POST(request: NextRequest) {
 
         await admin
             .from("organization_invitations")
-            .update({ status: "accepted", profile_id: user.id, accepted_at: now, updated_at: now })
+            .update({ status: "accepted", profile_id: profileId, accepted_at: now, updated_at: now })
             .eq("id", invitation.id);
 
         const { count } = await admin

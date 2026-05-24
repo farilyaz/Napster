@@ -45,7 +45,7 @@ export async function POST(request: NextRequest) {
         }
 
         const user = userResult.user;
-        const email = user.email || "";
+        const email = (user.email || "").toLowerCase();
         const displayName = getDisplayNameFromUser(user);
         const avatarUrl = getAvatarUrlFromUser(user);
         const admin = createSupabaseAdminClient();
@@ -66,10 +66,22 @@ export async function POST(request: NextRequest) {
             return NextResponse.json({ error: profileError.message }, { status: 500 });
         }
 
+        const { data: canonicalProfileId, error: canonicalError } = await admin
+            .rpc("merge_profiles_for_email", {
+                login_profile_id: user.id,
+                raw_email: email,
+            });
+
+        if (canonicalError) {
+            return NextResponse.json({ error: canonicalError.message }, { status: 500 });
+        }
+
+        const profileId = (canonicalProfileId as string | null) || user.id;
+
         const { data: account } = await admin
             .from("individual_accounts")
             .upsert({
-                profile_id: user.id,
+                profile_id: profileId,
                 billing_email: email,
                 display_name: displayName,
                 updated_at: now,
@@ -82,7 +94,7 @@ export async function POST(request: NextRequest) {
             .insert({
                 name,
                 slug: createSlug(name),
-                admin_profile_id: user.id,
+                admin_profile_id: profileId,
                 billing_email: email,
                 seat_count: 1,
                 plan_slug: "enterprise",
@@ -100,7 +112,7 @@ export async function POST(request: NextRequest) {
             .from("organization_members")
             .insert({
                 organization_id: organization.id,
-                profile_id: user.id,
+                profile_id: profileId,
                 individual_account_id: account?.id || null,
                 role: "owner",
                 is_active: true,

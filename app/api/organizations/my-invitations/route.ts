@@ -1,11 +1,11 @@
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
-import { getAuthenticatedUser } from "../_utils";
+import { getAuthenticatedProfile } from "../_utils";
 import { NextRequest, NextResponse } from "next/server";
 
 export async function GET(request: NextRequest) {
     try {
-        const { user, error: authError } = await getAuthenticatedUser(request);
-        if (!user) {
+        const { user, profileId, error: authError } = await getAuthenticatedProfile(request);
+        if (!user || !profileId) {
             return NextResponse.json({ error: authError || "Login required." }, { status: 401 });
         }
 
@@ -18,8 +18,8 @@ export async function GET(request: NextRequest) {
             .order("created_at", { ascending: false });
 
         const { data: invitations, error } = email
-            ? await invitationQuery.or(`profile_id.eq.${user.id},email.ilike.${email}`)
-            : await invitationQuery.eq("profile_id", user.id);
+            ? await invitationQuery.or(`profile_id.eq.${profileId},profile_id.eq.${user.id},email.ilike.${email}`)
+            : await invitationQuery.in("profile_id", [profileId, user.id]);
 
         if (error) {
             return NextResponse.json({ invitations: [], setupMissing: true, error: error.message }, { status: 200 });

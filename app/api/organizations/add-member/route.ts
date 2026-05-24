@@ -1,4 +1,5 @@
 import { createSupabaseAdminClient, createSupabaseAuthClient } from "@/lib/supabase/admin";
+import { resolveCanonicalProfileId } from "@/lib/canonical-profile";
 import { NextRequest, NextResponse } from "next/server";
 
 type AddMemberBody = {
@@ -58,7 +59,8 @@ export async function POST(request: NextRequest) {
         }
 
         const admin = createSupabaseAdminClient();
-        const allowed = await canManageOrganization(admin, organizationId, userResult.user.id);
+        const managerProfileId = await resolveCanonicalProfileId(admin, userResult.user.id);
+        const allowed = await canManageOrganization(admin, organizationId, managerProfileId);
 
         if (!allowed) {
             return NextResponse.json({ error: "You need owner or admin access to add members." }, { status: 403 });

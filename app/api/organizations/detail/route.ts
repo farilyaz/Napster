@@ -1,11 +1,11 @@
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
-import { canViewOrganization, getAuthenticatedUser } from "../_utils";
+import { canViewOrganization, getAuthenticatedProfile } from "../_utils";
 import { NextRequest, NextResponse } from "next/server";
 
 export async function GET(request: NextRequest) {
     try {
-        const { user, error: authError } = await getAuthenticatedUser(request);
-        if (!user) {
+        const { user, profileId, error: authError } = await getAuthenticatedProfile(request);
+        if (!user || !profileId) {
             return NextResponse.json({ error: authError || "Login required." }, { status: 401 });
         }
 
@@ -17,7 +17,7 @@ export async function GET(request: NextRequest) {
         }
 
         const admin = createSupabaseAdminClient();
-        const allowed = await canViewOrganization(admin, organizationId, user.id);
+        const allowed = await canViewOrganization(admin, organizationId, profileId);
 
         if (!allowed) {
             return NextResponse.json({ error: "You do not have access to this organisation." }, { status: 403 });

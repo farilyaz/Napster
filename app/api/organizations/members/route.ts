@@ -1,4 +1,5 @@
 import { createSupabaseAdminClient, createSupabaseAuthClient } from "@/lib/supabase/admin";
+import { resolveCanonicalProfileId } from "@/lib/canonical-profile";
 import { NextRequest, NextResponse } from "next/server";
 
 function getBearerToken(request: NextRequest) {
@@ -49,7 +50,8 @@ export async function GET(request: NextRequest) {
         }
 
         const admin = createSupabaseAdminClient();
-        const allowed = await canViewOrganization(admin, organizationId, userResult.user.id);
+        const profileId = await resolveCanonicalProfileId(admin, userResult.user.id);
+        const allowed = await canViewOrganization(admin, organizationId, profileId);
 
         if (!allowed) {
             return NextResponse.json({ error: "You do not have access to this organisation." }, { status: 403 });

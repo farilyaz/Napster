@@ -1,4 +1,5 @@
 import { createSupabaseAdminClient, createSupabaseAuthClient } from "@/lib/supabase/admin";
+import { resolveCanonicalProfileId } from "@/lib/canonical-profile";
 import crypto from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 
@@ -50,6 +51,7 @@ export async function POST(request: NextRequest) {
         }
 
         const admin = createSupabaseAdminClient();
+        const profileId = await resolveCanonicalProfileId(admin, userResult.user.id);
         const { data: payment, error: paymentError } = await admin
             .from("payments")
             .select("id, subscription_id, account_kind, profile_id, organization_id, plan_id, amount_cents, currency, seats, metadata")
@@ -60,7 +62,7 @@ export async function POST(request: NextRequest) {
             return NextResponse.json({ error: "Payment record not found." }, { status: 404 });
         }
 
-        if (payment.account_kind === "individual" && payment.profile_id !== userResult.user.id) {
+        if (payment.account_kind === "individual" && payment.profile_id !== profileId) {
             return NextResponse.json({ error: "Payment does not belong to this user." }, { status: 403 });
         }
 
