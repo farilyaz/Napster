@@ -6,17 +6,20 @@ import { createSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabas
 import type { Provider } from "@supabase/supabase-js";
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { ChangeEvent, FormEvent, KeyboardEvent, useEffect, useMemo, useRef, useState } from "react";
 
 const otpLength = 6;
 
 export default function Login() {
+    const router = useRouter();
     const [email, setEmail] = useState("");
     const [otpDigits, setOtpDigits] = useState<string[]>(Array(otpLength).fill(""));
     const [step, setStep] = useState<"email" | "otp">("email");
     const [loading, setLoading] = useState(false);
     const [message, setMessage] = useState("");
     const [sessionEmail, setSessionEmail] = useState<string | null>(null);
+    const [checkingSession, setCheckingSession] = useState(true);
     const otpRefs = useRef<Array<HTMLInputElement | null>>([]);
     const configured = isSupabaseConfigured();
 
@@ -29,18 +32,28 @@ export default function Login() {
     const isEmailValid = /\S+@\S+\.\S+/.test(email);
 
     useEffect(() => {
-        if (!supabase) return;
+        if (!supabase) {
+            setCheckingSession(false);
+            return;
+        }
 
         supabase.auth.getSession().then(({ data }) => {
-            setSessionEmail(data.session?.user.email ?? null);
+            if (data.session) {
+                router.replace("/dashboard");
+                return;
+            }
+            setCheckingSession(false);
         });
 
         const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
             setSessionEmail(session?.user.email ?? null);
+            if (session) {
+                router.replace("/dashboard");
+            }
         });
 
         return () => listener.subscription.unsubscribe();
-    }, [supabase]);
+    }, [router, supabase]);
 
     useEffect(() => {
         if (step === "otp") {
@@ -165,6 +178,14 @@ export default function Login() {
         setOtpDigits(Array(otpLength).fill(""));
         setMessage("Signed out.");
     };
+
+    if (checkingSession) {
+        return (
+            <main className="flex min-h-screen items-center justify-center bg-black text-white">
+                <div className="h-8 w-8 animate-spin rounded-full border border-white/15 border-t-white" />
+            </main>
+        );
+    }
 
     return (
         <main className="min-h-screen bg-black text-white flex flex-col items-center ">
