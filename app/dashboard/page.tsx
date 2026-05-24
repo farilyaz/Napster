@@ -1,5 +1,6 @@
 "use client";
 
+import AppleSpinner from "@/components/appleSpinner";
 import { getAvatarUrlFromUser, getDisplayNameFromUser } from "@/lib/profile";
 import { createSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import Link from "next/link";
@@ -986,7 +987,7 @@ export default function DashboardPage() {
     if (loading) {
         return (
             <main className="flex min-h-screen items-center justify-center bg-black text-white">
-                <p className="text-sm text-[#8a8a8a]">Loading dashboard...</p>
+                <AppleSpinner label="Loading dashboard" />
             </main>
         );
     }

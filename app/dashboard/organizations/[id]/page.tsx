@@ -1,5 +1,6 @@
 "use client";
 
+import AppleSpinner from "@/components/appleSpinner";
 import { createSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
@@ -282,7 +283,11 @@ export default function OrganizationDetailPage() {
     };
 
     if (loading) {
-        return <main className="flex min-h-screen items-center justify-center bg-black text-sm text-[#8a8a8a]">Loading organisation...</main>;
+        return (
+            <main className="flex min-h-screen items-center justify-center bg-black text-white">
+                <AppleSpinner label="Loading organisation" />
+            </main>
+        );
     }
 
     if (!configured) {
