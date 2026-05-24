@@ -1,5 +1,6 @@
 import { getAvatarUrlFromUser, getDisplayNameFromUser } from "@/lib/profile";
 import { createSupabaseAdminClient, createSupabaseAuthClient } from "@/lib/supabase/admin";
+import { mergeProfilesForEmail } from "@/lib/canonical-profile";
 import { NextRequest, NextResponse } from "next/server";
 
 type CreateOrganizationBody = {
@@ -66,17 +67,7 @@ export async function POST(request: NextRequest) {
             return NextResponse.json({ error: profileError.message }, { status: 500 });
         }
 
-        const { data: canonicalProfileId, error: canonicalError } = await admin
-            .rpc("merge_profiles_for_email", {
-                login_profile_id: user.id,
-                raw_email: email,
-            });
-
-        if (canonicalError) {
-            return NextResponse.json({ error: canonicalError.message }, { status: 500 });
-        }
-
-        const profileId = (canonicalProfileId as string | null) || user.id;
+        const profileId = await mergeProfilesForEmail(admin, user.id, email);
 
         const { data: account } = await admin
             .from("individual_accounts")

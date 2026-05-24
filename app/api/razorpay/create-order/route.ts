@@ -1,6 +1,6 @@
 import { createSupabaseAdminClient, createSupabaseAuthClient } from "@/lib/supabase/admin";
 import { getAvatarUrlFromUser, getDisplayNameFromUser, type ProfileUser } from "@/lib/profile";
-import { resolveCanonicalProfileId } from "@/lib/canonical-profile";
+import { mergeProfilesForEmail } from "@/lib/canonical-profile";
 import { NextRequest, NextResponse } from "next/server";
 
 type BillingCycle = "monthly" | "yearly";
@@ -46,17 +46,7 @@ async function ensureBillingProfile(admin: ReturnType<typeof createSupabaseAdmin
         throw new Error(profileError.message);
     }
 
-    const { data: canonicalProfileId, error: canonicalError } = await admin
-        .rpc("merge_profiles_for_email", {
-            login_profile_id: user.id,
-            raw_email: email,
-        });
-
-    if (canonicalError) {
-        throw new Error(canonicalError.message);
-    }
-
-    const profileId = (canonicalProfileId as string | null) || await resolveCanonicalProfileId(admin, user.id);
+    const profileId = await mergeProfilesForEmail(admin, user.id, email);
 
     const { error: accountError } = await admin
         .from("individual_accounts")
