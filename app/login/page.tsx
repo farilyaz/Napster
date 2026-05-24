@@ -160,6 +160,7 @@ export default function Login() {
             provider,
             options: {
                 redirectTo: getCallbackUrl(),
+                scopes: provider === "azure" ? "email" : undefined,
             },
         });
 
