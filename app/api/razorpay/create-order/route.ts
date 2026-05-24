@@ -1,4 +1,5 @@
 import { createSupabaseAdminClient, createSupabaseAuthClient } from "@/lib/supabase/admin";
+import { getAvatarUrlFromUser, getDisplayNameFromUser, type ProfileUser } from "@/lib/profile";
 import { NextRequest, NextResponse } from "next/server";
 
 type BillingCycle = "monthly" | "yearly";
@@ -17,15 +18,7 @@ const testPaymentAmounts: Record<string, number> = {
     ultra: 200,
 };
 
-type PaymentUser = {
-    id: string;
-    email?: string;
-    user_metadata?: {
-        full_name?: string;
-        name?: string;
-        avatar_url?: string;
-    };
-};
+type PaymentUser = ProfileUser & { id: string };
 
 function getBearerToken(request: NextRequest) {
     const header = request.headers.get("authorization") || "";
@@ -34,8 +27,8 @@ function getBearerToken(request: NextRequest) {
 }
 
 async function ensureBillingProfile(admin: ReturnType<typeof createSupabaseAdminClient>, user: PaymentUser) {
-    const fullName = user.user_metadata?.full_name || user.user_metadata?.name || null;
-    const avatarUrl = user.user_metadata?.avatar_url || null;
+    const fullName = getDisplayNameFromUser(user);
+    const avatarUrl = getAvatarUrlFromUser(user);
     const email = user.email || "";
 
     const { error: profileError } = await admin

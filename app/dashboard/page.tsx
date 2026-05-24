@@ -1,5 +1,6 @@
 "use client";
 
+import { getAvatarUrlFromUser, getDisplayNameFromUser } from "@/lib/profile";
 import { createSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -16,6 +17,7 @@ type DashboardUser = {
 type DashboardTab = "overview" | "settings" | "members" | "usage" | "spending" | "billing" | "invoices";
 
 type IndividualAccount = {
+    display_name: string | null;
     plan_slug: string | null;
     subscription_status: string | null;
     included_tokens: number | null;
@@ -26,6 +28,11 @@ type IndividualAccount = {
     current_period_start: string | null;
     current_period_end: string | null;
     next_billing_at: string | null;
+};
+
+type Profile = {
+    full_name: string | null;
+    avatar_url: string | null;
 };
 
 type Plan = {
@@ -520,21 +527,19 @@ export default function DashboardPage() {
                 return;
             }
 
-            setUser({
-                id: sessionUser.id,
-                email: sessionUser.email ?? "user@nap-code.com",
-                name: sessionUser.user_metadata?.full_name || sessionUser.email?.split("@")[0] || "Nap user",
-                avatarUrl: sessionUser.user_metadata?.avatar_url,
-            });
-
             const today = new Date();
             const usageStart = new Date(today);
             usageStart.setDate(today.getDate() - 180);
 
-            const [accountResult, subscriptionResult, plansResult, usageResult, paymentsResult, billingResult, organizationsResult] = await Promise.all([
+            const [profileResult, accountResult, subscriptionResult, plansResult, usageResult, paymentsResult, billingResult, organizationsResult] = await Promise.all([
+                supabase
+                    .from("profiles")
+                    .select("full_name, avatar_url")
+                    .eq("id", sessionUser.id)
+                    .maybeSingle(),
                 supabase
                     .from("individual_accounts")
-                    .select("plan_slug, subscription_status, included_tokens, purchased_tokens, used_tokens, remaining_tokens, monthly_action_limit, current_period_start, current_period_end, next_billing_at")
+                    .select("display_name, plan_slug, subscription_status, included_tokens, purchased_tokens, used_tokens, remaining_tokens, monthly_action_limit, current_period_start, current_period_end, next_billing_at")
                     .eq("profile_id", sessionUser.id)
                     .maybeSingle(),
                 supabase
@@ -575,6 +580,7 @@ export default function DashboardPage() {
             ]);
 
             const errors = [
+                profileResult.error,
                 accountResult.error,
                 subscriptionResult.error,
                 plansResult.error,
@@ -587,8 +593,20 @@ export default function DashboardPage() {
                 setErrorMessage(errors[0]?.message || "Could not load dashboard data.");
             }
 
+            const profile = profileResult.data as Profile | null;
+            const account = accountResult.data as IndividualAccount | null;
+            const displayName = account?.display_name || profile?.full_name || getDisplayNameFromUser(sessionUser);
+            const avatarUrl = profile?.avatar_url || getAvatarUrlFromUser(sessionUser) || undefined;
+
+            setUser({
+                id: sessionUser.id,
+                email: sessionUser.email ?? "user@nap-code.com",
+                name: displayName,
+                avatarUrl,
+            });
+
             setDashboardData({
-                account: accountResult.data as IndividualAccount | null,
+                account,
                 subscription: subscriptionResult.data as SubscriptionSummary | null,
                 plans: (plansResult.data || []) as Plan[],
                 usage: (usageResult.data || []) as UsageRollup[],
@@ -660,6 +678,7 @@ export default function DashboardPage() {
             data: {
                 full_name: cleanName,
                 name: cleanName,
+                display_name: cleanName,
             },
         });
 
@@ -676,6 +695,19 @@ export default function DashboardPage() {
             return { ok: false, error: profileError.message };
         }
 
+        const { error: accountError } = await supabase
+            .from("individual_accounts")
+            .update({ display_name: cleanName })
+            .eq("profile_id", user.id);
+
+        if (accountError) {
+            return { ok: false, error: accountError.message };
+        }
+
+        setDashboardData((current) => ({
+            ...current,
+            account: current.account ? { ...current.account, display_name: cleanName } : current.account,
+        }));
         setUser((current) => current ? { ...current, name: cleanName } : current);
         return { ok: true };
     };

@@ -1,4 +1,5 @@
 import { createSupabaseAdminClient, createSupabaseAuthClient } from "@/lib/supabase/admin";
+import { getAvatarUrlFromUser, getDisplayNameFromUser } from "@/lib/profile";
 import { NextRequest, NextResponse } from "next/server";
 
 type CreateTeamBody = {
@@ -45,7 +46,8 @@ export async function POST(request: NextRequest) {
 
         const user = userResult.user;
         const email = user.email || "";
-        const fullName = user.user_metadata?.full_name || user.user_metadata?.name || email.split("@")[0] || "Nap user";
+        const fullName = getDisplayNameFromUser(user);
+        const avatarUrl = getAvatarUrlFromUser(user);
         const admin = createSupabaseAdminClient();
         const now = new Date().toISOString();
 
@@ -55,7 +57,7 @@ export async function POST(request: NextRequest) {
                 id: user.id,
                 email,
                 full_name: fullName,
-                avatar_url: user.user_metadata?.avatar_url || null,
+                avatar_url: avatarUrl,
                 last_login_at: now,
                 updated_at: now,
             }, { onConflict: "id" });

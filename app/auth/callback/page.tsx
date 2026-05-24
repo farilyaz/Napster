@@ -24,6 +24,19 @@ function AuthCallbackContent() {
             const code = searchParams.get("code");
             const errorDescription = searchParams.get("error_description") || searchParams.get("error");
             const supabase = createSupabaseBrowserClient();
+            const syncProfile = async (accessToken: string) => {
+                const response = await fetch("/api/auth/sync-profile", {
+                    method: "POST",
+                    headers: {
+                        Authorization: `Bearer ${accessToken}`,
+                    },
+                });
+
+                if (!response.ok) {
+                    const result = await response.json();
+                    throw new Error(result.error || "Could not sync your profile.");
+                }
+            };
 
             if (errorDescription) {
                 setHasError(true);
@@ -32,12 +45,17 @@ function AuthCallbackContent() {
             }
 
             if (code) {
-                const { error } = await supabase.auth.exchangeCodeForSession(code);
+                const { data, error } = await supabase.auth.exchangeCodeForSession(code);
 
                 if (error) {
                     setHasError(true);
                     setMessage(error.message);
                     return;
+                }
+
+                const session = data.session || (await supabase.auth.getSession()).data.session;
+                if (session?.access_token) {
+                    await syncProfile(session.access_token);
                 }
 
                 router.replace(next);
@@ -70,10 +88,14 @@ function AuthCallbackContent() {
                 return;
             }
 
+            await syncProfile(session.access_token);
             router.replace(next);
         };
 
-        completeSignIn();
+        completeSignIn().catch((error) => {
+            setHasError(true);
+            setMessage(error instanceof Error ? error.message : "We could not finish signing you in.");
+        });
     }, [router, searchParams]);
 
     return (
