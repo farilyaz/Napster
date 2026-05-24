@@ -87,7 +87,7 @@ export async function POST(request: NextRequest) {
                 seat_count: 1,
                 plan_slug: "enterprise",
                 subscription_status: "incomplete",
-                metadata: { workspaceType: "organization" },
+                metadata: { workspaceType: "organization", logoUrl: "/images/enter.jpeg" },
             })
             .select("id, name, slug, seat_count, plan_slug, subscription_status, metadata, created_at")
             .single();

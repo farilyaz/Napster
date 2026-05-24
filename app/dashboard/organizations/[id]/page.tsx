@@ -1,0 +1,506 @@
+"use client";
+
+import { createSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase/client";
+import Link from "next/link";
+import { useParams, useRouter } from "next/navigation";
+import type { FormEvent } from "react";
+import { useEffect, useMemo, useState } from "react";
+
+type Organization = {
+    id: string;
+    name: string;
+    slug: string | null;
+    billing_email: string | null;
+    money_per_seat_cents: number | null;
+    seat_count: number;
+    plan_slug: string | null;
+    subscription_status: string | null;
+    current_period_start: string | null;
+    current_period_end: string | null;
+    next_billing_at: string | null;
+    included_tokens: number;
+    purchased_tokens: number;
+    used_tokens: number;
+    remaining_tokens: number;
+    monthly_action_limit: number | null;
+    metadata: { logoUrl?: string; workspaceType?: string } | null;
+    created_at: string;
+};
+
+type OrgMember = {
+    id: string;
+    profileId: string;
+    name: string;
+    email: string;
+    avatarUrl: string | null;
+    role: string;
+    joinedAt: string | null;
+    includedTokens: number;
+    purchasedTokens: number;
+    usedTokens: number;
+    remainingTokens: number;
+    organizationActions: number;
+    organizationTokens: number;
+    organizationCostCents: number;
+};
+
+type SearchUser = {
+    id: string;
+    name: string;
+    email: string;
+    avatarUrl: string | null;
+    alreadyMember: boolean;
+};
+
+type Invitation = {
+    id: string;
+    email: string;
+    role: string;
+    status: string;
+    expires_at: string;
+    created_at: string;
+};
+
+type Payment = {
+    id: string;
+    amount_cents: number;
+    currency: string;
+    status: string;
+    provider: string;
+    paid_at: string | null;
+    created_at: string;
+};
+
+type BillingPeriod = {
+    id: string;
+    period_start: string;
+    period_end: string;
+    amount_due_cents: number;
+    amount_paid_cents: number;
+    tokens_included: number;
+    tokens_used: number;
+    action_count: number;
+    status: string;
+};
+
+type UsageItem = {
+    usage_date: string;
+    profile_id: string | null;
+    billable_tokens: number;
+    cost_cents: number;
+    action_count: number;
+    security_review_count: number;
+};
+
+type OrgDetail = {
+    organization: Organization;
+    members: OrgMember[];
+    usage: UsageItem[];
+    payments: Payment[];
+    billingPeriods: BillingPeriod[];
+    invitations: Invitation[];
+    invitationError: string | null;
+};
+
+const workspaceTabs = ["Overview", "Members", "Usage", "Credits", "Billing"] as const;
+type WorkspaceTab = typeof workspaceTabs[number];
+
+const dashboardLinks = [
+    ["Overview", "/dashboard"],
+    ["Settings", "/dashboard?tab=settings"],
+    ["Organisation", "/dashboard?tab=members"],
+    ["Usage", "/dashboard?tab=usage"],
+    ["Spending", "/dashboard?tab=spending"],
+    ["Billing", "/dashboard?tab=billing"],
+    ["Invoices", "/dashboard?tab=invoices"],
+];
+
+function formatNumber(value?: number | null) {
+    return new Intl.NumberFormat("en").format(Number(value || 0));
+}
+
+function formatCompactNumber(value?: number | null) {
+    return new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 }).format(Number(value || 0));
+}
+
+function formatMoney(cents?: number | null, currency = "USD") {
+    return new Intl.NumberFormat("en", { style: "currency", currency, maximumFractionDigits: cents && cents % 100 === 0 ? 0 : 2 }).format(Number(cents || 0) / 100);
+}
+
+function formatLongDate(value?: string | null) {
+    if (!value) return "Not scheduled";
+    return new Intl.DateTimeFormat("en", { month: "short", day: "numeric", year: "numeric" }).format(new Date(value));
+}
+
+function formatStatus(status?: string | null) {
+    if (!status) return "Not active";
+    return status.split("_").map((part) => part.slice(0, 1).toUpperCase() + part.slice(1)).join(" ");
+}
+
+function Icon({ name }: { name: "back" | "org" | "usage" | "billing" | "credits" | "members" | "arrow" }) {
+    const className = "h-4 w-4 shrink-0";
+    if (name === "back") return <svg viewBox="0 0 20 20" className={className} fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M12.5 5 7.5 10l5 5" /><path d="M8 10h8" /></svg>;
+    if (name === "usage") return <svg viewBox="0 0 20 20" className={className} fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M4 16V4" /><path d="M4 16h12" /><path d="M7 13V9" /><path d="M10 13V6" /><path d="M13 13V8" /></svg>;
+    if (name === "billing") return <svg viewBox="0 0 20 20" className={className} fill="none" stroke="currentColor" strokeWidth="1.8"><rect x="3.5" y="5" width="13" height="10" rx="2" /><path d="M3.5 8h13" /><path d="M6.5 12h4" /></svg>;
+    if (name === "credits") return <svg viewBox="0 0 20 20" className={className} fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M6 7.5 10 5l4 2.5v5L10 15l-4-2.5Z" /><path d="m6 7.5 4 2.5 4-2.5" /><path d="M10 10v5" /></svg>;
+    if (name === "arrow") return <svg viewBox="0 0 20 20" className={className} fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M7.5 4.5 13 10l-5.5 5.5" /></svg>;
+    return <svg viewBox="0 0 20 20" className={className} fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M7 9.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z" /><path d="M13.5 9a2.2 2.2 0 1 0 0-4.4A2.2 2.2 0 0 0 13.5 9Z" /><path d="M3 16c.6-2.8 2-4.2 4-4.2s3.4 1.4 4 4.2" /><path d="M11 12c2.6.2 4.1 1.5 4.7 4" /></svg>;
+}
+
+function MetricCard({ label, value, icon }: { label: string; value: string; icon: "usage" | "billing" | "credits" | "members" }) {
+    return (
+        <div className="rounded-xl bg-[#0b0b0b] p-4">
+            <div className="flex items-center gap-2 text-[#8a8a8a]"><Icon name={icon} /><span className="text-xs">{label}</span></div>
+            <p className="mt-3 text-xl font-medium text-white">{value}</p>
+        </div>
+    );
+}
+
+export default function OrganizationDetailPage() {
+    const params = useParams<{ id: string }>();
+    const router = useRouter();
+    const organizationId = Array.isArray(params.id) ? params.id[0] : params.id;
+    const configured = isSupabaseConfigured();
+    const supabase = useMemo(() => configured ? createSupabaseBrowserClient() : null, [configured]);
+    const [detail, setDetail] = useState<OrgDetail | null>(null);
+    const [loading, setLoading] = useState(true);
+    const [message, setMessage] = useState("");
+    const [activeTab, setActiveTab] = useState<WorkspaceTab>("Overview");
+    const [searchQuery, setSearchQuery] = useState("");
+    const [searchResults, setSearchResults] = useState<SearchUser[]>([]);
+    const [manualEmail, setManualEmail] = useState("");
+    const [selectedRole, setSelectedRole] = useState("member");
+    const [searching, setSearching] = useState(false);
+    const [inviting, setInviting] = useState(false);
+
+    const getAccessToken = async () => {
+        if (!supabase) return null;
+        const { data } = await supabase.auth.getSession();
+        return data.session?.access_token || null;
+    };
+
+    const loadDetail = async () => {
+        if (!supabase || !organizationId) return;
+        setLoading(true);
+        setMessage("");
+        const accessToken = await getAccessToken();
+        if (!accessToken) {
+            router.replace("/login");
+            return;
+        }
+
+        const response = await fetch(`/api/organizations/detail?organizationId=${encodeURIComponent(organizationId)}`, {
+            headers: { Authorization: `Bearer ${accessToken}` },
+        });
+        const result = await response.json();
+        setLoading(false);
+
+        if (!response.ok) {
+            setMessage(result.error || "Could not load organisation.");
+            return;
+        }
+
+        setDetail(result as OrgDetail);
+        if (result.invitationError) {
+            setMessage("Invitations need the latest Supabase migration before pending invites can be shown.");
+        }
+    };
+
+    useEffect(() => {
+        if (!configured) {
+            setLoading(false);
+            return;
+        }
+        loadDetail();
+    }, [configured, organizationId]);
+
+    useEffect(() => {
+        if (!organizationId || searchQuery.trim().length < 2) {
+            setSearchResults([]);
+            return;
+        }
+
+        let cancelled = false;
+        const timer = window.setTimeout(async () => {
+            const accessToken = await getAccessToken();
+            if (!accessToken) return;
+            setSearching(true);
+            const response = await fetch(`/api/organizations/search-users?organizationId=${encodeURIComponent(organizationId)}&q=${encodeURIComponent(searchQuery)}`, {
+                headers: { Authorization: `Bearer ${accessToken}` },
+            });
+            const result = await response.json();
+            if (cancelled) return;
+            setSearching(false);
+            if (!response.ok) {
+                setMessage(result.error || "Could not search users.");
+                return;
+            }
+            setSearchResults(result.users || []);
+        }, 250);
+
+        return () => {
+            cancelled = true;
+            window.clearTimeout(timer);
+        };
+    }, [organizationId, searchQuery]);
+
+    const invitePerson = async ({ email, profileId }: { email?: string; profileId?: string }) => {
+        const accessToken = await getAccessToken();
+        if (!accessToken) {
+            setMessage("Your login expired. Please log in again.");
+            return;
+        }
+
+        setInviting(true);
+        setMessage("");
+        const response = await fetch("/api/organizations/invite", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${accessToken}`,
+            },
+            body: JSON.stringify({ organizationId, email, profileId, role: selectedRole }),
+        });
+        const result = await response.json();
+        setInviting(false);
+
+        if (!response.ok) {
+            setMessage(result.error || "Could not send invitation.");
+            return;
+        }
+
+        setManualEmail("");
+        setSearchQuery("");
+        setSearchResults([]);
+        setMessage(result.emailSent ? "Invitation sent." : `Invitation created. ${result.emailMessage || "Configure email later to send automatically."}`);
+        await loadDetail();
+    };
+
+    const submitManualInvite = (event: FormEvent<HTMLFormElement>) => {
+        event.preventDefault();
+        invitePerson({ email: manualEmail });
+    };
+
+    if (loading) {
+        return <main className="flex min-h-screen items-center justify-center bg-black text-sm text-[#8a8a8a]">Loading organisation...</main>;
+    }
+
+    if (!configured) {
+        return <main className="flex min-h-screen items-center justify-center bg-black text-white">Supabase is not configured.</main>;
+    }
+
+    const organization = detail?.organization;
+    const totalActions = detail?.usage.reduce((sum, item) => sum + Number(item.action_count || 0), 0) || 0;
+    const totalTokens = detail?.usage.reduce((sum, item) => sum + Number(item.billable_tokens || 0), 0) || 0;
+    const totalSpend = detail?.payments.filter((payment) => payment.status === "captured").reduce((sum, payment) => sum + Number(payment.amount_cents || 0), 0) || 0;
+
+    return (
+        <main className="min-h-screen bg-black text-white">
+            <div className="min-h-screen lg:pl-[268px]">
+                <aside className="flex flex-col border-b border-white/10 bg-black px-5 py-5 lg:fixed lg:inset-y-0 lg:left-0 lg:w-[268px] lg:border-b-0 lg:border-r">
+                    <Link href="/dashboard" className="flex w-max items-center gap-2 rounded-lg px-3 py-1.5 text-sm text-[#d7d7d7] transition hover:bg-white/[0.06] hover:text-white">
+                        <Icon name="back" />
+                        <span>Go back</span>
+                    </Link>
+                    <nav className="mt-8 space-y-1 text-sm">
+                        {dashboardLinks.map(([label, href]) => (
+                            <Link key={label} href={href} className={`flex items-center gap-3 rounded-lg px-4 py-2 transition ${label === "Organisation" ? "bg-[#1E1E1E] text-white" : "text-[#9a9a9a] hover:bg-white/[0.06] hover:text-white"}`}>
+                                <Icon name={label === "Billing" || label === "Invoices" || label === "Spending" ? "billing" : label === "Usage" ? "usage" : label === "Organisation" ? "org" : "members"} />
+                                {label}
+                            </Link>
+                        ))}
+                    </nav>
+                    <div className="mt-auto rounded-xl bg-[#0b0b0b] p-3">
+                        <p className="truncate text-sm font-medium text-white">{organization?.name || "Organisation"}</p>
+                        <p className="mt-1 text-xs text-[#8a8a8a]">{organization?.seat_count || 0} seats · {formatStatus(organization?.subscription_status)}</p>
+                    </div>
+                </aside>
+
+                <section className="px-5 py-6 sm:px-8 lg:px-10">
+                    {message ? <p className="mb-5 rounded-xl bg-[#0b0b0b] p-4 text-sm text-[#d7d7d7]">{message}</p> : null}
+                    {organization ? (
+                        <>
+                            <header className="overflow-hidden rounded-xl bg-[#0b0b0b]">
+                                <div className="relative h-44 overflow-hidden bg-[#111111]">
+                                    <img src={organization.metadata?.logoUrl || "/images/enter.jpeg"} alt="" draggable={false} className="h-full w-full object-cover opacity-70" />
+                                    <div className="absolute inset-0 bg-black/45" />
+                                    <div className="absolute inset-x-0 bottom-0 p-5">
+                                        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+                                            <div className="flex items-center gap-4">
+                                                <span className="grid h-16 w-16 place-items-center rounded-xl bg-black/80 text-lg font-medium uppercase ring-1 ring-white/10">{organization.name.slice(0, 2)}</span>
+                                                <div>
+                                                    <h1 className="text-2xl font-medium tracking-[-0.04em] text-white">{organization.name}</h1>
+                                                    <p className="mt-1 text-sm text-[#b8b8b8]">{organization.slug || "organisation"} · created {formatLongDate(organization.created_at)}</p>
+                                                </div>
+                                            </div>
+                                            <Link href={`/pricing?account=organization&organizationId=${organization.id}`} className="inline-flex w-max items-center gap-2 rounded-lg bg-white px-4 py-2 text-sm font-medium text-black transition hover:bg-[#d9d9d9]">
+                                                Manage plan
+                                                <Icon name="arrow" />
+                                            </Link>
+                                        </div>
+                                    </div>
+                                </div>
+                            </header>
+
+                            <div className="mt-5 flex flex-wrap gap-2">
+                                {workspaceTabs.map((tab) => (
+                                    <button key={tab} type="button" onClick={() => setActiveTab(tab)} className={`rounded-lg px-3 py-1.5 text-sm transition ${activeTab === tab ? "bg-[#1E1E1E] text-white" : "bg-[#0b0b0b] text-[#8a8a8a] hover:text-white"}`}>{tab}</button>
+                                ))}
+                            </div>
+
+                            {activeTab === "Overview" ? (
+                                <div className="mt-5 space-y-5">
+                                    <div className="grid gap-3 md:grid-cols-4">
+                                        <MetricCard icon="members" label="Members" value={formatNumber(detail?.members.length)} />
+                                        <MetricCard icon="usage" label="Actions" value={formatNumber(totalActions)} />
+                                        <MetricCard icon="credits" label="Tokens remaining" value={formatCompactNumber(organization.remaining_tokens)} />
+                                        <MetricCard icon="billing" label="Captured spend" value={formatMoney(totalSpend, detail?.payments[0]?.currency || "USD")} />
+                                    </div>
+                                    <section className="rounded-xl bg-[#0b0b0b] p-5">
+                                        <h2 className="text-lg font-medium text-white">How this organisation works</h2>
+                                        <div className="mt-4 grid gap-3 md:grid-cols-3">
+                                            <p className="rounded-xl bg-black p-4 text-sm leading-6 text-[#8a8a8a]">A billing user pays for the organisation credit pool. Members use Nap from their own accounts while usage can still roll up to this workspace.</p>
+                                            <p className="rounded-xl bg-black p-4 text-sm leading-6 text-[#8a8a8a]">Invited users stay pending until they accept. This keeps access deliberate instead of silently adding people to a paid workspace.</p>
+                                            <p className="rounded-xl bg-black p-4 text-sm leading-6 text-[#8a8a8a]">Admins can review per-member activity, roles, token usage, billing periods, and payment records from this page.</p>
+                                        </div>
+                                    </section>
+                                </div>
+                            ) : null}
+
+                            {activeTab === "Members" ? (
+                                <div className="mt-5 grid gap-5 xl:grid-cols-[1fr_360px]">
+                                    <section className="rounded-xl bg-[#0b0b0b] p-5">
+                                        <h2 className="text-lg font-medium text-white">Members management</h2>
+                                        <p className="mt-2 text-sm text-[#8a8a8a]">Search existing Nap users or invite someone by email. They join only after accepting.</p>
+                                        <div className="mt-5 grid gap-3 lg:grid-cols-[1fr_150px]">
+                                            <input value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} placeholder="Search by name or email" className="min-h-10 rounded-lg bg-black px-3 py-2 text-sm text-white outline-none placeholder:text-[#5f5f5f]" />
+                                            <select value={selectedRole} onChange={(event) => setSelectedRole(event.target.value)} className="min-h-10 rounded-lg bg-black px-3 py-2 text-sm text-white outline-none">
+                                                <option value="member">Member</option>
+                                                <option value="admin">Admin</option>
+                                                <option value="billing">Billing</option>
+                                                <option value="viewer">Viewer</option>
+                                            </select>
+                                        </div>
+                                        {searching ? <p className="mt-3 text-sm text-[#8a8a8a]">Searching users...</p> : null}
+                                        {searchResults.length > 0 ? (
+                                            <div className="mt-4 divide-y divide-white/10 rounded-xl bg-black">
+                                                {searchResults.map((result) => (
+                                                    <div key={result.id} className="flex flex-col gap-3 p-3 sm:flex-row sm:items-center sm:justify-between">
+                                                        <div className="min-w-0">
+                                                            <p className="truncate text-sm font-medium text-white">{result.name}</p>
+                                                            <p className="truncate text-xs text-[#8a8a8a]">{result.email}</p>
+                                                        </div>
+                                                        <button type="button" onClick={() => invitePerson({ profileId: result.id })} disabled={result.alreadyMember || inviting} className="rounded-lg bg-white px-3 py-2 text-xs font-medium text-black transition hover:bg-[#d9d9d9] disabled:cursor-not-allowed disabled:opacity-50">
+                                                            {result.alreadyMember ? "Already member" : inviting ? "Inviting..." : "Invite"}
+                                                        </button>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        ) : searchQuery.trim().length >= 2 && !searching ? <p className="mt-3 text-sm text-[#8a8a8a]">No existing users found. Invite by email instead.</p> : null}
+
+                                        <form onSubmit={submitManualInvite} className="mt-5 rounded-xl bg-black p-4">
+                                            <label className="text-sm font-medium text-white" htmlFor="manual-email">Invite by email</label>
+                                            <div className="mt-3 flex flex-col gap-3 sm:flex-row">
+                                                <input id="manual-email" value={manualEmail} onChange={(event) => setManualEmail(event.target.value)} placeholder="teammate@company.com" className="min-h-10 flex-1 rounded-lg bg-[#0b0b0b] px-3 py-2 text-sm text-white outline-none placeholder:text-[#5f5f5f]" />
+                                                <button type="submit" disabled={inviting} className="rounded-lg bg-white px-4 py-2 text-sm font-medium text-black transition hover:bg-[#d9d9d9] disabled:cursor-not-allowed disabled:opacity-60">{inviting ? "Creating..." : "Create invite"}</button>
+                                            </div>
+                                        </form>
+                                    </section>
+
+                                    <section className="rounded-xl bg-[#0b0b0b] p-5">
+                                        <h2 className="text-lg font-medium text-white">Pending invites</h2>
+                                        <div className="mt-4 space-y-3">
+                                            {detail?.invitations.length ? detail.invitations.map((invite) => (
+                                                <div key={invite.id} className="rounded-xl bg-black p-3">
+                                                    <p className="truncate text-sm text-white">{invite.email}</p>
+                                                    <p className="mt-1 text-xs text-[#8a8a8a]">{formatStatus(invite.role)} · expires {formatLongDate(invite.expires_at)}</p>
+                                                </div>
+                                            )) : <p className="text-sm text-[#8a8a8a]">No pending invites.</p>}
+                                        </div>
+                                    </section>
+
+                                    <section className="xl:col-span-2 rounded-xl bg-[#0b0b0b] p-5">
+                                        <h2 className="text-lg font-medium text-white">Active members</h2>
+                                        <div className="mt-4 overflow-x-auto">
+                                            <div className="min-w-[760px] divide-y divide-white/10">
+                                                {detail?.members.map((member) => (
+                                                    <div key={member.id} className="grid grid-cols-[1.5fr_120px_120px_120px_100px] gap-4 py-4 text-sm">
+                                                        <div className="min-w-0"><p className="truncate text-white">{member.name}</p><p className="truncate text-xs text-[#8a8a8a]">{member.email}</p></div>
+                                                        <span className="text-[#8a8a8a]">{formatNumber(member.organizationActions)} actions</span>
+                                                        <span className="text-[#8a8a8a]">{formatCompactNumber(member.organizationTokens)} tokens</span>
+                                                        <span className="text-[#8a8a8a]">{formatCompactNumber(member.remainingTokens)} left</span>
+                                                        <span className="capitalize text-[#d7d7d7]">{member.role}</span>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        </div>
+                                    </section>
+                                </div>
+                            ) : null}
+
+                            {activeTab === "Usage" ? (
+                                <section className="mt-5 rounded-xl bg-[#0b0b0b] p-5">
+                                    <h2 className="text-lg font-medium text-white">Usage per member</h2>
+                                    <div className="mt-4 divide-y divide-white/10">
+                                        {detail?.members.map((member) => (
+                                            <div key={member.id} className="grid gap-3 py-4 text-sm md:grid-cols-[1fr_auto_auto_auto] md:items-center">
+                                                <span className="text-white">{member.name}</span>
+                                                <span className="text-[#8a8a8a]">{formatNumber(member.organizationActions)} actions</span>
+                                                <span className="text-[#8a8a8a]">{formatCompactNumber(member.organizationTokens)} tokens</span>
+                                                <span className="text-[#8a8a8a]">{formatMoney(member.organizationCostCents)}</span>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </section>
+                            ) : null}
+
+                            {activeTab === "Credits" ? (
+                                <section className="mt-5 rounded-xl bg-[#0b0b0b] p-5">
+                                    <h2 className="text-lg font-medium text-white">Organisation credits</h2>
+                                    <div className="mt-4 grid gap-3 md:grid-cols-4">
+                                        <MetricCard icon="credits" label="Included" value={formatCompactNumber(organization.included_tokens)} />
+                                        <MetricCard icon="credits" label="Purchased" value={formatCompactNumber(organization.purchased_tokens)} />
+                                        <MetricCard icon="usage" label="Used" value={formatCompactNumber(organization.used_tokens)} />
+                                        <MetricCard icon="credits" label="Remaining" value={formatCompactNumber(organization.remaining_tokens)} />
+                                    </div>
+                                    <p className="mt-4 max-w-3xl text-sm leading-6 text-[#8a8a8a]">Credits are tracked at the organisation level when the CLI reports usage with this organisation selected. Billing users can pay for seats or plans, and members consume from the shared pool while their own member-level usage remains visible above.</p>
+                                </section>
+                            ) : null}
+
+                            {activeTab === "Billing" ? (
+                                <div className="mt-5 grid gap-5 xl:grid-cols-2">
+                                    <section className="rounded-xl bg-[#0b0b0b] p-5">
+                                        <h2 className="text-lg font-medium text-white">Billing options</h2>
+                                        <div className="mt-4 divide-y divide-white/10">
+                                            {[
+                                                ["Plan", organization.plan_slug || "Enterprise"],
+                                                ["Subscription", formatStatus(organization.subscription_status)],
+                                                ["Billing email", organization.billing_email || "Not set"],
+                                                ["Next billing", formatLongDate(organization.next_billing_at)],
+                                                ["Money per seat", formatMoney(organization.money_per_seat_cents)],
+                                            ].map(([label, value]) => <div key={label} className="grid gap-1 py-3 text-sm sm:grid-cols-[180px_1fr]"><span className="text-[#8a8a8a]">{label}</span><span className="text-[#d7d7d7]">{value}</span></div>)}
+                                        </div>
+                                    </section>
+                                    <section className="rounded-xl bg-[#0b0b0b] p-5">
+                                        <h2 className="text-lg font-medium text-white">Recent payments</h2>
+                                        <div className="mt-4 divide-y divide-white/10">
+                                            {detail?.payments.length ? detail.payments.map((payment) => <div key={payment.id} className="grid gap-2 py-3 text-sm sm:grid-cols-[1fr_auto]"><span className="text-[#d7d7d7]">{payment.provider} · {formatStatus(payment.status)}</span><span className="text-[#8a8a8a]">{formatMoney(payment.amount_cents, payment.currency)}</span></div>) : <p className="text-sm text-[#8a8a8a]">No organisation payments yet.</p>}
+                                        </div>
+                                    </section>
+                                    <section className="xl:col-span-2 rounded-xl bg-[#0b0b0b] p-5">
+                                        <h2 className="text-lg font-medium text-white">Billing periods</h2>
+                                        <div className="mt-4 divide-y divide-white/10">
+                                            {detail?.billingPeriods.length ? detail.billingPeriods.map((period) => <div key={period.id} className="grid gap-2 py-3 text-sm sm:grid-cols-[1fr_auto_auto]"><span className="text-[#d7d7d7]">{formatLongDate(period.period_start)} to {formatLongDate(period.period_end)}</span><span className="text-[#8a8a8a]">{formatCompactNumber(period.tokens_used)} used</span><span className="text-[#8a8a8a]">{formatStatus(period.status)}</span></div>) : <p className="text-sm text-[#8a8a8a]">No billing periods yet.</p>}
+                                        </div>
+                                    </section>
+                                </div>
+                            ) : null}
+                        </>
+                    ) : (
+                        <div className="rounded-xl bg-[#0b0b0b] p-8 text-sm text-[#8a8a8a]">{message || "Organisation not found."}</div>
+                    )}
+                </section>
+            </div>
+        </main>
+    );
+}

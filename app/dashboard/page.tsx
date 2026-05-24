@@ -86,7 +86,7 @@ type Organization = {
     seat_count: number;
     plan_slug: string | null;
     subscription_status: string | null;
-    metadata: { workspaceType?: string } | null;
+    metadata: { workspaceType?: string; logoUrl?: string } | null;
     created_at: string;
 };
 
@@ -109,6 +109,16 @@ type SearchUser = {
     email: string;
     avatarUrl: string | null;
     alreadyMember: boolean;
+};
+
+type PendingInvitation = {
+    id: string;
+    email: string;
+    role: string;
+    status: string;
+    expires_at: string;
+    created_at: string;
+    organization: Organization | null;
 };
 
 type SubscriptionSummary = {
@@ -526,6 +536,7 @@ export default function DashboardPage() {
     const [activeTab, setActiveTab] = useState<DashboardTab>("overview");
     const [accountMenuOpen, setAccountMenuOpen] = useState(false);
     const [helpOpen, setHelpOpen] = useState(false);
+    const [inviteLinkHandled, setInviteLinkHandled] = useState(false);
     const configured = isSupabaseConfigured();
 
     const supabase = useMemo(() => {
@@ -640,6 +651,51 @@ export default function DashboardPage() {
 
         loadDashboard();
     }, [router, supabase]);
+
+    useEffect(() => {
+        if (!supabase || inviteLinkHandled) return;
+
+        const invitationId = new URLSearchParams(window.location.search).get("acceptInvite");
+        if (!invitationId) return;
+
+        const acceptInviteFromLink = async () => {
+            setInviteLinkHandled(true);
+            const { data } = await supabase.auth.getSession();
+            const accessToken = data.session?.access_token;
+
+            if (!accessToken) {
+                router.replace(`/login?next=${encodeURIComponent(`/dashboard?acceptInvite=${invitationId}`)}`);
+                return;
+            }
+
+            const response = await fetch("/api/organizations/accept-invite", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    Authorization: `Bearer ${accessToken}`,
+                },
+                body: JSON.stringify({ invitationId }),
+            });
+            const result = await response.json();
+
+            if (!response.ok || !result.organizationId) {
+                setActiveTab("members");
+                setErrorMessage(result.error || "Could not accept organisation invitation.");
+                return;
+            }
+
+            router.replace(`/dashboard/organizations/${result.organizationId}`);
+        };
+
+        acceptInviteFromLink();
+    }, [inviteLinkHandled, router, supabase]);
+
+    useEffect(() => {
+        const tab = new URLSearchParams(window.location.search).get("tab") as DashboardTab | null;
+        if (tab && tabs.some((item) => item.id === tab)) {
+            setActiveTab(tab);
+        }
+    }, []);
 
     const signOut = async () => {
         if (!supabase) return;
@@ -756,6 +812,51 @@ export default function DashboardPage() {
         }));
 
         return { ok: true, seatCount: result.seatCount as number | undefined };
+    };
+
+    const loadMyInvitations = async () => {
+        const accessToken = await getAccessToken();
+        if (!accessToken) {
+            return { ok: false, error: "Your login expired. Please log in again.", invitations: [] as PendingInvitation[] };
+        }
+
+        const response = await fetch("/api/organizations/my-invitations", {
+            headers: { Authorization: `Bearer ${accessToken}` },
+        });
+        const result = await response.json();
+
+        if (!response.ok) {
+            return { ok: false, error: result.error || "Could not load invitations.", invitations: [] as PendingInvitation[] };
+        }
+
+        return {
+            ok: true,
+            error: result.setupMissing ? "Organisation invitations are not ready until the Supabase migration is applied." : undefined,
+            invitations: (result.invitations || []) as PendingInvitation[],
+        };
+    };
+
+    const acceptInvitation = async (invitationId: string) => {
+        const accessToken = await getAccessToken();
+        if (!accessToken) {
+            return { ok: false, error: "Your login expired. Please log in again." };
+        }
+
+        const response = await fetch("/api/organizations/accept-invite", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${accessToken}`,
+            },
+            body: JSON.stringify({ invitationId }),
+        });
+        const result = await response.json();
+
+        if (!response.ok) {
+            return { ok: false, error: result.error || "Could not accept invitation." };
+        }
+
+        return { ok: true, organizationId: result.organizationId as string };
     };
 
     const updateAccountName = async (name: string) => {
@@ -956,9 +1057,8 @@ export default function DashboardPage() {
                         <OrganisationTab
                             organizations={dashboardData.organizations}
                             onCreateOrganisation={createOrganisation}
-                            onLoadMembers={loadOrganisationMembers}
-                            onSearchUsers={searchOrganisationUsers}
-                            onAddMember={addOrganisationMember}
+                            onLoadInvitations={loadMyInvitations}
+                            onAcceptInvitation={acceptInvitation}
                         />
                     ) : null}
                     {activeTab === "usage" ? <UsageTab usage={dashboardData.usage} account={dashboardData.account} /> : null}
@@ -1289,85 +1389,39 @@ function SettingsTab({
 function OrganisationTab({
     organizations,
     onCreateOrganisation,
-    onLoadMembers,
-    onSearchUsers,
-    onAddMember,
+    onLoadInvitations,
+    onAcceptInvitation,
 }: {
     organizations: Organization[];
     onCreateOrganisation: (name: string) => Promise<{ ok: boolean; error?: string; organization?: Organization }>;
-    onLoadMembers: (organizationId: string) => Promise<{ ok: boolean; error?: string; members: OrganizationMember[] }>;
-    onSearchUsers: (organizationId: string, query: string) => Promise<{ ok: boolean; error?: string; users: SearchUser[] }>;
-    onAddMember: (organizationId: string, profileId: string, role: string) => Promise<{ ok: boolean; error?: string; seatCount?: number }>;
+    onLoadInvitations: () => Promise<{ ok: boolean; error?: string; invitations: PendingInvitation[] }>;
+    onAcceptInvitation: (invitationId: string) => Promise<{ ok: boolean; error?: string; organizationId?: string }>;
 }) {
+    const router = useRouter();
     const [showCreateForm, setShowCreateForm] = useState(false);
     const [organisationName, setOrganisationName] = useState("");
-    const [selectedOrganizationId, setSelectedOrganizationId] = useState(organizations[0]?.id || "");
-    const [membersByOrganization, setMembersByOrganization] = useState<Record<string, OrganizationMember[]>>({});
-    const [searchQuery, setSearchQuery] = useState("");
-    const [searchResults, setSearchResults] = useState<SearchUser[]>([]);
-    const [selectedRole, setSelectedRole] = useState("member");
     const [message, setMessage] = useState("");
     const [creating, setCreating] = useState(false);
-    const [loadingMembers, setLoadingMembers] = useState(false);
-    const [searching, setSearching] = useState(false);
-    const [addingUserId, setAddingUserId] = useState<string | null>(null);
-
-    const selectedOrganization = organizations.find((organization) => organization.id === selectedOrganizationId) || organizations[0];
-    const selectedMembers = selectedOrganization ? membersByOrganization[selectedOrganization.id] || [] : [];
+    const [invitations, setInvitations] = useState<PendingInvitation[]>([]);
+    const [loadingInvitations, setLoadingInvitations] = useState(true);
+    const [acceptingInviteId, setAcceptingInviteId] = useState<string | null>(null);
 
     useEffect(() => {
-        if (!selectedOrganizationId && organizations[0]?.id) {
-            setSelectedOrganizationId(organizations[0].id);
-        }
-    }, [organizations, selectedOrganizationId]);
-
-    useEffect(() => {
-        const organizationId = selectedOrganization?.id;
-        if (!organizationId || membersByOrganization[organizationId]) return;
-
         let cancelled = false;
-        setLoadingMembers(true);
-        onLoadMembers(organizationId).then((result) => {
+        setLoadingInvitations(true);
+        onLoadInvitations().then((result) => {
             if (cancelled) return;
-            setLoadingMembers(false);
-            if (!result.ok) {
-                setMessage(result.error || "Could not load organisation members.");
-                return;
+            setLoadingInvitations(false);
+            if (!result.ok || result.error) {
+                setMessage(result.error || "Could not load organisation invitations.");
             }
-            setMembersByOrganization((current) => ({ ...current, [organizationId]: result.members }));
+            setInvitations(result.invitations);
         });
 
         return () => {
             cancelled = true;
         };
-    }, [membersByOrganization, onLoadMembers, selectedOrganization?.id]);
-
-    useEffect(() => {
-        const organizationId = selectedOrganization?.id;
-        if (!organizationId || searchQuery.trim().length < 2) {
-            setSearchResults([]);
-            return;
-        }
-
-        let cancelled = false;
-        const timer = window.setTimeout(() => {
-            setSearching(true);
-            onSearchUsers(organizationId, searchQuery).then((result) => {
-                if (cancelled) return;
-                setSearching(false);
-                if (!result.ok) {
-                    setMessage(result.error || "Could not search users.");
-                    return;
-                }
-                setSearchResults(result.users);
-            });
-        }, 250);
-
-        return () => {
-            cancelled = true;
-            window.clearTimeout(timer);
-        };
-    }, [onSearchUsers, searchQuery, selectedOrganization?.id]);
+    }, [onLoadInvitations]);
 
     const submitOrganisation = async (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
@@ -1384,29 +1438,22 @@ function OrganisationTab({
 
         setOrganisationName("");
         setShowCreateForm(false);
-        setSelectedOrganizationId(result.organization.id);
-        setMessage("Organisation created. You are the owner. Search for existing users to add them.");
+        setMessage("Organisation created. Open it to manage members, billing, usage, and credits.");
     };
 
-    const addMember = async (user: SearchUser) => {
-        if (!selectedOrganization || user.alreadyMember) return;
+    const acceptInvite = async (invitation: PendingInvitation) => {
         setMessage("");
-        setAddingUserId(user.id);
+        setAcceptingInviteId(invitation.id);
+        const result = await onAcceptInvitation(invitation.id);
+        setAcceptingInviteId(null);
 
-        const result = await onAddMember(selectedOrganization.id, user.id, selectedRole);
-        setAddingUserId(null);
-
-        if (!result.ok) {
-            setMessage(result.error || "Could not add member.");
+        if (!result.ok || !result.organizationId) {
+            setMessage(result.error || "Could not accept invitation.");
             return;
         }
 
-        const refreshed = await onLoadMembers(selectedOrganization.id);
-        if (refreshed.ok) {
-            setMembersByOrganization((current) => ({ ...current, [selectedOrganization.id]: refreshed.members }));
-        }
-        setSearchResults((current) => current.map((item) => item.id === user.id ? { ...item, alreadyMember: true } : item));
-        setMessage(`${user.name} was added to ${selectedOrganization.name}.`);
+        setInvitations((current) => current.filter((item) => item.id !== invitation.id));
+        router.push(`/dashboard/organizations/${result.organizationId}`);
     };
 
     return (
@@ -1415,32 +1462,157 @@ function OrganisationTab({
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                     <div>
                         <SectionTitle icon="team" title="Organisation" />
-                        <p className="mt-1 max-w-2xl text-sm leading-6 text-[#8a8a8a]">
-                            Create an organisation, add existing users by name or email, assign roles, and manage access from one place.
+                        <p className="mt-2 max-w-2xl text-sm leading-6 text-[#8a8a8a]">
+                            Keep personal usage separate from company work. Each organisation gets its own members, roles, credits, billing, and usage visibility.
                         </p>
                     </div>
                     <button
                         type="button"
                         onClick={() => setShowCreateForm(true)}
-                        className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#1E1E1E] px-4 py-2 text-sm font-medium text-white transition hover:bg-[#2a2a2a]"
+                        className="inline-flex items-center justify-center gap-2 rounded-lg bg-white px-4 py-2 text-sm font-medium text-black transition hover:bg-[#d9d9d9]"
                     >
                         <UiIcon name="plus" />
                         Add organisation
                     </button>
                 </div>
 
-                {showCreateForm ? (
-                    <form onSubmit={submitOrganisation} className="mt-5 rounded-xl bg-black p-4">
-                        <label htmlFor="organisation-name" className="text-sm font-medium text-white">Organisation name</label>
-                        <p className="mt-1 text-xs leading-5 text-[#8a8a8a]">Start with the company or workspace name. You can add members immediately after creation.</p>
-                        <div className="mt-3 flex flex-col gap-3 sm:flex-row">
-                            <input
-                                id="organisation-name"
-                                value={organisationName}
-                                onChange={(event) => setOrganisationName(event.target.value)}
-                                placeholder="Acme Engineering"
-                                className="min-h-10 flex-1 rounded-lg bg-[#0b0b0b] px-3 py-2 text-sm text-white outline-none transition placeholder:text-[#5f5f5f] focus:border-white/30"
-                            />
+                {message ? (
+                    <p className="mt-4 rounded-xl bg-black p-4 text-sm text-[#d7d7d7]">{message}</p>
+                ) : null}
+
+                {loadingInvitations ? (
+                    <p className="mt-4 text-sm text-[#8a8a8a]">Checking pending organisation invitations...</p>
+                ) : invitations.length > 0 ? (
+                    <div className="mt-5 rounded-xl bg-black p-4">
+                        <div className="flex items-center justify-between gap-3">
+                            <div>
+                                <h3 className="text-sm font-medium text-white">Pending invitations</h3>
+                                <p className="mt-1 text-xs text-[#8a8a8a]">Accept an invitation to make the organisation appear in your workspace list.</p>
+                            </div>
+                            <span className="rounded-lg bg-[#171717] px-3 py-1 text-xs text-[#b8b8b8]">{invitations.length} waiting</span>
+                        </div>
+                        <div className="mt-4 grid gap-3 lg:grid-cols-2">
+                            {invitations.map((invitation) => (
+                                <div key={invitation.id} className="rounded-xl bg-[#0b0b0b] p-4">
+                                    <p className="text-sm font-medium text-white">{invitation.organization?.name || "Organisation invite"}</p>
+                                    <p className="mt-1 text-xs text-[#8a8a8a]">Role: {formatStatus(invitation.role)} · expires {formatLongDate(invitation.expires_at)}</p>
+                                    <button
+                                        type="button"
+                                        onClick={() => acceptInvite(invitation)}
+                                        disabled={acceptingInviteId === invitation.id}
+                                        className="mt-4 rounded-lg bg-white px-3 py-2 text-xs font-medium text-black transition hover:bg-[#d9d9d9] disabled:cursor-not-allowed disabled:opacity-60"
+                                    >
+                                        {acceptingInviteId === invitation.id ? "Accepting..." : "Accept invitation"}
+                                    </button>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                ) : null}
+
+                {organizations.length > 0 ? (
+                    <div className="mt-5 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+                        {organizations.map((organization) => (
+                            <Link
+                                key={organization.id}
+                                href={`/dashboard/organizations/${organization.id}`}
+                                className="group overflow-hidden rounded-xl bg-black transition hover:bg-[#111111]"
+                            >
+                                <div className="relative h-28 overflow-hidden bg-[#111111]">
+                                    <img
+                                        src={organization.metadata?.logoUrl || "/images/enter.jpeg"}
+                                        alt=""
+                                        draggable={false}
+                                        className="h-full w-full object-cover opacity-70 transition duration-300 group-hover:scale-[1.03] group-hover:opacity-85"
+                                    />
+                                    <div className="absolute inset-0 bg-black/35" />
+                                    <span className="absolute left-4 top-4 grid h-11 w-11 place-items-center rounded-xl bg-black/80 text-sm font-medium uppercase text-white ring-1 ring-white/10">
+                                        {organization.name.slice(0, 2)}
+                                    </span>
+                                </div>
+                                <div className="flex items-center justify-between gap-4 p-4">
+                                    <div className="min-w-0">
+                                        <p className="truncate text-sm font-medium text-white">{organization.name}</p>
+                                        <p className="mt-1 text-xs text-[#8a8a8a]">
+                                            {organization.seat_count} member{organization.seat_count === 1 ? "" : "s"} · {formatStatus(organization.subscription_status)}
+                                        </p>
+                                    </div>
+                                    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-[#171717] text-[#b8b8b8] transition group-hover:bg-white group-hover:text-black" aria-hidden="true">
+                                        <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8">
+                                            <path d="M7.5 4.5 13 10l-5.5 5.5" />
+                                        </svg>
+                                    </span>
+                                </div>
+                            </Link>
+                        ))}
+                    </div>
+                ) : (
+                    <div className="mt-5 rounded-xl bg-black p-8 text-center">
+                        <div className="mx-auto grid h-16 w-16 place-items-center rounded-xl bg-[#171717] text-white">
+                            <UiIcon name="team" className="h-6 w-6" />
+                        </div>
+                        <h3 className="mt-5 text-lg font-medium text-white">Create your first organisation</h3>
+                        <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-[#8a8a8a]">
+                            Use organisations when a company, client, or team should own credits and billing while individual members keep their own accounts.
+                        </p>
+                        <button
+                            type="button"
+                            onClick={() => setShowCreateForm(true)}
+                            className="mt-5 rounded-lg bg-white px-4 py-2 text-sm font-medium text-black transition hover:bg-[#d9d9d9]"
+                        >
+                            Add organisation
+                        </button>
+                    </div>
+                )}
+            </section>
+
+            <section className="grid gap-3 md:grid-cols-3">
+                {[
+                    ["Shared credits", "One billing owner can pay for a pool of Nap credits and distribute access through organisation roles."],
+                    ["Invite approval", "New people receive an invitation first. They only join after accepting from their own account."],
+                    ["Managed visibility", "Owners can view usage per member, billing periods, active seats, and spending from the organisation page."],
+                ].map(([title, copy]) => (
+                    <div key={title} className="rounded-xl bg-[#0b0b0b] p-4">
+                        <h3 className="text-sm font-medium text-white">{title}</h3>
+                        <p className="mt-2 text-sm leading-6 text-[#8a8a8a]">{copy}</p>
+                    </div>
+                ))}
+            </section>
+
+            {showCreateForm ? (
+                <div className="fixed inset-0 z-50 grid place-items-center bg-black/70 px-4 backdrop-blur-sm">
+                    <form onSubmit={submitOrganisation} className="w-full max-w-md rounded-xl bg-[#0b0b0b] p-5 shadow-[0_28px_90px_rgba(0,0,0,0.7)]">
+                        <div className="flex items-start justify-between gap-4">
+                            <div>
+                                <h3 className="text-lg font-medium text-white">New organisation</h3>
+                                <p className="mt-2 text-sm leading-6 text-[#8a8a8a]">Choose the workspace name first. After it is created, you can open it to add members, billing, usage, and credits.</p>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={() => setShowCreateForm(false)}
+                                className="rounded-lg px-2 py-1 text-[#8a8a8a] hover:bg-white/[0.06] hover:text-white"
+                                aria-label="Close organisation modal"
+                            >
+                                ×
+                            </button>
+                        </div>
+                        <label htmlFor="organisation-name" className="mt-5 block text-sm font-medium text-white">Organisation name</label>
+                        <input
+                            id="organisation-name"
+                            value={organisationName}
+                            onChange={(event) => setOrganisationName(event.target.value)}
+                            placeholder="Acme Engineering"
+                            autoFocus
+                            className="mt-2 min-h-11 w-full rounded-lg bg-black px-3 py-2 text-sm text-white outline-none transition placeholder:text-[#5f5f5f] focus:ring-1 focus:ring-white/20"
+                        />
+                        <div className="mt-5 flex justify-end gap-3">
+                            <button
+                                type="button"
+                                onClick={() => setShowCreateForm(false)}
+                                className="rounded-lg bg-[#171717] px-4 py-2 text-sm font-medium text-white transition hover:bg-[#222222]"
+                            >
+                                Cancel
+                            </button>
                             <button
                                 type="submit"
                                 disabled={creating}
@@ -1450,128 +1622,8 @@ function OrganisationTab({
                             </button>
                         </div>
                     </form>
-                ) : null}
-
-                {message ? (
-                    <p className="mt-4 rounded-xl bg-black p-4 text-sm text-[#d7d7d7]">{message}</p>
-                ) : null}
-
-                {organizations.length > 0 ? (
-                    <div className="mt-5 grid gap-3 lg:grid-cols-[280px_1fr]">
-                        <div className="space-y-2">
-                            {organizations.map((organization) => (
-                                <button
-                                    key={organization.id}
-                                    type="button"
-                                    onClick={() => {
-                                        setSelectedOrganizationId(organization.id);
-                                        setSearchQuery("");
-                                        setSearchResults([]);
-                                    }}
-                                    className={`w-full rounded-xl p-4 text-left transition ${selectedOrganization?.id === organization.id ? "bg-[#171717] ring-1 ring-white/15" : "bg-black hover:bg-[#111111]"}`}
-                                >
-                                    <p className="text-sm font-medium text-white">{organization.name}</p>
-                                    <p className="mt-1 text-xs text-[#8a8a8a]">{organization.seat_count} seat{organization.seat_count === 1 ? "" : "s"} · {formatStatus(organization.subscription_status)}</p>
-                                </button>
-                            ))}
-                        </div>
-
-                        {selectedOrganization ? (
-                            <div className="rounded-xl bg-black p-4">
-                                <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                                    <div>
-                                        <h3 className="text-lg font-medium text-white">{selectedOrganization.name}</h3>
-                                        <p className="mt-1 text-xs text-[#8a8a8a]">{selectedOrganization.slug || "No slug"} · organisation workspace</p>
-                                    </div>
-                                    <span className="w-max rounded-lg bg-[#171717] px-3 py-1 text-xs text-[#b8b8b8]">{selectedMembers.length} active member{selectedMembers.length === 1 ? "" : "s"}</span>
-                                </div>
-
-                                <div className="mt-5 rounded-xl bg-[#0b0b0b] p-4">
-                                    <div className="grid gap-3 lg:grid-cols-[1fr_150px]">
-                                        <div>
-                                            <label htmlFor="member-search" className="text-sm font-medium text-white">Add existing user</label>
-                                            <input
-                                                id="member-search"
-                                                value={searchQuery}
-                                                onChange={(event) => setSearchQuery(event.target.value)}
-                                                placeholder="Search by name or email"
-                                                className="mt-2 min-h-10 w-full rounded-lg bg-black px-3 py-2 text-sm text-white outline-none transition placeholder:text-[#5f5f5f] focus:border-white/30"
-                                            />
-                                        </div>
-                                        <div>
-                                            <label htmlFor="member-role" className="text-sm font-medium text-white">Role</label>
-                                            <select
-                                                id="member-role"
-                                                value={selectedRole}
-                                                onChange={(event) => setSelectedRole(event.target.value)}
-                                                className="mt-2 min-h-10 w-full rounded-lg bg-black px-3 py-2 text-sm text-white outline-none"
-                                            >
-                                                <option value="member">Member</option>
-                                                <option value="admin">Admin</option>
-                                                <option value="billing">Billing</option>
-                                                <option value="viewer">Viewer</option>
-                                            </select>
-                                        </div>
-                                    </div>
-
-                                    {searching ? <p className="mt-3 text-sm text-[#8a8a8a]">Searching users...</p> : null}
-                                    {searchResults.length > 0 ? (
-                                        <div className="mt-4 divide-y divide-white/10 rounded-xl bg-black">
-                                            {searchResults.map((result) => (
-                                                <div key={result.id} className="flex flex-col gap-3 p-3 sm:flex-row sm:items-center sm:justify-between">
-                                                    <div className="min-w-0">
-                                                        <p className="truncate text-sm font-medium text-white">{result.name}</p>
-                                                        <p className="truncate text-xs text-[#8a8a8a]">{result.email}</p>
-                                                    </div>
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => addMember(result)}
-                                                        disabled={result.alreadyMember || addingUserId === result.id}
-                                                        className="rounded-lg bg-white px-3 py-2 text-xs font-medium text-black transition hover:bg-[#d9d9d9] disabled:cursor-not-allowed disabled:opacity-50"
-                                                    >
-                                                        {result.alreadyMember ? "Already added" : addingUserId === result.id ? "Adding..." : "Add member"}
-                                                    </button>
-                                                </div>
-                                            ))}
-                                        </div>
-                                    ) : searchQuery.trim().length >= 2 && !searching ? (
-                                        <p className="mt-3 text-sm text-[#8a8a8a]">No existing users found. Users must sign in once before they can be added.</p>
-                                    ) : null}
-                                </div>
-
-                                <div className="mt-5">
-                                    <div className="grid grid-cols-[1fr_120px_120px] gap-3 border-b border-white/10 pb-2 text-xs text-[#8a8a8a]">
-                                        <span>Member</span>
-                                        <span>Usage</span>
-                                        <span>Role</span>
-                                    </div>
-                                    {loadingMembers ? (
-                                        <p className="py-4 text-sm text-[#8a8a8a]">Loading organisation members...</p>
-                                    ) : selectedMembers.length > 0 ? (
-                                        <div className="divide-y divide-white/10">
-                                            {selectedMembers.map((member) => (
-                                                <div key={member.id} className="grid grid-cols-[1fr_120px_120px] gap-3 py-4 text-sm">
-                                                    <div className="min-w-0">
-                                                        <p className="truncate text-white">{member.name}</p>
-                                                        <p className="truncate text-xs text-[#8a8a8a]">{member.email}</p>
-                                                    </div>
-                                                    <span className="text-[#8a8a8a]">{formatCompactNumber(member.usedTokens)} used</span>
-                                                    <span className="capitalize text-[#d7d7d7]">{member.role}</span>
-                                                </div>
-                                            ))}
-                                        </div>
-                                    ) : (
-                                        <p className="py-4 text-sm text-[#8a8a8a]">No members loaded yet. Search existing users above to add them.</p>
-                                    )}
-                                </div>
-                            </div>
-                        ) : null}
-                    </div>
-                ) : (
-                    <EmptyState text="No organisations have been created yet." />
-                )}
-            </section>
-
+                </div>
+            ) : null}
         </div>
     );
 }
