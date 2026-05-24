@@ -1,4 +1,5 @@
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+import { createOrganizationInviteEmail } from "@/lib/email-templates";
 import { canManageOrganization, getAuthenticatedProfile, normalizeRole } from "../_utils";
 import { NextRequest, NextResponse } from "next/server";
 
@@ -9,14 +10,22 @@ type InviteBody = {
     role?: string;
 };
 
-async function sendInviteEmail({ request, email, organizationName, inviteId }: { request: NextRequest; email: string; organizationName: string; inviteId: string }) {
+async function sendInviteEmail({ request, email, organizationName, inviteId, role }: { request: NextRequest; email: string; organizationName: string; inviteId: string; role: string }) {
     const resendKey = process.env.RESEND_API_KEY;
-    const from = process.env.INVITE_FROM_EMAIL || "support@nap-code.com";
+    const from = process.env.INVITE_FROM_EMAIL || "Nap Code <support@nap-code.com>";
 
     if (!resendKey) return { sent: false, reason: "RESEND_API_KEY is not configured." };
 
     const origin = request.nextUrl.origin;
     const acceptUrl = `${origin}/dashboard?acceptInvite=${encodeURIComponent(inviteId)}`;
+    const emailTemplate = createOrganizationInviteEmail({
+        acceptUrl,
+        email,
+        expiresIn: "14 days",
+        organizationName,
+        role,
+    });
+
     const response = await fetch("https://api.resend.com/emails", {
         method: "POST",
         headers: {
@@ -26,8 +35,9 @@ async function sendInviteEmail({ request, email, organizationName, inviteId }: {
         body: JSON.stringify({
             from,
             to: email,
-            subject: `Join ${organizationName} on Nap`,
-            html: `<p>You have been invited to join <strong>${organizationName}</strong> on Nap.</p><p><a href="${acceptUrl}">Accept the invitation</a></p>`,
+            subject: emailTemplate.subject,
+            html: emailTemplate.html,
+            text: emailTemplate.text,
         }),
     });
 
@@ -126,7 +136,7 @@ export async function POST(request: NextRequest) {
             organization_id: organizationId,
             email,
             profile_id: inviteeProfile?.id || null,
-                invited_by: profileId,
+            invited_by: profileId,
             role,
             status: "pending",
             expires_at: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString(),
@@ -151,7 +161,7 @@ export async function POST(request: NextRequest) {
             return NextResponse.json({ error: inviteError?.message || "Could not create invitation. Make sure the organisation invitation schema has been applied." }, { status: 500 });
         }
 
-        const emailResult = await sendInviteEmail({ request, email, organizationName: organization.name, inviteId: invitation.id });
+        const emailResult = await sendInviteEmail({ request, email, organizationName: organization.name, inviteId: invitation.id, role });
 
         return NextResponse.json({ invitation, emailSent: emailResult.sent, emailMessage: emailResult.reason });
     } catch (error) {
