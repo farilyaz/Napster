@@ -202,7 +202,7 @@ export default function OrganizationDetailPage() {
 
         setDetail(result as OrgDetail);
         if (result.invitationError) {
-            setMessage("Invitations need the latest Supabase migration before pending invites can be shown.");
+            setMessage("Invitations need the full Supabase schema before pending invites can be shown.");
         }
     };
 

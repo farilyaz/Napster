@@ -118,7 +118,7 @@ export async function POST(request: NextRequest) {
             .maybeSingle();
 
         if (pendingInviteError) {
-            return NextResponse.json({ error: `${pendingInviteError.message}. Make sure the organisation invitation migration has been applied.` }, { status: 500 });
+            return NextResponse.json({ error: `${pendingInviteError.message}. Make sure the organisation invitation schema has been applied.` }, { status: 500 });
         }
 
         const now = new Date().toISOString();
@@ -148,7 +148,7 @@ export async function POST(request: NextRequest) {
             .single();
 
         if (inviteError || !invitation) {
-            return NextResponse.json({ error: inviteError?.message || "Could not create invitation. Make sure the organisation invitation migration has been applied." }, { status: 500 });
+            return NextResponse.json({ error: inviteError?.message || "Could not create invitation. Make sure the organisation invitation schema has been applied." }, { status: 500 });
         }
 
         const emailResult = await sendInviteEmail({ request, email, organizationName: organization.name, inviteId: invitation.id });

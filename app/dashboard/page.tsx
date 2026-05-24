@@ -847,7 +847,7 @@ export default function DashboardPage() {
 
         return {
             ok: true,
-            error: result.setupMissing ? "Organisation invitations are not ready until the Supabase migration is applied." : undefined,
+            error: result.setupMissing ? "Organisation invitations are not ready until the Supabase schema is applied." : undefined,
             invitations: (result.invitations || []) as PendingInvitation[],
         };
     };

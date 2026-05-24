@@ -11,12 +11,11 @@
 -- 1. Use this on a fresh Supabase project, or after intentionally cleaning old
 --    public schema objects.
 -- 2. Run it from the Supabase SQL editor or through the Supabase CLI.
--- 3. Keep the incremental files in supabase/migrations for normal deploy history;
---    this file is a consolidated reference/rebuild document.
+-- 3. This file is the single Supabase SQL source of truth in this repo.
+--    Apply this file when rebuilding or updating the Supabase database.
 --
 -- Safety note:
--- This file is intentionally not placed inside supabase/migrations because it is
--- a full rebuild document. Do not run it blindly over valuable production data.
+-- This is a full rebuild document. Do not run it blindly over valuable production data.
 -- Most statements are idempotent, but seed/update statements can modify plan and
 -- account metadata.
 --
@@ -35,7 +34,7 @@ begin;
 
 
 -- -----------------------------------------------------------------------------
--- Consolidated source: supabase/migrations/20260519000000_nap_cli_billing_architecture.sql
+-- Core Nap CLI billing architecture
 -- -----------------------------------------------------------------------------
 
 -- Nap CLI Supabase architecture
@@ -775,7 +774,7 @@ create policy "audit_logs_select_org_admin" on public.audit_logs for select usin
 -- webhook_events intentionally has no client policies. Service role only.
 
 -- -----------------------------------------------------------------------------
--- Consolidated source: supabase/migrations/20260519001000_update_ultra_plan_price.sql
+-- Ultra plan pricing
 -- -----------------------------------------------------------------------------
 
 update public.plans
@@ -787,7 +786,7 @@ set price_cents = 10000,
 where slug = 'ultra';
 
 -- -----------------------------------------------------------------------------
--- Consolidated source: supabase/migrations/20260524000000_update_profile_display_names.sql
+-- Profile display names and provider metadata sync
 -- -----------------------------------------------------------------------------
 
 -- Normalize OAuth display names from providers such as GitHub, Google, and Microsoft.
@@ -911,7 +910,7 @@ on conflict (profile_id) do update set
   updated_at = now();
 
 -- -----------------------------------------------------------------------------
--- Consolidated source: supabase/migrations/20260524002000_organization_invitation_flow.sql
+-- Organisation invitation flow
 -- -----------------------------------------------------------------------------
 
 -- Organisation workspace polish: logos, invite acceptance, and viewer roles.
@@ -972,7 +971,7 @@ for update using (
 );
 
 -- -----------------------------------------------------------------------------
--- Consolidated source: supabase/migrations/20260524003000_canonical_profiles_by_email.sql
+-- Canonical same-email profile unification
 -- -----------------------------------------------------------------------------
 
 -- Canonical Nap profiles by email.
@@ -1514,7 +1513,7 @@ for update using (
 );
 
 -- -----------------------------------------------------------------------------
--- Consolidated source: supabase/migrations/20260524004000_profile_avatar_storage.sql
+-- Profile avatar storage
 -- -----------------------------------------------------------------------------
 
 -- Public profile avatar uploads for dashboard settings.
