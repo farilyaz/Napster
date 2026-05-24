@@ -1092,10 +1092,15 @@ export default function DashboardPage() {
                             <button
                                 type="button"
                                 onClick={() => setAccountMenuOpen((value) => !value)}
-                                className="rounded-full px-2 py-1 text-[#8a8a8a] hover:bg-white/[0.06] hover:text-white"
+                                className="grid h-9 w-9 shrink-0 place-items-center rounded-lg text-[#8a8a8a] transition-colors hover:text-white focus-visible:outline focus-visible:outline-1 focus-visible:outline-white/30"
                                 aria-label="Open account menu"
+                                aria-expanded={accountMenuOpen}
                             >
-                                ...
+                                <svg viewBox="0 0 20 20" className="h-5 w-5" fill="currentColor" aria-hidden="true">
+                                    <circle cx="5" cy="10" r="1.35" />
+                                    <circle cx="10" cy="10" r="1.35" />
+                                    <circle cx="15" cy="10" r="1.35" />
+                                </svg>
                             </button>
                         </div>
                     </div>
