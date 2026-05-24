@@ -1,5 +1,5 @@
 import { createSupabaseAdminClient, createSupabaseAuthClient } from "@/lib/supabase/admin";
-import { resolveCanonicalProfileId } from "@/lib/canonical-profile";
+import { isMissingCanonicalProfileFeature, resolveCanonicalProfileId } from "@/lib/canonical-profile";
 import { NextRequest, NextResponse } from "next/server";
 
 function getBearerToken(request: NextRequest) {
@@ -64,14 +64,28 @@ export async function GET(request: NextRequest) {
         }
 
         const pattern = `%${query.replace(/[%,()_]/g, "")}%`;
-        const { data: profiles, error } = await admin
+        const canonicalResult = await admin
             .from("profiles")
             .select("id, email, full_name, avatar_url, canonical_profile_id")
             .or(`email.ilike.${pattern},full_name.ilike.${pattern}`)
             .limit(8);
 
-        if (error) {
-            return NextResponse.json({ error: error.message }, { status: 500 });
+        let profiles = canonicalResult.data;
+        let profileError = canonicalResult.error;
+
+        if (profileError && isMissingCanonicalProfileFeature(profileError)) {
+            const basicResult = await admin
+                .from("profiles")
+                .select("id, email, full_name, avatar_url")
+                .or(`email.ilike.${pattern},full_name.ilike.${pattern}`)
+                .limit(8);
+
+            profiles = (basicResult.data || []).map((profile) => ({ ...profile, canonical_profile_id: profile.id }));
+            profileError = basicResult.error;
+        }
+
+        if (profileError) {
+            return NextResponse.json({ error: profileError.message }, { status: 500 });
         }
 
         const canonicalProfiles = (profiles || []).filter((profile) => !profile.canonical_profile_id || profile.canonical_profile_id === profile.id);
