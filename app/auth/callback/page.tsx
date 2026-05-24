@@ -1,5 +1,6 @@
 "use client";
 
+import AppleSpinner from "@/components/appleSpinner";
 import { createSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -77,18 +78,16 @@ function AuthCallbackContent() {
 
     return (
         <main className="flex min-h-screen items-center justify-center bg-black px-6 text-white">
-            <div className="w-full max-w-sm">
-                <p className="text-sm text-white/55">{message}</p>
+            <div className="flex w-full max-w-sm flex-col items-center text-center">
                 {!hasError ? (
-                    <div className="mt-5 space-y-2">
-                        <span className="block h-px w-full animate-pulse bg-white/70" />
-                        <span className="block h-px w-2/3 animate-pulse bg-white/35 [animation-delay:120ms]" />
-                        <span className="block h-px w-1/3 animate-pulse bg-white/20 [animation-delay:240ms]" />
-                    </div>
+                    <AppleSpinner label={message} />
                 ) : (
-                    <Link href="/login" className="mt-5 inline-flex text-sm text-white underline underline-offset-4 transition hover:text-white/70">
-                        Back to login
-                    </Link>
+                    <>
+                        <p className="text-sm text-white/55">{message}</p>
+                        <Link href="/login" className="mt-5 inline-flex text-sm text-white underline underline-offset-4 transition hover:text-white/70">
+                            Back to login
+                        </Link>
+                    </>
                 )}
             </div>
         </main>
@@ -97,7 +96,7 @@ function AuthCallbackContent() {
 
 export default function AuthCallback() {
     return (
-        <Suspense fallback={<div className="flex min-h-screen items-center justify-center bg-black text-sm text-white/55">Finishing sign in...</div>}>
+        <Suspense fallback={<div className="flex min-h-screen items-center justify-center bg-black text-white"><AppleSpinner label="Finishing sign in" /></div>}>
             <AuthCallbackContent />
         </Suspense>
     );
