@@ -29,8 +29,8 @@ export default function Research() {
                 <section className="flex w-full flex-col gap-15 pt-6 text-left ">
                     {researchPapers.map((article) => (
                         <div key={article.href} className="flex flex-col gap-5 lg:flex-row lg:items-start">
-                            <Link href={article.href} rel="noopener noreferrer" className="block w-full overflow-hidden rounded-lg border border-white/15 lg:w-[46vw] lg:max-w-[700px] lg:min-w-[520px] lg:shrink-0">
-                                <Image src={article.image} alt={article.title} width={700} height={350} sizes="(min-width: 1280px) 700px, (min-width: 1024px) 46vw, 90vw" className="aspect-[2/1] w-full object-cover object-center" />
+                            <Link href={article.href} rel="noopener noreferrer" className="block w-full overflow-hidden rounded-lg border border-white/15 lg:w-[38vw] lg:max-w-[560px] lg:min-w-[440px] lg:shrink-0">
+                                <Image src={article.image} alt={article.title} width={700} height={350} sizes="(min-width: 1280px) 560px, (min-width: 1024px) 38vw, 90vw" className="aspect-[2/1] w-full object-cover object-center" />
                             </Link>
                             <div className="flex flex-col gap-3">
                                 <p className="text-sm text-[#B8B8B8]">{article.date}</p>
