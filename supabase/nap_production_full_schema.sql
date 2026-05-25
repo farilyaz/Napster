@@ -644,9 +644,9 @@ end $$;
 
 insert into public.plans (slug, name, account_kind, price_cents, currency, interval, included_tokens, monthly_action_limit, seat_based, metadata)
 values
-  ('hobby', 'Hobby', 'individual', 0, 'USD', 'month', 100000, 1000, false, '{"description":"Personal exploration"}'::jsonb),
-  ('pro', 'Pro', 'individual', 2000, 'USD', 'month', 2000000, 10000, false, '{"razorpay_display":"$20/month"}'::jsonb),
-  ('ultra', 'Ultra', 'individual', 10000, 'USD', 'month', 10000000, 100000, false, '{"razorpay_display":"$100/month"}'::jsonb),
+  ('hobby', 'Testing', 'individual', 0, 'USD', 'month', 100000, 1000, false, '{"description":"Testing and personal exploration"}'::jsonb),
+  ('pro', 'Pro', 'individual', 25000, 'USD', 'month', 2000000, 10000, false, '{"razorpay_display":"$250/month"}'::jsonb),
+  ('ultra', 'Ultra', 'individual', 50000, 'USD', 'month', 10000000, 100000, false, '{"razorpay_display":"$500/month"}'::jsonb),
   ('enterprise', 'Enterprise', 'organization', 0, 'USD', 'month', 0, null, true, '{"custom_pricing":true}'::jsonb)
 on conflict (slug) do update set
   name = excluded.name,
@@ -774,14 +774,23 @@ create policy "audit_logs_select_org_admin" on public.audit_logs for select usin
 -- webhook_events intentionally has no client policies. Service role only.
 
 -- -----------------------------------------------------------------------------
--- Ultra plan pricing
+-- Current individual plan pricing
 -- -----------------------------------------------------------------------------
 
 update public.plans
-set price_cents = 10000,
+set name = 'Pro',
+    price_cents = 25000,
+    included_tokens = 2000000,
+    monthly_action_limit = 10000,
+    metadata = coalesce(metadata, '{}'::jsonb) || '{"razorpay_display":"$250/month"}'::jsonb,
+    updated_at = now()
+where slug = 'pro';
+
+update public.plans
+set price_cents = 50000,
     included_tokens = 10000000,
     monthly_action_limit = 100000,
-    metadata = coalesce(metadata, '{}'::jsonb) || '{"razorpay_display":"$100/month"}'::jsonb,
+    metadata = coalesce(metadata, '{}'::jsonb) || '{"razorpay_display":"$500/month"}'::jsonb,
     updated_at = now()
 where slug = 'ultra';
 

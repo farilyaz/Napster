@@ -13,12 +13,6 @@ type CreateOrderBody = {
     seats?: number;
 };
 
-const testPaymentAmounts: Record<string, number> = {
-    hobby: 0,
-    pro: 100,
-    ultra: 200,
-};
-
 type PaymentUser = ProfileUser & { id: string };
 
 function getBearerToken(request: NextRequest) {
@@ -153,9 +147,8 @@ export async function POST(request: NextRequest) {
 
         const billingMultiplier = billingCycle === "yearly" ? 10 : 1;
         const calculatedAmountCents = (accountKind === "organization" ? plan.price_cents * seats : plan.price_cents) * billingMultiplier;
-        const testAmountCents = accountKind === "individual" ? testPaymentAmounts[plan.slug] : undefined;
-        const amountCents = testAmountCents ?? calculatedAmountCents;
-        const paymentCurrency = testAmountCents !== undefined ? "INR" : plan.currency || "USD";
+        const amountCents = calculatedAmountCents;
+        const paymentCurrency = plan.currency || "USD";
 
         const { data: subscription, error: subscriptionError } = await admin
             .from("subscriptions")

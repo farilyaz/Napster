@@ -229,7 +229,7 @@ function formatStatus(status?: string | null) {
 }
 
 function getPlanLabel(planSlug?: string | null) {
-    if (!planSlug || planSlug === "hobby") return "Free";
+    if (!planSlug || planSlug === "hobby") return "Testing";
     return planSlug.slice(0, 1).toUpperCase() + planSlug.slice(1);
 }
 
@@ -1206,7 +1206,7 @@ function OverviewTab({ data, currentPlan }: { data: DashboardData; currentPlan: 
                                 <div className="flex items-start justify-between gap-3">
                                     <div>
                                         <p className="font-medium text-white">
-                                            {plan.slug === "hobby" ? "Free" : plan.name}
+                                            {plan.slug === "hobby" ? "Testing" : plan.name}
                                         </p>
                                         <p className={`mt-1 text-sm ${plan.slug === currentPlan ? "text-[#b8b8b8]" : "text-[#8a8a8a]"}`}>
                                             {plan.monthly_action_limit ? `${formatNumber(plan.monthly_action_limit)} actions` : "Custom usage"}
