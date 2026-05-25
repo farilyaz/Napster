@@ -5,7 +5,8 @@ import Navbar from "@/components/navbar";
 import { DocsPage, docsNavigation } from "@/lib/docs-pages";
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import type { MouseEvent } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 
 function CodeBlock({ children }: { children: string }) {
     return (
@@ -31,10 +32,23 @@ function MediaFrame({ src, alt, caption }: { src: string; alt: string; caption: 
 export default function DocsShell({ page }: { page: DocsPage }) {
     const [activeSection, setActiveSection] = useState(page.sections[0]?.id || "");
     const [docsMenuOpen, setDocsMenuOpen] = useState(false);
+    const [copiedDocsText, setCopiedDocsText] = useState(false);
     const rightNavRef = useRef<HTMLElement | null>(null);
     const sectionLinkRefs = useRef<Record<string, HTMLAnchorElement | null>>({});
     const [indicatorStyle, setIndicatorStyle] = useState({ top: 0, height: 0, opacity: 0 });
     const activeNavItem = docsNavigation.flatMap((group) => group.items).find((item) => item.id === page.id);
+    const docsText = useMemo(() => {
+        return [
+            page.title,
+            page.summary,
+            ...page.sections.flatMap((section) => [
+                section.title,
+                ...section.body,
+                ...(section.bullets || []),
+                ...(section.code ? [section.code] : []),
+            ]),
+        ].join("\n\n");
+    }, [page]);
 
     useEffect(() => {
         const observer = new IntersectionObserver(
@@ -77,6 +91,32 @@ export default function DocsShell({ page }: { page: DocsPage }) {
 
         return () => window.removeEventListener("resize", updateIndicator);
     }, [activeSection, page.sections]);
+
+    const scrollToSection = (event: MouseEvent<HTMLAnchorElement>, id: string) => {
+        event.preventDefault();
+        setActiveSection(id);
+        document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+        window.history.replaceState(null, "", `#${id}`);
+    };
+
+    const copyDocsText = async () => {
+        try {
+            await navigator.clipboard.writeText(docsText);
+        } catch {
+            const textarea = document.createElement("textarea");
+            textarea.value = docsText;
+            textarea.setAttribute("readonly", "");
+            textarea.style.position = "fixed";
+            textarea.style.opacity = "0";
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand("copy");
+            document.body.removeChild(textarea);
+        }
+
+        setCopiedDocsText(true);
+        window.setTimeout(() => setCopiedDocsText(false), 1600);
+    };
 
     return (
         <div className="min-h-screen bg-black text-white">
@@ -232,9 +272,9 @@ export default function DocsShell({ page }: { page: DocsPage }) {
                                             sectionLinkRefs.current[section.id] = node;
                                         }}
                                         href={`#${section.id}`}
-                                        onClick={() => setActiveSection(section.id)}
+                                        onClick={(event) => scrollToSection(event, section.id)}
                                         aria-current={isActive ? "location" : undefined}
-                                        className={`block px-4 py-2 text-sm transition-colors duration-200 ${
+                                        className={`relative z-10 block cursor-pointer px-4 py-2 text-sm outline-none transition-colors duration-200 focus-visible:text-white ${
                                             isActive ? "text-white" : "text-[#8a8a8a] hover:text-white"
                                         }`}
                                     >
@@ -244,6 +284,23 @@ export default function DocsShell({ page }: { page: DocsPage }) {
                             })}
                         </div>
                     </nav>
+                    <button
+                        type="button"
+                        onClick={copyDocsText}
+                        className="mt-5 flex w-full items-center justify-between rounded-xl bg-[#101010] px-3 py-2 text-left text-sm text-[#b8b8b8] transition hover:bg-[#161616] hover:text-white focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/30"
+                    >
+                        <span>{copiedDocsText ? "Copied docs text" : "Copy page text"}</span>
+                        {copiedDocsText ? (
+                            <svg viewBox="0 0 20 20" className="h-4 w-4 text-white" fill="currentColor" aria-hidden="true">
+                                <path d="M8.2 14.3 3.9 10l1.3-1.3 3 3 6.6-6.6L16.1 6z" />
+                            </svg>
+                        ) : (
+                            <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+                                <rect x="7" y="5" width="8" height="10" rx="1.5" />
+                                <path d="M5 12.5V4.8A1.8 1.8 0 0 1 6.8 3h5.7" />
+                            </svg>
+                        )}
+                    </button>
                 </aside>
             </main>
             <Footer />
