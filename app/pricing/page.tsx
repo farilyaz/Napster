@@ -43,7 +43,6 @@ const plans = [
         cta: "Start free",
         href: "/login",
         features: [
-            "1,000 monthly agent actions",
             "Basic CLI workflows",
             "Community support",
             "Security-aware suggestions",
@@ -63,7 +62,6 @@ const plans = [
         paid: true,
         popular: true,
         features: [
-            "10,000 monthly agent actions",
             "Priority model access",
             "Advanced anti-slop reviews",
             "Worktree-friendly workflows",
@@ -83,7 +81,6 @@ const plans = [
         href: "/login",
         paid: true,
         features: [
-            "100,000 monthly agent actions",
             "High-reasoning coding sessions",
             "Security review workflows",
             "Longer project context",
