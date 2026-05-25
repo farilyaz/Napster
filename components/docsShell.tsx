@@ -9,6 +9,27 @@ import type { MouseEvent } from "react";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 
 function CodeBlock({ children }: { children: string }) {
+    const [copied, setCopied] = useState(false);
+
+    const copyCode = async () => {
+        try {
+            await navigator.clipboard.writeText(children);
+        } catch {
+            const textarea = document.createElement("textarea");
+            textarea.value = children;
+            textarea.setAttribute("readonly", "");
+            textarea.style.position = "fixed";
+            textarea.style.opacity = "0";
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand("copy");
+            document.body.removeChild(textarea);
+        }
+
+        setCopied(true);
+        window.setTimeout(() => setCopied(false), 1400);
+    };
+
     return (
         <div className="mt-5 overflow-hidden rounded-xl border border-white/10 bg-[#050505] shadow-[0_18px_60px_rgba(0,0,0,0.35)]">
             <div className="flex items-center justify-between border-b border-white/10 bg-[#0d0d0d] px-4 py-2">
@@ -17,7 +38,24 @@ function CodeBlock({ children }: { children: string }) {
                     <span className="h-2.5 w-2.5 rounded-full bg-[#ffbd2e]" />
                     <span className="h-2.5 w-2.5 rounded-full bg-[#28c840]" />
                 </div>
-                <span className="font-mono text-[11px] text-[#777]">terminal</span>
+                <button
+                    type="button"
+                    onClick={copyCode}
+                    className="flex items-center gap-1.5 rounded-md px-2 py-1 font-mono text-[11px] text-[#8a8a8a] transition hover:bg-white/[0.06] hover:text-white focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/30"
+                    aria-label="Copy code block"
+                >
+                    {copied ? (
+                        <svg viewBox="0 0 20 20" className="h-3.5 w-3.5 text-white" fill="currentColor" aria-hidden="true">
+                            <path d="M8.2 14.3 3.9 10l1.3-1.3 3 3 6.6-6.6L16.1 6z" />
+                        </svg>
+                    ) : (
+                        <svg viewBox="0 0 20 20" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+                            <rect x="7" y="5" width="8" height="10" rx="1.5" />
+                            <path d="M5 12.5V4.8A1.8 1.8 0 0 1 6.8 3h5.7" />
+                        </svg>
+                    )}
+                    <span>{copied ? "Copied" : "Copy"}</span>
+                </button>
             </div>
             <pre className="overflow-x-auto px-4 py-4 font-mono text-xs leading-6 text-[#ededed]">
                 <code>{children}</code>
