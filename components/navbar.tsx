@@ -9,10 +9,19 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FormEvent, useEffect, useMemo, useState } from "react";
 
+const navLinks = [
+    { href: "/research", label: "Research" },
+    { href: "/docs", label: "Docs" },
+    { href: "/blogs", label: "Blogs" },
+    { href: "/pricing", label: "Pricing" },
+    { href: "/enterprise", label: "Enterprise" },
+];
+
 export default function Navbar() {
     const [isLoggedIn, setIsLoggedIn] = useState(false);
     const [searchQuery, setSearchQuery] = useState("");
     const [searchOpen, setSearchOpen] = useState(false);
+    const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
     const router = useRouter();
     const configured = isSupabaseConfigured();
 
@@ -51,6 +60,24 @@ export default function Navbar() {
         return () => listener.subscription.unsubscribe();
     }, [supabase]);
 
+    useEffect(() => {
+        if (!mobileMenuOpen) return;
+
+        const previousOverflow = document.body.style.overflow;
+        document.body.style.overflow = "hidden";
+
+        const closeOnEscape = (event: KeyboardEvent) => {
+            if (event.key === "Escape") setMobileMenuOpen(false);
+        };
+
+        window.addEventListener("keydown", closeOnEscape);
+
+        return () => {
+            document.body.style.overflow = previousOverflow;
+            window.removeEventListener("keydown", closeOnEscape);
+        };
+    }, [mobileMenuOpen]);
+
     const submitSearch = (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
         const firstResult = searchResults[0];
@@ -62,19 +89,19 @@ export default function Navbar() {
     };
 
     return (
-        <nav className="sticky top-0 z-50 flex min-h-12 w-full flex-wrap items-center justify-between gap-y-3 bg-black px-4 py-3 sm:px-6 lg:h-12 lg:flex-nowrap lg:px-20 lg:py-0">
-            <Link href="/" className="group relative block h-6 w-6" aria-label="Nap Code home">
+        <nav className="sticky top-0 z-50 flex min-h-12 w-full items-center justify-between bg-black px-4 py-3 sm:px-6 lg:h-12 lg:px-20 lg:py-0">
+            <Link href="/" onClick={() => setMobileMenuOpen(false)} className="group relative z-[70] block h-6 w-6" aria-label="Nap Code home">
                 <Image src={assetPath("/yop.png")} alt="Nap Code Logo" width={20} height={20} className="absolute inset-0 h-6 w-auto" />
             </Link>
-            <div className="order-3 flex w-full gap-5 overflow-x-auto whitespace-nowrap pt-1 text-sm [-ms-overflow-style:none] [scrollbar-width:none] sm:justify-center sm:gap-7 lg:order-none lg:w-auto lg:overflow-visible lg:pt-0 [&::-webkit-scrollbar]:hidden">
-                <Link href="/research" className="shrink-0 hover:text-gray-400">Research</Link>
-                <Link href="/docs" className="shrink-0 hover:text-gray-400">Docs</Link>
-                <Link href="/blogs" className="shrink-0 hover:text-gray-400">Blogs</Link>
-                <Link href="/pricing" className="shrink-0 hover:text-gray-400">Pricing</Link>
-                <Link href="/enterprise" className="shrink-0 hover:text-gray-400">Enterprise</Link>
+            <div className="hidden items-center gap-7 text-sm lg:flex">
+                {navLinks.map((link) => (
+                    <Link key={link.href} href={link.href} className="shrink-0 hover:text-gray-400">
+                        {link.label}
+                    </Link>
+                ))}
             </div>
 
-            <div className="flex items-center gap-3">
+            <div className="hidden items-center gap-3 lg:flex">
                 <div className="relative h-8 w-6">
                     <button
                         type="button"
@@ -151,6 +178,67 @@ export default function Navbar() {
                 </div>
 
                 <Link href={isLoggedIn ? "/dashboard" : "/login"} className="rounded-full bg-[#161616] px-5 py-1.5 text-sm text-white transition hover:bg-[#2b2b2b]">
+                    {isLoggedIn ? "Dashboard" : "Log in"}
+                </Link>
+            </div>
+
+            <button
+                type="button"
+                onClick={() => setMobileMenuOpen((open) => !open)}
+                className="relative z-[70] grid h-9 w-9 place-items-center text-white lg:hidden"
+                aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
+                aria-expanded={mobileMenuOpen}
+            >
+                <span className="sr-only">{mobileMenuOpen ? "Close menu" : "Open menu"}</span>
+                <span className="relative block h-4 w-6">
+                    <span
+                        className={`absolute left-0 top-0 h-px w-6 bg-current transition duration-300 ease-out ${
+                            mobileMenuOpen ? "translate-y-[7px] rotate-45" : "translate-y-0 rotate-0"
+                        }`}
+                    />
+                    <span
+                        className={`absolute left-0 top-[7px] h-px w-6 bg-current transition duration-200 ease-out ${
+                            mobileMenuOpen ? "opacity-0" : "opacity-100"
+                        }`}
+                    />
+                    <span
+                        className={`absolute left-0 top-[14px] h-px w-6 bg-current transition duration-300 ease-out ${
+                            mobileMenuOpen ? "-translate-y-[7px] -rotate-45" : "translate-y-0 rotate-0"
+                        }`}
+                    />
+                </span>
+            </button>
+
+            <div
+                className={`fixed inset-0 z-[60] flex flex-col bg-black px-6 pb-8 pt-24 transition-[opacity,transform] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] lg:hidden ${
+                    mobileMenuOpen ? "pointer-events-auto translate-x-0 opacity-100" : "pointer-events-none translate-x-full opacity-0"
+                }`}
+                aria-hidden={!mobileMenuOpen}
+            >
+                <div className="flex flex-1 flex-col justify-center gap-2">
+                    {navLinks.map((link, index) => (
+                        <Link
+                            key={link.href}
+                            href={link.href}
+                            onClick={() => setMobileMenuOpen(false)}
+                            className={`block border-b border-white/10 py-5 text-4xl tracking-[-0.04em] text-white transition-all duration-500 ease-out ${
+                                mobileMenuOpen ? "translate-x-0 opacity-100" : "translate-x-8 opacity-0"
+                            }`}
+                            style={{ transitionDelay: mobileMenuOpen ? `${120 + index * 55}ms` : "0ms" }}
+                        >
+                            {link.label}
+                        </Link>
+                    ))}
+                </div>
+
+                <Link
+                    href={isLoggedIn ? "/dashboard" : "/login"}
+                    onClick={() => setMobileMenuOpen(false)}
+                    className={`mt-8 inline-flex w-full items-center justify-center rounded-full border border-white/15 bg-white px-5 py-3 text-sm font-medium text-black transition-all duration-500 ease-out hover:bg-[#d9d9d9] ${
+                        mobileMenuOpen ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"
+                    }`}
+                    style={{ transitionDelay: mobileMenuOpen ? "430ms" : "0ms" }}
+                >
                     {isLoggedIn ? "Dashboard" : "Log in"}
                 </Link>
             </div>
