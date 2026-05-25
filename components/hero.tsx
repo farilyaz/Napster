@@ -19,7 +19,7 @@ export default function Hero() {
 
             <div className="flex gap-10">
                 <div className=" w-full overflow-hidden rounded-lg mt-10">
-                    <Image src={assetPath("/images/hero.png")} alt="Demo GIF" width={800} height={450} className="w-full h-auto object-cover" />
+                    <Image src={assetPath("/images/herooo.png")} alt="Demo GIF" width={800} height={450} className="w-full h-auto object-cover" />
                 </div>
                 
             </div>
