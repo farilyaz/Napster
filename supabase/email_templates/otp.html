@@ -18,12 +18,25 @@
               <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="border-radius:27px;background:#0a0a0a;overflow:hidden;">
                 <tr>
                   <td style="padding:36px 34px;background:radial-gradient(circle at top right,rgba(255,255,255,0.16),rgba(255,255,255,0) 35%),#0a0a0a;">
-                    <div style="display:inline-block;border-radius:999px;background:#ffffff;color:#000000;font-size:12px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;padding:8px 12px;">Nap Code</div>
+                    <table role="presentation" cellspacing="0" cellpadding="0">
+                      <tr>
+                        <td style="vertical-align:middle;">
+                          <img src="https://www.nap-code.com/yop.png" width="28" height="28" alt="Nap Code" style="display:block;border:0;outline:none;text-decoration:none;border-radius:8px;">
+                        </td>
+                        <td style="padding-left:10px;vertical-align:middle;color:#ffffff;font-size:14px;font-weight:700;letter-spacing:-0.02em;">Nap Code</td>
+                      </tr>
+                    </table>
                     <h1 style="margin:38px 0 0;font-size:34px;line-height:1.05;letter-spacing:-0.055em;font-weight:650;color:#ffffff;">Your login code is ready.</h1>
                     <p style="margin:16px 0 0;font-size:15px;line-height:1.7;color:#b8b8b8;">Use this one-time code to finish signing in to Nap Code. Keep it private and only enter it on nap-code.com.</p>
-                    <div style="margin:30px 0 0;border-radius:22px;background:#ffffff;padding:22px 18px;text-align:center;">
-                      <div style="font-size:42px;line-height:1;letter-spacing:0.22em;font-weight:800;color:#000000;font-family:'SFMono-Regular',Consolas,'Liberation Mono',monospace;">{{ .Token }}</div>
-                    </div>
+                    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:30px 0 0;border-radius:22px;background:#ffffff;">
+                      <tr>
+                        <td style="padding:22px 10px 22px 20px;color:#000000;font-size:40px;line-height:1;letter-spacing:0.18em;font-weight:800;font-family:'SFMono-Regular',Consolas,'Liberation Mono',monospace;user-select:all;">{{ .Token }}</td>
+                        <td align="right" style="padding:22px 18px 22px 8px;">
+                          <span style="display:inline-block;white-space:nowrap;border-radius:999px;background:#000000;color:#ffffff;font-size:12px;font-weight:700;letter-spacing:-0.01em;padding:10px 12px;">Copy code</span>
+                        </td>
+                      </tr>
+                    </table>
+                    <p style="margin:12px 0 0;font-size:12px;line-height:1.6;color:#777777;">Email apps block real clipboard buttons, so select the code or tap and hold it to copy.</p>
                     <p style="margin:22px 0 0;font-size:13px;line-height:1.7;color:#818181;">This code was requested for <span style="color:#d7d7d7;">{{ .Email }}</span>. If you did not ask for it, you can ignore this email.</p>
                   </td>
                 </tr>

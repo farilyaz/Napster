@@ -2,6 +2,7 @@ type OrganizationInviteEmailInput = {
     acceptUrl: string;
     email: string;
     expiresIn: string;
+    logoUrl?: string;
     organizationName: string;
     role: string;
 };
@@ -28,10 +29,11 @@ function formatRole(role: string) {
         .join(" ") || "Member";
 }
 
-export function createOrganizationInviteEmail({ acceptUrl, email, expiresIn, organizationName, role }: OrganizationInviteEmailInput) {
+export function createOrganizationInviteEmail({ acceptUrl, email, expiresIn, logoUrl = "https://www.nap-code.com/yop.png", organizationName, role }: OrganizationInviteEmailInput) {
     const safeAcceptUrl = escapeHtml(acceptUrl);
     const safeEmail = escapeHtml(email);
     const safeExpiresIn = escapeHtml(expiresIn);
+    const safeLogoUrl = escapeHtml(logoUrl);
     const safeOrganizationName = escapeHtml(organizationName);
     const safeRole = escapeHtml(formatRole(role));
     const subject = `Join ${organizationName} on Nap Code`;
@@ -68,7 +70,14 @@ export function createOrganizationInviteEmail({ acceptUrl, email, expiresIn, org
                     <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
                       <tr>
                         <td>
-                          <div style="display:inline-block;border-radius:999px;background:#ffffff;color:#000000;font-size:12px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;padding:8px 12px;">Nap Code</div>
+                          <table role="presentation" cellspacing="0" cellpadding="0">
+                            <tr>
+                              <td style="vertical-align:middle;">
+                                <img src="${safeLogoUrl}" width="28" height="28" alt="Nap Code" style="display:block;border:0;outline:none;text-decoration:none;border-radius:8px;">
+                              </td>
+                              <td style="padding-left:10px;vertical-align:middle;color:#ffffff;font-size:14px;font-weight:700;letter-spacing:-0.02em;">Nap Code</td>
+                            </tr>
+                          </table>
                         </td>
                       </tr>
                     </table>
