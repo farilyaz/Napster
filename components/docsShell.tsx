@@ -180,7 +180,7 @@ export default function DocsShell({ page }: { page: DocsPage }) {
         <div className="min-h-screen bg-black text-white">
             <Navbar />
             <main className="mx-auto grid w-full max-w-6xl grid-cols-1 gap-6 px-6 py-8 sm:px-8 lg:grid-cols-[220px_minmax(0,660px)_180px] lg:px-8 xl:px-10">
-                <aside className="min-w-0 lg:sticky lg:top-16 lg:h-[calc(100vh-4rem)] lg:overflow-y-auto lg:pr-4">
+                <aside className="min-w-0 pb-10 lg:sticky lg:top-16 lg:h-[calc(100vh-4rem)] lg:overflow-y-auto lg:pr-4">
                     <div className="sticky top-14 z-30 lg:hidden">
                         <button
                             type="button"
@@ -269,7 +269,7 @@ export default function DocsShell({ page }: { page: DocsPage }) {
                     </nav>
                 </aside>
 
-                <article className="mx-auto w-full min-w-0 max-w-2xl pb-20">
+                <article className="mx-auto w-full min-w-0 max-w-2xl pb-30">
                     <div className="pb-8">
                         <div className="flex flex-wrap items-center gap-2 text-xs text-[#8a8a8a]">
                             <span>Docs</span>
