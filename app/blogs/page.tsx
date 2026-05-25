@@ -24,7 +24,7 @@ export default function BlogsPage() {
                     </h1>
                     
 
-                <section className="mt-12 grid grid-cols-3 gap-5">
+                <section className="mt-12 grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5">
                     {writingItems.map((item) => (
                         <Link key={item.href} href={item.href} className="">
                             <div className="overflow-hidden rounded-xl bg-[#0b0b0b]">
@@ -32,7 +32,7 @@ export default function BlogsPage() {
                             </div>
                             <article className="flex flex-col justify-center">
                                 
-                                <h2 className="mt-3 max-w-3xl text-2xl font-medium tracking-[-0.035em] transition group-hover:text-[#d9d9d9]">
+                                <h2 className="mt-3 max-w-3xl text-xl font-medium tracking-[-0.035em] transition group-hover:text-[#d9d9d9] sm:text-2xl">
                                     {item.title}
                                 </h2>
                                 <p className="mt-3 max-w-3xl text-sm leading-7 text-[#b8b8b8]">{item.summary}</p>

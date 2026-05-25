@@ -211,7 +211,7 @@ export default function Enterprise() {
                     </div>
                 </section>
                 
-                <section className="py-14 px-20  mb-30">
+                <section className="px-6 py-14 mb-30 sm:px-10 lg:px-20">
                     <div className="rounded-xl py-6 sm:py-8">
                         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
                             <div>

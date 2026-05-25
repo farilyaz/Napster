@@ -45,9 +45,9 @@ export default function FAQ() {
     const [openIndex, setOpenIndex] = useState<number | null>(null);
 
     return (
-        <section className="mt-12 flex w-full justify-center px-20">
+        <section className="mt-12 flex w-full justify-center px-5 sm:px-10 lg:px-20">
             <div className="w-full py-6 font-ubuntu sm:py-10">
-                <h2 className="py-5 text-4xl">FAQs</h2>
+                <h2 className="py-5 text-3xl sm:text-4xl">FAQs</h2>
                 <div>
                     {faqs.map((faq, index) => {
                         const isOpen = openIndex === index;
@@ -83,7 +83,7 @@ export default function FAQ() {
                                 >
                                     <div className="min-h-0">
                                         <div
-                                            className={`w-full space-y-5 pr-12 text-base font-normal leading-8 text-[#B8B8B8] transition-all duration-300 ease-out sm:text-lg sm:leading-9 ${
+                                            className={`w-full space-y-5 pr-0 text-base font-normal leading-8 text-[#B8B8B8] transition-all duration-300 ease-out sm:pr-12 sm:text-lg sm:leading-9 ${
                                                 isOpen ? "translate-y-0 pb-8" : "-translate-y-1 pb-0"
                                             }`}
                                         >

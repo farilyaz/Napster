@@ -62,16 +62,16 @@ export default function Navbar() {
     };
 
     return (
-        <nav className="sticky top-0 z-50 flex h-12 w-full items-center justify-between bg-black px-20">
+        <nav className="sticky top-0 z-50 flex min-h-12 w-full flex-wrap items-center justify-between gap-y-3 bg-black px-4 py-3 sm:px-6 lg:h-12 lg:flex-nowrap lg:px-20 lg:py-0">
             <Link href="/" className="group relative block h-6 w-6" aria-label="Nap Code home">
                 <Image src={assetPath("/yop.png")} alt="Nap Code Logo" width={20} height={20} className="absolute inset-0 h-6 w-auto" />
             </Link>
-            <div className="space-x-7 text-sm">
-                <Link href="/research" className="hover:text-gray-400">Research</Link>
-                <Link href="/docs" className="hover:text-gray-400">Docs</Link>
-                <Link href="/blogs" className="hover:text-gray-400">Blogs</Link>
-                <Link href="/pricing" className="hover:text-gray-400">Pricing</Link>
-                <Link href="/enterprise" className="hover:text-gray-400">Enterprise</Link>
+            <div className="order-3 flex w-full gap-5 overflow-x-auto whitespace-nowrap pt-1 text-sm [-ms-overflow-style:none] [scrollbar-width:none] sm:justify-center sm:gap-7 lg:order-none lg:w-auto lg:overflow-visible lg:pt-0 [&::-webkit-scrollbar]:hidden">
+                <Link href="/research" className="shrink-0 hover:text-gray-400">Research</Link>
+                <Link href="/docs" className="shrink-0 hover:text-gray-400">Docs</Link>
+                <Link href="/blogs" className="shrink-0 hover:text-gray-400">Blogs</Link>
+                <Link href="/pricing" className="shrink-0 hover:text-gray-400">Pricing</Link>
+                <Link href="/enterprise" className="shrink-0 hover:text-gray-400">Enterprise</Link>
             </div>
 
             <div className="flex items-center gap-3">
@@ -95,7 +95,7 @@ export default function Navbar() {
                         }`}
                     >
                         <label htmlFor="site-search" className="sr-only">Search articles, research, and blogs</label>
-                        <div className="flex h-8 w-64 items-center gap-2 border-b border-[#979797] bg-black text-white">
+                        <div className="flex h-8 w-[calc(100vw-2rem)] max-w-64 items-center gap-2 border-b border-[#979797] bg-black text-white sm:w-64">
                             <input
                                 id="site-search"
                                 autoFocus={searchOpen}
@@ -121,7 +121,7 @@ export default function Navbar() {
                         </div>
 
                         {searchOpen ? (
-                            <div className="absolute right-0 top-10 w-72 overflow-hidden rounded-xl bg-[#101010] p-2 shadow-[0_24px_80px_rgba(0,0,0,0.65)]">
+                            <div className="absolute right-0 top-10 w-[calc(100vw-2rem)] max-w-72 overflow-hidden rounded-xl bg-[#101010] p-2 shadow-[0_24px_80px_rgba(0,0,0,0.65)] sm:w-72">
                                 {searchResults.length > 0 ? (
                                     searchResults.map((result) => (
                                         <Link

@@ -4,7 +4,7 @@ import Link from "next/link";
 
 export default function Docs() {
     return (
-        <div className="w-full flex flex-col items-center justify-center gap-10 py-40 px-20 ">
+        <div className="w-full flex flex-col items-center justify-center gap-10 px-5 py-24 sm:px-10 lg:px-20 lg:py-40 ">
             <div className="w-full">
             <div className="flex gap-1 text-sm text-[#B8B8B8]">
                 <p>Blogs</p>
@@ -12,7 +12,7 @@ export default function Docs() {
                 <p>2nd May, 2026</p>
             </div>
             <Link href="/blogs/parallel-agents" className="inline-block mt-3">
-                <h2 className="text-4xl">Parallel agents and sub agents as swarms in TMUX</h2>
+                <h2 className="text-3xl sm:text-4xl">Parallel agents and sub agents as swarms in TMUX</h2>
             </Link>
             </div>
 

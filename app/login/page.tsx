@@ -190,14 +190,14 @@ export default function Login() {
 
     return (
         <main className="min-h-screen bg-black text-white flex flex-col items-center ">
-            <nav className="sticky top-0 z-50 w-full h-12 flex items-center justify-between px-20 bg-black">
+            <nav className="sticky top-0 z-50 w-full h-12 flex items-center justify-between px-5 bg-black sm:px-10 lg:px-20">
                 <Link href="/" className="text-lg font-bold">
                     <Image src={assetPath("/yop.png")} alt="Nap Code Logo" width={20} height={20} className="inline-block h-6 w-auto" />
                 </Link>
 
 
             </nav>
-            <div className="w-full max-w-md pt-20">
+            <div className="w-full max-w-md px-5 pt-12 sm:px-0 sm:pt-20">
 
                 <section className="mt-6 rounded-xl  p-7 shadow-2xl sm:p-9">
                     <div>

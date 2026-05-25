@@ -115,7 +115,7 @@ export default function BenchmarksPage() {
                 <section className="grid items-end gap-12 lg:grid-cols-[1.1fr_0.9fr]">
                     <div>
                         <p className="text-sm text-[#8a8a8a]">Benchmarks</p>
-                        <h1 className="mt-5 max-w-4xl text-5xl font-medium tracking-[-0.065em] text-white sm:text-6xl lg:text-7xl">
+                        <h1 className="mt-5 max-w-4xl text-4xl font-medium tracking-[-0.065em] text-white sm:text-6xl lg:text-7xl">
                             Measuring whether Nap can work safely inside real codebases.
                         </h1>
                         <p className="mt-7 max-w-2xl text-base leading-8 text-[#b8b8b8]">
