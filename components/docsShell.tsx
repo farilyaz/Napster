@@ -30,9 +30,11 @@ function MediaFrame({ src, alt, caption }: { src: string; alt: string; caption: 
 
 export default function DocsShell({ page }: { page: DocsPage }) {
     const [activeSection, setActiveSection] = useState(page.sections[0]?.id || "");
+    const [docsMenuOpen, setDocsMenuOpen] = useState(false);
     const rightNavRef = useRef<HTMLElement | null>(null);
     const sectionLinkRefs = useRef<Record<string, HTMLAnchorElement | null>>({});
     const [indicatorStyle, setIndicatorStyle] = useState({ top: 0, height: 0, opacity: 0 });
+    const activeNavItem = docsNavigation.flatMap((group) => group.items).find((item) => item.id === page.id);
 
     useEffect(() => {
         const observer = new IntersectionObserver(
@@ -81,7 +83,68 @@ export default function DocsShell({ page }: { page: DocsPage }) {
             <Navbar />
             <main className="mx-auto grid w-full max-w-6xl grid-cols-1 gap-6 px-6 py-8 sm:px-8 lg:grid-cols-[220px_minmax(0,660px)_180px] lg:px-8 xl:px-10">
                 <aside className="min-w-0 lg:sticky lg:top-16 lg:h-[calc(100vh-4rem)] lg:overflow-y-auto lg:pr-4">
-                    <nav className="space-y-5" aria-label="Docs navigation">
+                    <div className="sticky top-14 z-30 lg:hidden">
+                        <button
+                            type="button"
+                            onClick={() => setDocsMenuOpen((open) => !open)}
+                            className="flex w-full items-center justify-between rounded-xl bg-[#101010] px-4 py-3 text-left text-sm text-white"
+                            aria-expanded={docsMenuOpen}
+                            aria-controls="mobile-docs-menu"
+                        >
+                            <span>
+                                <span className="block text-xs text-[#7c7c7c]">Docs menu</span>
+                                <span className="mt-1 block">{activeNavItem?.label || page.label}</span>
+                            </span>
+                            <svg
+                                viewBox="0 0 20 20"
+                                className={`h-4 w-4 text-[#8a8a8a] transition-transform duration-300 ${docsMenuOpen ? "rotate-180" : "rotate-0"}`}
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="1.8"
+                                aria-hidden="true"
+                            >
+                                <path d="m5 8 5 5 5-5" />
+                            </svg>
+                        </button>
+
+                        <div
+                            id="mobile-docs-menu"
+                            className={`grid transition-all duration-300 ease-out ${
+                                docsMenuOpen ? "mt-3 grid-rows-[1fr] opacity-100" : "mt-0 grid-rows-[0fr] opacity-0"
+                            }`}
+                        >
+                            <div className="overflow-hidden rounded-xl bg-[#101010]">
+                                <nav className="max-h-[62vh] overflow-y-auto p-3" aria-label="Mobile docs navigation">
+                                    {docsNavigation.map((group) => (
+                                        <div key={group.title} className="py-2 first:pt-0 last:pb-0">
+                                            <h2 className="px-2 text-xs font-medium text-[#6f6f6f]">{group.title}</h2>
+                                            <div className="mt-2 flex flex-col gap-1">
+                                                {group.items.map((item) => {
+                                                    const isActive = page.id === item.id;
+                                                    return (
+                                                        <Link
+                                                            key={item.id}
+                                                            href={hrefFor(item.id)}
+                                                            onClick={() => setDocsMenuOpen(false)}
+                                                            className={`block rounded-lg px-2 py-2 text-sm transition ${
+                                                                isActive
+                                                                    ? "bg-[#1E1E1E] text-white"
+                                                                    : "text-[#9a9a9a] hover:bg-white/[0.06] hover:text-white"
+                                                            }`}
+                                                        >
+                                                            {item.label}
+                                                        </Link>
+                                                    );
+                                                })}
+                                            </div>
+                                        </div>
+                                    ))}
+                                </nav>
+                            </div>
+                        </div>
+                    </div>
+
+                    <nav className="hidden space-y-5 lg:block" aria-label="Docs navigation">
                         {docsNavigation.map((group) => (
                             <div key={group.title}>
                                 <h2 className="px-3 text-xs font-medium text-[#6f6f6f]">{group.title}</h2>
