@@ -314,20 +314,25 @@ export default function Pricing() {
                         const price = isYearly ? plan.yearlyPrice : plan.monthlyPrice;
                         const period = isYearly ? plan.yearlyPeriod : plan.monthlyPeriod;
                         const isLoading = loadingPlan === plan.slug;
+                        const isPro = plan.slug === "pro";
 
                         return (
                             <article
                                 key={plan.name}
-                                className="relative flex min-h-[540px] flex-col rounded border border-white/10 bg-[#0b0b0b] p-6 text-white transition hover:-translate-y-1 hover:border-white/25"
+                                className={`relative flex min-h-[540px] flex-col rounded p-6 transition hover:-translate-y-1 ${
+                                    isPro
+                                        ? "border border-white bg-white text-black hover:border-white"
+                                        : "border border-white/10 bg-[#0b0b0b] text-white hover:border-white/25"
+                                }`}
                             >
                                 {plan.popular ? (
-                                    <span className="absolute right-5 top-5 rounded-full bg-white px-3 py-1 text-xs font-medium text-black">
+                                    <span className="absolute right-5 top-5 rounded-full bg-white px-3 py-1 text-xs font-medium text-black ring-1 ring-black/10">
                                         Popular
                                     </span>
                                 ) : null}
                                 <div>
                                     <h2 className="text-2xl font-medium">{plan.name}</h2>
-                                    <p className="mt-4 min-h-[72px] text-sm leading-6 text-[#9a9a9a]">
+                                    <p className={`mt-4 min-h-[72px] text-sm leading-6 ${isPro ? "text-[#4d4d4d]" : "text-[#9a9a9a]"}`}>
                                         {plan.description}
                                     </p>
                                 </div>
@@ -339,10 +344,10 @@ export default function Pricing() {
                                 >
                                     <div className="mt-8 flex items-end gap-1">
                                         <span className="text-4xl font-medium tracking-[-0.05em]">{price}</span>
-                                        {period ? <span className="mb-1 text-sm text-[#8a8a8a]">{period}</span> : null}
+                                        {period ? <span className={`mb-1 text-sm ${isPro ? "text-[#5f5f5f]" : "text-[#8a8a8a]"}`}>{period}</span> : null}
                                     </div>
                                     {isYearly && plan.yearlyNote ? (
-                                        <p className="mt-2 text-sm text-[#8a8a8a]">{plan.yearlyNote}</p>
+                                        <p className={`mt-2 text-sm ${isPro ? "text-[#5f5f5f]" : "text-[#8a8a8a]"}`}>{plan.yearlyNote}</p>
                                     ) : (
                                         <p className="mt-2 text-sm text-transparent">.</p>
                                     )}
@@ -353,7 +358,11 @@ export default function Pricing() {
                                         type="button"
                                         onClick={() => startPayment(plan.slug, plan.name)}
                                         disabled={Boolean(loadingPlan)}
-                                        className="mt-8 inline-flex w-full items-center justify-center rounded-full bg-white px-5 py-3 text-sm font-medium text-black transition hover:bg-[#d9d9d9] disabled:cursor-not-allowed disabled:opacity-60"
+                                        className={`mt-8 inline-flex w-full items-center justify-center rounded-full px-5 py-3 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-60 ${
+                                            isPro
+                                                ? "bg-black text-white hover:bg-[#2b2b2b]"
+                                                : "bg-white text-black hover:bg-[#d9d9d9]"
+                                        }`}
                                     >
                                         {isLoading ? "Opening Razorpay..." : plan.cta}
                                     </button>
@@ -366,18 +375,18 @@ export default function Pricing() {
                                     </Link>
                                 )}
 
-                                <div className="my-7 h-px bg-white/10" />
+                                <div className={`my-7 h-px ${isPro ? "bg-black/10" : "bg-white/10"}`} />
 
-                                <p className="text-sm font-medium text-white">Includes</p>
+                                <p className={`text-sm font-medium ${isPro ? "text-black" : "text-white"}`}>Includes</p>
                                 <ul className="mt-4 space-y-3">
                                     {plan.features.map((feature) => (
                                         <li key={feature} className="flex gap-3 text-sm leading-6">
-                                            <span className="mt-1 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-white/10 text-white">
+                                            <span className={`mt-1 grid h-5 w-5 shrink-0 place-items-center rounded-full ${isPro ? "bg-black/10 text-black" : "bg-white/10 text-white"}`}>
                                                 <svg viewBox="0 0 20 20" className="h-3.5 w-3.5" fill="currentColor" aria-hidden="true">
                                                     <path d="M8.2 14.3 3.9 10l1.3-1.3 3 3 6.6-6.6L16.1 6z" />
                                                 </svg>
                                             </span>
-                                            <span className="text-[#b8b8b8]">{feature}</span>
+                                            <span className={isPro ? "text-[#3f3f3f]" : "text-[#b8b8b8]"}>{feature}</span>
                                         </li>
                                     ))}
                                 </ul>
