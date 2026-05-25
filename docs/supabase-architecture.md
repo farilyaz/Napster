@@ -13,7 +13,7 @@ This keeps individual users separate from organizations while still allowing the
 
 ## Billing and payments
 
-- `plans` defines Hobby, Pro, Ultra, and Enterprise plan metadata.
+- `plans` defines Testing, Pro, Ultra, and Enterprise plan metadata.
 - `subscriptions` stores active or pending subscription records for either an individual or an organization.
 - `billing_periods` stores monthly billing windows, amount due, amount paid, included tokens, and usage totals.
 - `payments` stores Razorpay order/payment IDs, status, amount, currency, signature, raw payload, and links back to the user/org/subscription.
