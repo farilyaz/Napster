@@ -154,10 +154,10 @@ type CalendarDay = {
     inRange: boolean;
 };
 
-const tabs: { id: DashboardTab; label: string }[] = [
+const tabs: { id: DashboardTab; label: string; locked?: boolean }[] = [
     { id: "overview", label: "Overview" },
     { id: "settings", label: "Settings" },
-    { id: "members", label: "Organisation" },
+    { id: "members", label: "Organisation", locked: true },
     { id: "usage", label: "Usage" },
     { id: "spending", label: "Spending" },
     { id: "billing", label: "Billing" },
@@ -733,7 +733,7 @@ export default function DashboardPage() {
 
     useEffect(() => {
         const tab = new URLSearchParams(window.location.search).get("tab") as DashboardTab | null;
-        if (tab && tabs.some((item) => item.id === tab)) {
+        if (tab && tabs.some((item) => item.id === tab && !item.locked)) {
             setActiveTab(tab);
         }
     }, []);
@@ -1042,21 +1042,35 @@ export default function DashboardPage() {
                     </Link>
 
                     <nav className="mt-8 space-y-1 text-sm">
-                        {tabs.map((tab) => (
-                            <button
-                                key={tab.id}
-                                type="button"
-                                onClick={() => setActiveTab(tab.id)}
-                                className={`flex w-full items-center gap-3 rounded-lg px-4 py-2 text-left transition ${
-                                    activeTab === tab.id
-                                        ? "bg-[#1E1E1E] text-white"
-                                        : "text-[#9a9a9a] hover:bg-white/[0.06] hover:text-white"
-                                }`}
-                            >
-                                <TabIcon id={tab.id} />
-                                {tab.label}
-                            </button>
-                        ))}
+                        {tabs.map((tab) => {
+                            const tabLocked = Boolean(tab.locked);
+
+                            return (
+                                <button
+                                    key={tab.id}
+                                    type="button"
+                                    onClick={() => {
+                                        if (!tabLocked) setActiveTab(tab.id);
+                                    }}
+                                    disabled={tabLocked}
+                                    aria-disabled={tabLocked}
+                                    title={tabLocked ? "Organisation is locked for now." : undefined}
+                                    className={`flex w-full items-center justify-between gap-3 rounded-lg px-4 py-2 text-left transition ${
+                                        tabLocked
+                                            ? "cursor-not-allowed text-[#5f5f5f]"
+                                            : activeTab === tab.id
+                                                ? "bg-[#1E1E1E] text-white"
+                                                : "text-[#9a9a9a] hover:bg-white/[0.06] hover:text-white"
+                                    }`}
+                                >
+                                    <span className="flex items-center gap-3">
+                                        <TabIcon id={tab.id} />
+                                        {tab.label}
+                                    </span>
+                                    {tabLocked ? <UiIcon name="lock" className="h-3.5 w-3.5" /> : null}
+                                </button>
+                            );
+                        })}
                     </nav>
 
                     <div className="relative mt-auto pt-6">
@@ -1551,7 +1565,6 @@ function OrganisationTab({
     onLoadInvitations: () => Promise<{ ok: boolean; error?: string; invitations: PendingInvitation[] }>;
     onAcceptInvitation: (invitationId: string) => Promise<{ ok: boolean; error?: string; organizationId?: string }>;
 }) {
-    const organisationCreationLocked = true;
     const router = useRouter();
     const [showCreateForm, setShowCreateForm] = useState(false);
     const [organisationName, setOrganisationName] = useState("");
@@ -1581,12 +1594,6 @@ function OrganisationTab({
     const submitOrganisation = async (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
         setMessage("");
-
-        if (organisationCreationLocked) {
-            setMessage("Organisation creation is locked for now.");
-            return;
-        }
-
         setCreating(true);
 
         const result = await onCreateOrganisation(organisationName);
@@ -1629,16 +1636,13 @@ function OrganisationTab({
                     </div>
                     <button
                         type="button"
-                        disabled
-                        aria-disabled="true"
-                        title="Organisation creation is locked for now."
-                        className="inline-flex cursor-not-allowed items-center justify-center gap-2 rounded-lg bg-[#171717] px-4 py-2 text-sm font-medium text-[#8a8a8a]"
+                        onClick={() => setShowCreateForm(true)}
+                        className="inline-flex items-center justify-center gap-2 rounded-lg bg-white px-4 py-2 text-sm font-medium text-black transition hover:bg-[#d9d9d9]"
                     >
-                        <UiIcon name="lock" />
-                        Organisation locked
+                        <UiIcon name="plus" />
+                        Add organisation
                     </button>
                 </div>
-                <p className="mt-4 text-sm text-[#8a8a8a]">Organisation creation is locked for now. Existing organisations and pending invitations still work.</p>
 
                 {message ? (
                     <p className="mt-4 rounded-xl bg-black p-4 text-sm text-[#d7d7d7]">{message}</p>
@@ -1721,13 +1725,10 @@ function OrganisationTab({
                         </p>
                         <button
                             type="button"
-                            disabled
-                            aria-disabled="true"
-                            title="Organisation creation is locked for now."
-                            className="mt-5 inline-flex cursor-not-allowed items-center gap-2 rounded-lg bg-[#171717] px-4 py-2 text-sm font-medium text-[#8a8a8a]"
+                            onClick={() => setShowCreateForm(true)}
+                            className="mt-5 rounded-lg bg-white px-4 py-2 text-sm font-medium text-black transition hover:bg-[#d9d9d9]"
                         >
-                            <UiIcon name="lock" />
-                            Organisation locked
+                            Add organisation
                         </button>
                     </div>
                 )}

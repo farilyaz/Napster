@@ -7,8 +7,6 @@ type CreateTeamBody = {
     name?: string;
 };
 
-const TEAM_CREATION_LOCKED = true;
-
 function getBearerToken(request: NextRequest) {
     const header = request.headers.get("authorization") || "";
     const [scheme, token] = header.split(" ");
@@ -31,10 +29,6 @@ export async function POST(request: NextRequest) {
         const accessToken = getBearerToken(request);
         if (!accessToken) {
             return NextResponse.json({ error: "Login required before creating a team." }, { status: 401 });
-        }
-
-        if (TEAM_CREATION_LOCKED) {
-            return NextResponse.json({ error: "Team creation is locked for now." }, { status: 403 });
         }
 
         const body = (await request.json()) as CreateTeamBody;
