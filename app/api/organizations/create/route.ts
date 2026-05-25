@@ -7,6 +7,8 @@ type CreateOrganizationBody = {
     name?: string;
 };
 
+const ORGANISATION_CREATION_LOCKED = true;
+
 function getBearerToken(request: NextRequest) {
     const header = request.headers.get("authorization") || "";
     const [scheme, token] = header.split(" ");
@@ -29,6 +31,10 @@ export async function POST(request: NextRequest) {
         const accessToken = getBearerToken(request);
         if (!accessToken) {
             return NextResponse.json({ error: "Login required before creating an organisation." }, { status: 401 });
+        }
+
+        if (ORGANISATION_CREATION_LOCKED) {
+            return NextResponse.json({ error: "Organisation creation is locked for now." }, { status: 403 });
         }
 
         const body = (await request.json()) as CreateOrganizationBody;

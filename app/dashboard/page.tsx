@@ -321,7 +321,7 @@ function TabIcon({ id }: { id: DashboardTab }) {
     );
 }
 
-type IconName = "activity" | "tokens" | "spend" | "calendar" | "plans" | "settings" | "team" | "billing" | "invoice" | "plus" | "help" | "docs" | "contact" | "logout";
+type IconName = "activity" | "tokens" | "spend" | "calendar" | "plans" | "settings" | "team" | "billing" | "invoice" | "plus" | "lock" | "help" | "docs" | "contact" | "logout";
 
 function UiIcon({ name, className = "h-4 w-4" }: { name: IconName; className?: string }) {
     const iconClass = `${className} shrink-0`;
@@ -427,6 +427,15 @@ function UiIcon({ name, className = "h-4 w-4" }: { name: IconName; className?: s
                 <path d="M10 5H6.5A1.5 1.5 0 0 0 5 6.5v11A1.5 1.5 0 0 0 6.5 19H10" />
                 <path d="M14 8l4 4-4 4" />
                 <path d="M18 12H9" />
+            </svg>
+        );
+    }
+
+    if (name === "lock") {
+        return (
+            <svg viewBox="0 0 24 24" className={iconClass} fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                <rect x="5" y="10" width="14" height="10" rx="2" />
+                <path d="M8.5 10V7.5a3.5 3.5 0 0 1 7 0V10" />
             </svg>
         );
     }
@@ -1542,6 +1551,7 @@ function OrganisationTab({
     onLoadInvitations: () => Promise<{ ok: boolean; error?: string; invitations: PendingInvitation[] }>;
     onAcceptInvitation: (invitationId: string) => Promise<{ ok: boolean; error?: string; organizationId?: string }>;
 }) {
+    const organisationCreationLocked = true;
     const router = useRouter();
     const [showCreateForm, setShowCreateForm] = useState(false);
     const [organisationName, setOrganisationName] = useState("");
@@ -1571,6 +1581,12 @@ function OrganisationTab({
     const submitOrganisation = async (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
         setMessage("");
+
+        if (organisationCreationLocked) {
+            setMessage("Organisation creation is locked for now.");
+            return;
+        }
+
         setCreating(true);
 
         const result = await onCreateOrganisation(organisationName);
@@ -1613,13 +1629,16 @@ function OrganisationTab({
                     </div>
                     <button
                         type="button"
-                        onClick={() => setShowCreateForm(true)}
-                        className="inline-flex items-center justify-center gap-2 rounded-lg bg-white px-4 py-2 text-sm font-medium text-black transition hover:bg-[#d9d9d9]"
+                        disabled
+                        aria-disabled="true"
+                        title="Organisation creation is locked for now."
+                        className="inline-flex cursor-not-allowed items-center justify-center gap-2 rounded-lg bg-[#171717] px-4 py-2 text-sm font-medium text-[#8a8a8a]"
                     >
-                        <UiIcon name="plus" />
-                        Add organisation
+                        <UiIcon name="lock" />
+                        Organisation locked
                     </button>
                 </div>
+                <p className="mt-4 text-sm text-[#8a8a8a]">Organisation creation is locked for now. Existing organisations and pending invitations still work.</p>
 
                 {message ? (
                     <p className="mt-4 rounded-xl bg-black p-4 text-sm text-[#d7d7d7]">{message}</p>
@@ -1702,10 +1721,13 @@ function OrganisationTab({
                         </p>
                         <button
                             type="button"
-                            onClick={() => setShowCreateForm(true)}
-                            className="mt-5 rounded-lg bg-white px-4 py-2 text-sm font-medium text-black transition hover:bg-[#d9d9d9]"
+                            disabled
+                            aria-disabled="true"
+                            title="Organisation creation is locked for now."
+                            className="mt-5 inline-flex cursor-not-allowed items-center gap-2 rounded-lg bg-[#171717] px-4 py-2 text-sm font-medium text-[#8a8a8a]"
                         >
-                            Add organisation
+                            <UiIcon name="lock" />
+                            Organisation locked
                         </button>
                     </div>
                 )}
