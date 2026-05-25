@@ -144,6 +144,63 @@ export const contentPages: Record<string, ContentPage> = {
             },
         ],
     },
+    findings: {
+        slug: "findings",
+        type: "Blog",
+        title: "What Nap Finds: Bugs, Security Threats, and Real Code Review",
+        eyebrow: "Findings",
+        date: "25th May, 2026",
+        summary: "How Nap is used to inspect payment flows, auth paths, open-source projects, and company-style codebases for risky bugs before they become production incidents.",
+        image: assetPath("/images/abs.jpeg"),
+        href: "/blogs/findings",
+        sections: [
+            {
+                heading: "Findings are more useful than vague promises",
+                body: [
+                    "A coding agent should not only say that it cares about security. It should be able to point at the kinds of mistakes it can actually help you catch. That is what this page is about: the practical findings Nap looks for when it reviews real code paths.",
+                    "In our testing, Nap has been used against payment-style flows, dashboard auth, organization membership logic, billing state, webhook verification, token accounting, and open-source codebases where small mistakes can become expensive problems.",
+                    "For company-facing work, including payment products and Dodo Payments-style integration paths, we avoid publishing sensitive exploit detail. The useful public lesson is the pattern: payment code needs server-side verification, idempotent callbacks, trusted provider records, and careful user-to-subscription mapping.",
+                    "The goal is not to create drama around bugs. The goal is to make risky code easier to review before it ships.",
+                ],
+            },
+            {
+                heading: "Payment and billing bugs Nap looks for",
+                body: [
+                    "Payment systems are full of tiny trust boundaries. The frontend may know which plan a user selected, but it should not be the source of truth for whether money was captured. The server needs to verify provider signatures, order IDs, amount, currency, account ownership, and subscription state.",
+                    "Nap reviews these areas by following the complete path: price button, login requirement, order creation, payment provider response, verification endpoint, database update, dashboard state, invoices, and token grants. If any step trusts a client value too much, that is a finding.",
+                    "In Dodo Payments-like and Razorpay-like flows, the most common risks are mismatched currency handling, stale subscription state, duplicate webhook processing, payment success shown before verification, and records being attached to the wrong user or organization.",
+                    "Those are not flashy bugs, but they matter. A single bad assumption can give someone the wrong plan, charge the wrong account, lose billing history, or make support impossible when a customer asks what happened.",
+                ],
+            },
+            {
+                heading: "Auth, roles, and organization access",
+                body: [
+                    "Many security issues come from role checks that look reasonable in isolation but fail across the whole product. A route may check that a user is logged in, but not whether they belong to the organization. A dashboard may hide a button while the API still accepts the request.",
+                    "Nap is useful here because it can inspect both sides of the feature. It can compare the UI permission model with the server route, Supabase query, RLS policy, and membership table. If those layers disagree, that disagreement becomes a concrete finding.",
+                    "For teams and organizations, Nap looks for owner/admin/member confusion, invitations that can be accepted by the wrong email, broad profile search results, duplicate members, missing billing role checks, and records that use the login profile when they should use the canonical profile.",
+                    "This is where anti-slop matters. A feature can look finished while the actual access model is still fuzzy. Nap's job is to slow down at exactly that moment and make the assumption visible.",
+                ],
+            },
+            {
+                heading: "Testing on open-source projects",
+                body: [
+                    "We also test Nap on open-source software because public codebases are messy in a healthy way. They have history, conventions, incomplete docs, edge cases, and real maintainability pressure. That makes them better test material than toy repositories.",
+                    "Projects such as X and OpenSandbox-style codebases are useful because they let us evaluate whether Nap can read unfamiliar structure, find risky files, follow framework conventions, and explain a bug without rewriting everything around it.",
+                    "In open-source testing, the best findings are often small: an unchecked input, a missing null guard, a misleading error state, a brittle environment assumption, a route that should be protected, or a test gap around a high-risk branch.",
+                    "The point is not to embarrass maintainers. The point is to see whether Nap can behave like a careful reviewer: precise, respectful, reproducible, and focused on making the code safer.",
+                ],
+            },
+            {
+                heading: "How we describe a finding",
+                body: [
+                    "A good finding should be useful to an engineer who has to fix it. Nap tries to describe what is wrong, where it appears, why it matters, what could happen, and what kind of patch would reduce the risk.",
+                    "We prefer concrete language over scary language. Instead of saying `this is broken`, a better finding says `this route verifies login but not organization membership, so a logged-in user may be able to query records outside their workspace if they know an ID`.",
+                    "That format keeps the work grounded. It gives the developer a file, a behavior, a risk, and a path to verification. If the finding cannot be reproduced or explained, it should not be inflated.",
+                    "This is how Nap should help teams: not by pretending every issue is catastrophic, but by catching real weaknesses early enough that fixing them is still calm.",
+                ],
+            },
+        ],
+    },
     "security-risks": {
         slug: "security-risks",
         type: "Research",
