@@ -18,7 +18,7 @@ export default function LegalPage({
     return (
         <div className="min-h-screen bg-black text-white">
             <Navbar />
-            <main className="mx-auto w-full max-w-4xl px-6 py-16 sm:px-10 lg:px-0">
+            <main className="mx-auto w-full max-w-4xl px-6 py-28 sm:px-10 sm:py-36 lg:px-0 lg:py-44">
                 <p className="text-sm text-[#8a8a8a]">Last updated: May 22, 2026</p>
                 <h1 className="mt-4 text-4xl font-medium tracking-[-0.045em] sm:text-5xl">{title}</h1>
                 <p className="mt-5 max-w-3xl text-sm leading-7 text-[#b8b8b8]">{description}</p>
