@@ -61,6 +61,7 @@ const plans = [
         cta: "Get Pro",
         href: "/login",
         paid: true,
+        popular: true,
         features: [
             "10,000 monthly agent actions",
             "Priority model access",
@@ -322,6 +323,11 @@ export default function Pricing() {
                                 key={plan.name}
                                 className="relative flex min-h-[540px] flex-col rounded border border-white/10 bg-[#0b0b0b] p-6 text-white transition hover:-translate-y-1 hover:border-white/25"
                             >
+                                {plan.popular ? (
+                                    <span className="absolute right-5 top-5 rounded-full bg-white px-3 py-1 text-xs font-medium text-black">
+                                        Popular
+                                    </span>
+                                ) : null}
                                 <div>
                                     <h2 className="text-2xl font-medium">{plan.name}</h2>
                                     <p className="mt-4 min-h-[72px] text-sm leading-6 text-[#9a9a9a]">
