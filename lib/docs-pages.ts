@@ -34,14 +34,17 @@ export const docsNavigation = [
         ],
     },
     {
-        title: "CLI Workflows",
+        title: "Commands",
         items: [
-            { label: "Interactive mode", id: "interactive" },
-            { label: "Prompting", id: "prompting" },
-            { label: "Commands", id: "commands" },
-            { label: "Fix bugs", id: "fix-bugs" },
-            { label: "Code review", id: "review" },
-            { label: "Refactor safely", id: "refactor" },
+            { label: "/agent", id: "command-agent" },
+            { label: "/plan", id: "command-plan" },
+            { label: "/debug", id: "command-debug" },
+            { label: "/subagents", id: "command-subagents" },
+            { label: "/security", id: "command-security" },
+            { label: "/codereivew", id: "command-codereivew" },
+            { label: "/test", id: "command-test" },
+            { label: "/skills", id: "command-skills" },
+            { label: "/mcp./plugins", id: "command-mcp-plugins" },
         ],
     },
     {
@@ -229,6 +232,438 @@ export const docsPages: Record<string, DocsPage> = {
                     "This habit is small but powerful. It lets you move quickly without losing the basic engineering discipline that keeps production systems stable.",
                 ],
                 code: "nap \"summarize changed files, commands run, and any remaining risk before I commit\"",
+            },
+        ],
+    }),
+    "command-agent": page({
+        id: "command-agent",
+        label: "/agent",
+        group: "Commands",
+        title: "/agent",
+        summary: "Use /agent when you want Nap to choose the right coding agent behavior for a focused implementation or investigation task.",
+        sections: [
+            {
+                id: "what-agent-does",
+                title: "What /agent does",
+                body: [
+                    "/agent is the command for starting a focused coding agent run. Use it when you want Nap to read the repository, understand the request, choose the right files, and move through the normal engineering loop of inspect, edit, verify, and summarize.",
+                    "The command is useful because it gives the session a clear role. Instead of treating every request like a loose chat, /agent frames the work as a real coding task with repository context, constraints, and a measurable finish line.",
+                    "Think of /agent as the default production mode. It is strong for UI fixes, API changes, docs updates, database wiring, and narrow implementation work where you want a patch you can review.",
+                ],
+                bullets: [
+                    "Use it for focused implementation tasks that should end in a clean diff.",
+                    "Give it the files, route, bug report, or product behavior you care about.",
+                    "Add boundaries when certain areas must not change.",
+                    "Name the verification command if you already know it.",
+                ],
+                code: "/agent fix the pricing page card spacing. Only edit app/pricing/page.tsx and run npm run build.",
+                image: {
+                    src: assetPath("/images/commands/1.png"),
+                    alt: "Nap /agent command workflow",
+                    caption: "/agent turns a loose request into a scoped coding run with inspection, patching, and verification.",
+                },
+            },
+            {
+                id: "how-to-use-agent",
+                title: "How to use it well",
+                body: [
+                    "A good /agent request includes context, goal, limits, and verification. Context tells Nap where to look. Goal tells it what outcome should change. Limits protect unrelated files. Verification keeps the answer grounded in a real command instead of a confident guess.",
+                    "If you are not sure where the bug lives, ask /agent to inspect first. That lets Nap map the code before it edits anything. For payment, auth, organization, billing, and database work, this inspection-first habit is especially important.",
+                ],
+                code: "/agent inspect the dashboard organization flow. Explain the files involved first, then make the smallest safe patch.",
+            },
+            {
+                id: "agent-handoff",
+                title: "What the handoff should include",
+                body: [
+                    "A completed /agent task should end with files changed, behavior changed, commands run, and anything still unverified. The summary should be short enough to read, but specific enough that another engineer can understand what happened without rereading the entire session.",
+                    "If Nap could not run a check because credentials, environment variables, or external services were missing, the handoff should say that clearly and give you a manual checklist. Honest uncertainty is part of a good agent workflow.",
+                ],
+                code: "/agent summarize this patch with changed files, checks run, and residual risks before I commit.",
+            },
+        ],
+    }),
+    "command-plan": page({
+        id: "command-plan",
+        label: "/plan",
+        group: "Commands",
+        title: "/plan",
+        summary: "Use /plan before risky work so Nap explains the route, tradeoffs, and smallest safe implementation path.",
+        sections: [
+            {
+                id: "what-plan-does",
+                title: "What /plan does",
+                body: [
+                    "/plan asks Nap to slow down and think before editing. It is designed for tasks where the wrong first move could create a messy diff, break a sensitive flow, or hide an important product decision inside code changes.",
+                    "A good plan names the files likely involved, the assumptions Nap is making, the possible approaches, and the recommended path. It should also call out what needs confirmation before implementation. The goal is not bureaucracy. The goal is to make the work understandable before it becomes a diff.",
+                    "Use /plan when you are touching authentication, payments, database migrations, organization permissions, dashboard data, CLI auth, or any page where the behavior is not obvious yet.",
+                ],
+                bullets: [
+                    "Ask for a plan before high-risk changes.",
+                    "Use it when the implementation path is unclear.",
+                    "Ask it to compare options when multiple approaches are possible.",
+                    "Turn the plan into an /agent task only after the direction feels right.",
+                ],
+                code: "/plan add organization invites with accept links. Explain Supabase tables, API routes, and security risks before editing.",
+                image: {
+                    src: assetPath("/images/commands/2.png"),
+                    alt: "Nap /plan command workflow",
+                    caption: "/plan keeps bigger changes deliberate by separating reasoning from implementation.",
+                },
+            },
+            {
+                id: "plan-output",
+                title: "What a good plan looks like",
+                body: [
+                    "The plan should be concrete. Instead of saying `update the dashboard`, it should say which components, API routes, and tables matter. Instead of saying `fix auth`, it should explain session state, redirects, callback handling, and how success will be verified.",
+                    "For frontend work, the plan should preserve the existing visual language unless you ask for a redesign. For backend work, it should explain data flow and permissions. For migrations, it should identify destructive changes and rollback considerations.",
+                ],
+                code: "/plan redesign the mobile docs navigation. Keep desktop unchanged. Include risks and exact files before implementation.",
+            },
+            {
+                id: "plan-to-action",
+                title: "Move from plan to action",
+                body: [
+                    "After /plan gives you a direction, you can ask Nap to implement the recommended option. If the plan is too broad, narrow it. If it missed a constraint, add it. The best plans become small, reviewable tasks.",
+                    "Do not treat the plan as a final answer when the user asked for implementation. Treat it as a shared map. Once the path is safe, use /agent to execute it and run the verification command.",
+                ],
+                code: "/agent implement option 2 from the plan. Only touch the docs shell and run npm run build.",
+            },
+        ],
+    }),
+    "command-debug": page({
+        id: "command-debug",
+        label: "/debug",
+        group: "Commands",
+        title: "/debug",
+        summary: "Use /debug when something is failing and you want Nap to reproduce, isolate, patch, and verify the cause.",
+        sections: [
+            {
+                id: "what-debug-does",
+                title: "What /debug does",
+                body: [
+                    "/debug is for failures, not guesses. Give Nap the error text, the failing command, the page path, the browser behavior, or the exact thing you expected to happen. The more concrete the failure signal is, the faster Nap can isolate the cause.",
+                    "A debugging run should move through evidence. First, capture the error. Second, identify likely files. Third, make the smallest patch. Fourth, rerun the failing command or explain how to manually verify the behavior.",
+                    "This command is especially helpful for build errors, hydration warnings, broken redirects, payment verification failures, Supabase foreign key errors, image layout bugs, and mobile responsive issues.",
+                ],
+                bullets: [
+                    "Paste the exact error whenever possible.",
+                    "Tell Nap whether it may edit files or should inspect only.",
+                    "Ask it to avoid unrelated dirty files.",
+                    "Require the failing command to be rerun after the patch.",
+                ],
+                code: "/debug npm run build is failing. Fix the TypeScript error only, avoid unrelated local changes, and rerun the build.",
+                image: {
+                    src: assetPath("/images/commands/3.png"),
+                    alt: "Nap /debug command workflow",
+                    caption: "/debug follows evidence: reproduce the failure, find the cause, patch narrowly, and verify.",
+                },
+            },
+            {
+                id: "debug-with-logs",
+                title: "Debug with logs",
+                body: [
+                    "Logs are not noise. They are clues. When you provide the full error, Nap can avoid searching randomly and focus on the failing file, route, or API boundary. If the error mentions a line number, keep it. If it mentions server versus client behavior, keep that too.",
+                    "For browser errors, describe what you clicked before the issue appeared. For auth and payment errors, include whether you were logged in, which provider was used, and whether the failure happened before or after redirect.",
+                ],
+                code: "/debug after Google login the callback flashes a bad loading page before dashboard. Make that interim state clean.",
+            },
+            {
+                id: "debug-safely",
+                title: "Debug safely",
+                body: [
+                    "Debugging can become dangerous when the patch expands beyond the failure. If Nap starts changing copy, layout, schema, and API behavior in one pass, stop and narrow the task. A good debug patch changes the smallest thing that explains the failure.",
+                    "When the failure touches production data, ask for a read-only explanation first. You can always move to implementation after the cause is clear.",
+                ],
+                code: "/debug read-only: explain why this Supabase foreign key violation happens before changing schema or API code.",
+            },
+        ],
+    }),
+    "command-subagents": page({
+        id: "command-subagents",
+        label: "/subagents",
+        group: "Commands",
+        title: "/subagents",
+        summary: "Use /subagents to split a larger engineering problem into focused parallel research, implementation, and review lanes.",
+        sections: [
+            {
+                id: "what-subagents-do",
+                title: "What /subagents does",
+                body: [
+                    "/subagents is useful when one task has multiple independent threads. Instead of one agent trying to hold everything at once, Nap can separate investigation, implementation, review, testing, and documentation into smaller lanes.",
+                    "This is not a license to make chaotic changes. Subagents work best when every lane has a narrow responsibility and a clear merge point. One subagent might inspect auth. Another might inspect billing. A reviewer subagent can then compare the final patch against the original request.",
+                    "Use this command for large codebases, multi-area bugs, broad security audits, migration planning, or when you want one lane to implement and another lane to review.",
+                ],
+                bullets: [
+                    "Give each subagent a specific job.",
+                    "Avoid letting multiple agents edit the same file at the same time.",
+                    "Use one final owner to merge conclusions into a clean patch.",
+                    "Ask for findings first when the task is exploratory.",
+                ],
+                code: "/subagents inspect auth, payments, and organization permissions separately. Return findings first; do not edit yet.",
+                image: {
+                    src: assetPath("/images/commands/4.png"),
+                    alt: "Nap /subagents command workflow",
+                    caption: "/subagents separates complex work into focused lanes so the final patch stays reviewable.",
+                },
+            },
+            {
+                id: "subagent-patterns",
+                title: "Useful patterns",
+                body: [
+                    "A strong pattern is researcher, implementer, reviewer. The researcher maps the code. The implementer makes the smallest patch. The reviewer looks for regressions, missed tests, and unrelated changes. This keeps the final answer grounded.",
+                    "Another useful pattern is frontend, backend, database. That split works when a feature touches UI, API routes, and Supabase tables. Each lane can explain its assumptions before the final implementation begins.",
+                ],
+                code: "/subagents create three lanes: frontend dashboard UI, API routes, and Supabase schema. Summarize conflicts before editing.",
+            },
+            {
+                id: "subagent-risks",
+                title: "Avoid noisy swarms",
+                body: [
+                    "Subagents can create noise if the task is too small. Do not use them for a one-line style change or a single broken import. The overhead only pays off when the work benefits from separate perspectives.",
+                    "When subagents disagree, ask Nap to surface the tradeoff instead of silently choosing. The disagreement may reveal a hidden product decision or a risky assumption.",
+                ],
+                code: "/subagents review this payment patch from security and product perspectives. Do not change files; list disagreements clearly.",
+            },
+        ],
+    }),
+    "command-security": page({
+        id: "command-security",
+        label: "/security",
+        group: "Commands",
+        title: "/security",
+        summary: "Use /security to inspect sensitive code paths with a security-first lens before changes reach production.",
+        sections: [
+            {
+                id: "what-security-does",
+                title: "What /security does",
+                body: [
+                    "/security asks Nap to review code for abuse paths, trust boundaries, and production risk. It is not just a style review. It should look at who can call a route, what data they can affect, whether server checks exist, and whether client-controlled values are trusted.",
+                    "Use it around auth, OTP, OAuth callbacks, Supabase RLS, service-role usage, organization membership, Razorpay verification, file uploads, secrets, webhooks, and usage tracking. These are the places where a small mistake can become a real incident.",
+                    "A good security run returns findings with risk, impact, evidence, and a fix path. If there are no findings, it should say what was reviewed and what still could not be proven locally.",
+                ],
+                bullets: [
+                    "Prefer read-only review before edits.",
+                    "Ask for file and line references when possible.",
+                    "Separate high-risk findings from cleanup suggestions.",
+                    "Require manual verification steps for auth and payment behavior.",
+                ],
+                code: "/security review app/api and Supabase usage for auth bypasses, service-role leaks, and payment verification mistakes. No edits.",
+                image: {
+                    src: assetPath("/images/commands/5.png"),
+                    alt: "Nap /security command workflow",
+                    caption: "/security reviews trust boundaries before risky code reaches users.",
+                },
+            },
+            {
+                id: "security-findings",
+                title: "Finding format",
+                body: [
+                    "Security findings should be actionable. A vague statement like `this might be insecure` is not enough. Ask Nap to explain the actor, the abused behavior, the affected data, and the smallest patch that reduces the risk.",
+                    "For Supabase, the review should mention table ownership, RLS assumptions, foreign keys, and whether a route uses user auth or service-role access. For payments, it should explain server-side verification and how subscriptions are updated.",
+                ],
+                code: "/security return findings as severity, file, risk, reproduction idea, and smallest fix. Do not include generic advice.",
+            },
+            {
+                id: "security-patches",
+                title: "Patch carefully",
+                body: [
+                    "If a finding is real, patch carefully. Avoid broad rewrites that make review harder. Security patches should usually be smaller than feature patches because reviewers need to reason about every changed line.",
+                    "After the patch, ask for a verification checklist. Some security behavior cannot be fully proven by a build command, especially OAuth, webhooks, and provider callbacks.",
+                ],
+                code: "/agent fix only the missing organization admin check found by /security. Run npm run build and provide manual tests.",
+            },
+        ],
+    }),
+    "command-codereivew": page({
+        id: "command-codereivew",
+        label: "/codereivew",
+        group: "Commands",
+        title: "/codereivew",
+        summary: "Use /codereivew to review a patch like a teammate: behavior first, regressions second, style last.",
+        sections: [
+            {
+                id: "what-codereivew-does",
+                title: "What /codereivew does",
+                body: [
+                    "/codereivew is for reviewing changes before they land. It should focus on bugs, behavioral regressions, missing tests, security issues, data correctness, and whether the patch actually satisfies the request.",
+                    "A strong review is not a rewrite. It should identify problems with severity and evidence. If the patch is good, it should say so and mention any residual risks. If the patch is risky, it should point to the exact file or behavior that needs another pass.",
+                    "Use this command after Nap edits files, before committing, or when reviewing a teammate's branch. It is especially helpful for auth, payments, billing dashboards, organization membership, and mobile responsive changes.",
+                ],
+                bullets: [
+                    "Ask for findings first, ordered by severity.",
+                    "Tell Nap whether it should edit or only review.",
+                    "Include the original user request if the review should check scope.",
+                    "Run build or tests separately from the review if you need proof.",
+                ],
+                code: "/codereivew review the current diff. Findings first. Focus on regressions, missing tests, and unrelated changes.",
+                image: {
+                    src: assetPath("/images/commands/6.png"),
+                    alt: "Nap /codereivew command workflow",
+                    caption: "/codereivew treats AI output like teammate output: useful, but still reviewed.",
+                },
+            },
+            {
+                id: "review-scope",
+                title: "Review scope",
+                body: [
+                    "Scope is part of review. If the task asked for a mobile navbar change and the diff also changed pricing, that matters. Nap should call out unrelated edits, missing verification, and files that do not belong to the task.",
+                    "For UI work, the review should include responsive behavior, focus states, accessibility, and whether desktop was preserved when the request was mobile-only. For backend work, it should include data ownership, error handling, and authorization.",
+                ],
+                code: "/codereivew compare this diff against the request: mobile only, no desktop visual changes. Flag anything outside scope.",
+            },
+            {
+                id: "review-to-fix",
+                title: "Turn review into fixes",
+                body: [
+                    "After a review, do not fix everything blindly. Pick the real findings, then use /agent for a targeted follow-up. Keep the review findings visible so the fix can be judged against them.",
+                    "If the review finds no issues, ask for residual risk. A clean review can still have manual testing gaps, especially when browser, provider, or payment behavior is involved.",
+                ],
+                code: "/agent fix only the P1 finding from /codereivew. Do not address style notes in this patch.",
+            },
+        ],
+    }),
+    "command-test": page({
+        id: "command-test",
+        label: "/test",
+        group: "Commands",
+        title: "/test",
+        summary: "Use /test to run verification commands, interpret failures, and add targeted tests when they protect important behavior.",
+        sections: [
+            {
+                id: "what-test-does",
+                title: "What /test does",
+                body: [
+                    "/test connects Nap's work to proof. It can run build commands, lint checks, unit tests, type checks, or a focused test command for the area being changed. It can also explain failures and propose the smallest fix.",
+                    "Testing is not only about automated test files. For UI, OAuth, payment, and dashboard behavior, a manual checklist may be the right output. The important thing is that Nap clearly separates what was verified from what still needs human checking.",
+                    "Use /test after implementation, before committing, and any time a change touches behavior that can regress quietly.",
+                ],
+                bullets: [
+                    "Name the command you expect to pass.",
+                    "Ask Nap to explain failures before patching.",
+                    "Prefer focused tests over broad, slow commands when possible.",
+                    "Ask for manual checks when credentials or providers are required.",
+                ],
+                code: "/test run npm run build. If it fails, explain the cause before editing and rerun after the fix.",
+                image: {
+                    src: assetPath("/images/commands/7.png"),
+                    alt: "Nap /test command workflow",
+                    caption: "/test keeps work honest by turning a patch into something verified.",
+                },
+            },
+            {
+                id: "add-tests",
+                title: "Add tests carefully",
+                body: [
+                    "Add tests when they protect real behavior. A good test captures the thing that broke or the contract that must not change. Avoid adding brittle tests that only lock in implementation details.",
+                    "For API routes, test status codes, auth requirements, and response shape. For helpers, test edge cases. For UI, use tests only where the project already has a stable testing pattern.",
+                ],
+                code: "/test add a focused test for subscription currency conversion if the project already has a test setup.",
+            },
+            {
+                id: "manual-checklists",
+                title: "Manual checklists",
+                body: [
+                    "Some behavior needs a checklist. OAuth providers, Razorpay checkout, Supabase email templates, production redirects, and mobile browser layout often depend on external systems. Nap should say exactly what to click and what success looks like.",
+                    "Manual testing is not a weakness. It is the right tool when the environment cannot be fully reproduced locally.",
+                ],
+                code: "/test write a manual checklist for login providers, payment success, payment failure, and dashboard subscription display.",
+            },
+        ],
+    }),
+    "command-skills": page({
+        id: "command-skills",
+        label: "/skills",
+        group: "Commands",
+        title: "/skills",
+        summary: "Use /skills to load specialized Nap workflows for docs, spreadsheets, browser checks, design polish, or other focused work.",
+        sections: [
+            {
+                id: "what-skills-do",
+                title: "What /skills does",
+                body: [
+                    "/skills helps Nap switch into a specialized workflow when a task needs more than ordinary code editing. A skill can define how to inspect a browser, generate a document, work with spreadsheets, create images, or follow a repeatable project-specific process.",
+                    "Use skills when the work has a known method. For example, frontend verification may need a browser workflow. A document task may need rendering and visual QA. A security checklist may need a strict findings format.",
+                    "The point of skills is consistency. Instead of relying on memory, Nap can follow the same steps every time a particular kind of work appears.",
+                ],
+                bullets: [
+                    "Use skills for repeatable workflows.",
+                    "Prefer the smallest relevant skill rather than loading everything.",
+                    "Ask Nap to say which skill it is using and why.",
+                    "Create project-specific skills when your team repeats the same process often.",
+                ],
+                code: "/skills use the browser workflow to verify the mobile navbar and include what you checked.",
+                image: {
+                    src: assetPath("/images/commands/8.png"),
+                    alt: "Nap /skills command workflow",
+                    caption: "/skills gives Nap a repeatable method for specialized work instead of improvising every time.",
+                },
+            },
+            {
+                id: "skill-examples",
+                title: "Skill examples",
+                body: [
+                    "A docs skill might require writing content, checking routes, updating search data, and running the build. A frontend skill might require preserving desktop, testing mobile breakpoints, and checking focus states. A security skill might require findings first and no edits until confirmed.",
+                    "Skills are especially useful for teams because they encode taste and process. If your product has strong rules around spacing, rounded corners, colors, copy style, and verification, a skill can keep those rules close to the work.",
+                ],
+                code: "/skills create a project workflow for pricing changes: preserve desktop, update payments carefully, run build, and push main.",
+            },
+            {
+                id: "skills-vs-prompts",
+                title: "Skills versus prompts",
+                body: [
+                    "A prompt is best for one task. A skill is best for a repeated pattern. If you keep writing the same instruction every week, turn it into a skill or project rule.",
+                    "Do not overuse skills for tiny edits. If the task is simply changing one text string, a direct /agent request is enough.",
+                ],
+                code: "/agent make this one copy change only. No skill needed.",
+            },
+        ],
+    }),
+    "command-mcp-plugins": page({
+        id: "command-mcp-plugins",
+        label: "/mcp./plugins",
+        group: "Commands",
+        title: "/mcp./plugins",
+        summary: "Use /mcp./plugins to connect Nap with external tools, local capabilities, and plugin-powered workflows when the task needs them.",
+        sections: [
+            {
+                id: "what-mcp-plugins-do",
+                title: "What /mcp./plugins does",
+                body: [
+                    "/mcp./plugins is for extending what Nap can safely do. MCP servers and plugins can expose browser automation, local app control, document tools, spreadsheet tools, project resources, or team-specific integrations.",
+                    "Use this when the task needs a tool that ordinary code editing cannot provide. For example, checking a live local page benefits from browser automation. Working with a spreadsheet benefits from spreadsheet tooling. Managing recurring project workflows may need a plugin.",
+                    "The important rule is to use tools deliberately. A plugin should help the task, not create extra complexity. If a normal file edit and build command are enough, keep the workflow simple.",
+                ],
+                bullets: [
+                    "Use plugins when a task needs capabilities beyond editing files.",
+                    "Prefer official or project-approved tools for sensitive workflows.",
+                    "Do not connect tools to sensitive data unless the task requires it.",
+                    "Keep tool usage visible in the final summary.",
+                ],
+                code: "/mcp./plugins use browser verification for localhost after the navbar change. Check mobile and desktop behavior.",
+                image: {
+                    src: assetPath("/images/commands/9.png"),
+                    alt: "Nap /mcp and /plugins command workflow",
+                    caption: "/mcp./plugins connects Nap to extra capabilities only when the task genuinely needs them.",
+                },
+            },
+            {
+                id: "when-to-use-tools",
+                title: "When to use tools",
+                body: [
+                    "Use tools when they reduce uncertainty. A browser check can confirm that a menu opens. A document renderer can confirm that a generated file looks correct. A spreadsheet tool can validate formulas. These checks are more useful than guessing from code alone.",
+                    "For security-sensitive work, be careful. Tools that read external accounts, send messages, upload files, or alter cloud resources should be used only when the user clearly wants that action.",
+                ],
+                code: "/mcp./plugins inspect available project resources before changing the Supabase migration file.",
+            },
+            {
+                id: "plugin-handoff",
+                title: "Plugin handoff",
+                body: [
+                    "When a plugin or MCP tool is used, the handoff should say what was checked and what was not. If browser verification failed because localhost was blocked, say that. If a plugin was not available, explain the fallback.",
+                    "This keeps the work honest. Tools are powerful, but the user should never have to guess whether a result came from a real check or from reading code.",
+                ],
+                code: "/mcp./plugins summarize which tools were used, what they verified, and any blocked checks.",
             },
         ],
     }),
