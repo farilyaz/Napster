@@ -2,6 +2,7 @@
 
 import AppleSpinner from "@/components/appleSpinner";
 import { getAvatarUrlFromUser, getDisplayNameFromUser } from "@/lib/profile";
+import { getPublicPlanPricing } from "@/lib/pricing";
 import { createSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -218,6 +219,20 @@ function formatPaymentAmount(cents?: number | null, currency = "USD") {
     const original = formatMoney(cents, currency);
     if (currency.toUpperCase() === "USD") return original;
     return `${original} · ${formatMoney(toUsdCents(cents, currency), "USD")} USD`;
+}
+
+function formatPlanPrice(plan: Plan) {
+    const publicPricing = getPublicPlanPricing(plan.slug);
+
+    if (publicPricing?.monthlyPriceCents === null) {
+        return publicPricing.monthlyLabel;
+    }
+
+    if (publicPricing?.monthlyPriceCents !== undefined) {
+        return formatMoney(publicPricing.monthlyPriceCents, publicPricing.currency);
+    }
+
+    return formatMoney(plan.price_cents, plan.currency);
 }
 
 function formatStatus(status?: string | null) {
@@ -1216,7 +1231,7 @@ function OverviewTab({ data, currentPlan }: { data: DashboardData; currentPlan: 
                                         </p>
                                     </div>
                                     <div className="text-right">
-                                        <p className="text-sm text-white">{formatMoney(plan.price_cents, plan.currency)}</p>
+                                        <p className="text-sm text-white">{formatPlanPrice(plan)}</p>
                                         {plan.slug === currentPlan ? (
                                             <p className="mt-1 inline-flex items-center gap-1 rounded-full bg-white/10 px-2 py-0.5 text-xs text-white">
                                                 <span className="h-1.5 w-1.5 rounded-full bg-[#43d464]" />

@@ -3,6 +3,7 @@
 import Footer from "@/components/footer";
 import Navbar from "@/components/navbar";
 import { trackSiteEvent } from "@/lib/analytics";
+import { publicPlanPricing, type BillingCycle } from "@/lib/pricing";
 import { createSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -37,8 +38,8 @@ const plans = [
     {
         name: "Testing",
         slug: "hobby",
-        monthlyPrice: "$0",
-        yearlyPrice: "$0",
+        monthlyPrice: publicPlanPricing.hobby.monthlyLabel,
+        yearlyPrice: publicPlanPricing.hobby.yearlyLabel,
         description: "For exploring Nap CLI on personal projects and small experiments.",
         cta: "Start free",
         href: "/login",
@@ -51,8 +52,8 @@ const plans = [
     {
         name: "Pro",
         slug: "pro",
-        monthlyPrice: "$250",
-        yearlyPrice: "$2,500",
+        monthlyPrice: publicPlanPricing.pro.monthlyLabel,
+        yearlyPrice: publicPlanPricing.pro.yearlyLabel,
         monthlyPeriod: "/ month",
         yearlyPeriod: "/ year",
         yearlyNote: "2 months included",
@@ -71,8 +72,8 @@ const plans = [
     {
         name: "Ultra",
         slug: "ultra",
-        monthlyPrice: "$500",
-        yearlyPrice: "$5,000",
+        monthlyPrice: publicPlanPricing.ultra.monthlyLabel,
+        yearlyPrice: publicPlanPricing.ultra.yearlyLabel,
         monthlyPeriod: "/ month",
         yearlyPeriod: "/ year",
         yearlyNote: "2 months included",
@@ -90,8 +91,8 @@ const plans = [
     {
         name: "Enterprise",
         slug: "enterprise",
-        monthlyPrice: "Custom",
-        yearlyPrice: "Custom",
+        monthlyPrice: publicPlanPricing.enterprise.monthlyLabel,
+        yearlyPrice: publicPlanPricing.enterprise.yearlyLabel,
         description: "For teams that need governance, onboarding, and stronger deployment controls.",
         cta: "Contact sales",
         href: "/enterprise",
@@ -104,8 +105,6 @@ const plans = [
         ],
     },
 ];
-
-type BillingCycle = "monthly" | "yearly";
 
 function loadRazorpayScript() {
     return new Promise<boolean>((resolve) => {

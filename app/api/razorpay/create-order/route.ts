@@ -1,9 +1,8 @@
 import { createSupabaseAdminClient, createSupabaseAuthClient } from "@/lib/supabase/admin";
 import { getAvatarUrlFromUser, getDisplayNameFromUser, type ProfileUser } from "@/lib/profile";
 import { mergeProfilesForEmail } from "@/lib/canonical-profile";
+import { getPublicPlanAmount, type BillingCycle } from "@/lib/pricing";
 import { NextRequest, NextResponse } from "next/server";
-
-type BillingCycle = "monthly" | "yearly";
 
 type CreateOrderBody = {
     planSlug: string;
@@ -145,10 +144,11 @@ export async function POST(request: NextRequest) {
             }
         }
 
-        const billingMultiplier = billingCycle === "yearly" ? 10 : 1;
-        const calculatedAmountCents = (accountKind === "organization" ? plan.price_cents * seats : plan.price_cents) * billingMultiplier;
+        const publicPlanAmount = getPublicPlanAmount(plan.slug, billingCycle);
+        const planAmountCents = publicPlanAmount?.amountCents ?? plan.price_cents * (billingCycle === "yearly" ? 10 : 1);
+        const calculatedAmountCents = accountKind === "organization" ? planAmountCents * seats : planAmountCents;
         const amountCents = calculatedAmountCents;
-        const paymentCurrency = plan.currency || "USD";
+        const paymentCurrency = publicPlanAmount?.currency || plan.currency || "USD";
 
         const { data: subscription, error: subscriptionError } = await admin
             .from("subscriptions")

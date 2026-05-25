@@ -19,7 +19,7 @@ This keeps individual users separate from organizations while still allowing the
 - `payments` stores Razorpay order/payment IDs, status, amount, currency, signature, raw payload, and links back to the user/org/subscription.
 - `webhook_events` stores raw Razorpay webhook events idempotently for auditability.
 
-For a $20 website subscription, the app should require login, create a Razorpay order from the server, insert a `payments` row with status `created`, and after verification update that row to `captured`, link it to a subscription, and open the billing period.
+For a paid website subscription, the app should require login, create a Razorpay order from the server using the public plan price, insert a `payments` row with status `created`, and after verification update that row to `captured`, link it to a subscription, and open the billing period.
 
 ## CLI and AI usage
 
@@ -44,7 +44,7 @@ RLS is enabled across product tables.
 ## Razorpay integration flow
 
 1. User logs in on the website.
-2. User chooses a plan, such as Pro for $20.
+2. User chooses a plan, such as Pro for $250/month.
 3. Client calls `POST /api/razorpay/create-order` with the Supabase access token.
 4. Server verifies the Supabase user, creates a Razorpay order, creates/updates an incomplete subscription, and inserts a `payments` row.
 5. Client completes Razorpay checkout.
