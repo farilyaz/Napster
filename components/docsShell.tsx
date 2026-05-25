@@ -10,9 +10,19 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 
 function CodeBlock({ children }: { children: string }) {
     return (
-        <pre className="mt-4 overflow-x-auto rounded-xl bg-[#070707] px-4 py-3 font-mono text-xs leading-6 text-[#ededed]">
-            <code>{children}</code>
-        </pre>
+        <div className="mt-5 overflow-hidden rounded-xl border border-white/10 bg-[#050505] shadow-[0_18px_60px_rgba(0,0,0,0.35)]">
+            <div className="flex items-center justify-between border-b border-white/10 bg-[#0d0d0d] px-4 py-2">
+                <div className="flex items-center gap-1.5" aria-hidden="true">
+                    <span className="h-2.5 w-2.5 rounded-full bg-[#ff5f57]" />
+                    <span className="h-2.5 w-2.5 rounded-full bg-[#ffbd2e]" />
+                    <span className="h-2.5 w-2.5 rounded-full bg-[#28c840]" />
+                </div>
+                <span className="font-mono text-[11px] text-[#777]">terminal</span>
+            </div>
+            <pre className="overflow-x-auto px-4 py-4 font-mono text-xs leading-6 text-[#ededed]">
+                <code>{children}</code>
+            </pre>
+        </div>
     );
 }
 
