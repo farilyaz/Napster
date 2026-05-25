@@ -3,7 +3,7 @@ import { contentPages } from "@/lib/content-pages";
 import { pageMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 
-const page = contentPages["research-graphic-memory"];
+const page = contentPages["security-risks"];
 
 export const metadata: Metadata = pageMetadata({
     title: page.title,
@@ -12,6 +12,6 @@ export const metadata: Metadata = pageMetadata({
     image: page.image,
 });
 
-export default function AdvancedGraphicMemoryResearchPage() {
+export default function SecurityRisksResearchPage() {
     return <ContentPageView page={page} />;
 }

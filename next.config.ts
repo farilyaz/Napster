@@ -8,6 +8,20 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  async redirects() {
+    return [
+      {
+        source: "/research/orchestration-systems",
+        destination: "/research/security-risks",
+        permanent: true,
+      },
+      {
+        source: "/research/advanced-graphic-memory",
+        destination: "/research/embedded-iot",
+        permanent: true,
+      },
+    ];
+  },
 };
 
 export default nextConfig;

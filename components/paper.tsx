@@ -2,8 +2,8 @@ import { contentPages } from "@/lib/content-pages";
 import Image from "next/image";
 import Link from "next/link";
 
-const firstPaper = contentPages["orchestration-systems"];
-const secondPaper = contentPages["research-graphic-memory"];
+const firstPaper = contentPages["security-risks"];
+const secondPaper = contentPages["embedded-iot"];
 
 export default function Paper() {
     return (

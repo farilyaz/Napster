@@ -144,15 +144,15 @@ export const contentPages: Record<string, ContentPage> = {
             },
         ],
     },
-    "orchestration-systems": {
-        slug: "orchestration-systems",
+    "security-risks": {
+        slug: "security-risks",
         type: "Research",
         title: "Security Risks and Code Vulnerability In AI Agentic Orchestration Coding",
         eyebrow: "Research",
         date: "28th April, 2026",
         summary: "A readable research note on where coding agents can create security risk, and how to keep their work reviewable.",
         image: assetPath("/images/r1.png"),
-        href: "/research/orchestration-systems",
+        href: "/research/security-risks",
         pdfHref: "/r1.pdf",
         sections: [
             {
@@ -201,15 +201,15 @@ export const contentPages: Record<string, ContentPage> = {
             },
         ],
     },
-    "research-graphic-memory": {
-        slug: "research-graphic-memory",
+    "embedded-iot": {
+        slug: "embedded-iot",
         type: "Research",
         title: "Making Machine, Embedded & IoT Coding more efficient in AI Orchestration for Coding",
         eyebrow: "Research",
         date: "12th February, 2026",
         summary: "A friendly research note on how AI coding agents can help embedded and IoT work without ignoring hardware reality.",
         image: assetPath("/images/r2.png"),
-        href: "/research/advanced-graphic-memory",
+        href: "/research/embedded-iot",
         pdfHref: "/r2.pdf",
         sections: [
             {

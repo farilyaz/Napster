@@ -7,8 +7,8 @@ import Image from "next/image";
 import Link from "next/link";
 
 const researchPapers = [
-    { ...contentPages["orchestration-systems"], pdfHref: "/r1.pdf" },
-    { ...contentPages["research-graphic-memory"], pdfHref: "/r2.pdf" },
+    { ...contentPages["security-risks"], pdfHref: "/r1.pdf" },
+    { ...contentPages["embedded-iot"], pdfHref: "/r2.pdf" },
 ];
 
 export const metadata: Metadata = pageMetadata({
