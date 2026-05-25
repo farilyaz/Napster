@@ -15,12 +15,12 @@ export default function Benchmarks() {
             </div>
 
             <div className="grid grid-cols-3 items-center gap-10 w-full">
-                <Link href="/research/" className="flex flex-col gap-5 col-span-2">
+                <Link href="/benchmarks" className="flex flex-col gap-5 col-span-2">
                     <Image src={assetPath("/images/bench.png")} alt="Nap CLI Demo" width={400} height={250} className=" w-full h-auto" />
                 </Link>
                 <div className="flex flex-col gap-5 justify-center items-left p-10">
                     <h3 className="text-xl font-medium">Evals and industry benchmarks score</h3>
-                    <Link href="/research" className="bg-white text-black px-7 py-2 rounded-full w-max mt-5 hover:bg-gray-200">
+                    <Link href="/benchmarks" className="bg-white text-black px-7 py-2 rounded-full w-max mt-5 hover:bg-gray-200">
                         See Evals
                     </Link>
                 </div>

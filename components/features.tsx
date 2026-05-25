@@ -19,7 +19,7 @@ export default function Features() {
                     <div className="px-10">
                         <h2 className="text-2xl py2">Anti Slop & Efficient Code</h2>
                         <p>Nap&apos;s code generation is designed to be efficient and minimize unnecessary code, ensuring that the generated code is both functional and maintainable.</p>
-                        <Link href="/research/benchmarks" className="text-[#d9ad6a]">See Benchmarks</Link>
+                        <Link href="/benchmarks" className="text-[#d9ad6a]">See Benchmarks</Link>
                     </div>
                 </div>
                 <div className="flex items-center gap-4 border w-full ">
