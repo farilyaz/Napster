@@ -89,12 +89,14 @@ function MediaFrame({ src, alt, caption }: { src: string; alt: string; caption: 
 
 export default function DocsShell({ page }: { page: DocsPage }) {
     const [activeSection, setActiveSection] = useState(page.sections[0]?.id || "");
+    const [hoveredSection, setHoveredSection] = useState<string | null>(null);
     const [docsMenuOpen, setDocsMenuOpen] = useState(false);
     const [copiedDocsText, setCopiedDocsText] = useState(false);
     const rightNavRef = useRef<HTMLElement | null>(null);
     const sectionLinkRefs = useRef<Record<string, HTMLAnchorElement | null>>({});
     const [indicatorStyle, setIndicatorStyle] = useState({ top: 0, height: 0, opacity: 0 });
     const activeNavItem = docsNavigation.flatMap((group) => group.items).find((item) => item.id === page.id);
+    const highlightedSection = hoveredSection || activeSection;
     const docsText = useMemo(() => {
         return [
             page.title,
@@ -109,28 +111,51 @@ export default function DocsShell({ page }: { page: DocsPage }) {
     }, [page]);
 
     useEffect(() => {
-        const observer = new IntersectionObserver(
-            (entries) => {
-                const visible = entries
-                    .filter((entry) => entry.isIntersecting)
-                    .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+        let frame = 0;
 
-                if (visible?.target.id) setActiveSection(visible.target.id);
-            },
-            { rootMargin: "-18% 0px -70% 0px", threshold: [0, 0.2, 0.45, 0.7] }
-        );
+        const updateActiveSection = () => {
+            frame = 0;
+            const readingLine = 130;
+            const pageBottom = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 16;
+            let nextSection = page.sections[0]?.id || "";
 
-        page.sections.forEach((section) => {
-            const element = document.getElementById(section.id);
-            if (element) observer.observe(element);
-        });
+            for (const section of page.sections) {
+                const element = document.getElementById(section.id);
+                if (!element) continue;
 
-        return () => observer.disconnect();
+                if (element.getBoundingClientRect().top <= readingLine) {
+                    nextSection = section.id;
+                } else {
+                    break;
+                }
+            }
+
+            if (pageBottom && page.sections.length > 0) {
+                nextSection = page.sections[page.sections.length - 1].id;
+            }
+
+            setActiveSection((current) => (current === nextSection ? current : nextSection));
+        };
+
+        const scheduleUpdate = () => {
+            if (frame) return;
+            frame = window.requestAnimationFrame(updateActiveSection);
+        };
+
+        updateActiveSection();
+        window.addEventListener("scroll", scheduleUpdate, { passive: true });
+        window.addEventListener("resize", scheduleUpdate);
+
+        return () => {
+            if (frame) window.cancelAnimationFrame(frame);
+            window.removeEventListener("scroll", scheduleUpdate);
+            window.removeEventListener("resize", scheduleUpdate);
+        };
     }, [page]);
 
     useLayoutEffect(() => {
         const updateIndicator = () => {
-            const activeLink = sectionLinkRefs.current[activeSection];
+            const activeLink = sectionLinkRefs.current[highlightedSection];
 
             if (!activeLink) {
                 setIndicatorStyle((current) => ({ ...current, opacity: 0 }));
@@ -148,10 +173,11 @@ export default function DocsShell({ page }: { page: DocsPage }) {
         window.addEventListener("resize", updateIndicator);
 
         return () => window.removeEventListener("resize", updateIndicator);
-    }, [activeSection, page.sections]);
+    }, [highlightedSection, page.sections]);
 
     const scrollToSection = (event: MouseEvent<HTMLAnchorElement>, id: string) => {
         event.preventDefault();
+        setHoveredSection(null);
         setActiveSection(id);
         document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
         window.history.replaceState(null, "", `#${id}`);
@@ -322,7 +348,7 @@ export default function DocsShell({ page }: { page: DocsPage }) {
                         />
                         <div className="flex flex-col gap-1">
                             {page.sections.map((section) => {
-                                const isActive = activeSection === section.id;
+                                const isHighlighted = highlightedSection === section.id;
                                 return (
                                     <a
                                         key={section.id}
@@ -331,9 +357,13 @@ export default function DocsShell({ page }: { page: DocsPage }) {
                                         }}
                                         href={`#${section.id}`}
                                         onClick={(event) => scrollToSection(event, section.id)}
-                                        aria-current={isActive ? "location" : undefined}
+                                        onMouseEnter={() => setHoveredSection(section.id)}
+                                        onMouseLeave={() => setHoveredSection(null)}
+                                        onFocus={() => setHoveredSection(section.id)}
+                                        onBlur={() => setHoveredSection(null)}
+                                        aria-current={activeSection === section.id ? "location" : undefined}
                                         className={`relative z-10 block cursor-pointer px-4 py-2 text-sm outline-none transition-colors duration-200 focus-visible:text-white ${
-                                            isActive ? "text-white" : "text-[#8a8a8a] hover:text-white"
+                                            isHighlighted ? "text-white" : "text-[#8a8a8a] hover:text-white"
                                         }`}
                                     >
                                         {section.title}
