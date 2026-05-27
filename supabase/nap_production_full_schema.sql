@@ -337,11 +337,35 @@ create table if not exists public.cli_sessions (
   organization_id uuid references public.organizations(id) on delete set null,
   device_id uuid references public.cli_devices(id) on delete set null,
   project_id uuid references public.projects(id) on delete set null,
+  refresh_token_hash text unique,
+  refresh_token_expires_at timestamptz,
+  revoked_at timestamptz,
   started_at timestamptz not null default now(),
   ended_at timestamptz,
   last_seen_at timestamptz,
   status text not null default 'active',
   auth_method text,
+  metadata jsonb not null default '{}'::jsonb
+);
+
+alter table public.cli_sessions
+  add column if not exists refresh_token_hash text unique,
+  add column if not exists refresh_token_expires_at timestamptz,
+  add column if not exists revoked_at timestamptz;
+
+create table if not exists public.cli_oauth_codes (
+  id uuid primary key default gen_random_uuid(),
+  profile_id uuid not null references public.profiles(id) on delete cascade,
+  code_hash text not null unique,
+  client_id text not null,
+  redirect_uri text not null,
+  code_challenge text not null,
+  code_challenge_method text not null default 'S256',
+  state text,
+  scope text,
+  expires_at timestamptz not null,
+  consumed_at timestamptz,
+  created_at timestamptz not null default now(),
   metadata jsonb not null default '{}'::jsonb
 );
 
@@ -616,6 +640,9 @@ create index if not exists subscriptions_org_idx on public.subscriptions (organi
 create index if not exists payments_profile_idx on public.payments (profile_id);
 create index if not exists payments_org_idx on public.payments (organization_id);
 create index if not exists payments_razorpay_order_idx on public.payments (razorpay_order_id);
+create index if not exists cli_oauth_codes_profile_created_idx on public.cli_oauth_codes (profile_id, created_at desc);
+create index if not exists cli_oauth_codes_expires_idx on public.cli_oauth_codes (expires_at);
+create index if not exists cli_sessions_refresh_expires_idx on public.cli_sessions (refresh_token_expires_at);
 create index if not exists usage_events_profile_created_idx on public.usage_events (profile_id, created_at desc);
 create index if not exists usage_events_org_created_idx on public.usage_events (organization_id, created_at desc);
 create index if not exists agent_runs_profile_created_idx on public.agent_runs (profile_id, created_at desc);
@@ -631,7 +658,7 @@ begin
   foreach tbl in array array[
     'profiles', 'individual_accounts', 'organizations', 'organization_members',
     'plans', 'subscriptions', 'billing_periods', 'payments', 'projects',
-    'cli_devices', 'agent_runs', 'usage_rollups_daily'
+    'cli_devices', 'cli_sessions', 'agent_runs', 'usage_rollups_daily'
   ] loop
     execute format('drop trigger if exists set_%I_updated_at on public.%I', tbl, tbl);
     execute format('create trigger set_%I_updated_at before update on public.%I for each row execute procedure public.set_updated_at()', tbl, tbl);
@@ -674,6 +701,7 @@ alter table public.token_ledger enable row level security;
 alter table public.projects enable row level security;
 alter table public.cli_devices enable row level security;
 alter table public.cli_sessions enable row level security;
+alter table public.cli_oauth_codes enable row level security;
 alter table public.usage_events enable row level security;
 alter table public.agent_runs enable row level security;
 alter table public.usage_rollups_daily enable row level security;

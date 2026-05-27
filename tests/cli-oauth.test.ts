@@ -1,0 +1,78 @@
+import assert from "node:assert/strict";
+import crypto from "node:crypto";
+import test from "node:test";
+import {
+    CLI_CLIENT_ID,
+    createTokenSet,
+    readCliAuthorizeParams,
+    verifyPkce,
+} from "../lib/auth/cli-oauth";
+
+function challengeFor(verifier: string) {
+    return crypto
+        .createHash("sha256")
+        .update(verifier)
+        .digest("base64")
+        .replace(/\+/g, "-")
+        .replace(/\//g, "_")
+        .replace(/=+$/g, "");
+}
+
+function jwtPayload(token: string) {
+    const payload = token.split(".")[1];
+    return JSON.parse(Buffer.from(payload, "base64url").toString("utf8")) as Record<string, unknown>;
+}
+
+test("accepts a valid Nap CLI authorize request", () => {
+    const params = new URLSearchParams({
+        response_type: "code",
+        client_id: CLI_CLIENT_ID,
+        redirect_uri: "http://localhost:1455/auth/callback",
+        code_challenge: "challenge",
+        code_challenge_method: "S256",
+        state: "state",
+        scope: "openid profile email offline_access",
+    });
+
+    assert.deepEqual(readCliAuthorizeParams(params), {
+        clientId: CLI_CLIENT_ID,
+        redirectUri: "http://localhost:1455/auth/callback",
+        codeChallenge: "challenge",
+        codeChallengeMethod: "S256",
+        state: "state",
+        scope: "openid profile email offline_access",
+    });
+});
+
+test("rejects unsafe redirect URIs", () => {
+    const params = new URLSearchParams({
+        response_type: "code",
+        client_id: CLI_CLIENT_ID,
+        redirect_uri: "https://evil.example/callback",
+        code_challenge: "challenge",
+        code_challenge_method: "S256",
+    });
+
+    assert.throws(() => readCliAuthorizeParams(params), /Unsupported Nap CLI redirect URI/);
+});
+
+test("verifies S256 PKCE challenge", () => {
+    const verifier = "a".repeat(64);
+    assert.equal(verifyPkce(challengeFor(verifier), verifier), true);
+    assert.equal(verifyPkce(challengeFor(verifier), `${verifier}x`), false);
+});
+
+test("creates CLI-compatible JWT claims", () => {
+    process.env.CLI_AUTH_JWT_SECRET = "x".repeat(32);
+
+    const tokenSet = createTokenSet({ id: "profile-1", email: "user@example.com" }, "session-1");
+    const idPayload = jwtPayload(tokenSet.id_token);
+    const authClaims = idPayload["https://api.openai.com/auth"] as Record<string, unknown>;
+
+    assert.equal(idPayload.iss, "https://www.nap-code.com");
+    assert.equal(idPayload.aud, "nap-cli");
+    assert.equal(idPayload.sub, "profile-1");
+    assert.equal(idPayload.email, "user@example.com");
+    assert.equal(authClaims.chatgpt_account_id, "profile-1");
+    assert.equal(authClaims.chatgpt_user_id, "profile-1");
+});

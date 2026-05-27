@@ -24,7 +24,8 @@ For a paid website subscription, the app should require login, create a Razorpay
 ## CLI and AI usage
 
 - `cli_devices` stores trusted CLI devices by user and machine fingerprint hash.
-- `cli_sessions` stores CLI login/session windows.
+- `cli_oauth_codes` stores short-lived, one-time hashed authorization codes for browser-to-CLI login handoff.
+- `cli_sessions` stores CLI login/session windows and hashed rotating refresh tokens.
 - `projects` stores project/repository metadata without storing raw local paths.
 - `agent_runs` stores high-level Nap agent runs and subagent runs.
 - `usage_events` stores detailed AI CLI metering: model, provider, reasoning effort, tokens, command, duration, files read/changed, tests, security review flag, risk level, status, and metadata.
@@ -58,6 +59,11 @@ RLS is enabled across product tables.
 NEXT_PUBLIC_SUPABASE_URL=
 NEXT_PUBLIC_SUPABASE_ANON_KEY=
 SUPABASE_SERVICE_ROLE_KEY=
+CLI_AUTH_JWT_SECRET=
 RAZORPAY_KEY_ID=
 RAZORPAY_KEY_SECRET=
 ```
+
+`CLI_AUTH_JWT_SECRET` must be at least 32 random bytes and shared by all web
+instances. Rotate it carefully because existing CLI access tokens are signed
+with this secret; users can recover by refreshing or logging in again.
