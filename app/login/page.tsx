@@ -14,16 +14,16 @@ const otpLength = 6;
 
 export default function Login() {
     const router = useRouter();
+    const configured = isSupabaseConfigured();
     const [email, setEmail] = useState("");
     const [otpDigits, setOtpDigits] = useState<string[]>(Array(otpLength).fill(""));
     const [step, setStep] = useState<"email" | "otp">("email");
     const [loading, setLoading] = useState(false);
     const [message, setMessage] = useState("");
     const [sessionEmail, setSessionEmail] = useState<string | null>(null);
-    const [checkingSession, setCheckingSession] = useState(true);
+    const [checkingSession, setCheckingSession] = useState(configured);
     const otpRefs = useRef<Array<HTMLInputElement | null>>([]);
     const cliRedirectingRef = useRef(false);
-    const configured = isSupabaseConfigured();
 
     const supabase = useMemo(() => {
         if (!configured) return null;
@@ -48,7 +48,6 @@ export default function Login() {
 
     useEffect(() => {
         if (!supabase) {
-            setCheckingSession(false);
             return;
         }
 
