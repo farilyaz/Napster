@@ -36,6 +36,7 @@ type CliOauthCodeRow = {
 type CliSessionRow = {
     id: string;
     profile_id: string;
+    organization_id: string | null;
     refresh_token_hash: string | null;
     refresh_token_expires_at: string | null;
     revoked_at: string | null;
@@ -245,7 +246,7 @@ export async function refreshCliTokenSession(admin: SupabaseAdmin, refreshToken:
 
     const { data, error } = await admin
         .from("cli_sessions")
-        .select("id, profile_id, refresh_token_hash, refresh_token_expires_at, revoked_at")
+        .select("id, profile_id, organization_id, refresh_token_hash, refresh_token_expires_at, revoked_at")
         .eq("refresh_token_hash", hashSecret(refreshToken))
         .maybeSingle<CliSessionRow>();
 
@@ -266,7 +267,7 @@ export async function refreshCliTokenSession(admin: SupabaseAdmin, refreshToken:
     }
 
     const user = await getUserById(admin, data.profile_id);
-    const tokenSet = createTokenSet(user, data.id);
+    const tokenSet = createTokenSet(user, data.id, data.organization_id);
     const newRefreshToken = randomSecret(48);
 
     const { error: updateError } = await admin
@@ -327,10 +328,12 @@ export function parseRevokeRequest(body: URLSearchParams | Record<string, unknow
 
 async function createCliTokenSession(admin: SupabaseAdmin, user: TokenUser, scope: string | null) {
     const refreshToken = randomSecret(48);
+    const organizationId = await resolveDefaultCliOrganization(admin, user.id);
     const { data, error } = await admin
         .from("cli_sessions")
         .insert({
             profile_id: user.id,
+            organization_id: organizationId,
             refresh_token_hash: hashSecret(refreshToken),
             refresh_token_expires_at: null,
             last_seen_at: new Date().toISOString(),
@@ -338,6 +341,7 @@ async function createCliTokenSession(admin: SupabaseAdmin, user: TokenUser, scop
             metadata: {
                 scope,
                 email: user.email || null,
+                organization_id: organizationId,
             },
         })
         .select("id")
@@ -352,7 +356,7 @@ async function createCliTokenSession(admin: SupabaseAdmin, user: TokenUser, scop
     }
 
     return {
-        ...createTokenSet(user, data.id),
+        ...createTokenSet(user, data.id, organizationId),
         refresh_token: refreshToken,
     };
 }
@@ -369,25 +373,60 @@ async function getUserById(admin: SupabaseAdmin, profileId: string): Promise<Tok
     };
 }
 
-export function createTokenSet(user: TokenUser, sessionId: string) {
+async function resolveDefaultCliOrganization(admin: SupabaseAdmin, profileId: string) {
+    const { data: profile } = await admin
+        .from("profiles")
+        .select("default_organization_id")
+        .eq("id", profileId)
+        .maybeSingle<{ default_organization_id: string | null }>();
+
+    if (profile?.default_organization_id) {
+        const { data: member } = await admin
+            .from("organization_members")
+            .select("organization_id")
+            .eq("organization_id", profile.default_organization_id)
+            .eq("profile_id", profileId)
+            .eq("is_active", true)
+            .maybeSingle<{ organization_id: string }>();
+        if (member?.organization_id) {
+            return member.organization_id;
+        }
+    }
+
+    const { data: member } = await admin
+        .from("organization_members")
+        .select("organization_id")
+        .eq("profile_id", profileId)
+        .eq("is_active", true)
+        .order("joined_at", { ascending: true })
+        .limit(1)
+        .maybeSingle<{ organization_id: string }>();
+
+    return member?.organization_id || null;
+}
+
+export function createTokenSet(user: TokenUser, sessionId: string, organizationId: string | null = null) {
     const nowSeconds = Math.floor(Date.now() / 1000);
     const baseClaims = {
         iss: "https://www.nap-code.com",
         aud: "nap-cli",
         sub: user.id,
         email: user.email || undefined,
+        organization_id: organizationId || undefined,
+        chatgpt_account_id: organizationId || user.id,
         iat: nowSeconds,
         exp: nowSeconds + ACCESS_TOKEN_TTL_SECONDS,
         jti: randomSecret(16),
         "https://api.openai.com/auth": {
-            chatgpt_account_id: user.id,
+            chatgpt_account_id: organizationId || user.id,
             chatgpt_user_id: user.id,
-            chatgpt_plan_type: "free",
+            chatgpt_plan_type: organizationId ? "enterprise" : "free",
             chatgpt_account_is_fedramp: false,
         },
         nap: {
             profile_id: user.id,
             cli_session_id: sessionId,
+            organization_id: organizationId || undefined,
         },
     };
 
