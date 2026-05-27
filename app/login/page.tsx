@@ -2,7 +2,7 @@
 
 import { assetPath } from "@/lib/assets";
 import { trackSiteEvent } from "@/lib/analytics";
-import { appendCliAuthParams, currentCliAuthParams, isCliAuthParams, requestCliRedirectUrl } from "@/lib/auth/cli-browser";
+import { appendCliAuthParams, cliStatusForSession, currentCliAuthParams, initialCliLoginStatus, isCliAuthParams, requestCliRedirectUrl, type CliLoginStatus } from "@/lib/auth/cli-browser";
 import { createSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import type { Provider, Session } from "@supabase/supabase-js";
 import Image from "next/image";
@@ -11,13 +11,12 @@ import { useRouter } from "next/navigation";
 import { ChangeEvent, FormEvent, KeyboardEvent, useEffect, useMemo, useRef, useState } from "react";
 
 const otpLength = 6;
-type CliLoginStatus = "checking" | "needs_login" | "needs_approval" | "authorizing" | "error";
 
 export default function Login() {
     const router = useRouter();
     const configured = isSupabaseConfigured();
     const isCliLogin = typeof window !== "undefined" && isCliAuthParams(currentCliAuthParams());
-    const initialCliStatus: CliLoginStatus = isCliLogin && configured ? "checking" : "needs_login";
+    const initialCliStatus = initialCliLoginStatus(isCliLogin, configured);
     const [email, setEmail] = useState("");
     const [otpDigits, setOtpDigits] = useState<string[]>(Array(otpLength).fill(""));
     const [step, setStep] = useState<"email" | "otp">("email");
@@ -79,8 +78,9 @@ export default function Login() {
             setSessionEmail(data.session?.user.email ?? null);
 
             if (data.session) {
-                if (isCliLogin) {
-                    setCliStatus("needs_approval");
+                const nextCliStatus = cliStatusForSession(isCliLogin, true);
+                if (nextCliStatus) {
+                    setCliStatus(nextCliStatus);
                     setCheckingSession(false);
                     return;
                 }
@@ -89,9 +89,8 @@ export default function Login() {
                 return;
             }
 
-            if (isCliLogin) {
-                setCliStatus("needs_login");
-            }
+            const nextCliStatus = cliStatusForSession(isCliLogin, false);
+            if (nextCliStatus) setCliStatus(nextCliStatus);
             setCheckingSession(false);
         });
 
@@ -99,8 +98,9 @@ export default function Login() {
             setActiveSession(session);
             setSessionEmail(session?.user.email ?? null);
             if (session) {
-                if (isCliLogin) {
-                    setCliStatus("needs_approval");
+                const nextCliStatus = cliStatusForSession(isCliLogin, true);
+                if (nextCliStatus) {
+                    setCliStatus(nextCliStatus);
                     setCheckingSession(false);
                     return;
                 }
@@ -109,9 +109,8 @@ export default function Login() {
                 return;
             }
 
-            if (isCliLogin) {
-                setCliStatus("needs_login");
-            }
+            const nextCliStatus = cliStatusForSession(isCliLogin, false);
+            if (nextCliStatus) setCliStatus(nextCliStatus);
         });
 
         return () => listener.subscription.unsubscribe();

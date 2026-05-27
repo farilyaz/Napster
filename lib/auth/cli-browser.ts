@@ -9,8 +9,19 @@ const cliAuthParamKeys = [
     "scope",
 ];
 
+export type CliLoginStatus = "checking" | "needs_login" | "needs_approval" | "authorizing" | "error";
+
 export function isCliAuthParams(searchParams: URLSearchParams) {
     return searchParams.get("mode") === "cli";
+}
+
+export function initialCliLoginStatus(isCliLogin: boolean, configured: boolean): CliLoginStatus {
+    return isCliLogin && configured ? "checking" : "needs_login";
+}
+
+export function cliStatusForSession(isCliLogin: boolean, hasSession: boolean) {
+    if (!isCliLogin) return null;
+    return hasSession ? "needs_approval" : "needs_login";
 }
 
 export function currentCliAuthParams() {
