@@ -1,5 +1,5 @@
 import { assertHostedProxyAccess } from "@/lib/proxy/access";
-import { authenticateProxyRequest, proxyAuthErrorResponse } from "@/lib/proxy/auth";
+import { authenticateProxyRequest, proxyAuthErrorResponse, ProxyAuthError, readBearerToken } from "@/lib/proxy/auth";
 import { configuredUpstream, forwardToUpstream, upstreamUrl } from "@/lib/proxy/forward";
 import { assertAllowedPluginProxyPath } from "@/lib/proxy/plugins";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
@@ -18,6 +18,9 @@ export async function handlePluginProxy(
     pathParts: string[] | undefined
 ) {
     try {
+        if (!readBearerToken(request)) {
+            throw new ProxyAuthError(401, "missing_authorization", "Login required.");
+        }
         const method = request.method.toUpperCase();
         const path = assertAllowedPluginProxyPath(method, [pathPrefix, ...(pathParts || [])]);
         const admin = createSupabaseAdminClient();
