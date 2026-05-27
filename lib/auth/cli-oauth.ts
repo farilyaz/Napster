@@ -337,7 +337,7 @@ async function getUserById(admin: SupabaseAdmin, profileId: string): Promise<Tok
     };
 }
 
-function createTokenSet(user: TokenUser, sessionId: string) {
+export function createTokenSet(user: TokenUser, sessionId: string) {
     const nowSeconds = Math.floor(Date.now() / 1000);
     const baseClaims = {
         iss: "https://www.nap-code.com",
@@ -367,7 +367,7 @@ function createTokenSet(user: TokenUser, sessionId: string) {
     };
 }
 
-function verifyPkce(expectedChallenge: string, verifier: string) {
+export function verifyPkce(expectedChallenge: string, verifier: string) {
     if (!verifier) return false;
     const actual = base64Url(crypto.createHash("sha256").update(verifier).digest());
     return safeEqual(actual, expectedChallenge);
