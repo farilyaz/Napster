@@ -2,13 +2,13 @@
 
 import { assetPath } from "@/lib/assets";
 import { trackSiteEvent } from "@/lib/analytics";
-import { appendCliAuthParams, cliStatusForSession, currentCliAuthParams, initialCliLoginStatus, isCliAuthParams, requestCliRedirectUrl, type CliLoginStatus } from "@/lib/auth/cli-browser";
+import { appendCliAuthParams, cliStatusForSession, currentCliAuthParams, initialCliLoginStatus, isCliAuthParams, markCliLoginStarted, requestCliRedirectUrl, shouldAutoAuthorizeCliLogin, type CliLoginStatus } from "@/lib/auth/cli-browser";
 import { createSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import type { Provider, Session } from "@supabase/supabase-js";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ChangeEvent, FormEvent, KeyboardEvent, useEffect, useMemo, useRef, useState } from "react";
+import { ChangeEvent, FormEvent, KeyboardEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 const otpLength = 6;
 
@@ -35,7 +35,8 @@ export default function Login() {
 
     const otp = otpDigits.join("");
     const isEmailValid = /\S+@\S+\.\S+/.test(email);
-    const approveCliLogin = async (session = activeSession) => {
+    const shouldAutoAuthorize = useCallback(() => shouldAutoAuthorizeCliLogin(isCliLogin, currentCliAuthParams()), [isCliLogin]);
+    const authorizeCliSession = useCallback(async (session: Session | null) => {
         if (!session) {
             setCliStatus("needs_login");
             setMessage("Please sign in before approving Nap CLI.");
@@ -52,7 +53,10 @@ export default function Login() {
             setCliStatus("error");
             setMessage(error instanceof Error ? error.message : "Could not authorize Nap CLI.");
         }
-    };
+    }, []);
+    const approveCliLogin = useCallback(async (session = activeSession) => {
+        await authorizeCliSession(session);
+    }, [activeSession, authorizeCliSession]);
 
     const useAnotherAccount = async () => {
         if (supabase) {
@@ -78,6 +82,12 @@ export default function Login() {
             setSessionEmail(data.session?.user.email ?? null);
 
             if (data.session) {
+                if (shouldAutoAuthorize()) {
+                    setCheckingSession(false);
+                    await authorizeCliSession(data.session);
+                    return;
+                }
+
                 const nextCliStatus = cliStatusForSession(isCliLogin, true);
                 if (nextCliStatus) {
                     setCliStatus(nextCliStatus);
@@ -98,6 +108,12 @@ export default function Login() {
             setActiveSession(session);
             setSessionEmail(session?.user.email ?? null);
             if (session) {
+                if (shouldAutoAuthorize()) {
+                    setCheckingSession(false);
+                    await authorizeCliSession(session);
+                    return;
+                }
+
                 const nextCliStatus = cliStatusForSession(isCliLogin, true);
                 if (nextCliStatus) {
                     setCliStatus(nextCliStatus);
@@ -114,7 +130,7 @@ export default function Login() {
         });
 
         return () => listener.subscription.unsubscribe();
-    }, [isCliLogin, router, supabase]);
+    }, [authorizeCliSession, isCliLogin, router, shouldAutoAuthorize, supabase]);
 
     useEffect(() => {
         if (step === "otp") {
@@ -127,6 +143,7 @@ export default function Login() {
         const callbackUrl = new URL("/auth/callback", origin);
         callbackUrl.searchParams.set("next", "/dashboard");
         appendCliAuthParams(callbackUrl, currentCliAuthParams());
+        if (isCliLogin) markCliLoginStarted(callbackUrl);
         return callbackUrl.toString();
     };
 
@@ -185,7 +202,7 @@ export default function Login() {
         if (session && isCliAuthParams(currentCliAuthParams())) {
             setActiveSession(session);
             setSessionEmail(session.user.email ?? null);
-            setCliStatus("needs_approval");
+            await authorizeCliSession(session);
             return;
         }
 
