@@ -25,6 +25,21 @@ Provider API keys must stay on the server. Hosted Nap CLI mode should not requir
 
 Expired access tokens return `401` with `error.code = "token_expired"` plus `X-Nap-Error-Code` and `X-OpenAI-Authorization-Error` headers so the CLI can refresh and retry without interrupting the session.
 
+Hosted usage is organization-only. A CLI session must resolve to an active organization membership and an active or trialing organization subscription before `/v1/responses` calls OpenAI.
+
+## Usage Metering
+
+Usage records keep raw provider token counts separate from Nap billable usage:
+
+- raw categories: uncached input, cached input, output, reasoning output, and total tokens.
+- provider cost: computed from `model_pricing` for the upstream OpenAI model.
+- billable cost: provider cost multiplied by `NAP_USAGE_RETAIL_MULTIPLIER`, default `2.0`.
+- attribution: profile, organization, organization member, CLI session, public model slug, upstream model, request ID, and pricing snapshot.
+
+The proxy must fail closed with `pricing_not_configured` if an enabled upstream model does not have an active pricing row.
+
 ## Deployment
 
 Set the variables in `env.example` on the Vercel project that serves `api.nap-code.com`. `OPENAI_API_KEY` is required for `/v1/responses`; the `NAP_PROXY_UPSTREAM_*` variables let production retarget public model slugs without changing CLI releases.
+
+Apply the `supabase/migrations/202605280001_usage_pricing.sql`, `202605280002_usage_precision.sql`, and `202605280003_record_proxy_usage_rpc.sql` migrations before enabling hosted responses in production.

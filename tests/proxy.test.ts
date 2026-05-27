@@ -4,6 +4,7 @@ import test from "node:test";
 import { createTokenSet } from "../lib/auth/cli-oauth";
 import { authenticateProxyRequest, proxyAuthErrorResponse, ProxyAuthError, verifyCliJwt } from "../lib/proxy/auth";
 import { buildModelsResponse } from "../lib/proxy/models";
+import { calculateUsageCost, usageFromOpenAiResponse, type PricingRow } from "../lib/proxy/pricing";
 import { prepareResponsesBody, ProxyRequestError } from "../lib/proxy/responses";
 
 test("hosted proxy exposes exactly the public Nap models", () => {
@@ -53,6 +54,7 @@ test("hosted proxy verifies CLI access token and session row", async () => {
     const admin = fakeAdminSession({
         id: "session-1",
         profile_id: "profile-1",
+        organization_id: "org-1",
         revoked_at: null,
         refresh_token_expires_at: null,
         status: null,
@@ -61,6 +63,7 @@ test("hosted proxy verifies CLI access token and session row", async () => {
     const context = await authenticateProxyRequest(request, admin);
     assert.equal(context.profileId, "profile-1");
     assert.equal(context.cliSessionId, "session-1");
+    assert.equal(context.organizationId, "org-1");
     assert.equal(context.email, "user@example.com");
 });
 
@@ -89,6 +92,142 @@ test("hosted proxy 401 errors include CLI recovery headers", async () => {
     assert.equal(response.headers.get("x-nap-error-code"), "token_expired");
     assert.equal(response.headers.get("x-openai-authorization-error"), "token_expired");
     assert.equal(body.error.code, "token_expired");
+});
+
+test("hosted proxy organization billing errors expose stable codes", async () => {
+    const response = proxyAuthErrorResponse(new ProxyAuthError(402, "subscription_required", "Your Nap organization needs an active subscription to use hosted models."));
+    const body = await response.json();
+
+    assert.equal(response.status, 402);
+    assert.equal(response.headers.get("x-nap-error-code"), "subscription_required");
+    assert.equal(response.headers.get("x-openai-authorization-error"), null);
+    assert.equal(body.error.code, "subscription_required");
+    assert.equal(body.error.message, "Your Nap organization needs an active subscription to use hosted models.");
+});
+
+test("hosted proxy parses OpenAI usage token categories exactly", () => {
+    const usage = usageFromOpenAiResponse({
+        usage: {
+            input_tokens: 1200,
+            input_tokens_details: { cached_tokens: 200 },
+            output_tokens: 300,
+            output_tokens_details: { reasoning_tokens: 75 },
+            total_tokens: 1500,
+        },
+    });
+
+    assert.deepEqual(usage, {
+        inputTokens: 1200,
+        cachedInputTokens: 200,
+        uncachedInputTokens: 1000,
+        outputTokens: 300,
+        reasoningOutputTokens: 75,
+        totalTokens: 1500,
+    });
+});
+
+test("hosted proxy applies default Nap retail multiplier to provider cost", () => {
+    const previousMultiplier = process.env.NAP_USAGE_RETAIL_MULTIPLIER;
+    delete process.env.NAP_USAGE_RETAIL_MULTIPLIER;
+    const pricing: PricingRow = {
+        id: "pricing-1",
+        upstream_model: "gpt-5.5",
+        service_tier: "standard",
+        context_tier: "short",
+        currency: "USD",
+        input_cost_per_million_cents: 500,
+        cached_input_cost_per_million_cents: 50,
+        output_cost_per_million_cents: 3000,
+        reasoning_output_cost_per_million_cents: null,
+        retail_multiplier: 2,
+    };
+
+    const cost = calculateUsageCost({
+        inputTokens: 1200,
+        uncachedInputTokens: 1000,
+        cachedInputTokens: 200,
+        outputTokens: 300,
+        reasoningOutputTokens: 75,
+        totalTokens: 1500,
+    }, pricing);
+
+    assert.equal(cost.providerCostCents, 1.41);
+    assert.equal(cost.billableCostCents, 2.82);
+    assert.equal(cost.retailMultiplier, 2);
+    if (previousMultiplier === undefined) {
+        delete process.env.NAP_USAGE_RETAIL_MULTIPLIER;
+    } else {
+        process.env.NAP_USAGE_RETAIL_MULTIPLIER = previousMultiplier;
+    }
+});
+
+test("hosted proxy allows server-side retail multiplier override", () => {
+    const previousMultiplier = process.env.NAP_USAGE_RETAIL_MULTIPLIER;
+    process.env.NAP_USAGE_RETAIL_MULTIPLIER = "2.5";
+    const pricing: PricingRow = {
+        id: "pricing-1",
+        upstream_model: "gpt-5.5",
+        service_tier: "standard",
+        context_tier: "short",
+        currency: "USD",
+        input_cost_per_million_cents: 500,
+        cached_input_cost_per_million_cents: 50,
+        output_cost_per_million_cents: 3000,
+        reasoning_output_cost_per_million_cents: null,
+        retail_multiplier: 2,
+    };
+
+    const cost = calculateUsageCost({
+        inputTokens: 1000,
+        uncachedInputTokens: 1000,
+        cachedInputTokens: 0,
+        outputTokens: 0,
+        reasoningOutputTokens: 0,
+        totalTokens: 1000,
+    }, pricing);
+
+    assert.equal(cost.providerCostCents, 0.5);
+    assert.equal(cost.billableCostCents, 1.25);
+    assert.equal(cost.retailMultiplier, 2.5);
+    if (previousMultiplier === undefined) {
+        delete process.env.NAP_USAGE_RETAIL_MULTIPLIER;
+    } else {
+        process.env.NAP_USAGE_RETAIL_MULTIPLIER = previousMultiplier;
+    }
+});
+
+test("hosted proxy can price reasoning output separately", () => {
+    const previousMultiplier = process.env.NAP_USAGE_RETAIL_MULTIPLIER;
+    delete process.env.NAP_USAGE_RETAIL_MULTIPLIER;
+    const pricing: PricingRow = {
+        id: "pricing-1",
+        upstream_model: "gpt-5.5",
+        service_tier: "standard",
+        context_tier: "short",
+        currency: "USD",
+        input_cost_per_million_cents: 500,
+        cached_input_cost_per_million_cents: 50,
+        output_cost_per_million_cents: 3000,
+        reasoning_output_cost_per_million_cents: 4000,
+        retail_multiplier: 2,
+    };
+
+    const cost = calculateUsageCost({
+        inputTokens: 0,
+        uncachedInputTokens: 0,
+        cachedInputTokens: 0,
+        outputTokens: 1000,
+        reasoningOutputTokens: 250,
+        totalTokens: 1000,
+    }, pricing);
+
+    assert.equal(cost.providerCostCents, 3.25);
+    assert.equal(cost.billableCostCents, 6.5);
+    if (previousMultiplier === undefined) {
+        delete process.env.NAP_USAGE_RETAIL_MULTIPLIER;
+    } else {
+        process.env.NAP_USAGE_RETAIL_MULTIPLIER = previousMultiplier;
+    }
 });
 
 function fakeAdminSession(row: Record<string, unknown>) {
