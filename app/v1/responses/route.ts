@@ -1,6 +1,6 @@
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { authenticateProxyRequest, proxyAuthErrorResponse, ProxyAuthError } from "@/lib/proxy/auth";
-import { isNapProxyModelSlug, resolveNapProxyModel, upstreamModelFor } from "@/lib/proxy/models";
+import { prepareResponsesBody, ProxyRequestError } from "@/lib/proxy/responses";
 import { hasProxyQuota, recordProxyUsage, usageFromOpenAiResponse } from "@/lib/proxy/usage";
 import { NextRequest } from "next/server";
 
@@ -21,10 +21,10 @@ export async function POST(request: NextRequest) {
     try {
         context = await authenticateProxyRequest(request, admin);
         const body = await request.json() as Record<string, unknown>;
-        publicModel = typeof body.model === "string" ? body.model : "";
-        if (!isNapProxyModelSlug(publicModel)) {
-            throw new ProxyAuthError(400, "unsupported_model", "Requested model is not available on Nap.");
-        }
+        const prepared = prepareResponsesBody(body);
+        publicModel = prepared.publicModel;
+        upstreamModel = prepared.upstreamModel;
+        reasoningEffort = prepared.reasoningEffort;
 
         const quota = await hasProxyQuota(admin, context.profileId);
         if (!quota.allowed) {
@@ -32,20 +32,10 @@ export async function POST(request: NextRequest) {
             throw new ProxyAuthError(402, reason, reason === "quota_exhausted" ? "Nap usage quota is exhausted." : "Could not verify Nap usage quota.");
         }
 
-        upstreamModel = upstreamModelFor(publicModel) || publicModel;
-        const modelConfig = resolveNapProxyModel(publicModel);
-        body.model = upstreamModel;
-        body.metadata = {
-            ...(isPlainRecord(body.metadata) ? body.metadata : {}),
-            nap_public_model: publicModel,
-            nap_model_profile: modelConfig?.displayName || publicModel,
-        };
-        reasoningEffort = readReasoningEffort(body.reasoning);
-
         const upstream = await fetch(OPENAI_RESPONSES_URL, {
             method: "POST",
             headers: upstreamHeaders(request),
-            body: JSON.stringify(body),
+            body: JSON.stringify(prepared.body),
         });
 
         const requestId = upstream.headers.get("x-request-id") || upstream.headers.get("x-oai-request-id");
@@ -110,6 +100,9 @@ export async function POST(request: NextRequest) {
                 requestId: null,
                 metadata: { proxy_error: error instanceof Error ? error.message : "unknown" },
             }).catch(() => undefined);
+        }
+        if (error instanceof ProxyRequestError) {
+            return proxyAuthErrorResponse(new ProxyAuthError(400, error.code, error.message));
         }
         return proxyAuthErrorResponse(error);
     }
@@ -190,10 +183,6 @@ function usageFromStreamBuffer(buffer: string, fallback: ReturnType<typeof usage
         }
     }
     return current;
-}
-
-function readReasoningEffort(value: unknown) {
-    return isPlainRecord(value) && typeof value.effort === "string" ? value.effort : null;
 }
 
 function tryParseJson(value: string): unknown {
