@@ -234,15 +234,17 @@ export default function OrganizationDetailPage() {
 
     useEffect(() => {
         if (!configured) {
-            setLoading(false);
+            queueMicrotask(() => setLoading(false));
             return;
         }
-        loadDetail();
+        queueMicrotask(() => {
+            void loadDetail();
+        });
     }, [configured, organizationId]);
 
     useEffect(() => {
         if (!organizationId || searchQuery.trim().length < 2) {
-            setSearchResults([]);
+            queueMicrotask(() => setSearchResults([]));
             return;
         }
 

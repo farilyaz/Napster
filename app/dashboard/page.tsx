@@ -734,7 +734,7 @@ export default function DashboardPage() {
     useEffect(() => {
         const tab = new URLSearchParams(window.location.search).get("tab") as DashboardTab | null;
         if (tab && tabs.some((item) => item.id === tab && !item.locked)) {
-            setActiveTab(tab);
+            queueMicrotask(() => setActiveTab(tab));
         }
     }, []);
 
@@ -1576,7 +1576,9 @@ function OrganisationTab({
 
     useEffect(() => {
         let cancelled = false;
-        setLoadingInvitations(true);
+        queueMicrotask(() => {
+            if (!cancelled) setLoadingInvitations(true);
+        });
         onLoadInvitations().then((result) => {
             if (cancelled) return;
             setLoadingInvitations(false);
