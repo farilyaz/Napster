@@ -4,7 +4,10 @@ import {
     appendCliAuthParams,
     cliStatusForSession,
     initialCliLoginStatus,
+    isFreshCliLogin,
     isCliAuthParams,
+    markCliLoginCompleted,
+    markCliLoginStarted,
 } from "../lib/auth/cli-browser";
 
 test("initial CLI status checks session only for configured CLI login", () => {
@@ -29,6 +32,7 @@ test("detects and preserves CLI callback params", () => {
         code_challenge_method: "S256",
         state: "state",
         scope: "openid profile",
+        cli_login_started: "1",
         code: "supabase-code",
         next: "/dashboard",
     });
@@ -39,6 +43,21 @@ test("detects and preserves CLI callback params", () => {
     assert.equal(isCliAuthParams(target.searchParams), true);
     assert.equal(target.searchParams.get("state"), "state");
     assert.equal(target.searchParams.get("redirect_uri"), "http://localhost:1455/auth/callback");
+    assert.equal(target.searchParams.get("cli_login_started"), "1");
     assert.equal(target.searchParams.get("code"), null);
     assert.equal(target.searchParams.get("next"), null);
+});
+
+test("marks fresh CLI login start and completion", () => {
+    const target = new URL("https://www.nap-code.com/auth/callback?cli_login_completed=1");
+
+    markCliLoginStarted(target);
+    assert.equal(target.searchParams.get("cli_login_started"), "1");
+    assert.equal(target.searchParams.get("cli_login_completed"), null);
+    assert.equal(isFreshCliLogin(target.searchParams), false);
+
+    markCliLoginCompleted(target);
+    assert.equal(target.searchParams.get("cli_login_started"), null);
+    assert.equal(target.searchParams.get("cli_login_completed"), "1");
+    assert.equal(isFreshCliLogin(target.searchParams), true);
 });

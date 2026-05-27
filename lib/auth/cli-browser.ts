@@ -7,6 +7,8 @@ const cliAuthParamKeys = [
     "code_challenge_method",
     "state",
     "scope",
+    "cli_login_started",
+    "cli_login_completed",
 ];
 
 export type CliLoginStatus = "checking" | "needs_login" | "needs_approval" | "authorizing" | "error";
@@ -22,6 +24,20 @@ export function initialCliLoginStatus(isCliLogin: boolean, configured: boolean):
 export function cliStatusForSession(isCliLogin: boolean, hasSession: boolean) {
     if (!isCliLogin) return null;
     return hasSession ? "needs_approval" : "needs_login";
+}
+
+export function isFreshCliLogin(searchParams: URLSearchParams) {
+    return searchParams.get("cli_login_completed") === "1";
+}
+
+export function markCliLoginStarted(target: URL) {
+    target.searchParams.set("cli_login_started", "1");
+    target.searchParams.delete("cli_login_completed");
+}
+
+export function markCliLoginCompleted(target: URL) {
+    target.searchParams.set("cli_login_completed", "1");
+    target.searchParams.delete("cli_login_started");
 }
 
 export function currentCliAuthParams() {
