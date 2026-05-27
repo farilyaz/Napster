@@ -4,6 +4,7 @@ import test from "node:test";
 import { createTokenSet } from "../lib/auth/cli-oauth";
 import { authenticateProxyRequest, proxyAuthErrorResponse, ProxyAuthError, verifyCliJwt } from "../lib/proxy/auth";
 import { buildModelsResponse } from "../lib/proxy/models";
+import { calculateUsageCost, usageFromOpenAiResponse, type PricingRow } from "../lib/proxy/pricing";
 import { prepareResponsesBody, ProxyRequestError } from "../lib/proxy/responses";
 
 test("hosted proxy exposes exactly the public Nap models", () => {
@@ -89,6 +90,62 @@ test("hosted proxy 401 errors include CLI recovery headers", async () => {
     assert.equal(response.headers.get("x-nap-error-code"), "token_expired");
     assert.equal(response.headers.get("x-openai-authorization-error"), "token_expired");
     assert.equal(body.error.code, "token_expired");
+});
+
+test("hosted proxy parses OpenAI usage token categories exactly", () => {
+    const usage = usageFromOpenAiResponse({
+        usage: {
+            input_tokens: 1200,
+            input_tokens_details: { cached_tokens: 200 },
+            output_tokens: 300,
+            output_tokens_details: { reasoning_tokens: 75 },
+            total_tokens: 1500,
+        },
+    });
+
+    assert.deepEqual(usage, {
+        inputTokens: 1200,
+        cachedInputTokens: 200,
+        uncachedInputTokens: 1000,
+        outputTokens: 300,
+        reasoningOutputTokens: 75,
+        totalTokens: 1500,
+    });
+});
+
+test("hosted proxy applies default Nap retail multiplier to provider cost", () => {
+    const previousMultiplier = process.env.NAP_USAGE_RETAIL_MULTIPLIER;
+    delete process.env.NAP_USAGE_RETAIL_MULTIPLIER;
+    const pricing: PricingRow = {
+        id: "pricing-1",
+        upstream_model: "gpt-5.5",
+        service_tier: "standard",
+        context_tier: "short",
+        currency: "USD",
+        input_cost_per_million_cents: 500,
+        cached_input_cost_per_million_cents: 50,
+        output_cost_per_million_cents: 3000,
+        reasoning_output_cost_per_million_cents: null,
+        retail_multiplier: 2,
+    };
+
+    const cost = calculateUsageCost({
+        inputTokens: 1200,
+        uncachedInputTokens: 1000,
+        cachedInputTokens: 200,
+        outputTokens: 300,
+        reasoningOutputTokens: 75,
+        totalTokens: 1500,
+    }, pricing);
+
+    assert.equal(cost.providerCostCents, 1.41);
+    assert.equal(cost.billableCostCents, 2.82);
+    assert.equal(cost.retailMultiplier, 2);
+    if (previousMultiplier === undefined) {
+        delete process.env.NAP_USAGE_RETAIL_MULTIPLIER;
+    } else {
+        process.env.NAP_USAGE_RETAIL_MULTIPLIER = previousMultiplier;
+    }
 });
 
 function fakeAdminSession(row: Record<string, unknown>) {
