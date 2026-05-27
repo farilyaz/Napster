@@ -1,0 +1,30 @@
+# Nap API Backend
+
+`api.nap-code.com` is served by the website Next.js deployment and exposes the hosted CLI proxy under `/v1`.
+
+## Routes
+
+- `GET /v1/models` returns the static Nap-hosted model catalog and an `ETag`.
+- `POST /v1/responses` validates the Nap CLI bearer token, rewrites the public model slug to the configured upstream model, injects `OPENAI_API_KEY` server-side, and forwards the request to OpenAI Responses.
+
+## Public Models
+
+The proxy exposes exactly these public slugs:
+
+- `gpt-5.5`
+- `gpt-5.4-mini`
+- `gpt-5.3-codex`
+- `claude-opus-4-7`, routed by default to `gpt-5.5`
+- `claude-sonnet-4-6`, routed by default to `gpt-5.3-codex`
+
+## Auth And Keys
+
+Clients authenticate with Nap CLI access tokens from the website login flow. The proxy checks token issuer, audience, expiry, token type, profile/session IDs, and `cli_sessions` revocation state before any upstream call.
+
+Provider API keys must stay on the server. Hosted Nap CLI mode should not require `OPENAI_API_KEY` or `ANTHROPIC_API_KEY` on the user machine.
+
+Expired access tokens return `401` with `error.code = "token_expired"` plus `X-Nap-Error-Code` and `X-OpenAI-Authorization-Error` headers so the CLI can refresh and retry without interrupting the session.
+
+## Deployment
+
+Set the variables in `env.example` on the Vercel project that serves `api.nap-code.com`. `OPENAI_API_KEY` is required for `/v1/responses`; the `NAP_PROXY_UPSTREAM_*` variables let production retarget public model slugs without changing CLI releases.
