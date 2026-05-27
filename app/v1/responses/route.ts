@@ -67,7 +67,7 @@ export async function POST(request: NextRequest) {
         const text = await upstream.text();
         const json = tryParseJson(text);
         const usage = usageFromOpenAiResponse(json);
-        await recordProxyUsage(admin, {
+        recordProxyUsage(admin, {
             profileId: context.profileId,
             cliSessionId: context.cliSessionId,
             modelSlug: publicModel,
@@ -77,7 +77,7 @@ export async function POST(request: NextRequest) {
             durationMs: Date.now() - startedAt,
             requestId,
             ...usage,
-        });
+        }).catch(() => undefined);
 
         return new Response(text, {
             status: upstream.status,

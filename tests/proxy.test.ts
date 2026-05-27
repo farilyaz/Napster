@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import crypto from "node:crypto";
 import test from "node:test";
 import { createTokenSet } from "../lib/auth/cli-oauth";
-import { authenticateProxyRequest, verifyCliJwt } from "../lib/proxy/auth";
+import { authenticateProxyRequest, proxyAuthErrorResponse, ProxyAuthError, verifyCliJwt } from "../lib/proxy/auth";
 import { buildModelsResponse } from "../lib/proxy/models";
 import { prepareResponsesBody, ProxyRequestError } from "../lib/proxy/responses";
 
@@ -79,6 +79,16 @@ test("hosted proxy reports expired CLI access tokens with stable code", () => {
         () => verifyCliJwt(token, 100),
         (error) => error instanceof Error && "code" in error && error.code === "token_expired"
     );
+});
+
+test("hosted proxy 401 errors include CLI recovery headers", async () => {
+    const response = proxyAuthErrorResponse(new ProxyAuthError(401, "token_expired", "Nap CLI token expired."));
+    const body = await response.json();
+
+    assert.equal(response.status, 401);
+    assert.equal(response.headers.get("x-nap-error-code"), "token_expired");
+    assert.equal(response.headers.get("x-openai-authorization-error"), "token_expired");
+    assert.equal(body.error.code, "token_expired");
 });
 
 function fakeAdminSession(row: Record<string, unknown>) {

@@ -48,13 +48,19 @@ export class ProxyAuthError extends Error {
 
 export function proxyAuthErrorResponse(error: unknown) {
     if (error instanceof ProxyAuthError) {
+        const errorBody = { error: { code: error.code, message: error.message } };
         return Response.json(
-            { error: { code: error.code, message: error.message } },
+            errorBody,
             {
                 status: error.status,
                 headers: {
                     "Cache-Control": "no-store",
                     Pragma: "no-cache",
+                    "X-Nap-Error-Code": error.code,
+                    ...(error.status === 401 ? {
+                        "X-OpenAI-Authorization-Error": error.code,
+                        "X-Error-JSON": Buffer.from(JSON.stringify(errorBody)).toString("base64"),
+                    } : {}),
                 },
             }
         );
