@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { ProxyAuthError } from "../lib/proxy/auth";
+import { messageForProxyAccessReason, statusForProxyAccessReason } from "../lib/proxy/access";
 import { configuredUpstream, proxyResponseHeaders, upstreamRequestHeaders } from "../lib/proxy/forward";
 import { assertAllowedPluginProxyPath } from "../lib/proxy/plugins";
 
@@ -69,4 +70,14 @@ test("proxy response headers drop hop by hop fields", () => {
     assert.equal(headers.get("content-type"), "application/json");
     assert.equal(headers.get("x-request-id"), "req_123");
     assert.equal(headers.get("x-nap-proxy"), "plugins");
+});
+
+test("hosted tool access errors keep stable billing codes", () => {
+    assert.equal(statusForProxyAccessReason("subscription_required"), 402);
+    assert.equal(statusForProxyAccessReason("quota_exhausted"), 402);
+    assert.equal(statusForProxyAccessReason("membership_required"), 403);
+    assert.equal(
+        messageForProxyAccessReason("quota_exhausted"),
+        "Your Nap organization usage balance is exhausted."
+    );
 });
