@@ -26,6 +26,7 @@ export default function Login() {
     const [activeSession, setActiveSession] = useState<Session | null>(null);
     const [sessionEmail, setSessionEmail] = useState<string | null>(null);
     const [checkingSession, setCheckingSession] = useState(configured);
+    const [autoAuthorizingCli, setAutoAuthorizingCli] = useState(false);
     const otpRefs = useRef<Array<HTMLInputElement | null>>([]);
 
     const supabase = useMemo(() => {
@@ -36,13 +37,15 @@ export default function Login() {
     const otp = otpDigits.join("");
     const isEmailValid = /\S+@\S+\.\S+/.test(email);
     const shouldAutoAuthorize = useCallback(() => shouldAutoAuthorizeCliLogin(isCliLogin, currentCliAuthParams()), [isCliLogin]);
-    const authorizeCliSession = useCallback(async (session: Session | null) => {
+    const authorizeCliSession = useCallback(async (session: Session | null, options?: { automatic?: boolean }) => {
         if (!session) {
+            setAutoAuthorizingCli(false);
             setCliStatus("needs_login");
             setMessage("Please sign in before approving Nap CLI.");
             return;
         }
 
+        setAutoAuthorizingCli(Boolean(options?.automatic));
         setCliStatus("authorizing");
         setMessage("");
 
@@ -50,6 +53,7 @@ export default function Login() {
             const redirectUrl = await requestCliRedirectUrl(session.access_token, currentCliAuthParams());
             window.location.href = redirectUrl;
         } catch (error) {
+            setAutoAuthorizingCli(false);
             setCliStatus("error");
             setMessage(error instanceof Error ? error.message : "Could not authorize Nap CLI.");
         }
@@ -84,7 +88,7 @@ export default function Login() {
             if (data.session) {
                 if (shouldAutoAuthorize()) {
                     setCheckingSession(false);
-                    await authorizeCliSession(data.session);
+                    await authorizeCliSession(data.session, { automatic: true });
                     return;
                 }
 
@@ -110,7 +114,7 @@ export default function Login() {
             if (session) {
                 if (shouldAutoAuthorize()) {
                     setCheckingSession(false);
-                    await authorizeCliSession(session);
+                    await authorizeCliSession(session, { automatic: true });
                     return;
                 }
 
@@ -202,7 +206,7 @@ export default function Login() {
         if (session && isCliAuthParams(currentCliAuthParams())) {
             setActiveSession(session);
             setSessionEmail(session.user.email ?? null);
-            await authorizeCliSession(session);
+            await authorizeCliSession(session, { automatic: true });
             return;
         }
 
@@ -273,6 +277,17 @@ export default function Login() {
         return (
             <main className="flex min-h-screen items-center justify-center bg-black text-white">
                 <div className="h-8 w-8 animate-spin rounded-full border border-white/15 border-t-white" />
+            </main>
+        );
+    }
+
+    if (isCliLogin && cliStatus === "authorizing" && autoAuthorizingCli) {
+        return (
+            <main className="flex min-h-screen items-center justify-center bg-black text-white">
+                <div className="flex flex-col items-center gap-4">
+                    <div className="h-8 w-8 animate-spin rounded-full border border-white/15 border-t-white" />
+                    <p className="text-sm font-medium text-white/55">Signing in to Nap...</p>
+                </div>
             </main>
         );
     }
