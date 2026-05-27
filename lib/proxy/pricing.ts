@@ -48,15 +48,17 @@ export async function lookupModelPricing(
         .eq("service_tier", serviceTier)
         .eq("active", true)
         .in("context_tier", [preferredContextTier, "short"])
-        .order("context_tier", { ascending: preferredContextTier === "short" })
         .order("effective_from", { ascending: false })
-        .limit(1);
+        .limit(4);
 
     if (error) {
         throw new Error(`pricing_lookup_failed:${error.message}`);
     }
 
-    return data?.[0] as PricingRow | undefined || null;
+    const rows = (data || []) as PricingRow[];
+    return rows.find((row) => row.context_tier === preferredContextTier)
+        || rows.find((row) => row.context_tier === "short")
+        || null;
 }
 
 export function calculateUsageCost(usage: OpenAiUsageBreakdown, pricing: PricingRow): UsageCost {

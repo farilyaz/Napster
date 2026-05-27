@@ -1,7 +1,7 @@
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { authenticateProxyRequest, proxyAuthErrorResponse, ProxyAuthError } from "@/lib/proxy/auth";
 import { prepareResponsesBody, ProxyRequestError } from "@/lib/proxy/responses";
-import { hasProxyQuota, recordProxyUsage, usageFromOpenAiResponse } from "@/lib/proxy/usage";
+import { assertModelPricingConfigured, hasProxyQuota, recordProxyUsage, usageFromOpenAiResponse } from "@/lib/proxy/usage";
 import { NextRequest } from "next/server";
 
 export const dynamic = "force-dynamic";
@@ -26,10 +26,15 @@ export async function POST(request: NextRequest) {
         upstreamModel = prepared.upstreamModel;
         reasoningEffort = prepared.reasoningEffort;
 
-        const quota = await hasProxyQuota(admin, context.profileId);
+        const quota = await hasProxyQuota(admin, context.profileId, context.cliSessionId);
         if (!quota.allowed) {
             const reason = quota.reason || "quota_lookup_failed";
-            throw new ProxyAuthError(402, reason, reason === "quota_exhausted" ? "Nap usage quota is exhausted." : "Could not verify Nap usage quota.");
+            throw new ProxyAuthError(statusForQuotaReason(reason), reason, messageForQuotaReason(reason));
+        }
+
+        const pricingConfigured = await assertModelPricingConfigured(admin, upstreamModel);
+        if (!pricingConfigured) {
+            throw new ProxyAuthError(402, "pricing_not_configured", "Nap usage pricing is not configured for this model.");
         }
 
         const upstream = await fetch(OPENAI_RESPONSES_URL, {
@@ -53,7 +58,7 @@ export async function POST(request: NextRequest) {
                     status: upstream.ok ? "success" : "error",
                     durationMs: Date.now() - startedAt,
                     requestId,
-                    ...usage,
+                    usage,
                 }).catch(() => undefined);
             });
 
@@ -76,7 +81,7 @@ export async function POST(request: NextRequest) {
             status: upstream.ok ? "success" : "error",
             durationMs: Date.now() - startedAt,
             requestId,
-            ...usage,
+            usage,
         }).catch(() => undefined);
 
         return new Response(text, {
@@ -92,9 +97,7 @@ export async function POST(request: NextRequest) {
                 modelSlug: publicModel,
                 upstreamModel,
                 reasoningEffort,
-                inputTokens: 0,
-                outputTokens: 0,
-                totalTokens: 0,
+                usage: usageFromOpenAiResponse(null),
                 status: "error",
                 durationMs: Date.now() - startedAt,
                 requestId: null,
@@ -141,7 +144,7 @@ function meterStreamingBody(body: ReadableStream<Uint8Array>) {
     const decoder = new TextDecoder();
     const encoder = new TextEncoder();
     let buffered = "";
-    let usage = { inputTokens: 0, outputTokens: 0, totalTokens: 0 };
+    let usage = usageFromOpenAiResponse(null);
     let resolveUsage: (value: typeof usage) => void;
     const usagePromise = new Promise<typeof usage>((resolve) => {
         resolveUsage = resolve;
@@ -195,4 +198,25 @@ function tryParseJson(value: string): unknown {
 
 function isPlainRecord(value: unknown): value is Record<string, unknown> {
     return Boolean(value) && typeof value === "object" && !Array.isArray(value);
+}
+
+function statusForQuotaReason(reason: string) {
+    return reason === "subscription_required" || reason === "quota_exhausted" || reason === "pricing_not_configured" ? 402 : 403;
+}
+
+function messageForQuotaReason(reason: string) {
+    switch (reason) {
+        case "organization_required":
+            return "Select an active Nap organization before using hosted models.";
+        case "membership_required":
+            return "Your Nap organization membership is not approved for hosted usage.";
+        case "subscription_required":
+            return "Your Nap organization needs an active subscription to use hosted models.";
+        case "quota_exhausted":
+            return "Your Nap organization usage balance is exhausted.";
+        case "session_revoked":
+            return "Nap CLI session was revoked.";
+        default:
+            return "Could not verify Nap organization usage access.";
+    }
 }
