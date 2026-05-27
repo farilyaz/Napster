@@ -196,6 +196,40 @@ test("hosted proxy allows server-side retail multiplier override", () => {
     }
 });
 
+test("hosted proxy can price reasoning output separately", () => {
+    const previousMultiplier = process.env.NAP_USAGE_RETAIL_MULTIPLIER;
+    delete process.env.NAP_USAGE_RETAIL_MULTIPLIER;
+    const pricing: PricingRow = {
+        id: "pricing-1",
+        upstream_model: "gpt-5.5",
+        service_tier: "standard",
+        context_tier: "short",
+        currency: "USD",
+        input_cost_per_million_cents: 500,
+        cached_input_cost_per_million_cents: 50,
+        output_cost_per_million_cents: 3000,
+        reasoning_output_cost_per_million_cents: 4000,
+        retail_multiplier: 2,
+    };
+
+    const cost = calculateUsageCost({
+        inputTokens: 0,
+        uncachedInputTokens: 0,
+        cachedInputTokens: 0,
+        outputTokens: 1000,
+        reasoningOutputTokens: 250,
+        totalTokens: 1000,
+    }, pricing);
+
+    assert.equal(cost.providerCostCents, 3.25);
+    assert.equal(cost.billableCostCents, 6.5);
+    if (previousMultiplier === undefined) {
+        delete process.env.NAP_USAGE_RETAIL_MULTIPLIER;
+    } else {
+        process.env.NAP_USAGE_RETAIL_MULTIPLIER = previousMultiplier;
+    }
+});
+
 function fakeAdminSession(row: Record<string, unknown>) {
     return {
         from(table: string) {
