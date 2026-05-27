@@ -9,7 +9,6 @@ export const CLI_ALLOWED_REDIRECT_URIS = new Set([
 
 const CODE_TTL_MS = 5 * 60 * 1000;
 const ACCESS_TOKEN_TTL_SECONDS = 60 * 60;
-const REFRESH_TOKEN_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 
 export type CliAuthorizeParams = {
     clientId: string;
@@ -258,24 +257,23 @@ export async function refreshCliTokenSession(admin: SupabaseAdmin, refreshToken:
         throw new CliOAuthError(500, "server_error", "Could not read the Nap CLI session.");
     }
 
-    if (!data || data.revoked_at || !data.refresh_token_expires_at) {
+    if (!data || data.revoked_at) {
         throw new CliOAuthError(400, "invalid_grant", "The Nap CLI refresh token is invalid.");
     }
 
-    if (new Date(data.refresh_token_expires_at).getTime() <= Date.now()) {
+    if (isCliRefreshSessionExpired(data.refresh_token_expires_at)) {
         throw new CliOAuthError(400, "refresh_token_expired", "The Nap CLI refresh token expired.");
     }
 
     const user = await getUserById(admin, data.profile_id);
     const tokenSet = createTokenSet(user, data.id);
     const newRefreshToken = randomSecret(48);
-    const refreshExpiresAt = new Date(Date.now() + REFRESH_TOKEN_TTL_MS).toISOString();
 
     const { error: updateError } = await admin
         .from("cli_sessions")
         .update({
             refresh_token_hash: hashSecret(newRefreshToken),
-            refresh_token_expires_at: refreshExpiresAt,
+            refresh_token_expires_at: null,
             last_seen_at: new Date().toISOString(),
         })
         .eq("id", data.id)
@@ -329,13 +327,12 @@ export function parseRevokeRequest(body: URLSearchParams | Record<string, unknow
 
 async function createCliTokenSession(admin: SupabaseAdmin, user: TokenUser, scope: string | null) {
     const refreshToken = randomSecret(48);
-    const refreshExpiresAt = new Date(Date.now() + REFRESH_TOKEN_TTL_MS).toISOString();
     const { data, error } = await admin
         .from("cli_sessions")
         .insert({
             profile_id: user.id,
             refresh_token_hash: hashSecret(refreshToken),
-            refresh_token_expires_at: refreshExpiresAt,
+            refresh_token_expires_at: null,
             last_seen_at: new Date().toISOString(),
             auth_method: "browser",
             metadata: {
@@ -400,6 +397,10 @@ export function createTokenSet(user: TokenUser, sessionId: string) {
         id_token: signJwt({ ...baseClaims, typ: "id" }),
         access_token: signJwt({ ...baseClaims, typ: "access" }),
     };
+}
+
+export function isCliRefreshSessionExpired(expiresAt: string | null, now = Date.now()) {
+    return expiresAt !== null && new Date(expiresAt).getTime() <= now;
 }
 
 export function verifyPkce(expectedChallenge: string, verifier: string) {

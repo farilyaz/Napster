@@ -338,6 +338,7 @@ create table if not exists public.cli_sessions (
   device_id uuid references public.cli_devices(id) on delete set null,
   project_id uuid references public.projects(id) on delete set null,
   refresh_token_hash text unique,
+  -- null means a rolling CLI session that is valid until logout, revoke, or account deletion
   refresh_token_expires_at timestamptz,
   revoked_at timestamptz,
   started_at timestamptz not null default now(),

@@ -7,6 +7,7 @@ import {
     createTokenSet,
     jsonOAuthError,
     readCliAuthorizeParams,
+    isCliRefreshSessionExpired,
     verifyPkce,
 } from "../lib/auth/cli-oauth";
 
@@ -94,4 +95,13 @@ test("maps explicit CLI OAuth errors to JSON", async () => {
     assert.equal(response.status, 400);
     assert.equal(body.error, "invalid_grant");
     assert.equal(body.error_description, "The login code expired.");
+});
+
+test("treats null CLI refresh expiry as rolling until revoked", () => {
+    const now = Date.parse("2026-05-27T12:00:00.000Z");
+
+    assert.equal(isCliRefreshSessionExpired(null, now), false);
+    assert.equal(isCliRefreshSessionExpired("2026-05-27T12:05:00.000Z", now), false);
+    assert.equal(isCliRefreshSessionExpired("2026-05-27T12:00:00.000Z", now), true);
+    assert.equal(isCliRefreshSessionExpired("2026-05-27T11:59:59.999Z", now), true);
 });
