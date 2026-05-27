@@ -1,7 +1,7 @@
 "use client";
 
 import AppleSpinner from "@/components/appleSpinner";
-import { appendCliAuthParams, isCliAuthParams } from "@/lib/auth/cli-browser";
+import { appendCliAuthParams, isCliAuthParams, markCliLoginCompleted } from "@/lib/auth/cli-browser";
 import { createSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -32,6 +32,7 @@ function AuthCallbackContent() {
                 setMessage("Continuing Nap CLI sign in...");
                 const approvalUrl = new URL("/login", window.location.origin);
                 appendCliAuthParams(approvalUrl, cliParams);
+                markCliLoginCompleted(approvalUrl);
                 window.location.href = approvalUrl.toString();
                 return true;
             };

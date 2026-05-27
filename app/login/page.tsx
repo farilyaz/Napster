@@ -2,7 +2,7 @@
 
 import { assetPath } from "@/lib/assets";
 import { trackSiteEvent } from "@/lib/analytics";
-import { appendCliAuthParams, cliStatusForSession, currentCliAuthParams, initialCliLoginStatus, isCliAuthParams, requestCliRedirectUrl, type CliLoginStatus } from "@/lib/auth/cli-browser";
+import { appendCliAuthParams, cliStatusForSession, currentCliAuthParams, initialCliLoginStatus, isFreshCliLogin, isCliAuthParams, markCliLoginStarted, requestCliRedirectUrl, type CliLoginStatus } from "@/lib/auth/cli-browser";
 import { createSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import type { Provider, Session } from "@supabase/supabase-js";
 import Image from "next/image";
@@ -35,6 +35,7 @@ export default function Login() {
 
     const otp = otpDigits.join("");
     const isEmailValid = /\S+@\S+\.\S+/.test(email);
+    const shouldAutoAuthorizeCliLogin = () => isCliLogin && isFreshCliLogin(currentCliAuthParams());
     const approveCliLogin = async (session = activeSession) => {
         if (!session) {
             setCliStatus("needs_login");
@@ -78,6 +79,12 @@ export default function Login() {
             setSessionEmail(data.session?.user.email ?? null);
 
             if (data.session) {
+                if (shouldAutoAuthorizeCliLogin()) {
+                    setCheckingSession(false);
+                    await approveCliLogin(data.session);
+                    return;
+                }
+
                 const nextCliStatus = cliStatusForSession(isCliLogin, true);
                 if (nextCliStatus) {
                     setCliStatus(nextCliStatus);
@@ -98,6 +105,12 @@ export default function Login() {
             setActiveSession(session);
             setSessionEmail(session?.user.email ?? null);
             if (session) {
+                if (shouldAutoAuthorizeCliLogin()) {
+                    setCheckingSession(false);
+                    await approveCliLogin(session);
+                    return;
+                }
+
                 const nextCliStatus = cliStatusForSession(isCliLogin, true);
                 if (nextCliStatus) {
                     setCliStatus(nextCliStatus);
@@ -127,6 +140,7 @@ export default function Login() {
         const callbackUrl = new URL("/auth/callback", origin);
         callbackUrl.searchParams.set("next", "/dashboard");
         appendCliAuthParams(callbackUrl, currentCliAuthParams());
+        if (isCliLogin) markCliLoginStarted(callbackUrl);
         return callbackUrl.toString();
     };
 
@@ -185,7 +199,7 @@ export default function Login() {
         if (session && isCliAuthParams(currentCliAuthParams())) {
             setActiveSession(session);
             setSessionEmail(session.user.email ?? null);
-            setCliStatus("needs_approval");
+            await approveCliLogin(session);
             return;
         }
 
