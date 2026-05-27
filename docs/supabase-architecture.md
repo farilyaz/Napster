@@ -25,7 +25,7 @@ For a paid website subscription, the app should require login, create a Razorpay
 
 - `cli_devices` stores trusted CLI devices by user and machine fingerprint hash.
 - `cli_oauth_codes` stores short-lived, one-time hashed authorization codes for browser-to-CLI login handoff.
-- `cli_sessions` stores CLI login/session windows and hashed rotating refresh tokens.
+- `cli_sessions` stores CLI login/session windows and hashed rotating refresh tokens. `refresh_token_expires_at = null` means the CLI session is rolling and remains valid until explicit logout, revoke, or account deletion.
 - `projects` stores project/repository metadata without storing raw local paths.
 - `agent_runs` stores high-level Nap agent runs and subagent runs.
 - `usage_events` stores detailed AI CLI metering: model, provider, reasoning effort, tokens, command, duration, files read/changed, tests, security review flag, risk level, status, and metadata.
