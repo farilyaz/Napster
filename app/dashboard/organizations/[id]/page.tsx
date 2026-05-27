@@ -23,6 +23,10 @@ type Organization = {
     purchased_tokens: number;
     used_tokens: number;
     remaining_tokens: number;
+    usage_budget_cents: number;
+    usage_used_cents: number;
+    usage_budget_period_start: string | null;
+    usage_budget_period_end: string | null;
     monthly_action_limit: number | null;
     metadata: { logoUrl?: string; workspaceType?: string } | null;
     created_at: string;
@@ -43,6 +47,11 @@ type OrgMember = {
     organizationActions: number;
     organizationTokens: number;
     organizationCostCents: number;
+    organizationProviderCostCents: number;
+    organizationInputTokens: number;
+    organizationCachedInputTokens: number;
+    organizationOutputTokens: number;
+    organizationReasoningOutputTokens: number;
 };
 
 type SearchUser = {
@@ -87,16 +96,32 @@ type BillingPeriod = {
 type UsageItem = {
     usage_date: string;
     profile_id: string | null;
+    input_tokens: number;
+    output_tokens: number;
+    cached_input_tokens: number;
+    reasoning_output_tokens: number;
+    provider_cost_cents: number;
+    billable_cost_cents: number;
     billable_tokens: number;
     cost_cents: number;
     action_count: number;
     security_review_count: number;
 };
 
+type ModelUsage = {
+    model: string;
+    upstreamModel: string | null;
+    actions: number;
+    tokens: number;
+    providerCostCents: number;
+    billableCostCents: number;
+};
+
 type OrgDetail = {
     organization: Organization;
     members: OrgMember[];
     usage: UsageItem[];
+    modelUsage: ModelUsage[];
     payments: Payment[];
     billingPeriods: BillingPeriod[];
     invitations: Invitation[];
@@ -297,7 +322,12 @@ export default function OrganizationDetailPage() {
     const organization = detail?.organization;
     const totalActions = detail?.usage.reduce((sum, item) => sum + Number(item.action_count || 0), 0) || 0;
     const totalTokens = detail?.usage.reduce((sum, item) => sum + Number(item.billable_tokens || 0), 0) || 0;
+    const totalProviderCost = detail?.usage.reduce((sum, item) => sum + Number(item.provider_cost_cents || 0), 0) || 0;
+    const totalBillableCost = detail?.usage.reduce((sum, item) => sum + Number(item.billable_cost_cents || item.cost_cents || 0), 0) || 0;
     const totalSpend = detail?.payments.filter((payment) => payment.status === "captured").reduce((sum, payment) => sum + Number(payment.amount_cents || 0), 0) || 0;
+    const budgetCents = Number(organization?.usage_budget_cents || 0) || Number(organization?.money_per_seat_cents || 0) * Number(organization?.seat_count || 0);
+    const usedCents = Number(organization?.usage_used_cents || totalBillableCost || 0);
+    const remainingCents = Math.max(budgetCents - usedCents, 0);
 
     return (
         <main className="min-h-screen bg-black text-white">
@@ -358,8 +388,8 @@ export default function OrganizationDetailPage() {
                                     <div className="grid gap-3 md:grid-cols-4">
                                         <MetricCard icon="members" label="Members" value={formatNumber(detail?.members.length)} />
                                         <MetricCard icon="usage" label="Actions" value={formatNumber(totalActions)} />
-                                        <MetricCard icon="credits" label="Tokens remaining" value={formatCompactNumber(organization.remaining_tokens)} />
-                                        <MetricCard icon="billing" label="Captured spend" value={formatMoney(totalSpend, detail?.payments[0]?.currency || "USD")} />
+                                        <MetricCard icon="credits" label="Usage remaining" value={formatMoney(remainingCents)} />
+                                        <MetricCard icon="billing" label="Billable usage" value={formatMoney(totalBillableCost)} />
                                     </div>
                                     <section className="rounded-xl bg-[#0b0b0b] p-5">
                                         <h2 className="text-lg font-medium text-white">How this organisation works</h2>
@@ -433,7 +463,7 @@ export default function OrganizationDetailPage() {
                                                         <div className="min-w-0"><p className="truncate text-white">{member.name}</p><p className="truncate text-xs text-[#8a8a8a]">{member.email}</p></div>
                                                         <span className="text-[#8a8a8a]">{formatNumber(member.organizationActions)} actions</span>
                                                         <span className="text-[#8a8a8a]">{formatCompactNumber(member.organizationTokens)} tokens</span>
-                                                        <span className="text-[#8a8a8a]">{formatCompactNumber(member.remainingTokens)} left</span>
+                                                        <span className="text-[#8a8a8a]">{formatMoney(member.organizationCostCents)} used</span>
                                                         <span className="capitalize text-[#d7d7d7]">{member.role}</span>
                                                     </div>
                                                 ))}
@@ -444,29 +474,56 @@ export default function OrganizationDetailPage() {
                             ) : null}
 
                             {activeTab === "Usage" ? (
-                                <section className="mt-5 rounded-xl bg-[#0b0b0b] p-5">
-                                    <h2 className="text-lg font-medium text-white">Usage per member</h2>
-                                    <div className="mt-4 divide-y divide-white/10">
-                                        {detail?.members.map((member) => (
-                                            <div key={member.id} className="grid gap-3 py-4 text-sm md:grid-cols-[1fr_auto_auto_auto] md:items-center">
-                                                <span className="text-white">{member.name}</span>
-                                                <span className="text-[#8a8a8a]">{formatNumber(member.organizationActions)} actions</span>
-                                                <span className="text-[#8a8a8a]">{formatCompactNumber(member.organizationTokens)} tokens</span>
-                                                <span className="text-[#8a8a8a]">{formatMoney(member.organizationCostCents)}</span>
-                                            </div>
-                                        ))}
+                                <div className="mt-5 space-y-5">
+                                    <div className="grid gap-3 md:grid-cols-4">
+                                        <MetricCard icon="usage" label="Raw tokens" value={formatCompactNumber(totalTokens)} />
+                                        <MetricCard icon="billing" label="Provider cost" value={formatMoney(totalProviderCost)} />
+                                        <MetricCard icon="billing" label="Billable usage" value={formatMoney(totalBillableCost)} />
+                                        <MetricCard icon="credits" label="Usage remaining" value={formatMoney(remainingCents)} />
                                     </div>
-                                </section>
+                                    <section className="rounded-xl bg-[#0b0b0b] p-5">
+                                        <h2 className="text-lg font-medium text-white">Usage per member</h2>
+                                        <div className="mt-4 overflow-x-auto">
+                                            <div className="min-w-[920px] divide-y divide-white/10">
+                                                {detail?.members.map((member) => (
+                                                    <div key={member.id} className="grid grid-cols-[1.2fr_90px_110px_110px_110px_110px_110px_110px] gap-4 py-4 text-sm">
+                                                        <span className="truncate text-white">{member.name}</span>
+                                                        <span className="text-[#8a8a8a]">{formatNumber(member.organizationActions)}</span>
+                                                        <span className="text-[#8a8a8a]">{formatCompactNumber(member.organizationInputTokens)}</span>
+                                                        <span className="text-[#8a8a8a]">{formatCompactNumber(member.organizationCachedInputTokens)}</span>
+                                                        <span className="text-[#8a8a8a]">{formatCompactNumber(member.organizationOutputTokens)}</span>
+                                                        <span className="text-[#8a8a8a]">{formatCompactNumber(member.organizationReasoningOutputTokens)}</span>
+                                                        <span className="text-[#8a8a8a]">{formatMoney(member.organizationProviderCostCents)}</span>
+                                                        <span className="text-[#d7d7d7]">{formatMoney(member.organizationCostCents)}</span>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        </div>
+                                    </section>
+                                    <section className="rounded-xl bg-[#0b0b0b] p-5">
+                                        <h2 className="text-lg font-medium text-white">Usage by model</h2>
+                                        <div className="mt-4 divide-y divide-white/10">
+                                            {detail?.modelUsage.length ? detail.modelUsage.map((item) => (
+                                                <div key={item.model} className="grid gap-2 py-3 text-sm md:grid-cols-[1fr_auto_auto_auto]">
+                                                    <span className="text-white">{item.model}</span>
+                                                    <span className="text-[#8a8a8a]">{formatNumber(item.actions)} actions</span>
+                                                    <span className="text-[#8a8a8a]">{formatCompactNumber(item.tokens)} tokens</span>
+                                                    <span className="text-[#d7d7d7]">{formatMoney(item.billableCostCents)}</span>
+                                                </div>
+                                            )) : <p className="text-sm text-[#8a8a8a]">No hosted model usage yet.</p>}
+                                        </div>
+                                    </section>
+                                </div>
                             ) : null}
 
                             {activeTab === "Credits" ? (
                                 <section className="mt-5 rounded-xl bg-[#0b0b0b] p-5">
                                     <h2 className="text-lg font-medium text-white">Organisation credits</h2>
                                     <div className="mt-4 grid gap-3 md:grid-cols-4">
-                                        <MetricCard icon="credits" label="Included" value={formatCompactNumber(organization.included_tokens)} />
-                                        <MetricCard icon="credits" label="Purchased" value={formatCompactNumber(organization.purchased_tokens)} />
-                                        <MetricCard icon="usage" label="Used" value={formatCompactNumber(organization.used_tokens)} />
-                                        <MetricCard icon="credits" label="Remaining" value={formatCompactNumber(organization.remaining_tokens)} />
+                                        <MetricCard icon="credits" label="Budget" value={formatMoney(budgetCents)} />
+                                        <MetricCard icon="usage" label="Used" value={formatMoney(usedCents)} />
+                                        <MetricCard icon="credits" label="Remaining" value={formatMoney(remainingCents)} />
+                                        <MetricCard icon="billing" label="Captured spend" value={formatMoney(totalSpend, detail?.payments[0]?.currency || "USD")} />
                                     </div>
                                     <p className="mt-4 max-w-3xl text-sm leading-6 text-[#8a8a8a]">Credits are tracked at the organisation level when the CLI reports usage with this organisation selected. Billing users can pay for seats or plans, and members consume from the shared pool while their own member-level usage remains visible above.</p>
                                 </section>
