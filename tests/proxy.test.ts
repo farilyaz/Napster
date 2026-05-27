@@ -161,6 +161,41 @@ test("hosted proxy applies default Nap retail multiplier to provider cost", () =
     }
 });
 
+test("hosted proxy allows server-side retail multiplier override", () => {
+    const previousMultiplier = process.env.NAP_USAGE_RETAIL_MULTIPLIER;
+    process.env.NAP_USAGE_RETAIL_MULTIPLIER = "2.5";
+    const pricing: PricingRow = {
+        id: "pricing-1",
+        upstream_model: "gpt-5.5",
+        service_tier: "standard",
+        context_tier: "short",
+        currency: "USD",
+        input_cost_per_million_cents: 500,
+        cached_input_cost_per_million_cents: 50,
+        output_cost_per_million_cents: 3000,
+        reasoning_output_cost_per_million_cents: null,
+        retail_multiplier: 2,
+    };
+
+    const cost = calculateUsageCost({
+        inputTokens: 1000,
+        uncachedInputTokens: 1000,
+        cachedInputTokens: 0,
+        outputTokens: 0,
+        reasoningOutputTokens: 0,
+        totalTokens: 1000,
+    }, pricing);
+
+    assert.equal(cost.providerCostCents, 0.5);
+    assert.equal(cost.billableCostCents, 1.25);
+    assert.equal(cost.retailMultiplier, 2.5);
+    if (previousMultiplier === undefined) {
+        delete process.env.NAP_USAGE_RETAIL_MULTIPLIER;
+    } else {
+        process.env.NAP_USAGE_RETAIL_MULTIPLIER = previousMultiplier;
+    }
+});
+
 function fakeAdminSession(row: Record<string, unknown>) {
     return {
         from(table: string) {
