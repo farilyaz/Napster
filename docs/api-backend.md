@@ -6,6 +6,8 @@
 
 - `GET /v1/models` returns the static Nap-hosted model catalog and an `ETag`.
 - `POST /v1/responses` validates the Nap CLI bearer token, rewrites the public model slug to the configured upstream model, injects `OPENAI_API_KEY` server-side, and forwards the request to OpenAI Responses.
+- `POST|GET|DELETE /v1/mcp/apps` forwards hosted Apps/MCP Streamable HTTP traffic with backend-only upstream credentials.
+- `/v1/ps/plugins/*`, `/v1/plugins/*`, and `/v1/public/plugins/*` forward allowlisted plugin catalog actions used by the CLI.
 
 ## Public Models
 
@@ -38,8 +40,30 @@ Usage records keep raw provider token counts separate from Nap billable usage:
 
 The proxy must fail closed with `pricing_not_configured` if an enabled upstream model does not have an active pricing row.
 
+## Hosted MCP And Plugins
+
+Hosted Apps/MCP and remote plugin catalog access use the same Nap CLI bearer
+tokens as the model proxy. The backend verifies the CLI session, organization
+membership, active/trialing subscription, and remaining quota before forwarding
+anything upstream.
+
+The proxy is intentionally narrow. Plugin requests are restricted to the known
+catalog, install, uninstall, skill-read, shared, and workspace routes used by
+the CLI. Unknown plugin paths return `plugin_proxy_unavailable`.
+
+Required backend-only variables:
+
+- `NAP_APPS_MCP_UPSTREAM_URL`
+- `NAP_APPS_MCP_UPSTREAM_BEARER_TOKEN`
+- `NAP_PLUGIN_CATALOG_UPSTREAM_URL`
+- `NAP_PLUGIN_CATALOG_UPSTREAM_BEARER_TOKEN`
+
+If upstream configuration is missing, the backend fails closed with
+`mcp_proxy_unavailable` or `plugin_proxy_unavailable`. Do not log request
+bodies, user authorization headers, or upstream bearer tokens.
+
 ## Deployment
 
-Set the variables in `env.example` on the Vercel project that serves `api.nap-code.com`. `OPENAI_API_KEY` is required for `/v1/responses`; the `NAP_PROXY_UPSTREAM_*` variables let production retarget public model slugs without changing CLI releases.
+Set the variables in `env.example` on the Vercel project that serves `api.nap-code.com`. `OPENAI_API_KEY` is required for `/v1/responses`; the `NAP_PROXY_UPSTREAM_*` variables let production retarget public model slugs without changing CLI releases. The `NAP_APPS_MCP_*` and `NAP_PLUGIN_CATALOG_*` variables are required before enabling hosted Apps/MCP or remote plugin marketplace flows.
 
 Apply the `supabase/migrations/202605280001_usage_pricing.sql`, `202605280002_usage_precision.sql`, and `202605280003_record_proxy_usage_rpc.sql` migrations before enabling hosted responses in production.
