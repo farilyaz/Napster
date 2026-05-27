@@ -3,7 +3,9 @@ import crypto from "node:crypto";
 import test from "node:test";
 import {
     CLI_CLIENT_ID,
+    CliOAuthError,
     createTokenSet,
+    jsonOAuthError,
     readCliAuthorizeParams,
     verifyPkce,
 } from "../lib/auth/cli-oauth";
@@ -75,4 +77,21 @@ test("creates CLI-compatible JWT claims", () => {
     assert.equal(idPayload.email, "user@example.com");
     assert.equal(authClaims.chatgpt_account_id, "profile-1");
     assert.equal(authClaims.chatgpt_user_id, "profile-1");
+});
+
+test("maps deployment configuration errors to safe JSON", async () => {
+    const response = jsonOAuthError(new Error("Missing NEXT_PUBLIC_SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY."));
+    const body = await response.json() as { error_description: string };
+
+    assert.equal(response.status, 500);
+    assert.equal(body.error_description, "Nap CLI auth is not configured on this deployment.");
+});
+
+test("maps explicit CLI OAuth errors to JSON", async () => {
+    const response = jsonOAuthError(new CliOAuthError(400, "invalid_grant", "The login code expired."));
+    const body = await response.json() as { error: string; error_description: string };
+
+    assert.equal(response.status, 400);
+    assert.equal(body.error, "invalid_grant");
+    assert.equal(body.error_description, "The login code expired.");
 });

@@ -66,6 +66,17 @@ export function jsonOAuthError(error: unknown) {
         );
     }
 
+    if (error instanceof Error && /CLI_AUTH_JWT_SECRET|SUPABASE_SERVICE_ROLE_KEY|NEXT_PUBLIC_SUPABASE_URL|NEXT_PUBLIC_SUPABASE_ANON_KEY/.test(error.message)) {
+        return Response.json(
+            {
+                error: "server_error",
+                error_description: "Nap CLI auth is not configured on this deployment.",
+                code: "server_error",
+            },
+            { status: 500 }
+        );
+    }
+
     return Response.json(
         { error: "server_error", error_description: "Could not complete CLI authentication." },
         { status: 500 }
@@ -155,6 +166,10 @@ export async function createCliAuthorizationCode(
     });
 
     if (error) {
+        if (isMissingCliAuthSchema(error)) {
+            throw new CliOAuthError(500, "cli_auth_not_deployed", "Nap CLI auth database is not deployed yet. Apply the callback branch Supabase schema and retry.");
+        }
+
         throw new CliOAuthError(500, "server_error", "Could not create a Nap CLI login code.");
     }
 
@@ -179,6 +194,10 @@ export async function exchangeAuthorizationCode(
         .maybeSingle<CliOauthCodeRow>();
 
     if (error) {
+        if (isMissingCliAuthSchema(error)) {
+            throw new CliOAuthError(500, "cli_auth_not_deployed", "Nap CLI auth database is not deployed yet. Apply the callback branch Supabase schema and retry.");
+        }
+
         throw new CliOAuthError(500, "server_error", "Could not read the Nap CLI login code.");
     }
 
@@ -209,6 +228,10 @@ export async function exchangeAuthorizationCode(
         .maybeSingle();
 
     if (consumeError || !consumed) {
+        if (isMissingCliAuthSchema(consumeError)) {
+            throw new CliOAuthError(500, "cli_auth_not_deployed", "Nap CLI auth database is not deployed yet. Apply the callback branch Supabase schema and retry.");
+        }
+
         throw new CliOAuthError(400, "invalid_grant", "The Nap CLI login code is invalid or already used.");
     }
 
@@ -228,6 +251,10 @@ export async function refreshCliTokenSession(admin: SupabaseAdmin, refreshToken:
         .maybeSingle<CliSessionRow>();
 
     if (error) {
+        if (isMissingCliAuthSchema(error)) {
+            throw new CliOAuthError(500, "cli_auth_not_deployed", "Nap CLI auth database is not deployed yet. Apply the callback branch Supabase schema and retry.");
+        }
+
         throw new CliOAuthError(500, "server_error", "Could not read the Nap CLI session.");
     }
 
@@ -255,6 +282,10 @@ export async function refreshCliTokenSession(admin: SupabaseAdmin, refreshToken:
         .eq("refresh_token_hash", hashSecret(refreshToken));
 
     if (updateError) {
+        if (isMissingCliAuthSchema(updateError)) {
+            throw new CliOAuthError(500, "cli_auth_not_deployed", "Nap CLI auth database is not deployed yet. Apply the callback branch Supabase schema and retry.");
+        }
+
         throw new CliOAuthError(500, "server_error", "Could not refresh the Nap CLI session.");
     }
 
@@ -316,6 +347,10 @@ async function createCliTokenSession(admin: SupabaseAdmin, user: TokenUser, scop
         .single<{ id: string }>();
 
     if (error || !data) {
+        if (isMissingCliAuthSchema(error)) {
+            throw new CliOAuthError(500, "cli_auth_not_deployed", "Nap CLI auth database is not deployed yet. Apply the callback branch Supabase schema and retry.");
+        }
+
         throw new CliOAuthError(500, "server_error", "Could not create a Nap CLI session.");
     }
 
@@ -409,4 +444,17 @@ function safeEqual(left: string, right: string) {
 
 function readString(value: unknown) {
     return typeof value === "string" ? value : null;
+}
+
+function isMissingCliAuthSchema(error: unknown) {
+    if (!error || typeof error !== "object") return false;
+    const record = error as { code?: string; message?: string; details?: string; hint?: string };
+    const text = [record.message, record.details, record.hint].filter(Boolean).join(" ");
+    return (
+        record.code === "42P01" ||
+        record.code === "42703" ||
+        record.code === "PGRST205" ||
+        record.code === "PGRST204" ||
+        /cli_oauth_codes|cli_sessions|refresh_token_hash|schema cache|does not exist/i.test(text)
+    );
 }
