@@ -2,7 +2,7 @@
 
 import { assetPath } from "@/lib/assets";
 import { trackSiteEvent } from "@/lib/analytics";
-import { appendCliAuthParams, currentCliAuthParams, isCliAuthParams, requestCliRedirectUrl } from "@/lib/auth/cli-browser";
+import { appendCliAuthParams, cliStatusForSession, currentCliAuthParams, initialCliLoginStatus, isCliAuthParams, requestCliRedirectUrl, type CliLoginStatus } from "@/lib/auth/cli-browser";
 import { createSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import type { Provider, Session } from "@supabase/supabase-js";
 import Image from "next/image";
@@ -15,15 +15,18 @@ const otpLength = 6;
 export default function Login() {
     const router = useRouter();
     const configured = isSupabaseConfigured();
+    const isCliLogin = typeof window !== "undefined" && isCliAuthParams(currentCliAuthParams());
+    const initialCliStatus = initialCliLoginStatus(isCliLogin, configured);
     const [email, setEmail] = useState("");
     const [otpDigits, setOtpDigits] = useState<string[]>(Array(otpLength).fill(""));
     const [step, setStep] = useState<"email" | "otp">("email");
     const [loading, setLoading] = useState(false);
     const [message, setMessage] = useState("");
+    const [cliStatus, setCliStatus] = useState<CliLoginStatus>(initialCliStatus);
+    const [activeSession, setActiveSession] = useState<Session | null>(null);
     const [sessionEmail, setSessionEmail] = useState<string | null>(null);
     const [checkingSession, setCheckingSession] = useState(configured);
     const otpRefs = useRef<Array<HTMLInputElement | null>>([]);
-    const cliRedirectingRef = useRef(false);
 
     const supabase = useMemo(() => {
         if (!configured) return null;
@@ -32,18 +35,37 @@ export default function Login() {
 
     const otp = otpDigits.join("");
     const isEmailValid = /\S+@\S+\.\S+/.test(email);
-    const completeCliLogin = async (session: Session) => {
-        if (cliRedirectingRef.current) return true;
+    const approveCliLogin = async (session = activeSession) => {
+        if (!session) {
+            setCliStatus("needs_login");
+            setMessage("Please sign in before approving Nap CLI.");
+            return;
+        }
 
-        const cliParams = currentCliAuthParams();
-        if (!isCliAuthParams(cliParams)) return false;
+        setCliStatus("authorizing");
+        setMessage("");
 
-        cliRedirectingRef.current = true;
-        setLoading(true);
-        setMessage("Finishing Nap CLI sign in...");
-        const redirectUrl = await requestCliRedirectUrl(session.access_token, cliParams);
-        window.location.href = redirectUrl;
-        return true;
+        try {
+            const redirectUrl = await requestCliRedirectUrl(session.access_token, currentCliAuthParams());
+            window.location.href = redirectUrl;
+        } catch (error) {
+            setCliStatus("error");
+            setMessage(error instanceof Error ? error.message : "Could not authorize Nap CLI.");
+        }
+    };
+
+    const useAnotherAccount = async () => {
+        if (supabase) {
+            await supabase.auth.signOut();
+        }
+
+        setLoading(false);
+        setActiveSession(null);
+        setSessionEmail(null);
+        setCliStatus("needs_login");
+        setStep("email");
+        setOtpDigits(Array(otpLength).fill(""));
+        setMessage("");
     };
 
     useEffect(() => {
@@ -52,24 +74,47 @@ export default function Login() {
         }
 
         supabase.auth.getSession().then(async ({ data }) => {
+            setActiveSession(data.session);
+            setSessionEmail(data.session?.user.email ?? null);
+
             if (data.session) {
-                if (await completeCliLogin(data.session)) return;
+                const nextCliStatus = cliStatusForSession(isCliLogin, true);
+                if (nextCliStatus) {
+                    setCliStatus(nextCliStatus);
+                    setCheckingSession(false);
+                    return;
+                }
+
                 router.replace("/dashboard");
                 return;
             }
+
+            const nextCliStatus = cliStatusForSession(isCliLogin, false);
+            if (nextCliStatus) setCliStatus(nextCliStatus);
             setCheckingSession(false);
         });
 
         const { data: listener } = supabase.auth.onAuthStateChange(async (_event, session) => {
+            setActiveSession(session);
             setSessionEmail(session?.user.email ?? null);
             if (session) {
-                if (await completeCliLogin(session)) return;
+                const nextCliStatus = cliStatusForSession(isCliLogin, true);
+                if (nextCliStatus) {
+                    setCliStatus(nextCliStatus);
+                    setCheckingSession(false);
+                    return;
+                }
+
                 router.replace("/dashboard");
+                return;
             }
+
+            const nextCliStatus = cliStatusForSession(isCliLogin, false);
+            if (nextCliStatus) setCliStatus(nextCliStatus);
         });
 
         return () => listener.subscription.unsubscribe();
-    }, [router, supabase]);
+    }, [isCliLogin, router, supabase]);
 
     useEffect(() => {
         if (step === "otp") {
@@ -138,7 +183,10 @@ export default function Login() {
         trackSiteEvent("otp_verify_succeeded");
         const session = (await supabase.auth.getSession()).data.session;
         if (session && isCliAuthParams(currentCliAuthParams())) {
-            if (await completeCliLogin(session)) return;
+            setActiveSession(session);
+            setSessionEmail(session.user.email ?? null);
+            setCliStatus("needs_approval");
+            return;
         }
 
         window.location.href = "/dashboard";
@@ -204,10 +252,55 @@ export default function Login() {
         setMessage("Signed out.");
     };
 
-    if (checkingSession) {
+    if (checkingSession || (isCliLogin && cliStatus === "checking")) {
         return (
             <main className="flex min-h-screen items-center justify-center bg-black text-white">
                 <div className="h-8 w-8 animate-spin rounded-full border border-white/15 border-t-white" />
+            </main>
+        );
+    }
+
+    if (isCliLogin && (cliStatus === "needs_approval" || cliStatus === "authorizing" || cliStatus === "error")) {
+        return (
+            <main className="min-h-screen bg-black text-white flex flex-col items-center">
+                <nav className="sticky top-0 z-50 w-full h-12 flex items-center justify-between px-5 bg-black sm:px-10 lg:px-20">
+                    <Link href="/" className="text-lg font-bold">
+                        <Image src={assetPath("/yop.png")} alt="Nap Code Logo" width={20} height={20} className="inline-block h-6 w-auto" />
+                    </Link>
+                </nav>
+
+                <div className="flex w-full max-w-md flex-1 items-center px-5 sm:px-0">
+                    <section className="w-full p-7 text-center sm:p-9">
+                        <h1 className="text-4xl font-semibold tracking-[-0.04em]">Nap CLI wants to log in</h1>
+                        <p className="mt-4 text-sm leading-6 text-white/55">
+                            {sessionEmail ? `Signed in as ${sessionEmail}.` : "Approve this browser session to continue in your terminal."}
+                        </p>
+
+                        {message ? (
+                            <p className="mt-6 rounded-2xl border border-red-500/25 bg-red-500/10 p-4 text-sm text-red-100">{message}</p>
+                        ) : null}
+
+                        <div className="mt-8 space-y-3">
+                            <button
+                                type="button"
+                                onClick={() => approveCliLogin()}
+                                disabled={cliStatus === "authorizing"}
+                                className="w-full rounded-sm bg-white px-4 py-3 text-sm font-semibold text-black transition hover:bg-white/90 disabled:cursor-not-allowed disabled:opacity-60"
+                            >
+                                {cliStatus === "authorizing" ? "Authorizing..." : cliStatus === "error" ? "Try again" : "Approve"}
+                            </button>
+
+                            <button
+                                type="button"
+                                onClick={useAnotherAccount}
+                                disabled={cliStatus === "authorizing"}
+                                className="w-full rounded-sm border border-white/15 bg-white/[0.04] px-4 py-3 text-sm font-semibold text-white transition hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-60"
+                            >
+                                Use another account
+                            </button>
+                        </div>
+                    </section>
+                </div>
             </main>
         );
     }

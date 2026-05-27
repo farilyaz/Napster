@@ -1,7 +1,7 @@
 "use client";
 
 import AppleSpinner from "@/components/appleSpinner";
-import { isCliAuthParams, requestCliRedirectUrl } from "@/lib/auth/cli-browser";
+import { appendCliAuthParams, isCliAuthParams } from "@/lib/auth/cli-browser";
 import { createSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -26,12 +26,13 @@ function AuthCallbackContent() {
             const errorDescription = searchParams.get("error_description") || searchParams.get("error");
             const cliParams = new URLSearchParams(searchParams.toString());
             const supabase = createSupabaseBrowserClient();
-            const completeCliLogin = async (accessToken: string) => {
+            const redirectToCliApproval = () => {
                 if (!isCliAuthParams(cliParams)) return false;
 
-                setMessage("Finishing Nap CLI sign in...");
-                const redirectUrl = await requestCliRedirectUrl(accessToken, cliParams);
-                window.location.href = redirectUrl;
+                setMessage("Continuing Nap CLI sign in...");
+                const approvalUrl = new URL("/login", window.location.origin);
+                appendCliAuthParams(approvalUrl, cliParams);
+                window.location.href = approvalUrl.toString();
                 return true;
             };
             const syncProfile = async (accessToken: string) => {
@@ -66,7 +67,7 @@ function AuthCallbackContent() {
                 const session = data.session || (await supabase.auth.getSession()).data.session;
                 if (session?.access_token) {
                     await syncProfile(session.access_token);
-                    if (await completeCliLogin(session.access_token)) return;
+                    if (redirectToCliApproval()) return;
                 }
 
                 router.replace(next);
@@ -100,7 +101,7 @@ function AuthCallbackContent() {
             }
 
             await syncProfile(session.access_token);
-            if (await completeCliLogin(session.access_token)) return;
+            if (redirectToCliApproval()) return;
             router.replace(next);
         };
 
