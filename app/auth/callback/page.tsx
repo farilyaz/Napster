@@ -1,6 +1,7 @@
 "use client";
 
 import AppleSpinner from "@/components/appleSpinner";
+import { isCliAuthParams, requestCliRedirectUrl } from "@/lib/auth/cli-browser";
 import { createSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -23,7 +24,16 @@ function AuthCallbackContent() {
             const next = searchParams.get("next") || "/";
             const code = searchParams.get("code");
             const errorDescription = searchParams.get("error_description") || searchParams.get("error");
+            const cliParams = new URLSearchParams(searchParams.toString());
             const supabase = createSupabaseBrowserClient();
+            const completeCliLogin = async (accessToken: string) => {
+                if (!isCliAuthParams(cliParams)) return false;
+
+                setMessage("Finishing Nap CLI sign in...");
+                const redirectUrl = await requestCliRedirectUrl(accessToken, cliParams);
+                window.location.href = redirectUrl;
+                return true;
+            };
             const syncProfile = async (accessToken: string) => {
                 const response = await fetch("/api/auth/sync-profile", {
                     method: "POST",
@@ -56,6 +66,7 @@ function AuthCallbackContent() {
                 const session = data.session || (await supabase.auth.getSession()).data.session;
                 if (session?.access_token) {
                     await syncProfile(session.access_token);
+                    if (await completeCliLogin(session.access_token)) return;
                 }
 
                 router.replace(next);
@@ -89,6 +100,7 @@ function AuthCallbackContent() {
             }
 
             await syncProfile(session.access_token);
+            if (await completeCliLogin(session.access_token)) return;
             router.replace(next);
         };
 

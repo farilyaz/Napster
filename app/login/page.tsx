@@ -2,8 +2,9 @@
 
 import { assetPath } from "@/lib/assets";
 import { trackSiteEvent } from "@/lib/analytics";
+import { appendCliAuthParams, currentCliAuthParams, isCliAuthParams, requestCliRedirectUrl } from "@/lib/auth/cli-browser";
 import { createSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase/client";
-import type { Provider } from "@supabase/supabase-js";
+import type { Provider, Session } from "@supabase/supabase-js";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -21,6 +22,7 @@ export default function Login() {
     const [sessionEmail, setSessionEmail] = useState<string | null>(null);
     const [checkingSession, setCheckingSession] = useState(true);
     const otpRefs = useRef<Array<HTMLInputElement | null>>([]);
+    const cliRedirectingRef = useRef(false);
     const configured = isSupabaseConfigured();
 
     const supabase = useMemo(() => {
@@ -30,6 +32,19 @@ export default function Login() {
 
     const otp = otpDigits.join("");
     const isEmailValid = /\S+@\S+\.\S+/.test(email);
+    const completeCliLogin = async (session: Session) => {
+        if (cliRedirectingRef.current) return true;
+
+        const cliParams = currentCliAuthParams();
+        if (!isCliAuthParams(cliParams)) return false;
+
+        cliRedirectingRef.current = true;
+        setLoading(true);
+        setMessage("Finishing Nap CLI sign in...");
+        const redirectUrl = await requestCliRedirectUrl(session.access_token, cliParams);
+        window.location.href = redirectUrl;
+        return true;
+    };
 
     useEffect(() => {
         if (!supabase) {
@@ -37,17 +52,19 @@ export default function Login() {
             return;
         }
 
-        supabase.auth.getSession().then(({ data }) => {
+        supabase.auth.getSession().then(async ({ data }) => {
             if (data.session) {
+                if (await completeCliLogin(data.session)) return;
                 router.replace("/dashboard");
                 return;
             }
             setCheckingSession(false);
         });
 
-        const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+        const { data: listener } = supabase.auth.onAuthStateChange(async (_event, session) => {
             setSessionEmail(session?.user.email ?? null);
             if (session) {
+                if (await completeCliLogin(session)) return;
                 router.replace("/dashboard");
             }
         });
@@ -63,7 +80,10 @@ export default function Login() {
 
     const getCallbackUrl = () => {
         const origin = window.location.origin;
-        return `${origin}/auth/callback?next=/dashboard`;
+        const callbackUrl = new URL("/auth/callback", origin);
+        callbackUrl.searchParams.set("next", "/dashboard");
+        appendCliAuthParams(callbackUrl, currentCliAuthParams());
+        return callbackUrl.toString();
     };
 
     const sendEmailOtp = async (event?: FormEvent<HTMLFormElement>) => {
@@ -117,6 +137,11 @@ export default function Login() {
         }
 
         trackSiteEvent("otp_verify_succeeded");
+        const session = (await supabase.auth.getSession()).data.session;
+        if (session && isCliAuthParams(currentCliAuthParams())) {
+            if (await completeCliLogin(session)) return;
+        }
+
         window.location.href = "/dashboard";
     };
 
