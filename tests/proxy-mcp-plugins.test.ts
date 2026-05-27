@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { ProxyAuthError } from "../lib/proxy/auth";
 import { messageForProxyAccessReason, statusForProxyAccessReason } from "../lib/proxy/access";
-import { configuredUpstream, proxyResponseHeaders, upstreamRequestHeaders } from "../lib/proxy/forward";
+import { configuredUpstream, proxyResponseHeaders, upstreamRequestHeaders, upstreamUrl } from "../lib/proxy/forward";
 import { assertAllowedPluginProxyPath } from "../lib/proxy/plugins";
 import { POST as mcpAppsPost } from "../app/v1/mcp/apps/route";
 import { GET as pluginListGet } from "../app/v1/ps/plugins/[...path]/route";
@@ -39,6 +39,27 @@ test("proxy upstream config fails closed", () => {
     } finally {
         if (previousUrl) process.env.NAP_TEST_PROXY_UPSTREAM_URL = previousUrl;
         if (previousToken) process.env.NAP_TEST_PROXY_UPSTREAM_TOKEN = previousToken;
+    }
+});
+
+test("proxy upstream config trims trailing slashes", () => {
+    const previousUrl = process.env.NAP_TEST_PROXY_UPSTREAM_URL;
+    const previousToken = process.env.NAP_TEST_PROXY_UPSTREAM_TOKEN;
+    process.env.NAP_TEST_PROXY_UPSTREAM_URL = "https://upstream.example.com/base///";
+    process.env.NAP_TEST_PROXY_UPSTREAM_TOKEN = "token";
+    try {
+        const upstream = configuredUpstream({
+            baseUrlEnv: "NAP_TEST_PROXY_UPSTREAM_URL",
+            bearerTokenEnv: "NAP_TEST_PROXY_UPSTREAM_TOKEN",
+            unavailableCode: "upstream_unavailable",
+            unavailableMessage: "Upstream is unavailable.",
+        });
+        assert.equal(upstreamUrl(upstream.baseUrl, ["ps/plugins", "list"], "?limit=20"), "https://upstream.example.com/base/ps/plugins/list?limit=20");
+    } finally {
+        if (previousUrl) process.env.NAP_TEST_PROXY_UPSTREAM_URL = previousUrl;
+        else delete process.env.NAP_TEST_PROXY_UPSTREAM_URL;
+        if (previousToken) process.env.NAP_TEST_PROXY_UPSTREAM_TOKEN = previousToken;
+        else delete process.env.NAP_TEST_PROXY_UPSTREAM_TOKEN;
     }
 });
 
