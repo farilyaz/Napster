@@ -17,12 +17,14 @@ type JwtPayload = {
     nap?: {
         profile_id?: string;
         cli_session_id?: string;
+        organization_id?: string;
     };
 };
 
 type CliSessionRow = {
     id: string;
     profile_id: string;
+    organization_id: string | null;
     revoked_at: string | null;
     refresh_token_expires_at: string | null;
     status?: string | null;
@@ -32,6 +34,7 @@ export type ProxyAuthContext = {
     accessToken: string;
     profileId: string;
     cliSessionId: string;
+    organizationId: string | null;
     email: string | null;
 };
 
@@ -96,7 +99,7 @@ export async function authenticateProxyRequest(
 
     const { data, error } = await admin
         .from("cli_sessions")
-        .select("id, profile_id, revoked_at, refresh_token_expires_at, status")
+        .select("id, profile_id, organization_id, revoked_at, refresh_token_expires_at, status")
         .eq("id", cliSessionId)
         .maybeSingle<CliSessionRow>();
 
@@ -117,6 +120,7 @@ export async function authenticateProxyRequest(
         accessToken,
         profileId,
         cliSessionId,
+        organizationId: data.organization_id || payload.nap?.organization_id || null,
         email: payload.email || null,
     };
 }

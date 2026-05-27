@@ -54,6 +54,7 @@ test("hosted proxy verifies CLI access token and session row", async () => {
     const admin = fakeAdminSession({
         id: "session-1",
         profile_id: "profile-1",
+        organization_id: "org-1",
         revoked_at: null,
         refresh_token_expires_at: null,
         status: null,
@@ -62,6 +63,7 @@ test("hosted proxy verifies CLI access token and session row", async () => {
     const context = await authenticateProxyRequest(request, admin);
     assert.equal(context.profileId, "profile-1");
     assert.equal(context.cliSessionId, "session-1");
+    assert.equal(context.organizationId, "org-1");
     assert.equal(context.email, "user@example.com");
 });
 
