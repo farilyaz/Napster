@@ -30,6 +30,10 @@ export function isFreshCliLogin(searchParams: URLSearchParams) {
     return searchParams.get("cli_login_completed") === "1";
 }
 
+export function shouldAutoAuthorizeCliLogin(isCliLogin: boolean, searchParams: URLSearchParams) {
+    return isCliLogin && isFreshCliLogin(searchParams);
+}
+
 export function markCliLoginStarted(target: URL) {
     target.searchParams.set("cli_login_started", "1");
     target.searchParams.delete("cli_login_completed");

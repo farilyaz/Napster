@@ -8,6 +8,7 @@ import {
     isCliAuthParams,
     markCliLoginCompleted,
     markCliLoginStarted,
+    shouldAutoAuthorizeCliLogin,
 } from "../lib/auth/cli-browser";
 
 test("initial CLI status checks session only for configured CLI login", () => {
@@ -60,4 +61,6 @@ test("marks fresh CLI login start and completion", () => {
     assert.equal(target.searchParams.get("cli_login_started"), null);
     assert.equal(target.searchParams.get("cli_login_completed"), "1");
     assert.equal(isFreshCliLogin(target.searchParams), true);
+    assert.equal(shouldAutoAuthorizeCliLogin(true, target.searchParams), true);
+    assert.equal(shouldAutoAuthorizeCliLogin(false, target.searchParams), false);
 });

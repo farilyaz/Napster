@@ -2,7 +2,7 @@
 
 import { assetPath } from "@/lib/assets";
 import { trackSiteEvent } from "@/lib/analytics";
-import { appendCliAuthParams, cliStatusForSession, currentCliAuthParams, initialCliLoginStatus, isFreshCliLogin, isCliAuthParams, markCliLoginStarted, requestCliRedirectUrl, type CliLoginStatus } from "@/lib/auth/cli-browser";
+import { appendCliAuthParams, cliStatusForSession, currentCliAuthParams, initialCliLoginStatus, isCliAuthParams, markCliLoginStarted, requestCliRedirectUrl, shouldAutoAuthorizeCliLogin, type CliLoginStatus } from "@/lib/auth/cli-browser";
 import { createSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import type { Provider, Session } from "@supabase/supabase-js";
 import Image from "next/image";
@@ -35,7 +35,7 @@ export default function Login() {
 
     const otp = otpDigits.join("");
     const isEmailValid = /\S+@\S+\.\S+/.test(email);
-    const shouldAutoAuthorizeCliLogin = () => isCliLogin && isFreshCliLogin(currentCliAuthParams());
+    const shouldAutoAuthorize = () => shouldAutoAuthorizeCliLogin(isCliLogin, currentCliAuthParams());
     const approveCliLogin = async (session = activeSession) => {
         if (!session) {
             setCliStatus("needs_login");
@@ -79,7 +79,7 @@ export default function Login() {
             setSessionEmail(data.session?.user.email ?? null);
 
             if (data.session) {
-                if (shouldAutoAuthorizeCliLogin()) {
+                if (shouldAutoAuthorize()) {
                     setCheckingSession(false);
                     await approveCliLogin(data.session);
                     return;
@@ -105,7 +105,7 @@ export default function Login() {
             setActiveSession(session);
             setSessionEmail(session?.user.email ?? null);
             if (session) {
-                if (shouldAutoAuthorizeCliLogin()) {
+                if (shouldAutoAuthorize()) {
                     setCheckingSession(false);
                     await approveCliLogin(session);
                     return;
