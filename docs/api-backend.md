@@ -6,6 +6,8 @@
 
 - `GET /v1/models` returns the static Nap-hosted model catalog and an `ETag`.
 - `POST /v1/responses` validates the Nap CLI bearer token, rewrites the public model slug to the configured upstream model, injects `OPENAI_API_KEY` server-side, and forwards the request to OpenAI Responses.
+- `GET|POST /cli/bootstrap` returns non-secret CLI auth metadata, hosted tool scopes, and proxy configuration booleans for doctor/login diagnostics.
+- `GET /v1/hosted-tools/health` validates the Nap CLI bearer token and reports auth, organization, subscription, and hosted-tool proxy readiness without exposing secrets.
 - `POST|GET|DELETE /v1/mcp/apps` forwards hosted Apps/MCP Streamable HTTP traffic with backend-only upstream credentials.
 - `/v1/ps/plugins/*`, `/v1/plugins/*`, and `/v1/public/plugins/*` forward allowlisted plugin catalog actions used by the CLI.
 
@@ -22,6 +24,14 @@ The proxy exposes exactly these public slugs:
 ## Auth And Keys
 
 Clients authenticate with Nap CLI access tokens from the website login flow. The proxy checks token issuer, audience, expiry, token type, profile/session IDs, and `cli_sessions` revocation state before any upstream call.
+
+CLI access tokens are issued for issuer `https://www.nap-code.com`, audience `nap-cli`, and include hosted scopes for models, Apps/MCP, and plugin catalog access:
+
+- `model-proxy:chat.completions`
+- `model-proxy:models.read`
+- `hosted-tools:mcp.apps`
+- `hosted-tools:plugins.read`
+- `hosted-tools:plugins.write`
 
 Provider API keys must stay on the server. Hosted Nap CLI mode should not require `OPENAI_API_KEY` or `ANTHROPIC_API_KEY` on the user machine.
 
@@ -46,6 +56,12 @@ Hosted Apps/MCP and remote plugin catalog access use the same Nap CLI bearer
 tokens as the model proxy. The backend verifies the CLI session, organization
 membership, active/trialing subscription, and remaining quota before forwarding
 anything upstream.
+
+`nap doctor` should call `/v1/hosted-tools/health` with the active CLI token.
+Use that health result to distinguish stale auth, missing organization access,
+subscription/quota rejection, and missing upstream proxy configuration. The
+normal TUI should keep showing short user-facing messages; doctor and verbose
+diagnostics can show stable error codes.
 
 The proxy is intentionally narrow. Plugin requests are restricted to the known
 catalog, install, uninstall, skill-read, shared, and workspace routes used by
