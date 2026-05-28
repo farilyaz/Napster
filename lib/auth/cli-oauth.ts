@@ -9,6 +9,13 @@ export const CLI_ALLOWED_REDIRECT_URIS = new Set([
 
 const CODE_TTL_MS = 5 * 60 * 1000;
 const ACCESS_TOKEN_TTL_SECONDS = 60 * 60;
+export const CLI_HOSTED_TOOL_SCOPES = [
+    "model-proxy:chat.completions",
+    "model-proxy:models.read",
+    "hosted-tools:mcp.apps",
+    "hosted-tools:plugins.read",
+    "hosted-tools:plugins.write",
+];
 
 export type CliAuthorizeParams = {
     clientId: string;
@@ -414,6 +421,7 @@ export function createTokenSet(user: TokenUser, sessionId: string, organizationI
         email: user.email || undefined,
         organization_id: organizationId || undefined,
         chatgpt_account_id: organizationId || user.id,
+        scope: CLI_HOSTED_TOOL_SCOPES,
         iat: nowSeconds,
         exp: nowSeconds + ACCESS_TOKEN_TTL_SECONDS,
         jti: randomSecret(16),

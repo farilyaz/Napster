@@ -1,18 +1,12 @@
 import { assertHostedProxyAccess } from "@/lib/proxy/access";
 import { authenticateProxyRequest, proxyAuthErrorResponse, ProxyAuthError, readBearerToken } from "@/lib/proxy/auth";
 import { configuredUpstream, forwardToUpstream, upstreamUrl } from "@/lib/proxy/forward";
+import { MCP_UPSTREAM } from "@/lib/proxy/hosted-tools";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { NextRequest } from "next/server";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
-
-const MCP_UPSTREAM = {
-    baseUrlEnv: "NAP_APPS_MCP_UPSTREAM_URL",
-    bearerTokenEnv: "NAP_APPS_MCP_UPSTREAM_BEARER_TOKEN",
-    unavailableCode: "mcp_proxy_unavailable",
-    unavailableMessage: "Hosted MCP apps are not configured.",
-};
 
 export async function POST(request: NextRequest) {
     return handleMcpProxy(request);
