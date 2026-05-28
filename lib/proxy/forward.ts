@@ -29,6 +29,10 @@ export function configuredUpstream(config: UpstreamProxyConfig) {
     return { baseUrl: baseUrl.replace(/\/+$/, ""), bearerToken };
 }
 
+export function upstreamConfigPresent(config: UpstreamProxyConfig) {
+    return Boolean(process.env[config.baseUrlEnv]?.trim() && process.env[config.bearerTokenEnv]?.trim());
+}
+
 export function upstreamUrl(baseUrl: string, pathParts: string[], search: string) {
     const path = pathParts
         .map((part) => part.trim().replace(/^\/+|\/+$/g, ""))

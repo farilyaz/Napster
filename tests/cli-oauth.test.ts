@@ -3,6 +3,7 @@ import crypto from "node:crypto";
 import test from "node:test";
 import {
     CLI_CLIENT_ID,
+    CLI_HOSTED_TOOL_SCOPES,
     CliOAuthError,
     createTokenSet,
     jsonOAuthError,
@@ -78,6 +79,9 @@ test("creates CLI-compatible JWT claims", () => {
     assert.equal(idPayload.email, "user@example.com");
     assert.equal(authClaims.chatgpt_account_id, "profile-1");
     assert.equal(authClaims.chatgpt_user_id, "profile-1");
+    assert.deepEqual(idPayload.scope, CLI_HOSTED_TOOL_SCOPES);
+    assert.equal(CLI_HOSTED_TOOL_SCOPES.includes("hosted-tools:mcp.apps"), true);
+    assert.equal(CLI_HOSTED_TOOL_SCOPES.includes("hosted-tools:plugins.read"), true);
 });
 
 test("maps deployment configuration errors to safe JSON", async () => {

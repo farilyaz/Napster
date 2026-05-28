@@ -3,9 +3,12 @@ import test from "node:test";
 import { ProxyAuthError } from "../lib/proxy/auth";
 import { messageForProxyAccessReason, statusForProxyAccessReason } from "../lib/proxy/access";
 import { configuredUpstream, proxyResponseHeaders, upstreamRequestHeaders, upstreamUrl } from "../lib/proxy/forward";
+import { hostedToolsConfigStatus } from "../lib/proxy/hosted-tools";
 import { assertAllowedPluginProxyPath } from "../lib/proxy/plugins";
 import { POST as mcpAppsPost } from "../app/v1/mcp/apps/route";
+import { GET as hostedToolsHealthGet } from "../app/v1/hosted-tools/health/route";
 import { GET as pluginListGet } from "../app/v1/ps/plugins/[...path]/route";
+import { GET as cliBootstrapGet } from "../app/cli/bootstrap/route";
 import { NextRequest } from "next/server";
 
 test("plugin proxy allowlist accepts known catalog routes", () => {
@@ -60,6 +63,28 @@ test("proxy upstream config trims trailing slashes", () => {
         else delete process.env.NAP_TEST_PROXY_UPSTREAM_URL;
         if (previousToken) process.env.NAP_TEST_PROXY_UPSTREAM_TOKEN = previousToken;
         else delete process.env.NAP_TEST_PROXY_UPSTREAM_TOKEN;
+    }
+});
+
+test("hosted tools config status does not expose secrets", () => {
+    const previousMcpUrl = process.env.NAP_APPS_MCP_UPSTREAM_URL;
+    const previousMcpToken = process.env.NAP_APPS_MCP_UPSTREAM_BEARER_TOKEN;
+    const previousPluginUrl = process.env.NAP_PLUGIN_CATALOG_UPSTREAM_URL;
+    const previousPluginToken = process.env.NAP_PLUGIN_CATALOG_UPSTREAM_BEARER_TOKEN;
+    process.env.NAP_APPS_MCP_UPSTREAM_URL = "https://mcp.example.com";
+    process.env.NAP_APPS_MCP_UPSTREAM_BEARER_TOKEN = "secret-mcp-token";
+    delete process.env.NAP_PLUGIN_CATALOG_UPSTREAM_URL;
+    delete process.env.NAP_PLUGIN_CATALOG_UPSTREAM_BEARER_TOKEN;
+    try {
+        assert.deepEqual(hostedToolsConfigStatus(), {
+            mcpAppsConfigured: true,
+            pluginCatalogConfigured: false,
+        });
+    } finally {
+        restoreEnv("NAP_APPS_MCP_UPSTREAM_URL", previousMcpUrl);
+        restoreEnv("NAP_APPS_MCP_UPSTREAM_BEARER_TOKEN", previousMcpToken);
+        restoreEnv("NAP_PLUGIN_CATALOG_UPSTREAM_URL", previousPluginUrl);
+        restoreEnv("NAP_PLUGIN_CATALOG_UPSTREAM_BEARER_TOKEN", previousPluginToken);
     }
 });
 
@@ -126,3 +151,28 @@ test("plugin route rejects missing Nap CLI auth first", async () => {
     assert.equal(response.status, 401);
     assert.equal(body.error.code, "missing_authorization");
 });
+
+test("hosted tools health rejects missing Nap CLI auth", async () => {
+    const response = await hostedToolsHealthGet(new NextRequest("https://api.nap-code.com/v1/hosted-tools/health"));
+    const body = await response.json();
+
+    assert.equal(response.status, 401);
+    assert.equal(body.error.code, "missing_authorization");
+});
+
+test("CLI bootstrap returns non-secret hosted tool metadata", async () => {
+    const response = await cliBootstrapGet();
+    const body = await response.json();
+
+    assert.equal(response.status, 200);
+    assert.equal(body.issuer, "https://www.nap-code.com");
+    assert.equal(body.audience, "nap-cli");
+    assert.equal(body.hostedToolsHealthEndpoint, "/v1/hosted-tools/health");
+    assert.equal(body.hostedToolsScopes.includes("hosted-tools:mcp.apps"), true);
+    assert.equal(JSON.stringify(body).includes("secret"), false);
+});
+
+function restoreEnv(name: string, value: string | undefined) {
+    if (value === undefined) delete process.env[name];
+    else process.env[name] = value;
+}

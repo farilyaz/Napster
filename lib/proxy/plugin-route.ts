@@ -1,16 +1,10 @@
 import { assertHostedProxyAccess } from "@/lib/proxy/access";
 import { authenticateProxyRequest, proxyAuthErrorResponse, ProxyAuthError, readBearerToken } from "@/lib/proxy/auth";
 import { configuredUpstream, forwardToUpstream, upstreamUrl } from "@/lib/proxy/forward";
+import { PLUGIN_UPSTREAM } from "@/lib/proxy/hosted-tools";
 import { assertAllowedPluginProxyPath } from "@/lib/proxy/plugins";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { NextRequest } from "next/server";
-
-const PLUGIN_UPSTREAM = {
-    baseUrlEnv: "NAP_PLUGIN_CATALOG_UPSTREAM_URL",
-    bearerTokenEnv: "NAP_PLUGIN_CATALOG_UPSTREAM_BEARER_TOKEN",
-    unavailableCode: "plugin_proxy_unavailable",
-    unavailableMessage: "Hosted plugin catalog is not configured.",
-};
 
 export async function handlePluginProxy(
     request: NextRequest,
