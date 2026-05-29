@@ -14,6 +14,7 @@ type Organization = {
     billing_email: string | null;
     money_per_seat_cents: number | null;
     seat_count: number;
+    seat_limit: number | null;
     plan_slug: string | null;
     subscription_status: string | null;
     current_period_start: string | null;
@@ -119,6 +120,16 @@ type ModelUsage = {
 
 type OrgDetail = {
     organization: Organization;
+    accessGrant: {
+        id: string;
+        status: string;
+        seat_limit: number | null;
+        usage_budget_cents: number;
+        usage_used_cents: number;
+        period_start: string | null;
+        period_end: string | null;
+        notes: string | null;
+    } | null;
     members: OrgMember[];
     usage: UsageItem[];
     modelUsage: ModelUsage[];
@@ -384,7 +395,7 @@ export default function OrganizationDetailPage() {
                     </nav>
                     <div className="mt-auto rounded-xl bg-[#0b0b0b] p-3">
                         <p className="truncate text-sm font-medium text-white">{organization?.name || "Organisation"}</p>
-                        <p className="mt-1 text-xs text-[#8a8a8a]">{organization?.seat_count || 0} seats · {formatStatus(organization?.subscription_status)}</p>
+                        <p className="mt-1 text-xs text-[#8a8a8a]">{organization?.seat_count || 0}{organization?.seat_limit ? `/${organization.seat_limit}` : ""} seats · {formatStatus(detail?.accessGrant?.status || "manual")}</p>
                     </div>
                 </aside>
 
@@ -431,9 +442,9 @@ export default function OrganizationDetailPage() {
                                     <section className="rounded-xl bg-[#0b0b0b] p-5">
                                         <h2 className="text-lg font-medium text-white">How this organisation works</h2>
                                         <div className="mt-4 grid gap-3 md:grid-cols-3">
-                                            <p className="rounded-xl bg-black p-4 text-sm leading-6 text-[#8a8a8a]">A billing user pays for the organisation credit pool. Members use Nap from their own accounts while usage can still roll up to this workspace.</p>
+                                            <p className="rounded-xl bg-black p-4 text-sm leading-6 text-[#8a8a8a]">Nap grants a manual organisation credit pool. Members use Nap from their own accounts while usage rolls up to this workspace.</p>
                                             <p className="rounded-xl bg-black p-4 text-sm leading-6 text-[#8a8a8a]">Invited users stay pending until they accept. This keeps access deliberate instead of silently adding people to a paid workspace.</p>
-                                            <p className="rounded-xl bg-black p-4 text-sm leading-6 text-[#8a8a8a]">Admins can review per-member activity, roles, token usage, billing periods, and payment records from this page.</p>
+                                            <p className="rounded-xl bg-black p-4 text-sm leading-6 text-[#8a8a8a]">Admins can review per-member activity, roles, token usage, seat capacity, and grant spend from this page.</p>
                                         </div>
                                     </section>
                                 </div>
@@ -562,7 +573,7 @@ export default function OrganizationDetailPage() {
                                         <MetricCard icon="credits" label="Remaining" value={formatMoney(remainingCents)} />
                                         <MetricCard icon="billing" label="Captured spend" value={formatMoney(totalSpend, detail?.payments[0]?.currency || "USD")} />
                                     </div>
-                                    <p className="mt-4 max-w-3xl text-sm leading-6 text-[#8a8a8a]">Credits are tracked at the organisation level when the CLI reports usage with this organisation selected. Billing users can pay for seats or plans, and members consume from the shared pool while their own member-level usage remains visible above.</p>
+                                    <p className="mt-4 max-w-3xl text-sm leading-6 text-[#8a8a8a]">Credits are tracked from the manual access grant. Nap operators set the monthly budget and seat limit, then members consume from the shared pool while their own member-level usage remains visible above.</p>
                                 </section>
                             ) : null}
 
@@ -572,11 +583,12 @@ export default function OrganizationDetailPage() {
                                         <h2 className="text-lg font-medium text-white">Billing options</h2>
                                         <div className="mt-4 divide-y divide-white/10">
                                             {[
-                                                ["Plan", organization.plan_slug || "Enterprise"],
-                                                ["Subscription", formatStatus(organization.subscription_status)],
+                                                ["Access", formatStatus(detail?.accessGrant?.status || "Not active")],
+                                                ["Seat limit", organization.seat_limit ? String(organization.seat_limit) : "Not set"],
                                                 ["Billing email", organization.billing_email || "Not set"],
-                                                ["Next billing", formatLongDate(organization.next_billing_at)],
-                                                ["Money per seat", formatMoney(organization.money_per_seat_cents)],
+                                                ["Grant period start", formatLongDate(organization.usage_budget_period_start)],
+                                                ["Grant period end", formatLongDate(organization.usage_budget_period_end)],
+                                                ["Monthly budget", formatMoney(organization.usage_budget_cents)],
                                             ].map(([label, value]) => <div key={label} className="grid gap-1 py-3 text-sm sm:grid-cols-[180px_1fr]"><span className="text-[#8a8a8a]">{label}</span><span className="text-[#d7d7d7]">{value}</span></div>)}
                                         </div>
                                     </section>

@@ -4,35 +4,8 @@ import Footer from "@/components/footer";
 import Navbar from "@/components/navbar";
 import { trackSiteEvent } from "@/lib/analytics";
 import { publicPlanPricing, type BillingCycle } from "@/lib/pricing";
-import { createSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useRef, useState } from "react";
-
-declare global {
-    interface Window {
-        Razorpay?: new (options: RazorpayOptions) => { open: () => void };
-    }
-}
-
-type RazorpayResponse = {
-    razorpay_order_id: string;
-    razorpay_payment_id: string;
-    razorpay_signature: string;
-};
-
-type RazorpayOptions = {
-    key: string;
-    amount: number;
-    currency: string;
-    name: string;
-    description: string;
-    order_id: string;
-    prefill?: { email?: string };
-    theme?: { color?: string };
-    handler: (response: RazorpayResponse) => void;
-    modal?: { ondismiss?: () => void };
-};
+import { useEffect, useRef, useState } from "react";
 
 const plans = [
     {
@@ -57,10 +30,9 @@ const plans = [
         monthlyPeriod: "/ month",
         yearlyPeriod: "/ year",
         yearlyNote: "2 months included",
-        description: "For builders shipping real features with more reviews and faster iteration.",
-        cta: "Get Pro",
-        href: "/login",
-        paid: true,
+        description: "For builders shipping real features with manually granted Nap usage.",
+        cta: "Request access",
+        href: "/enterprise?plan=pro",
         popular: true,
         features: [
             "Priority model access",
@@ -77,10 +49,9 @@ const plans = [
         monthlyPeriod: "/ month",
         yearlyPeriod: "/ year",
         yearlyNote: "2 months included",
-        description: "For heavy usage, larger projects, and deeper security-focused coding sessions.",
-        cta: "Get Ultra",
-        href: "/login",
-        paid: true,
+        description: "For heavy usage, larger projects, and deeper manually approved coding sessions.",
+        cta: "Request access",
+        href: "/enterprise?plan=ultra",
         features: [
             "High-reasoning coding sessions",
             "Security review workflows",
@@ -95,7 +66,7 @@ const plans = [
         yearlyPrice: publicPlanPricing.enterprise.yearlyLabel,
         description: "For teams that need governance, onboarding, and stronger deployment controls.",
         cta: "Contact sales",
-        href: "/enterprise",
+        href: "/enterprise?plan=enterprise",
         features: [
             "Custom usage limits",
             "Team onboarding",
@@ -106,36 +77,12 @@ const plans = [
     },
 ];
 
-function loadRazorpayScript() {
-    return new Promise<boolean>((resolve) => {
-        if (window.Razorpay) {
-            resolve(true);
-            return;
-        }
-
-        const script = document.createElement("script");
-        script.src = "https://checkout.razorpay.com/v1/checkout.js";
-        script.onload = () => resolve(true);
-        script.onerror = () => resolve(false);
-        document.body.appendChild(script);
-    });
-}
-
 export default function Pricing() {
     const [billingCycle, setBillingCycle] = useState<BillingCycle>("monthly");
     const [displayedBillingCycle, setDisplayedBillingCycle] = useState<BillingCycle>("monthly");
     const [priceTransitioning, setPriceTransitioning] = useState(false);
-    const [loadingPlan, setLoadingPlan] = useState<string | null>(null);
-    const [message, setMessage] = useState("");
     const transitionTimerRef = useRef<number | null>(null);
-    const router = useRouter();
     const isYearly = displayedBillingCycle === "yearly";
-    const configured = isSupabaseConfigured();
-
-    const supabase = useMemo(() => {
-        if (!configured) return null;
-        return createSupabaseBrowserClient();
-    }, [configured]);
 
     useEffect(() => {
         return () => {
@@ -154,115 +101,6 @@ export default function Pricing() {
             setPriceTransitioning(false);
             transitionTimerRef.current = null;
         }, 120);
-    };
-
-    const startPayment = async (planSlug: string, planName: string) => {
-        setMessage("");
-        trackSiteEvent("payment_started", { plan: planSlug, billing_cycle: billingCycle });
-
-        if (!configured || !supabase) {
-            trackSiteEvent("payment_blocked", { plan: planSlug, reason: "supabase_not_configured" });
-            setMessage("Supabase is not connected yet. Add your Supabase keys before accepting payments.");
-            return;
-        }
-
-        setLoadingPlan(planSlug);
-
-        const { data } = await supabase.auth.getSession();
-        const session = data.session;
-
-        if (!session?.access_token) {
-            trackSiteEvent("payment_login_required", { plan: planSlug });
-            router.push(`/login?next=/pricing&plan=${planSlug}&billing=${billingCycle}`);
-            return;
-        }
-
-        const scriptLoaded = await loadRazorpayScript();
-        if (!scriptLoaded || !window.Razorpay) {
-            setLoadingPlan(null);
-            trackSiteEvent("payment_failed", { plan: planSlug, reason: "razorpay_script" });
-            setMessage("Could not load Razorpay checkout. Please refresh and try again.");
-            return;
-        }
-
-        const orderResponse = await fetch("/api/razorpay/create-order", {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-                Authorization: `Bearer ${session.access_token}`,
-            },
-            body: JSON.stringify({
-                planSlug,
-                billingCycle,
-                accountKind: "individual",
-            }),
-        });
-
-        const order = await orderResponse.json();
-
-        if (!orderResponse.ok) {
-            setLoadingPlan(null);
-            trackSiteEvent("payment_failed", { plan: planSlug, reason: order.error || "order_create_failed" });
-            setMessage(order.error || "Could not start payment.");
-            return;
-        }
-
-        trackSiteEvent("payment_order_created", { plan: planSlug, amount: order.amount, currency: order.currency });
-        const checkout = new window.Razorpay({
-            key: order.keyId,
-            amount: order.amount,
-            currency: order.currency,
-            name: "Nap Code",
-            description: `${planName} ${billingCycle} subscription`,
-            order_id: order.orderId,
-            prefill: {
-                email: session.user.email ?? undefined,
-            },
-            theme: {
-                color: "#000000",
-            },
-            handler: async (response) => {
-                const { data: latestSessionData } = await supabase.auth.getSession();
-                const latestSession = latestSessionData.session;
-
-                if (!latestSession?.access_token) {
-                    setLoadingPlan(null);
-                    trackSiteEvent("payment_failed", { plan: planSlug, reason: "session_expired_before_verify" });
-                    setMessage("Your login expired before verification. Please log in again and retry payment.");
-                    router.push(`/login?next=/pricing&plan=${planSlug}&billing=${billingCycle}`);
-                    return;
-                }
-
-                const verifyResponse = await fetch("/api/razorpay/verify-payment", {
-                    method: "POST",
-                    headers: {
-                        "Content-Type": "application/json",
-                        Authorization: `Bearer ${latestSession.access_token}`,
-                    },
-                    body: JSON.stringify(response),
-                });
-
-                const verifyResult = await verifyResponse.json();
-                setLoadingPlan(null);
-
-                if (!verifyResponse.ok) {
-                    trackSiteEvent("payment_failed", { plan: planSlug, reason: verifyResult.error || "verification_failed" });
-                    setMessage(verifyResult.error || "Payment was completed but verification failed.");
-                    return;
-                }
-
-                trackSiteEvent("payment_succeeded", { plan: planSlug, payment_id: response.razorpay_payment_id });
-                router.push("/dashboard");
-            },
-            modal: {
-                ondismiss: () => {
-                    trackSiteEvent("payment_dismissed", { plan: planSlug });
-                    setLoadingPlan(null);
-                },
-            },
-        });
-
-        checkout.open();
     };
 
     return (
@@ -305,14 +143,13 @@ export default function Pricing() {
                             </button>
                         </div>
                     </div>
-                    {message ? <p className="mt-6 rounded-2xl border border-white/10 bg-white/[0.04] p-4 text-sm text-[#d9d9d9]">{message}</p> : null}
+                    <p className="mt-6 max-w-3xl text-sm leading-6 text-[#9a9a9a]">Nap access is granted manually. We set monthly usage budgets and seats directly for approved individuals and teams.</p>
                 </section>
 
                 <section className="mt-16 grid gap-3 lg:grid-cols-4">
                     {plans.map((plan) => {
                         const price = isYearly ? plan.yearlyPrice : plan.monthlyPrice;
                         const period = isYearly ? plan.yearlyPeriod : plan.monthlyPeriod;
-                        const isLoading = loadingPlan === plan.slug;
                         const isPro = plan.slug === "pro";
 
                         return (
@@ -352,27 +189,16 @@ export default function Pricing() {
                                     )}
                                 </div>
 
-                                {plan.paid ? (
-                                    <button
-                                        type="button"
-                                        onClick={() => startPayment(plan.slug, plan.name)}
-                                        disabled={Boolean(loadingPlan)}
-                                        className={`mt-8 inline-flex w-full items-center justify-center rounded-full px-5 py-3 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-60 ${
-                                            isPro
-                                                ? "bg-black text-white hover:bg-[#2b2b2b]"
-                                                : "bg-white text-black hover:bg-[#d9d9d9]"
-                                        }`}
-                                    >
-                                        {isLoading ? "Opening Razorpay..." : plan.cta}
-                                    </button>
-                                ) : (
-                                    <Link
-                                        href={`${plan.href}?billing=${billingCycle}&plan=${plan.slug}`}
-                                        className="mt-8 inline-flex w-full items-center justify-center rounded-full bg-white px-5 py-3 text-sm font-medium text-black transition hover:bg-[#d9d9d9]"
-                                    >
-                                        {plan.cta}
-                                    </Link>
-                                )}
+                                <Link
+                                    href={plan.slug === "hobby" ? `${plan.href}?billing=${billingCycle}&plan=${plan.slug}` : `${plan.href}&billing=${billingCycle}`}
+                                    className={`mt-8 inline-flex w-full items-center justify-center rounded-full px-5 py-3 text-sm font-medium transition ${
+                                        isPro
+                                            ? "bg-black text-white hover:bg-[#2b2b2b]"
+                                            : "bg-white text-black hover:bg-[#d9d9d9]"
+                                    }`}
+                                >
+                                    {plan.cta}
+                                </Link>
 
                                 <div className={`my-7 h-px ${isPro ? "bg-black/10" : "bg-white/10"}`} />
 

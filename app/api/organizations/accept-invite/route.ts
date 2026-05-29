@@ -1,4 +1,5 @@
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+import { organizationSeatStatus, seatLimitExceededResponse } from "../_access";
 import { getAuthenticatedProfile } from "../_utils";
 import { NextRequest, NextResponse } from "next/server";
 
@@ -49,6 +50,24 @@ export async function POST(request: NextRequest) {
                 .update({ status: "expired", updated_at: new Date().toISOString() })
                 .eq("id", invitation.id);
             return NextResponse.json({ error: "This invitation has expired." }, { status: 410 });
+        }
+
+        const { data: existingMember } = await admin
+            .from("organization_members")
+            .select("id")
+            .eq("organization_id", invitation.organization_id)
+            .eq("profile_id", profileId)
+            .eq("is_active", true)
+            .maybeSingle();
+
+        if (!existingMember) {
+            const seats = await organizationSeatStatus(admin, invitation.organization_id);
+            if (seats.error) {
+                return NextResponse.json({ error: "Could not verify organization seats.", code: "seat_lookup_failed" }, { status: 500 });
+            }
+            if (seats.seatLimit !== null && seats.activeCount >= seats.seatLimit) {
+                return seatLimitExceededResponse();
+            }
         }
 
         const { data: account } = await admin

@@ -1,4 +1,5 @@
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+import { messageForProxyAccessReason, statusForProxyAccessReason } from "@/lib/proxy/access";
 import { authenticateProxyRequest, proxyAuthErrorResponse, ProxyAuthError } from "@/lib/proxy/auth";
 import { prepareResponsesBody, ProxyRequestError } from "@/lib/proxy/responses";
 import { assertModelPricingConfigured, hasProxyQuota, recordProxyUsage, usageFromOpenAiResponse } from "@/lib/proxy/usage";
@@ -17,6 +18,7 @@ export async function POST(request: NextRequest) {
     let publicModel = "";
     let upstreamModel = "";
     let reasoningEffort: string | null = null;
+    let upstreamAttempted = false;
 
     try {
         context = await authenticateProxyRequest(request, admin);
@@ -29,7 +31,7 @@ export async function POST(request: NextRequest) {
         const quota = await hasProxyQuota(admin, context.profileId, context.cliSessionId);
         if (!quota.allowed) {
             const reason = quota.reason || "quota_lookup_failed";
-            throw new ProxyAuthError(statusForQuotaReason(reason), reason, messageForQuotaReason(reason));
+            throw new ProxyAuthError(statusForProxyAccessReason(reason), reason, messageForProxyAccessReason(reason));
         }
 
         const pricingConfigured = await assertModelPricingConfigured(admin, upstreamModel);
@@ -37,6 +39,7 @@ export async function POST(request: NextRequest) {
             throw new ProxyAuthError(402, "pricing_not_configured", "Nap usage pricing is not configured for this model.");
         }
 
+        upstreamAttempted = true;
         const upstream = await fetch(OPENAI_RESPONSES_URL, {
             method: "POST",
             headers: upstreamHeaders(request),
@@ -90,7 +93,7 @@ export async function POST(request: NextRequest) {
             headers: responseHeaders(upstream.headers),
         });
     } catch (error) {
-        if (context && publicModel && upstreamModel) {
+        if (upstreamAttempted && context && publicModel && upstreamModel) {
             await recordProxyUsage(admin, {
                 profileId: context.profileId,
                 cliSessionId: context.cliSessionId,
@@ -198,36 +201,4 @@ function tryParseJson(value: string): unknown {
 
 function isPlainRecord(value: unknown): value is Record<string, unknown> {
     return Boolean(value) && typeof value === "object" && !Array.isArray(value);
-}
-
-function statusForQuotaReason(reason: string) {
-    if (reason.endsWith("_lookup_failed") || reason === "quota_lookup_failed") {
-        return 500;
-    }
-    return reason === "subscription_required" || reason === "quota_exhausted" || reason === "pricing_not_configured" ? 402 : 403;
-}
-
-function messageForQuotaReason(reason: string) {
-    switch (reason) {
-        case "session_lookup_failed":
-            return "Could not verify your Nap CLI session.";
-        case "organization_required":
-            return "Select an active Nap organization before using hosted models.";
-        case "membership_lookup_failed":
-            return "Could not verify your Nap organization membership.";
-        case "membership_required":
-            return "Your Nap organization membership is not approved for hosted usage.";
-        case "organization_lookup_failed":
-            return "Could not verify your Nap organization balance.";
-        case "subscription_lookup_failed":
-            return "Could not verify your Nap organization subscription.";
-        case "subscription_required":
-            return "Your Nap organization needs an active subscription to use hosted models.";
-        case "quota_exhausted":
-            return "Your Nap organization usage balance is exhausted.";
-        case "session_revoked":
-            return "Nap CLI session was revoked.";
-        default:
-            return "Could not verify Nap organization usage access.";
-    }
 }

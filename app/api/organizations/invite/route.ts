@@ -1,5 +1,6 @@
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { createOrganizationInviteEmail } from "@/lib/email-templates";
+import { organizationSeatStatus, seatLimitExceededResponse } from "../_access";
 import { canManageOrganization, getAuthenticatedProfile, normalizeRole } from "../_utils";
 import { NextRequest, NextResponse } from "next/server";
 
@@ -130,6 +131,16 @@ export async function POST(request: NextRequest) {
 
         if (pendingInviteError) {
             return NextResponse.json({ error: `${pendingInviteError.message}. Make sure the organisation invitation schema has been applied.` }, { status: 500 });
+        }
+
+        if (!pendingInvite) {
+            const seats = await organizationSeatStatus(admin, organizationId);
+            if (seats.error) {
+                return NextResponse.json({ error: "Could not verify organization seats.", code: "seat_lookup_failed" }, { status: 500 });
+            }
+            if (seats.seatLimit !== null && seats.activeCount + seats.pendingCount >= seats.seatLimit) {
+                return seatLimitExceededResponse();
+            }
         }
 
         const now = new Date().toISOString();

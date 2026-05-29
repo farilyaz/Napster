@@ -7,7 +7,7 @@
 - `GET /v1/models` returns the static Nap-hosted model catalog and an `ETag`.
 - `POST /v1/responses` validates the Nap CLI bearer token, rewrites the public model slug to the configured upstream model, injects `OPENAI_API_KEY` server-side, and forwards the request to OpenAI Responses.
 - `GET|POST /cli/bootstrap` returns non-secret CLI auth metadata, hosted tool scopes, and proxy configuration booleans for doctor/login diagnostics.
-- `GET /v1/hosted-tools/health` validates the Nap CLI bearer token and reports auth, organization, subscription, and hosted-tool proxy readiness without exposing secrets.
+- `GET /v1/hosted-tools/health` validates the Nap CLI bearer token and reports auth, manual access grant, membership, balance, seat, and hosted-tool proxy readiness without exposing secrets.
 - `POST|GET|DELETE /v1/mcp/apps` forwards hosted Apps/MCP Streamable HTTP traffic with backend-only upstream credentials.
 - `/v1/ps/plugins/*`, `/v1/plugins/*`, and `/v1/public/plugins/*` forward allowlisted plugin catalog actions used by the CLI.
 
@@ -37,7 +37,7 @@ Provider API keys must stay on the server. Hosted Nap CLI mode should not requir
 
 Expired access tokens return `401` with `error.code = "token_expired"` plus `X-Nap-Error-Code` and `X-OpenAI-Authorization-Error` headers so the CLI can refresh and retry without interrupting the session.
 
-Hosted usage is organization-only. A CLI session must resolve to an active organization membership and an active or trialing organization subscription before `/v1/responses` calls OpenAI.
+Hosted usage is manually granted. A CLI session must resolve to an active individual or organization access grant with remaining budget before `/v1/responses` calls OpenAI. Organization grants also require active membership and must stay within the configured seat limit.
 
 ## Usage Metering
 
@@ -46,20 +46,20 @@ Usage records keep raw provider token counts separate from Nap billable usage:
 - raw categories: uncached input, cached input, output, reasoning output, and total tokens.
 - provider cost: computed from `model_pricing` for the upstream OpenAI model.
 - billable cost: provider cost multiplied by `NAP_USAGE_RETAIL_MULTIPLIER`, default `2.0`.
-- attribution: profile, organization, organization member, CLI session, public model slug, upstream model, request ID, and pricing snapshot.
+- attribution: access grant, profile, organization, organization member, CLI session, public model slug, upstream model, request ID, and pricing snapshot.
 
 The proxy must fail closed with `pricing_not_configured` if an enabled upstream model does not have an active pricing row.
 
 ## Hosted MCP And Plugins
 
 Hosted Apps/MCP and remote plugin catalog access use the same Nap CLI bearer
-tokens as the model proxy. The backend verifies the CLI session, organization
-membership, active/trialing subscription, and remaining quota before forwarding
-anything upstream.
+tokens as the model proxy. The backend verifies the CLI session, manual access
+grant, organization membership when applicable, seat limit, and remaining quota
+before forwarding anything upstream.
 
 `nap doctor` should call `/v1/hosted-tools/health` with the active CLI token.
-Use that health result to distinguish stale auth, missing organization access,
-subscription/quota rejection, and missing upstream proxy configuration. The
+Use that health result to distinguish stale auth, missing access grant,
+membership/seat/quota rejection, and missing upstream proxy configuration. The
 normal TUI should keep showing short user-facing messages; doctor and verbose
 diagnostics can show stable error codes.
 
@@ -82,4 +82,4 @@ bodies, user authorization headers, or upstream bearer tokens.
 
 Set the variables in `env.example` on the Vercel project that serves `api.nap-code.com`. `OPENAI_API_KEY` is required for `/v1/responses`; the `NAP_PROXY_UPSTREAM_*` variables let production retarget public model slugs without changing CLI releases. The `NAP_APPS_MCP_*` and `NAP_PLUGIN_CATALOG_*` variables are required before enabling hosted Apps/MCP or remote plugin marketplace flows.
 
-Apply the `supabase/migrations/202605280001_usage_pricing.sql`, `202605280002_usage_precision.sql`, and `202605280003_record_proxy_usage_rpc.sql` migrations before enabling hosted responses in production.
+Apply the usage pricing migrations and the `202605300001_manual_access_grants.sql`, `202605300002_manual_grant_usage_rpc.sql`, and `202605300003_manual_access_admin_helpers.sql` migrations before enabling hosted responses in production.

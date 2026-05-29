@@ -1,5 +1,6 @@
 import { createSupabaseAdminClient, createSupabaseAuthClient } from "@/lib/supabase/admin";
 import { resolveCanonicalProfileId } from "@/lib/canonical-profile";
+import { organizationSeatStatus, seatLimitExceededResponse } from "../_access";
 import { NextRequest, NextResponse } from "next/server";
 
 type AddMemberBody = {
@@ -64,6 +65,24 @@ export async function POST(request: NextRequest) {
 
         if (!allowed) {
             return NextResponse.json({ error: "You need owner or admin access to add members." }, { status: 403 });
+        }
+
+        const { data: existingMember } = await admin
+            .from("organization_members")
+            .select("id")
+            .eq("organization_id", organizationId)
+            .eq("profile_id", profileId)
+            .eq("is_active", true)
+            .maybeSingle();
+
+        if (!existingMember) {
+            const seats = await organizationSeatStatus(admin, organizationId);
+            if (seats.error) {
+                return NextResponse.json({ error: "Could not verify organization seats.", code: "seat_lookup_failed" }, { status: 500 });
+            }
+            if (seats.seatLimit !== null && seats.activeCount >= seats.seatLimit) {
+                return seatLimitExceededResponse();
+            }
         }
 
         const { data: account } = await admin
