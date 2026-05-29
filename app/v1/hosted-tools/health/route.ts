@@ -44,6 +44,16 @@ export async function GET(request: NextRequest) {
                 cliSessionId: context.cliSessionId,
                 organizationId: context.organizationId,
             },
+            access: {
+                accountKind: quota.accountKind,
+                accessGrantId: quota.accessGrantId,
+                organizationId: quota.organizationId,
+                organizationMemberId: quota.organizationMemberId,
+                seatLimit: quota.seatLimit,
+                budgetCents: quota.budgetCents,
+                usedCents: quota.usedCents,
+                remainingCents: quota.remainingCents,
+            },
             proxy: hostedToolsConfigStatus(),
         }, {
             headers: {
@@ -60,9 +70,10 @@ function hostedToolsDiagnostics(allowed: boolean, reason: string | null) {
     return {
         auth_ok: true,
         session_ok: allowed || !["session_lookup_failed", "session_not_found", "session_revoked"].includes(reason || ""),
-        membership_ok: allowed || !["organization_required", "membership_lookup_failed", "membership_required"].includes(reason || ""),
-        organization_ok: allowed || !["organization_required", "organization_lookup_failed"].includes(reason || ""),
-        subscription_ok: allowed || !["subscription_lookup_failed", "subscription_required"].includes(reason || ""),
+        access_grant_ok: allowed || !["access_required", "access_lookup_failed"].includes(reason || ""),
+        membership_ok: allowed || !["membership_lookup_failed", "membership_required"].includes(reason || ""),
+        organization_ok: allowed || !["organization_lookup_failed"].includes(reason || ""),
+        seat_ok: allowed || reason !== "seat_limit_exceeded",
         balance_ok: allowed || reason !== "quota_exhausted",
         pricing_ok: null,
     };
