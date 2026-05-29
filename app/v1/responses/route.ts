@@ -201,15 +201,26 @@ function isPlainRecord(value: unknown): value is Record<string, unknown> {
 }
 
 function statusForQuotaReason(reason: string) {
+    if (reason.endsWith("_lookup_failed") || reason === "quota_lookup_failed") {
+        return 500;
+    }
     return reason === "subscription_required" || reason === "quota_exhausted" || reason === "pricing_not_configured" ? 402 : 403;
 }
 
 function messageForQuotaReason(reason: string) {
     switch (reason) {
+        case "session_lookup_failed":
+            return "Could not verify your Nap CLI session.";
         case "organization_required":
             return "Select an active Nap organization before using hosted models.";
+        case "membership_lookup_failed":
+            return "Could not verify your Nap organization membership.";
         case "membership_required":
             return "Your Nap organization membership is not approved for hosted usage.";
+        case "organization_lookup_failed":
+            return "Could not verify your Nap organization balance.";
+        case "subscription_lookup_failed":
+            return "Could not verify your Nap organization subscription.";
         case "subscription_required":
             return "Your Nap organization needs an active subscription to use hosted models.";
         case "quota_exhausted":
