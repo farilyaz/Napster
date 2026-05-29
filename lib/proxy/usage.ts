@@ -36,10 +36,14 @@ type SubscriptionRow = {
 };
 
 export type ProxyQuotaReason =
+    | "session_lookup_failed"
     | "session_not_found"
     | "session_revoked"
     | "organization_required"
+    | "membership_lookup_failed"
     | "membership_required"
+    | "organization_lookup_failed"
+    | "subscription_lookup_failed"
     | "subscription_required"
     | "quota_exhausted"
     | "quota_lookup_failed";
@@ -52,7 +56,8 @@ export async function hasProxyQuota(admin: SupabaseAdmin, profileId: string, cli
         .maybeSingle<CliSessionRow>();
 
     if (sessionError) {
-        return { allowed: false, reason: "quota_lookup_failed" as ProxyQuotaReason };
+        console.error("Nap proxy session quota lookup failed", redactSupabaseError(sessionError));
+        return { allowed: false, reason: "session_lookup_failed" as ProxyQuotaReason };
     }
     if (!session || session.profile_id !== profileId) {
         return { allowed: false, reason: "session_not_found" as ProxyQuotaReason };
@@ -73,7 +78,8 @@ export async function hasProxyQuota(admin: SupabaseAdmin, profileId: string, cli
         .maybeSingle<{ id: string }>();
 
     if (membershipError) {
-        return { allowed: false, reason: "quota_lookup_failed" as ProxyQuotaReason };
+        console.error("Nap proxy membership quota lookup failed", redactSupabaseError(membershipError));
+        return { allowed: false, reason: "membership_lookup_failed" as ProxyQuotaReason };
     }
     if (!membership) {
         return { allowed: false, reason: "membership_required" as ProxyQuotaReason };
@@ -96,8 +102,13 @@ export async function hasProxyQuota(admin: SupabaseAdmin, profileId: string, cli
             .maybeSingle<SubscriptionRow>(),
     ]);
 
-    if (organizationResult.error || subscriptionResult.error) {
-        return { allowed: false, reason: "quota_lookup_failed" as ProxyQuotaReason };
+    if (organizationResult.error) {
+        console.error("Nap proxy organization quota lookup failed", redactSupabaseError(organizationResult.error));
+        return { allowed: false, reason: "organization_lookup_failed" as ProxyQuotaReason };
+    }
+    if (subscriptionResult.error) {
+        console.error("Nap proxy subscription quota lookup failed", redactSupabaseError(subscriptionResult.error));
+        return { allowed: false, reason: "subscription_lookup_failed" as ProxyQuotaReason };
     }
     if (!subscriptionResult.data) {
         return { allowed: false, reason: "subscription_required" as ProxyQuotaReason };
@@ -178,4 +189,15 @@ export { usageFromOpenAiResponse };
 function readNumeric(value: unknown) {
     const parsed = typeof value === "number" ? value : typeof value === "string" ? Number(value) : 0;
     return Number.isFinite(parsed) ? parsed : 0;
+}
+
+function redactSupabaseError(error: unknown) {
+    if (!error || typeof error !== "object") return { message: String(error) };
+    const record = error as { code?: string; message?: string; details?: string; hint?: string };
+    return {
+        code: record.code,
+        message: record.message,
+        details: record.details,
+        hint: record.hint,
+    };
 }
