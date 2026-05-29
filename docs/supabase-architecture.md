@@ -1,6 +1,6 @@
 # Nap Supabase architecture
 
-This schema is designed for Nap as an AI CLI product with website login, CLI authentication later, individual accounts, organization accounts, usage metering, token accounting, subscriptions, and Razorpay payment tracking.
+This schema is designed for Nap as an AI CLI product with website login, CLI authentication, individual accounts, organization accounts, manual access grants, usage metering, token accounting, and historical billing records.
 
 ## Account model
 
@@ -11,15 +11,16 @@ This schema is designed for Nap as an AI CLI product with website login, CLI aut
 
 This keeps individual users separate from organizations while still allowing the same person to belong to one or more orgs.
 
-## Billing and payments
+## Manual access and historical billing
 
 - `plans` defines Testing, Pro, Ultra, and Enterprise plan metadata.
-- `subscriptions` stores active or pending subscription records for either an individual or an organization.
+- `access_grants` stores active manual hosted access for either an individual or an organization, including budget, used amount, period dates, and optional seat limit.
+- `subscriptions` stores legacy or historical subscription records for either an individual or an organization.
 - `billing_periods` stores monthly billing windows, amount due, amount paid, included tokens, and usage totals.
-- `payments` stores Razorpay order/payment IDs, status, amount, currency, signature, raw payload, and links back to the user/org/subscription.
-- `webhook_events` stores raw Razorpay webhook events idempotently for auditability.
+- `payments` stores historical payment records and provider IDs for auditability.
+- `webhook_events` stores historical provider webhook events idempotently for auditability.
 
-For a paid website subscription, the app should require login, create a Razorpay order from the server using the public plan price, insert a `payments` row with status `created`, and after verification update that row to `captured`, link it to a subscription, and open the billing period.
+Hosted Nap access is granted manually with service-role writes. The website pricing page does not start self-serve checkout.
 
 ## CLI and AI usage
 
@@ -42,16 +43,14 @@ RLS is enabled across product tables.
 - Payment writes and webhook processing should happen through server-side service-role routes only.
 - `webhook_events` has no client policies by design.
 
-## Razorpay integration flow
+## Hosted access flow
 
 1. User logs in on the website.
-2. User chooses a plan, such as Pro for $250/month.
-3. Client calls `POST /api/razorpay/create-order` with the Supabase access token.
-4. Server verifies the Supabase user, creates a Razorpay order, creates/updates an incomplete subscription, and inserts a `payments` row.
-5. Client completes Razorpay checkout.
-6. Client calls `POST /api/razorpay/verify-payment` with Razorpay IDs and signature.
-7. Server verifies the signature, marks payment captured, activates subscription, creates/updates the billing period, and grants plan tokens through `token_ledger`.
-8. CLI usage writes to `usage_events`, which debits tokens and updates rollups.
+2. Nap operator grants individual or organization access with `public.grant_manual_access`.
+3. User runs `nap login`, creating a CLI session.
+4. `/v1/responses` verifies the CLI session and resolves the active access grant.
+5. The proxy calls OpenAI only after grant, membership, seat, budget, and pricing checks pass.
+6. CLI usage writes to `usage_events`, debits `access_grants.usage_used_cents`, and updates rollups.
 
 ## Required environment variables
 
@@ -60,8 +59,7 @@ NEXT_PUBLIC_SUPABASE_URL=
 NEXT_PUBLIC_SUPABASE_ANON_KEY=
 SUPABASE_SERVICE_ROLE_KEY=
 CLI_AUTH_JWT_SECRET=
-RAZORPAY_KEY_ID=
-RAZORPAY_KEY_SECRET=
+OPENAI_API_KEY=
 ```
 
 `CLI_AUTH_JWT_SECRET` must be at least 32 random bytes and shared by all web
