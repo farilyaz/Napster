@@ -198,6 +198,9 @@ export default function OrganizationDetailPage() {
     const [selectedRole, setSelectedRole] = useState("member");
     const [searching, setSearching] = useState(false);
     const [inviting, setInviting] = useState(false);
+    const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+    const [deleteConfirmName, setDeleteConfirmName] = useState("");
+    const [deleting, setDeleting] = useState(false);
 
     const getAccessToken = async () => {
         if (!supabase) return null;
@@ -307,6 +310,38 @@ export default function OrganizationDetailPage() {
     const submitManualInvite = (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
         invitePerson({ email: manualEmail });
+    };
+
+    const deleteOrganisation = async (event: FormEvent<HTMLFormElement>) => {
+        event.preventDefault();
+        if (!organizationId) return;
+
+        const accessToken = await getAccessToken();
+        if (!accessToken) {
+            setMessage("Your login expired. Please log in again.");
+            return;
+        }
+
+        setDeleting(true);
+        setMessage("");
+        const response = await fetch("/api/organizations/delete", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${accessToken}`,
+            },
+            body: JSON.stringify({ organizationId, confirmationName: deleteConfirmName }),
+        });
+        const result = await response.json();
+        setDeleting(false);
+
+        if (!response.ok) {
+            setMessage(result.error || "Could not delete organisation.");
+            return;
+        }
+
+        setDeleteDialogOpen(false);
+        router.replace("/dashboard?tab=members");
     };
 
     if (loading) {
@@ -557,6 +592,26 @@ export default function OrganizationDetailPage() {
                                             {detail?.billingPeriods.length ? detail.billingPeriods.map((period) => <div key={period.id} className="grid gap-2 py-3 text-sm sm:grid-cols-[1fr_auto_auto]"><span className="text-[#d7d7d7]">{formatLongDate(period.period_start)} to {formatLongDate(period.period_end)}</span><span className="text-[#8a8a8a]">{formatCompactNumber(period.tokens_used)} used</span><span className="text-[#8a8a8a]">{formatStatus(period.status)}</span></div>) : <p className="text-sm text-[#8a8a8a]">No billing periods yet.</p>}
                                         </div>
                                     </section>
+                                    <section className="xl:col-span-2 rounded-xl bg-[#0b0b0b] p-5">
+                                        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                                            <div>
+                                                <h2 className="text-lg font-medium text-white">Danger zone</h2>
+                                                <p className="mt-2 max-w-2xl text-sm leading-6 text-[#8a8a8a]">
+                                                    Delete this organisation, its members, invitations, organisation usage, and linked organisation billing records. This cannot be undone.
+                                                </p>
+                                            </div>
+                                            <button
+                                                type="button"
+                                                onClick={() => {
+                                                    setDeleteConfirmName("");
+                                                    setDeleteDialogOpen(true);
+                                                }}
+                                                className="inline-flex w-max items-center justify-center rounded-lg bg-[#2a0f0f] px-4 py-2 text-sm font-medium text-[#ffb4b4] transition hover:bg-[#3a1414] hover:text-white"
+                                            >
+                                                Delete organisation
+                                            </button>
+                                        </div>
+                                    </section>
                                 </div>
                             ) : null}
                         </>
@@ -565,6 +620,41 @@ export default function OrganizationDetailPage() {
                     )}
                 </section>
             </div>
+            {deleteDialogOpen && organization ? (
+                <div className="fixed inset-0 z-50 grid place-items-center bg-black/75 px-4 backdrop-blur-sm">
+                    <form onSubmit={deleteOrganisation} className="w-full max-w-md rounded-xl bg-[#0b0b0b] p-5 shadow-[0_28px_90px_rgba(0,0,0,0.7)]">
+                        <h2 className="text-lg font-medium text-white">Delete organisation?</h2>
+                        <p className="mt-3 text-sm leading-6 text-[#8a8a8a]">
+                            This will permanently delete <span className="text-white">{organization.name}</span> and remove access for all members. Type the organisation name to confirm.
+                        </p>
+                        <label htmlFor="delete-organisation-name" className="mt-5 block text-sm font-medium text-white">Organisation name</label>
+                        <input
+                            id="delete-organisation-name"
+                            value={deleteConfirmName}
+                            onChange={(event) => setDeleteConfirmName(event.target.value)}
+                            placeholder={organization.name}
+                            autoFocus
+                            className="mt-2 min-h-11 w-full rounded-lg bg-black px-3 py-2 text-sm text-white outline-none transition placeholder:text-[#5f5f5f] focus:ring-1 focus:ring-white/20"
+                        />
+                        <div className="mt-5 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+                            <button
+                                type="button"
+                                onClick={() => setDeleteDialogOpen(false)}
+                                className="rounded-lg bg-[#171717] px-4 py-2 text-sm font-medium text-white transition hover:bg-[#222222]"
+                            >
+                                Cancel
+                            </button>
+                            <button
+                                type="submit"
+                                disabled={deleting || deleteConfirmName !== organization.name}
+                                className="rounded-lg bg-[#3a1414] px-4 py-2 text-sm font-medium text-[#ffb4b4] transition hover:bg-[#4a1818] hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
+                            >
+                                {deleting ? "Deleting..." : "Delete organisation"}
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            ) : null}
         </main>
     );
 }
