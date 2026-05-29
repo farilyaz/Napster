@@ -94,15 +94,15 @@ test("hosted proxy 401 errors include CLI recovery headers", async () => {
     assert.equal(body.error.code, "token_expired");
 });
 
-test("hosted proxy organization billing errors expose stable codes", async () => {
-    const response = proxyAuthErrorResponse(new ProxyAuthError(402, "subscription_required", "Your Nap organization needs an active subscription to use hosted models."));
+test("hosted proxy manual access errors expose stable codes", async () => {
+    const response = proxyAuthErrorResponse(new ProxyAuthError(402, "access_required", "Nap hosted access is not active for this account."));
     const body = await response.json();
 
     assert.equal(response.status, 402);
-    assert.equal(response.headers.get("x-nap-error-code"), "subscription_required");
+    assert.equal(response.headers.get("x-nap-error-code"), "access_required");
     assert.equal(response.headers.get("x-openai-authorization-error"), null);
-    assert.equal(body.error.code, "subscription_required");
-    assert.equal(body.error.message, "Your Nap organization needs an active subscription to use hosted models.");
+    assert.equal(body.error.code, "access_required");
+    assert.equal(body.error.message, "Nap hosted access is not active for this account.");
 });
 
 test("hosted proxy parses OpenAI usage token categories exactly", () => {

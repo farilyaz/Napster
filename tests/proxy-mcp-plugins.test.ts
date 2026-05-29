@@ -9,6 +9,8 @@ import { POST as mcpAppsPost } from "../app/v1/mcp/apps/route";
 import { GET as hostedToolsHealthGet } from "../app/v1/hosted-tools/health/route";
 import { GET as pluginListGet } from "../app/v1/ps/plugins/[...path]/route";
 import { GET as cliBootstrapGet } from "../app/cli/bootstrap/route";
+import { POST as razorpayCreateOrderPost } from "../app/api/razorpay/create-order/route";
+import { POST as razorpayVerifyPaymentPost } from "../app/api/razorpay/verify-payment/route";
 import { NextRequest } from "next/server";
 
 test("plugin proxy allowlist accepts known catalog routes", () => {
@@ -121,13 +123,14 @@ test("proxy response headers drop hop by hop fields", () => {
     assert.equal(headers.get("x-nap-proxy"), "plugins");
 });
 
-test("hosted tool access errors keep stable billing codes", () => {
-    assert.equal(statusForProxyAccessReason("subscription_required"), 402);
+test("hosted tool access errors keep stable manual access codes", () => {
+    assert.equal(statusForProxyAccessReason("access_required"), 402);
     assert.equal(statusForProxyAccessReason("quota_exhausted"), 402);
+    assert.equal(statusForProxyAccessReason("seat_limit_exceeded"), 402);
     assert.equal(statusForProxyAccessReason("membership_required"), 403);
     assert.equal(
         messageForProxyAccessReason("quota_exhausted"),
-        "Your Nap organization usage balance is exhausted."
+        "Your Nap usage balance is exhausted."
     );
 });
 
@@ -170,6 +173,18 @@ test("CLI bootstrap returns non-secret hosted tool metadata", async () => {
     assert.equal(body.hostedToolsHealthEndpoint, "/v1/hosted-tools/health");
     assert.equal(body.hostedToolsScopes.includes("hosted-tools:mcp.apps"), true);
     assert.equal(JSON.stringify(body).includes("secret"), false);
+});
+
+test("razorpay checkout routes are disabled", async () => {
+    const createResponse = await razorpayCreateOrderPost();
+    const verifyResponse = await razorpayVerifyPaymentPost();
+    const createBody = await createResponse.json();
+    const verifyBody = await verifyResponse.json();
+
+    assert.equal(createResponse.status, 410);
+    assert.equal(verifyResponse.status, 410);
+    assert.equal(createBody.code, "payments_disabled");
+    assert.equal(verifyBody.code, "payments_disabled");
 });
 
 function restoreEnv(name: string, value: string | undefined) {
