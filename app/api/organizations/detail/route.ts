@@ -31,7 +31,7 @@ export async function GET(request: NextRequest) {
         const [organizationResult, membersResult, usageResult, usageEventsResult, paymentsResult, billingResult, invitationsResult] = await Promise.all([
             admin
                 .from("organizations")
-                .select("id, name, slug, billing_email, money_per_seat_cents, seat_count, plan_slug, subscription_status, current_period_start, current_period_end, next_billing_at, included_tokens, purchased_tokens, used_tokens, remaining_tokens, usage_budget_cents, usage_used_cents, usage_budget_period_start, usage_budget_period_end, monthly_action_limit, metadata, created_at")
+                .select("id, name, slug, billing_email, money_per_seat_cents, seat_count, plan_slug, subscription_status, current_period_start, current_period_end, next_billing_at, included_tokens, purchased_tokens, used_tokens, remaining_tokens, monthly_action_limit, metadata, created_at")
                 .eq("id", organizationId)
                 .maybeSingle(),
             admin
@@ -42,13 +42,13 @@ export async function GET(request: NextRequest) {
                 .order("joined_at", { ascending: true }),
             admin
                 .from("usage_rollups_daily")
-                .select("usage_date, profile_id, input_tokens, output_tokens, cached_tokens, billable_tokens, cost_cents, action_count, security_review_count, uncached_input_tokens, cached_input_tokens, reasoning_output_tokens, exact_total_tokens, provider_cost_cents, billable_cost_cents")
+                .select("usage_date, profile_id, input_tokens, output_tokens, cached_tokens, billable_tokens, cost_cents, action_count, security_review_count")
                 .eq("organization_id", organizationId)
                 .gte("usage_date", usageStartKey)
                 .order("usage_date", { ascending: true }),
             admin
                 .from("usage_events")
-                .select("profile_id, public_model_slug, upstream_model, input_tokens, output_tokens, cached_input_tokens, uncached_input_tokens, reasoning_output_tokens, exact_total_tokens, provider_cost_cents, billable_cost_cents, cost_cents, created_at")
+                .select("profile_id, model_provider, model_name, input_tokens, output_tokens, cached_tokens, billable_tokens, cost_cents, created_at")
                 .eq("organization_id", organizationId)
                 .gte("created_at", usageStart.toISOString())
                 .order("created_at", { ascending: false })
@@ -121,7 +121,15 @@ export async function GET(request: NextRequest) {
             billableCostCents: number;
         }>();
 
-        for (const item of usageResult.data || []) {
+        const normalizedUsage = (usageResult.data || []).map((item) => ({
+            ...item,
+            cached_input_tokens: Number(item.cached_tokens || 0),
+            reasoning_output_tokens: 0,
+            provider_cost_cents: Number(item.cost_cents || 0),
+            billable_cost_cents: Number(item.cost_cents || 0),
+        }));
+
+        for (const item of normalizedUsage) {
             if (!item.profile_id) continue;
             const current = usageByProfileId.get(item.profile_id) || {
                 actions: 0,
@@ -146,10 +154,10 @@ export async function GET(request: NextRequest) {
         }
 
         for (const item of usageEventsResult.data || []) {
-            const key = item.public_model_slug || item.upstream_model || "unknown";
+            const key = item.model_name || item.model_provider || "unknown";
             const current = usageByModel.get(key) || {
                 model: key,
-                upstreamModel: item.upstream_model || null,
+                upstreamModel: item.model_provider || null,
                 actions: 0,
                 tokens: 0,
                 providerCostCents: 0,
@@ -158,16 +166,25 @@ export async function GET(request: NextRequest) {
             usageByModel.set(key, {
                 ...current,
                 actions: current.actions + 1,
-                tokens: current.tokens + (Number(item.exact_total_tokens || 0) || Number(item.input_tokens || 0) + Number(item.output_tokens || 0)),
-                providerCostCents: current.providerCostCents + Number(item.provider_cost_cents || 0),
-                billableCostCents: current.billableCostCents + Number(item.billable_cost_cents || item.cost_cents || 0),
+                tokens: current.tokens + (Number(item.billable_tokens || 0) || Number(item.input_tokens || 0) + Number(item.output_tokens || 0) + Number(item.cached_tokens || 0)),
+                providerCostCents: current.providerCostCents + Number(item.cost_cents || 0),
+                billableCostCents: current.billableCostCents + Number(item.cost_cents || 0),
             });
         }
 
         const invitationError = invitationsResult.error?.message || null;
+        const organization = organizationResult.data;
+        const usageUsedCents = normalizedUsage.reduce((sum, item) => sum + Number(item.billable_cost_cents || item.cost_cents || 0), 0);
+        const usageBudgetCents = Number(organization.money_per_seat_cents || 0) * Number(organization.seat_count || 0);
 
         return NextResponse.json({
-            organization: organizationResult.data,
+            organization: {
+                ...organization,
+                usage_budget_cents: usageBudgetCents,
+                usage_used_cents: usageUsedCents,
+                usage_budget_period_start: organization.current_period_start,
+                usage_budget_period_end: organization.current_period_end,
+            },
             members: members.map((member) => {
                 const profile = profileById.get(member.profile_id);
                 const account = accountByProfileId.get(member.profile_id);
@@ -205,7 +222,7 @@ export async function GET(request: NextRequest) {
                     organizationReasoningOutputTokens: memberUsage.reasoningOutputTokens,
                 };
             }),
-            usage: usageResult.data || [],
+            usage: normalizedUsage,
             modelUsage: Array.from(usageByModel.values()).sort((a, b) => b.billableCostCents - a.billableCostCents),
             payments: paymentsResult.data || [],
             billingPeriods: billingResult.data || [],
