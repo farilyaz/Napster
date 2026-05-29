@@ -28,11 +28,19 @@ export async function GET(request: NextRequest) {
         usageStart.setDate(today.getDate() - 90);
         const usageStartKey = usageStart.toISOString().slice(0, 10);
 
-        const [organizationResult, membersResult, usageResult, usageEventsResult, paymentsResult, billingResult, invitationsResult] = await Promise.all([
+        const [organizationResult, accessGrantResult, membersResult, usageResult, usageEventsResult, paymentsResult, billingResult, invitationsResult] = await Promise.all([
             admin
                 .from("organizations")
-                .select("id, name, slug, billing_email, money_per_seat_cents, seat_count, plan_slug, subscription_status, current_period_start, current_period_end, next_billing_at, included_tokens, purchased_tokens, used_tokens, remaining_tokens, monthly_action_limit, metadata, created_at")
+                .select("id, name, slug, billing_email, money_per_seat_cents, seat_count, seat_limit, plan_slug, subscription_status, current_period_start, current_period_end, next_billing_at, included_tokens, purchased_tokens, used_tokens, remaining_tokens, monthly_action_limit, metadata, created_at")
                 .eq("id", organizationId)
+                .maybeSingle(),
+            admin
+                .from("access_grants")
+                .select("id, status, seat_limit, usage_budget_cents, usage_used_cents, period_start, period_end, notes, metadata, created_at")
+                .eq("account_kind", "organization")
+                .eq("organization_id", organizationId)
+                .order("created_at", { ascending: false })
+                .limit(1)
                 .maybeSingle(),
             admin
                 .from("organization_members")
@@ -77,8 +85,8 @@ export async function GET(request: NextRequest) {
             return NextResponse.json({ error: organizationResult.error?.message || "Organisation not found." }, { status: 404 });
         }
 
-        if (membersResult.error || usageResult.error || usageEventsResult.error || paymentsResult.error || billingResult.error) {
-            return NextResponse.json({ error: membersResult.error?.message || usageResult.error?.message || usageEventsResult.error?.message || paymentsResult.error?.message || billingResult.error?.message || "Could not load organisation." }, { status: 500 });
+        if (accessGrantResult.error || membersResult.error || usageResult.error || usageEventsResult.error || paymentsResult.error || billingResult.error) {
+            return NextResponse.json({ error: accessGrantResult.error?.message || membersResult.error?.message || usageResult.error?.message || usageEventsResult.error?.message || paymentsResult.error?.message || billingResult.error?.message || "Could not load organisation." }, { status: 500 });
         }
 
         const members = membersResult.data || [];
@@ -174,17 +182,20 @@ export async function GET(request: NextRequest) {
 
         const invitationError = invitationsResult.error?.message || null;
         const organization = organizationResult.data;
-        const usageUsedCents = normalizedUsage.reduce((sum, item) => sum + Number(item.billable_cost_cents || item.cost_cents || 0), 0);
-        const usageBudgetCents = Number(organization.money_per_seat_cents || 0) * Number(organization.seat_count || 0);
+        const accessGrant = accessGrantResult.data || null;
+        const usageUsedCents = Number(accessGrant?.usage_used_cents || 0) || normalizedUsage.reduce((sum, item) => sum + Number(item.billable_cost_cents || item.cost_cents || 0), 0);
+        const usageBudgetCents = Number(accessGrant?.usage_budget_cents || 0) || Number(organization.money_per_seat_cents || 0) * Number(organization.seat_count || 0);
 
         return NextResponse.json({
             organization: {
                 ...organization,
+                seat_limit: accessGrant?.seat_limit ?? organization.seat_limit ?? null,
                 usage_budget_cents: usageBudgetCents,
                 usage_used_cents: usageUsedCents,
-                usage_budget_period_start: organization.current_period_start,
-                usage_budget_period_end: organization.current_period_end,
+                usage_budget_period_start: accessGrant?.period_start || organization.current_period_start,
+                usage_budget_period_end: accessGrant?.period_end || organization.current_period_end,
             },
+            accessGrant,
             members: members.map((member) => {
                 const profile = profileById.get(member.profile_id);
                 const account = accountByProfileId.get(member.profile_id);
