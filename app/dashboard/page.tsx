@@ -154,10 +154,10 @@ type CalendarDay = {
     inRange: boolean;
 };
 
-const tabs: { id: DashboardTab; label: string; locked?: boolean }[] = [
+const tabs: { id: DashboardTab; label: string }[] = [
     { id: "overview", label: "Overview" },
     { id: "settings", label: "Settings" },
-    { id: "members", label: "Organisation", locked: true },
+    { id: "members", label: "Organisation" },
     { id: "usage", label: "Usage" },
     { id: "spending", label: "Spending" },
     { id: "billing", label: "Billing" },
@@ -321,7 +321,7 @@ function TabIcon({ id }: { id: DashboardTab }) {
     );
 }
 
-type IconName = "activity" | "tokens" | "spend" | "calendar" | "plans" | "settings" | "team" | "billing" | "invoice" | "plus" | "lock" | "help" | "docs" | "contact" | "logout";
+type IconName = "activity" | "tokens" | "spend" | "calendar" | "plans" | "settings" | "team" | "billing" | "invoice" | "plus" | "help" | "docs" | "contact" | "logout";
 
 function UiIcon({ name, className = "h-4 w-4" }: { name: IconName; className?: string }) {
     const iconClass = `${className} shrink-0`;
@@ -427,15 +427,6 @@ function UiIcon({ name, className = "h-4 w-4" }: { name: IconName; className?: s
                 <path d="M10 5H6.5A1.5 1.5 0 0 0 5 6.5v11A1.5 1.5 0 0 0 6.5 19H10" />
                 <path d="M14 8l4 4-4 4" />
                 <path d="M18 12H9" />
-            </svg>
-        );
-    }
-
-    if (name === "lock") {
-        return (
-            <svg viewBox="0 0 24 24" className={iconClass} fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-                <rect x="5" y="10" width="14" height="10" rx="2" />
-                <path d="M8.5 10V7.5a3.5 3.5 0 0 1 7 0V10" />
             </svg>
         );
     }
@@ -733,7 +724,7 @@ export default function DashboardPage() {
 
     useEffect(() => {
         const tab = new URLSearchParams(window.location.search).get("tab") as DashboardTab | null;
-        if (tab && tabs.some((item) => item.id === tab && !item.locked)) {
+        if (tab && tabs.some((item) => item.id === tab)) {
             queueMicrotask(() => setActiveTab(tab));
         }
     }, []);
@@ -1042,35 +1033,21 @@ export default function DashboardPage() {
                     </Link>
 
                     <nav className="mt-8 space-y-1 text-sm">
-                        {tabs.map((tab) => {
-                            const tabLocked = Boolean(tab.locked);
-
-                            return (
-                                <button
-                                    key={tab.id}
-                                    type="button"
-                                    onClick={() => {
-                                        if (!tabLocked) setActiveTab(tab.id);
-                                    }}
-                                    disabled={tabLocked}
-                                    aria-disabled={tabLocked}
-                                    title={tabLocked ? "Organisation is locked for now." : undefined}
-                                    className={`flex w-full items-center justify-between gap-3 rounded-lg px-4 py-2 text-left transition ${
-                                        tabLocked
-                                            ? "cursor-not-allowed text-[#5f5f5f]"
-                                            : activeTab === tab.id
-                                                ? "bg-[#1E1E1E] text-white"
-                                                : "text-[#9a9a9a] hover:bg-white/[0.06] hover:text-white"
-                                    }`}
-                                >
-                                    <span className="flex items-center gap-3">
-                                        <TabIcon id={tab.id} />
-                                        {tab.label}
-                                    </span>
-                                    {tabLocked ? <UiIcon name="lock" className="h-3.5 w-3.5" /> : null}
-                                </button>
-                            );
-                        })}
+                        {tabs.map((tab) => (
+                            <button
+                                key={tab.id}
+                                type="button"
+                                onClick={() => setActiveTab(tab.id)}
+                                className={`flex w-full items-center gap-3 rounded-lg px-4 py-2 text-left transition ${
+                                    activeTab === tab.id
+                                        ? "bg-[#1E1E1E] text-white"
+                                        : "text-[#9a9a9a] hover:bg-white/[0.06] hover:text-white"
+                                }`}
+                            >
+                                <TabIcon id={tab.id} />
+                                {tab.label}
+                            </button>
+                        ))}
                     </nav>
 
                     <div className="relative mt-auto pt-6">
