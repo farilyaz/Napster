@@ -29,7 +29,7 @@ function formatRole(role: string) {
         .join(" ") || "Member";
 }
 
-export function createOrganizationInviteEmail({ acceptUrl, email, expiresIn, logoUrl = "https://www.nap-code.com/images/enterprise.svg", organizationName, role }: OrganizationInviteEmailInput) {
+export function createOrganizationInviteEmail({ acceptUrl, email, expiresIn, logoUrl = "https://www.nap-code.com/yop.png", organizationName, role }: OrganizationInviteEmailInput) {
     const safeAcceptUrl = escapeHtml(acceptUrl);
     const safeEmail = escapeHtml(email);
     const safeExpiresIn = escapeHtml(expiresIn);
