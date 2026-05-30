@@ -101,7 +101,7 @@ export const contentPages: Record<string, ContentPage> = {
         eyebrow: "Article",
         date: "2nd May, 2026",
         summary: "A practical guide to splitting coding work across agent lanes without losing control of the repo.",
-        image: assetPath("/images/blog-main.png"),
+        image: assetPath("/images/blog-main.webp"),
         href: "/blogs/parallel-agents",
         sections: [
             {
@@ -122,7 +122,7 @@ export const contentPages: Record<string, ContentPage> = {
                     "The final step still matters. Parallel work is not finished just because each agent says it is done. The combined diff has to build, make sense, and feel like one product change.",
                 ],
                 image: {
-                    src: assetPath("/images/tmux-swarm.png"),
+                    src: assetPath("/images/tmux-swarm.webp"),
                     alt: "TMUX panes coordinating explorer, worker, and reviewer agent lanes",
                     caption: "A TMUX-style swarm keeps investigation, implementation, review, and verification visible as separate lanes.",
                 },
@@ -324,7 +324,7 @@ export const contentPages: Record<string, ContentPage> = {
         eyebrow: "Evals",
         date: "2nd May, 2026",
         summary: "A plain-English look at what Nap tries to measure when it evaluates coding agents.",
-        image: assetPath("/images/evals.png"),
+        image: assetPath("/images/evals.webp"),
         href: "/research/benchmarks",
         sections: [
             {

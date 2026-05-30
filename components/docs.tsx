@@ -17,7 +17,7 @@ export default function Docs() {
             </div>
 
             <Link href="/blogs/parallel-agents" className="w-full">
-                <Image src={assetPath("/images/blog-main.png")} alt="Nap CLI Demo" width={1000} height={350} className="rounded-lg  w-full" />
+                <Image src={assetPath("/images/blog-main.webp")} alt="Nap CLI Demo" width={1000} height={350} className="rounded-lg  w-full" />
             </Link>
         </div>
     );

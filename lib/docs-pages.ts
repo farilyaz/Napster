@@ -687,7 +687,7 @@ export const docsPages: Record<string, DocsPage> = {
                 ],
                 code: "nap\n> inspect the pricing page and payment API\n> explain the safest fix for failed verification\n> implement the fix\n> run npm run build\n> summarize files changed",
                 image: {
-                    src: assetPath("/images/evals.png"),
+                    src: assetPath("/images/evals.webp"),
                     alt: "Nap CLI evaluation workflow preview",
                     caption: "Interactive work should still be structured. Ask Nap to move through inspection, patching, and verification visibly.",
                 },
@@ -1051,7 +1051,7 @@ export const docsPages: Record<string, DocsPage> = {
                 ],
                 code: "nap \"build the billing tab from Supabase records only. If data is missing, show an empty state explaining what table is empty.\"",
                 image: {
-                    src: assetPath("/images/docs.png"),
+                    src: assetPath("/images/a1.svg"),
                     alt: "Dashboard-style analytics preview",
                     caption: "Usage and billing pages should show real activity, empty states, and clear ownership of account data.",
                 },
