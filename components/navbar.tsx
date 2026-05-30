@@ -119,10 +119,10 @@ export default function Navbar() {
                         onSubmit={submitSearch}
                         className={`absolute right-0 top-0 z-50 transition-all duration-200 ease-out ${
                             searchOpen ? "pointer-events-auto translate-y-0 opacity-100" : "pointer-events-none -translate-y-1 opacity-0"
-                        }`}
+                        } w-[calc(100vw-2rem)] max-w-64 sm:w-64`}
                     >
                         <label htmlFor="site-search" className="sr-only">Search articles, research, and blogs</label>
-                        <div className="flex h-8 w-[calc(100vw-2rem)] max-w-64 items-center gap-2 border-b border-[#979797] bg-black text-white sm:w-64">
+                        <div className="flex h-8 w-full items-center gap-2 border-b border-[#979797] bg-black text-white">
                             <input
                                 id="site-search"
                                 autoFocus={searchOpen}
@@ -148,7 +148,7 @@ export default function Navbar() {
                         </div>
 
                         {searchOpen ? (
-                            <div className="absolute right-0 top-10 w-[calc(100vw-2rem)] max-w-72 overflow-hidden rounded-xl bg-[#101010] p-2 shadow-[0_24px_80px_rgba(0,0,0,0.65)] sm:w-72">
+                            <div className="absolute right-0 top-10 w-full overflow-hidden rounded-xl bg-[#101010] p-2 shadow-[0_24px_80px_rgba(0,0,0,0.65)]">
                                 {searchResults.length > 0 ? (
                                     searchResults.map((result) => (
                                         <Link
