@@ -41,6 +41,9 @@ begin
   insert into nap_manual_access_health_check
   select 'required_function', 'public.record_proxy_usage_atomic(jsonb)', to_regprocedure('public.record_proxy_usage_atomic(jsonb)') is not null, null;
 
+  insert into nap_manual_access_health_check
+  select 'required_function', 'public.grant_manual_access_for_email(text,numeric,timestamp with time zone,timestamp with time zone,uuid,text)', to_regprocedure('public.grant_manual_access_for_email(text,numeric,timestamp with time zone,timestamp with time zone,uuid,text)') is not null, null;
+
   foreach pricing_model in array array['gpt-5.5', 'gpt-5.4-mini', 'gpt-5.3-codex'] loop
     insert into nap_manual_access_health_check
     select 'pricing_row', pricing_model, exists (
