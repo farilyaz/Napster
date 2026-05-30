@@ -43,9 +43,7 @@ begin
       from public.organizations
       where id = target_session.organization_id;
 
-    if target_organization.id is null then
-      reason := 'organization_required';
-    else
+    if target_organization.id is not null then
       select *
         into target_member
         from public.organization_members
@@ -85,6 +83,8 @@ begin
     elsif individual_grant.id is not null then
       target_grant := individual_grant;
       target_member := null;
+    elsif target_session.organization_id is not null and target_organization.id is null then
+      reason := 'organization_required';
     elsif target_session.organization_id is not null and target_member.id is null then
       reason := 'membership_required';
     else
