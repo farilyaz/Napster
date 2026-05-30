@@ -21,46 +21,17 @@ export const metadata: Metadata = pageMetadata({
 
 const structuredData = {
   "@context": "https://schema.org",
-  "@graph": [
-    {
-      "@type": "Organization",
-      "@id": `${absoluteUrl("/")}#organization`,
-      name: "Nap Code",
-      url: absoluteUrl("/"),
-      logo: {
-        "@type": "ImageObject",
-        url: absoluteUrl("/logo.svg"),
-      },
-      contactPoint: {
-        "@type": "ContactPoint",
-        email: "support@nap-code.com",
-        contactType: "customer support",
-      },
-    },
-    {
-      "@type": "WebSite",
-      "@id": `${absoluteUrl("/")}#website`,
-      name: "Nap Code",
-      url: absoluteUrl("/"),
-      publisher: {
-        "@id": `${absoluteUrl("/")}#organization`,
-      },
-      description: "Nap Code is an AI coding CLI for secure production work, helping teams write anti-slop code, review risky changes, and ship faster.",
-    },
-    {
-      "@type": "SoftwareApplication",
-      "@id": `${absoluteUrl("/")}#software`,
-      name: "Nap CLI",
-      alternateName: "Nap Code",
-      applicationCategory: "DeveloperApplication",
-      operatingSystem: "macOS, Windows, Linux",
-      url: absoluteUrl("/"),
-      description: "Nap Code is an AI coding CLI for secure production work, helping teams write anti-slop code, review risky changes, and ship faster.",
-      publisher: {
-        "@id": `${absoluteUrl("/")}#organization`,
-      },
-    },
-  ],
+  "@type": "SoftwareApplication",
+  "@id": `${absoluteUrl("/")}#software`,
+  name: "Nap CLI",
+  alternateName: "Nap Code",
+  applicationCategory: "DeveloperApplication",
+  operatingSystem: "macOS, Windows, Linux",
+  url: absoluteUrl("/"),
+  description: "Nap Code is an AI coding CLI for secure production work, helping teams write anti-slop code, review risky changes, and ship faster.",
+  publisher: {
+    "@id": `${absoluteUrl("/")}#organization`,
+  },
 };
 
 export default function Home() {
