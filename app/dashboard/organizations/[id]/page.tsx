@@ -141,15 +141,16 @@ type OrgDetail = {
 
 const workspaceTabs = ["Overview", "Members", "Usage", "Credits", "Billing"] as const;
 type WorkspaceTab = typeof workspaceTabs[number];
+type OrganizationIconName = "back" | "overview" | "settings" | "org" | "usage" | "spending" | "billing" | "credits" | "members" | "invoices" | "arrow" | "trash";
 
-const dashboardLinks = [
-    ["Overview", "/dashboard"],
-    ["Settings", "/dashboard?tab=settings"],
-    ["Organisation", "/dashboard?tab=members"],
-    ["Usage", "/dashboard?tab=usage"],
-    ["Spending", "/dashboard?tab=spending"],
-    ["Billing", "/dashboard?tab=billing"],
-    ["Invoices", "/dashboard?tab=invoices"],
+const dashboardLinks: { label: string; href: string; icon: OrganizationIconName }[] = [
+    { label: "Overview", href: "/dashboard", icon: "overview" },
+    { label: "Settings", href: "/dashboard?tab=settings", icon: "settings" },
+    { label: "Organisation", href: "/dashboard?tab=members", icon: "org" },
+    { label: "Usage", href: "/dashboard?tab=usage", icon: "usage" },
+    { label: "Spending", href: "/dashboard?tab=spending", icon: "spending" },
+    { label: "Billing", href: "/dashboard?tab=billing", icon: "billing" },
+    { label: "Invoices", href: "/dashboard?tab=invoices", icon: "invoices" },
 ];
 
 function formatNumber(value?: number | null) {
@@ -174,13 +175,19 @@ function formatStatus(status?: string | null) {
     return status.split("_").map((part) => part.slice(0, 1).toUpperCase() + part.slice(1)).join(" ");
 }
 
-function Icon({ name }: { name: "back" | "org" | "usage" | "billing" | "credits" | "members" | "arrow" }) {
+function Icon({ name }: { name: OrganizationIconName }) {
     const className = "h-4 w-4 shrink-0";
     if (name === "back") return <svg viewBox="0 0 20 20" className={className} fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M12.5 5 7.5 10l5 5" /><path d="M8 10h8" /></svg>;
+    if (name === "overview") return <svg viewBox="0 0 20 20" className={className} fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M3.5 10 10 4l6.5 6" /><path d="M5.5 9v7h9V9" /></svg>;
+    if (name === "settings") return <svg viewBox="0 0 20 20" className={className} fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M10 7.4a2.6 2.6 0 1 1 0 5.2 2.6 2.6 0 0 1 0-5.2Z" /><path d="m15.7 11.4 1.2.9-1.4 2.4-1.5-.6a5.4 5.4 0 0 1-1.4.8l-.2 1.6H7.6l-.2-1.6a5.4 5.4 0 0 1-1.4-.8l-1.5.6-1.4-2.4 1.2-.9a5.5 5.5 0 0 1 0-1.8l-1.2-.9 1.4-2.4 1.5.6a5.4 5.4 0 0 1 1.4-.8l.2-1.6h4.8l.2 1.6a5.4 5.4 0 0 1 1.4.8l1.5-.6 1.4 2.4-1.2.9a5.5 5.5 0 0 1 0 1.8Z" /></svg>;
+    if (name === "org") return <svg viewBox="0 0 20 20" className={className} fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M4.5 16V5.5h7V16" /><path d="M11.5 8h4V16" /><path d="M7 8h2" /><path d="M7 11h2" /><path d="M6.5 16h7" /></svg>;
     if (name === "usage") return <svg viewBox="0 0 20 20" className={className} fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M4 16V4" /><path d="M4 16h12" /><path d="M7 13V9" /><path d="M10 13V6" /><path d="M13 13V8" /></svg>;
+    if (name === "spending") return <svg viewBox="0 0 20 20" className={className} fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M10 3v14" /><path d="M13.5 6.5c-.6-.7-1.7-1.1-3-1.1-1.7 0-3 .8-3 2 0 3 6.2 1.3 6.2 4.4 0 1.3-1.3 2.2-3.2 2.2-1.6 0-2.9-.6-3.5-1.5" /></svg>;
     if (name === "billing") return <svg viewBox="0 0 20 20" className={className} fill="none" stroke="currentColor" strokeWidth="1.8"><rect x="3.5" y="5" width="13" height="10" rx="2" /><path d="M3.5 8h13" /><path d="M6.5 12h4" /></svg>;
     if (name === "credits") return <svg viewBox="0 0 20 20" className={className} fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M6 7.5 10 5l4 2.5v5L10 15l-4-2.5Z" /><path d="m6 7.5 4 2.5 4-2.5" /><path d="M10 10v5" /></svg>;
+    if (name === "invoices") return <svg viewBox="0 0 20 20" className={className} fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M5.5 3.5h6l3 3V16a.5.5 0 0 1-.5.5H6a.5.5 0 0 1-.5-.5Z" /><path d="M11.5 3.5V7h3" /><path d="M7.5 10.5h5" /><path d="M7.5 13h5" /></svg>;
     if (name === "arrow") return <svg viewBox="0 0 20 20" className={className} fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M7.5 4.5 13 10l-5.5 5.5" /></svg>;
+    if (name === "trash") return <svg viewBox="0 0 20 20" className={className} fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M4.5 6h11" /><path d="M8 6V4.5h4V6" /><path d="m6 6 .6 10h6.8L14 6" /><path d="M8.5 9v4" /><path d="M11.5 9v4" /></svg>;
     return <svg viewBox="0 0 20 20" className={className} fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M7 9.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z" /><path d="M13.5 9a2.2 2.2 0 1 0 0-4.4A2.2 2.2 0 0 0 13.5 9Z" /><path d="M3 16c.6-2.8 2-4.2 4-4.2s3.4 1.4 4 4.2" /><path d="M11 12c2.6.2 4.1 1.5 4.7 4" /></svg>;
 }
 
@@ -386,10 +393,10 @@ export default function OrganizationDetailPage() {
                         <span>Go back</span>
                     </Link>
                     <nav className="mt-8 space-y-1 text-sm">
-                        {dashboardLinks.map(([label, href]) => (
-                            <Link key={label} href={href} className={`flex items-center gap-3 rounded-lg px-4 py-2 transition ${label === "Organisation" ? "bg-[#1E1E1E] text-white" : "text-[#9a9a9a] hover:bg-white/[0.06] hover:text-white"}`}>
-                                <Icon name={label === "Billing" || label === "Invoices" || label === "Spending" ? "billing" : label === "Usage" ? "usage" : label === "Organisation" ? "org" : "members"} />
-                                {label}
+                        {dashboardLinks.map((item) => (
+                            <Link key={item.label} href={item.href} className={`flex items-center gap-3 rounded-lg px-4 py-2 transition ${item.label === "Organisation" ? "bg-[#1E1E1E] text-white" : "text-[#9a9a9a] hover:bg-white/[0.06] hover:text-white"}`}>
+                                <Icon name={item.icon} />
+                                {item.label}
                             </Link>
                         ))}
                     </nav>
@@ -445,6 +452,30 @@ export default function OrganizationDetailPage() {
                                             <p className="rounded-xl bg-black p-4 text-sm leading-6 text-[#8a8a8a]">Nap grants a manual organisation credit pool. Members use Nap from their own accounts while usage rolls up to this workspace.</p>
                                             <p className="rounded-xl bg-black p-4 text-sm leading-6 text-[#8a8a8a]">Invited users stay pending until they accept. This keeps access deliberate instead of silently adding people to a paid workspace.</p>
                                             <p className="rounded-xl bg-black p-4 text-sm leading-6 text-[#8a8a8a]">Admins can review per-member activity, roles, token usage, seat capacity, and grant spend from this page.</p>
+                                        </div>
+                                    </section>
+                                    <section className="rounded-xl bg-[#0b0b0b] p-5">
+                                        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                                            <div>
+                                                <div className="flex items-center gap-2 text-white">
+                                                    <Icon name="trash" />
+                                                    <h2 className="text-lg font-medium">Delete organisation</h2>
+                                                </div>
+                                                <p className="mt-2 max-w-2xl text-sm leading-6 text-[#8a8a8a]">
+                                                    Permanently delete this organisation, its members, invitations, organisation usage, and linked organisation billing records. This cannot be undone.
+                                                </p>
+                                            </div>
+                                            <button
+                                                type="button"
+                                                onClick={() => {
+                                                    setDeleteConfirmName("");
+                                                    setDeleteDialogOpen(true);
+                                                }}
+                                                className="inline-flex w-max items-center justify-center gap-2 rounded-lg bg-[#2a0f0f] px-4 py-2 text-sm font-medium text-[#ffb4b4] transition hover:bg-[#3a1414] hover:text-white"
+                                            >
+                                                <Icon name="trash" />
+                                                Delete organisation
+                                            </button>
                                         </div>
                                     </section>
                                 </div>
@@ -602,26 +633,6 @@ export default function OrganizationDetailPage() {
                                         <h2 className="text-lg font-medium text-white">Billing periods</h2>
                                         <div className="mt-4 divide-y divide-white/10">
                                             {detail?.billingPeriods.length ? detail.billingPeriods.map((period) => <div key={period.id} className="grid gap-2 py-3 text-sm sm:grid-cols-[1fr_auto_auto]"><span className="text-[#d7d7d7]">{formatLongDate(period.period_start)} to {formatLongDate(period.period_end)}</span><span className="text-[#8a8a8a]">{formatCompactNumber(period.tokens_used)} used</span><span className="text-[#8a8a8a]">{formatStatus(period.status)}</span></div>) : <p className="text-sm text-[#8a8a8a]">No billing periods yet.</p>}
-                                        </div>
-                                    </section>
-                                    <section className="xl:col-span-2 rounded-xl bg-[#0b0b0b] p-5">
-                                        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                                            <div>
-                                                <h2 className="text-lg font-medium text-white">Danger zone</h2>
-                                                <p className="mt-2 max-w-2xl text-sm leading-6 text-[#8a8a8a]">
-                                                    Delete this organisation, its members, invitations, organisation usage, and linked organisation billing records. This cannot be undone.
-                                                </p>
-                                            </div>
-                                            <button
-                                                type="button"
-                                                onClick={() => {
-                                                    setDeleteConfirmName("");
-                                                    setDeleteDialogOpen(true);
-                                                }}
-                                                className="inline-flex w-max items-center justify-center rounded-lg bg-[#2a0f0f] px-4 py-2 text-sm font-medium text-[#ffb4b4] transition hover:bg-[#3a1414] hover:text-white"
-                                            >
-                                                Delete organisation
-                                            </button>
                                         </div>
                                     </section>
                                 </div>
