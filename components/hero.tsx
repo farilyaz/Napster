@@ -11,7 +11,7 @@ export default function Hero() {
                 See whats new in v0.0.28
                 <Image src={assetPath("/icons/arrow-right.png")} alt="Arrow Right Icon" width={14} height={14} className="ml-2 inline-block opacity-70 invert transition-[opacity,transform] duration-300 ease-out group-hover:translate-x-1 group-hover:opacity-100" />
             </Link>
-            <h2 className="w-full text-2xl font-medium leading-tight sm:text-3xl lg:w-1/2">Designed to ship production codebases at insanely high speed</h2>
+            <h2 className="w-full text-2xl font-medium leading-tight sm:text-3xl lg:w-1/2">Secure AI coding for production codebases at insanely high speed</h2>
             <div className="flex w-full">
                 <CopyInstallButton />
             </div>

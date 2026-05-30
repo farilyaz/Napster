@@ -4,14 +4,14 @@ import { useState } from "react";
 
 const faqs = [
     {
-        question: "What exactly is Nap, and why would I use it instead of a normal AI coding tool?",
+        question: "What is an AI coding CLI, and how is Nap different?",
         answer: [
-            "Nap is a coding CLI tool that runs from your terminal and helps you build, edit, review, and improve real codebases. It is made for developers who want AI assistance without accepting messy output, unclear changes, or random code that only works in a demo.",
-            "The main focus of Nap is secure, anti-slop engineering. That means it is designed to help produce code that is easier to understand, easier to review, and safer to ship. Instead of treating your project like a blank text file, Nap is meant to work with your existing structure and help make thoughtful changes inside it.",
+            "An AI coding CLI is a coding assistant that works from your terminal instead of only living inside a chat box. Nap runs close to your repository, package manager, tests, and Git workflow, so it can help with real engineering tasks instead of isolated snippets.",
+            "Nap is different because it is built around secure AI coding and anti-slop code. It is meant to help produce changes that are scoped, understandable, reviewable, and safer to ship. Instead of treating your project like a blank text file, Nap is designed to work with your existing structure and make thoughtful changes inside it.",
         ],
     },
     {
-        question: "How do I install Nap from the terminal?",
+        question: "How do I install Nap CLI from the terminal?",
         answer: [
             "Open your terminal first. On macOS or Linux, that usually means opening the Terminal app. On Windows, you can use PowerShell, Command Prompt, or a terminal inside your code editor.",
             "Then run npm i -g nap-cli. This installs Nap globally on your computer, which means the Nap command becomes available from any project folder. Once the install finishes, move into the folder where your code lives and start using Nap there.",
@@ -19,23 +19,23 @@ const faqs = [
         ],
     },
     {
-        question: "What do you mean by anti-slop code?",
+        question: "How does Nap help write anti-slop code?",
         answer: [
             "Anti-slop code means code that is not careless, bloated, vague, or difficult to maintain. A lot of AI coding tools can generate something quickly, but speed alone is not enough if the result creates bugs, confusing files, or hidden security problems.",
-            "Nap is built around the idea that generated code should still feel intentional. The changes should be scoped, readable, practical, and connected to the way your project already works. The goal is not just to make code appear faster. The goal is to help you ship cleaner work with less chaos.",
+            "Nap is built around the idea that generated code should still feel intentional. The changes should be scoped, readable, practical, and connected to the way your project already works. The goal is not just to make code appear faster. The goal is to help you ship cleaner anti-slop code with less chaos.",
         ],
     },
     {
-        question: "How does Nap help when security matters?",
+        question: "Can Nap review code for security issues?",
         answer: [
             "Nap is especially useful when code touches sensitive parts of a product, like authentication, APIs, databases, payments, permissions, environment variables, or user data. These are areas where sloppy code can become expensive very quickly.",
-            "Nap does not replace a human security review, and it should not be treated like magic. What it does is help keep security in the workflow while code is being created or changed. The aim is to make risky edits easier to inspect, easier to reason about, and less likely to become a giant unreadable diff.",
+            "Nap does not replace a human security review, and it should not be treated like magic. What it does is help keep secure AI coding in the workflow while code is being created or changed. The aim is to make risky edits easier to inspect, easier to reason about, and less likely to become a giant unreadable diff.",
         ],
     },
     {
-        question: "Can I use Nap inside an existing codebase?",
+        question: "Can I use Nap for AI code review inside an existing codebase?",
         answer: [
-            "Yes. Nap is meant to be used inside real project folders, not just brand-new starter templates. You can open your terminal, go into an existing app, and use Nap to help with features, fixes, refactors, cleanup, and code review.",
+            "Yes. Nap is meant to be used inside real project folders, not just brand-new starter templates. You can open your terminal, go into an existing app, and use Nap to help with features, fixes, refactors, cleanup, and AI code review.",
             "This is where a CLI-based workflow is useful. Nap can sit close to your repository, your package manager, your tests, and your normal development process. You do not have to abandon the way your project is organized just to get AI assistance. The point is to make your current workflow stronger, not replace it with a messy one.",
         ],
     },

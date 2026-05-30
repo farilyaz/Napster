@@ -27,13 +27,13 @@ const sarina = Sarina({
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   ...pageMetadata({
-    title: "Nap Code | Code Securely & Write Anti Slop Code With AI",
-    description: "Nap Code is an AI coding CLI for secure production work, helping teams write anti-slop code, review risky changes, and ship faster.",
+    title: "Nap Code | Secure AI Coding CLI for Anti-Slop Code",
+    description: "Nap Code is a secure AI coding CLI that helps teams write anti-slop code, review risky changes, and ship production software faster.",
     path: "/",
     image: "/logo.svg",
   }),
   title: {
-    default: "Nap Code | Code Securely & Write Anti Slop Code With AI",
+    default: "Nap Code | Secure AI Coding CLI for Anti-Slop Code",
     template: "%s | Nap Code",
   },
   applicationName: "Nap Code",
@@ -83,7 +83,7 @@ const identityStructuredData = {
       publisher: {
         "@id": `${absoluteUrl("/")}#organization`,
       },
-      description: "Nap Code is an AI coding CLI for secure production work, helping teams write anti-slop code, review risky changes, and ship faster.",
+      description: "Nap Code is a secure AI coding CLI that helps teams write anti-slop code, review risky changes, and ship production software faster.",
     },
   ],
 };

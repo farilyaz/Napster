@@ -11,7 +11,7 @@ export default function Benchmarks() {
                 <p>.</p>
                 <p>2nd May, 2026</p>
             </div>
-            <h2 className="text-3xl font-medium mt-3 sm:text-4xl">Nap remains SOTA on the industry benchmarks</h2>
+            <h2 className="text-3xl font-medium mt-3 sm:text-4xl">Secure AI coding CLI benchmarks for anti-slop code</h2>
             </div>
 
             <div className="grid grid-cols-1 items-center gap-8 w-full lg:grid-cols-3 lg:gap-10">
@@ -22,7 +22,7 @@ export default function Benchmarks() {
                     <Image src={assetPath("/images/bench2.webp")} alt="Bench 1" width={400} height={300} className="rounded-lg w-full" />
                 </Link>
                 <div className="flex flex-col gap-5 justify-center items-left p-0 lg:p-10">
-                    <h3 className="text-xl font-medium">Evals and industry benchmarks score</h3>
+                    <h3 className="text-xl font-medium">AI code review evals and industry benchmark scores</h3>
                     <Link href="/benchmarks" className="bg-white text-black px-7 py-2 rounded-full w-max mt-5 hover:bg-gray-200">
                         See Evals
                     </Link>

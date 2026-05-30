@@ -14,8 +14,8 @@ import { absoluteUrl, pageMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Nap Code | Code Securely & Write Anti Slop Code With AI",
-  description: "Nap Code is an AI coding CLI for secure production work, helping teams write anti-slop code, review risky changes, and ship faster.",
+  title: "Nap Code | Secure AI Coding CLI for Anti-Slop Code",
+  description: "Nap Code is a secure AI coding CLI that helps teams write anti-slop code, review risky changes, and ship production software faster.",
   path: "/",
 });
 
@@ -28,7 +28,7 @@ const structuredData = {
   applicationCategory: "DeveloperApplication",
   operatingSystem: "macOS, Windows, Linux",
   url: absoluteUrl("/"),
-  description: "Nap Code is an AI coding CLI for secure production work, helping teams write anti-slop code, review risky changes, and ship faster.",
+  description: "Nap Code is a secure AI coding CLI that helps teams write anti-slop code, review risky changes, and ship production software faster.",
   publisher: {
     "@id": `${absoluteUrl("/")}#organization`,
   },
@@ -41,7 +41,7 @@ export default function Home() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
       />
-      <h1 className="sr-only">  Nap CLI is an AI coding agent for the terminal focused on secure code generation, parallel agents, and enterprise development workflows
+      <h1 className="sr-only">  Nap Code is a secure AI coding CLI for anti-slop code, AI code review, and production software development
       </h1>
       <Navbar />
       <Hero />
