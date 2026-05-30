@@ -258,7 +258,7 @@ export const docsPages: Record<string, DocsPage> = {
                 ],
                 code: "/agent fix the pricing page card spacing. Only edit app/pricing/page.tsx and run npm run build.",
                 image: {
-                    src: assetPath("/images/commands/1.png"),
+                    src: assetPath("/images/commands/1.svg"),
                     alt: "Nap /agent command workflow",
                     caption: "/agent turns a loose request into a scoped coding run with inspection, patching, and verification.",
                 },
@@ -306,7 +306,7 @@ export const docsPages: Record<string, DocsPage> = {
                 ],
                 code: "/plan add organization invites with accept links. Explain Supabase tables, API routes, and security risks before editing.",
                 image: {
-                    src: assetPath("/images/commands/2.png"),
+                    src: assetPath("/images/commands/2.svg"),
                     alt: "Nap /plan command workflow",
                     caption: "/plan keeps bigger changes deliberate by separating reasoning from implementation.",
                 },
@@ -354,7 +354,7 @@ export const docsPages: Record<string, DocsPage> = {
                 ],
                 code: "/debug npm run build is failing. Fix the TypeScript error only, avoid unrelated local changes, and rerun the build.",
                 image: {
-                    src: assetPath("/images/commands/3.png"),
+                    src: assetPath("/images/commands/3.svg"),
                     alt: "Nap /debug command workflow",
                     caption: "/debug follows evidence: reproduce the failure, find the cause, patch narrowly, and verify.",
                 },
@@ -402,7 +402,7 @@ export const docsPages: Record<string, DocsPage> = {
                 ],
                 code: "/subagents inspect auth, payments, and organization permissions separately. Return findings first; do not edit yet.",
                 image: {
-                    src: assetPath("/images/commands/4.png"),
+                    src: assetPath("/images/commands/4.svg"),
                     alt: "Nap /subagents command workflow",
                     caption: "/subagents separates complex work into focused lanes so the final patch stays reviewable.",
                 },
@@ -450,7 +450,7 @@ export const docsPages: Record<string, DocsPage> = {
                 ],
                 code: "/security review app/api and Supabase usage for auth bypasses, service-role leaks, and payment verification mistakes. No edits.",
                 image: {
-                    src: assetPath("/images/commands/5.png"),
+                    src: assetPath("/images/commands/5.svg"),
                     alt: "Nap /security command workflow",
                     caption: "/security reviews trust boundaries before risky code reaches users.",
                 },
@@ -498,7 +498,7 @@ export const docsPages: Record<string, DocsPage> = {
                 ],
                 code: "/codereivew review the current diff. Findings first. Focus on regressions, missing tests, and unrelated changes.",
                 image: {
-                    src: assetPath("/images/commands/6.png"),
+                    src: assetPath("/images/commands/6.svg"),
                     alt: "Nap /codereivew command workflow",
                     caption: "/codereivew treats AI output like teammate output: useful, but still reviewed.",
                 },
@@ -546,7 +546,7 @@ export const docsPages: Record<string, DocsPage> = {
                 ],
                 code: "/test run npm run build. If it fails, explain the cause before editing and rerun after the fix.",
                 image: {
-                    src: assetPath("/images/commands/7.png"),
+                    src: assetPath("/images/commands/7.svg"),
                     alt: "Nap /test command workflow",
                     caption: "/test keeps work honest by turning a patch into something verified.",
                 },
@@ -594,7 +594,7 @@ export const docsPages: Record<string, DocsPage> = {
                 ],
                 code: "/skills use the browser workflow to verify the mobile navbar and include what you checked.",
                 image: {
-                    src: assetPath("/images/commands/8.png"),
+                    src: assetPath("/images/commands/8.svg"),
                     alt: "Nap /skills command workflow",
                     caption: "/skills gives Nap a repeatable method for specialized work instead of improvising every time.",
                 },
@@ -642,7 +642,7 @@ export const docsPages: Record<string, DocsPage> = {
                 ],
                 code: "/mcp./plugins use browser verification for localhost after the navbar change. Check mobile and desktop behavior.",
                 image: {
-                    src: assetPath("/images/commands/9.png"),
+                    src: assetPath("/images/commands/9.svg"),
                     alt: "Nap /mcp and /plugins command workflow",
                     caption: "/mcp./plugins connects Nap to extra capabilities only when the task genuinely needs them.",
                 },
