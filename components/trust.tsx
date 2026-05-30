@@ -13,7 +13,7 @@ export default function Trust() {
                     <Image src={assetPath("/logos/22.png")} alt="Logo 2" width={100} height={50} className="w-auto h-6" />
                 </div>
                 <div className="bg-[#111111] flex justify-center items-center py-10 px-3 rounded-xl">
-                    <Image src={assetPath("/logos/33.png")} alt="Logo 3" width={100} height={50} className="w-auto h-7" />
+                    <Image src={assetPath("/logos/3.png")} alt="Logo 3" width={100} height={50} className="w-auto h-5 invert" />
                 </div>
                 <div className="bg-[#111111] flex justify-center items-center py-10 px-3 rounded-xl">
                     <Image src={assetPath("/logos/44.png")} alt="Logo 4" width={100} height={50} className="w-auto h-6" />
