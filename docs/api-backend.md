@@ -89,6 +89,7 @@ enabling hosted responses in production:
 - `202605300002_manual_grant_usage_rpc.sql`
 - `202605300003_manual_access_admin_helpers.sql`
 - `202605300004_manual_access_resolver_rpc.sql`
+- `202605300005_manual_access_email_helper.sql`
 
 After deploying, run `supabase/manual_access_health_check.sql` against
 production Supabase for the affected user. `/v1/responses` should not reach

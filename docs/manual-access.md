@@ -7,6 +7,18 @@ Hosted Nap access is granted by service-role database writes, not by Razorpay ch
 Grant a profile 5 USD of monthly hosted usage:
 
 ```sql
+select public.grant_manual_access_for_email(
+  target_email := 'user@example.com',
+  target_budget_cents := 500,
+  target_period_start := now(),
+  target_period_end := now() + interval '30 days',
+  target_notes := 'Manual 5 USD access'
+);
+```
+
+If you already have the profile ID, grant directly:
+
+```sql
 select public.grant_manual_access(
   target_account_kind := 'individual',
   target_profile_id := '00000000-0000-0000-0000-000000000000',
