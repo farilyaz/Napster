@@ -19,7 +19,7 @@ export default function Announcements() {
                 </Link>
                 <div className="w-full lg:w-1/4">
                     <Link href="/blogs/advanced-graphic-memory" className="block">
-                        <Image src={assetPath("/images/a2.png")} alt="Nap CLI Demo" width={250} height={250} className=" w-full" />
+                        <Image src={assetPath("/images/a2.svg")} alt="Nap CLI Demo" width={250} height={250} className=" w-full" />
                         <h3 className="text-2xl mt-4 text-[#dcdcdc] hover:text-white">Advanced graphic memory and understanding for agents</h3>
                         <p className="text-sm text-[#B8B8B8] mt-4 mb-10">12th February, 2026</p>
                     </Link>

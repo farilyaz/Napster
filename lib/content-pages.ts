@@ -60,7 +60,7 @@ export const contentPages: Record<string, ContentPage> = {
         eyebrow: "Visual agents",
         date: "12th February, 2026",
         summary: "How visual context helps Nap understand what you mean when a page feels wrong, too wide, too loud, or not polished enough.",
-        image: assetPath("/images/a2.png"),
+        image: assetPath("/images/a2.svg"),
         href: "/blogs/advanced-graphic-memory",
         sections: [
             {
