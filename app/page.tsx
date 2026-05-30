@@ -14,8 +14,8 @@ import { pageMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Nap Code | Code With AI Securely",
-  description: "Nap is a security-focused AI coding CLI for anti-slop code, production codebases, and safer engineering workflows.",
+  title: "Nap Code | Code Securely & Write Anti Slop Code With AI",
+  description: "Nap Code is an AI coding CLI for secure production work, helping teams write anti-slop code, review risky changes, and ship faster.",
   path: "/",
 });
 

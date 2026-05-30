@@ -27,13 +27,13 @@ const sarina = Sarina({
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   ...pageMetadata({
-    title: "Nap Code | Code With AI Securely",
-    description: "AI CLI orchestration for writing secure, anti-slop, production-ready code.",
+    title: "Nap Code | Code Securely & Write Anti Slop Code With AI",
+    description: "Nap Code is an AI coding CLI for secure production work, helping teams write anti-slop code, review risky changes, and ship faster.",
     path: "/",
     image: "/logo.svg",
   }),
   title: {
-    default: "Nap Code | Code With AI Securely",
+    default: "Nap Code | Code Securely & Write Anti Slop Code With AI",
     template: "%s | Nap Code",
   },
   applicationName: "Nap Code",
