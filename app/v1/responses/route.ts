@@ -75,7 +75,7 @@ export async function POST(request: NextRequest) {
         const text = await upstream.text();
         const json = tryParseJson(text);
         const usage = usageFromOpenAiResponse(json);
-        recordProxyUsage(admin, {
+        await recordProxyUsage(admin, {
             profileId: context.profileId,
             cliSessionId: context.cliSessionId,
             modelSlug: publicModel,
@@ -85,7 +85,9 @@ export async function POST(request: NextRequest) {
             durationMs: Date.now() - startedAt,
             requestId,
             usage,
-        }).catch(() => undefined);
+        }).catch((error) => {
+            throw proxyUsageError(error);
+        });
 
         return new Response(text, {
             status: upstream.status,
@@ -112,6 +114,14 @@ export async function POST(request: NextRequest) {
         }
         return proxyAuthErrorResponse(error);
     }
+}
+
+function proxyUsageError(error: unknown) {
+    if (error instanceof Error && error.message === "quota_exhausted") {
+        return new ProxyAuthError(402, "quota_exhausted", messageForProxyAccessReason("quota_exhausted"));
+    }
+
+    return error;
 }
 
 function upstreamHeaders(request: NextRequest) {

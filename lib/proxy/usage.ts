@@ -44,6 +44,13 @@ type ProxyAccessResolution = {
     diagnostics?: Record<string, unknown> | null;
 };
 
+type TokenBalanceRow = {
+    included_tokens: number | string | null;
+    purchased_tokens: number | string | null;
+    used_tokens: number | string | null;
+    remaining_tokens: number | string | null;
+};
+
 export async function hasProxyQuota(admin: SupabaseAdmin, profileId: string, cliSessionId: string) {
     const { data, error } = await admin
         .rpc("resolve_proxy_access", {
@@ -73,6 +80,31 @@ export async function hasProxyQuota(admin: SupabaseAdmin, profileId: string, cli
         };
     }
 
+    const tokenBalance = await readProxyTokenBalance(admin, data.accountKind || null, profileId, data.organizationId || null);
+    if (!tokenBalance.ok) {
+        return {
+            allowed: false,
+            reason: "quota_lookup_failed" as ProxyQuotaReason,
+            diagnostics: {
+                ...(data.diagnostics || {}),
+                token_balance_ok: false,
+            },
+        };
+    }
+
+    if (tokenBalance.hasTokenLimit && tokenBalance.remainingTokens <= 0) {
+        return {
+            allowed: false,
+            reason: "quota_exhausted" as ProxyQuotaReason,
+            diagnostics: {
+                ...(data.diagnostics || {}),
+                token_balance_ok: false,
+                token_limit_tokens: tokenBalance.totalTokens,
+                token_remaining_tokens: tokenBalance.remainingTokens,
+            },
+        };
+    }
+
     return {
         allowed: true,
         reason: null,
@@ -85,7 +117,13 @@ export async function hasProxyQuota(admin: SupabaseAdmin, profileId: string, cli
         budgetCents: readNumeric(data.budgetCents),
         usedCents: readNumeric(data.usedCents),
         remainingCents: readNumeric(data.remainingCents),
-        diagnostics: data.diagnostics || null,
+        tokenLimitTokens: tokenBalance.totalTokens,
+        tokenUsedTokens: tokenBalance.usedTokens,
+        tokenRemainingTokens: tokenBalance.remainingTokens,
+        diagnostics: {
+            ...(data.diagnostics || {}),
+            token_balance_ok: true,
+        },
     };
 }
 
@@ -160,6 +198,60 @@ function readNumeric(value: unknown) {
 function readOptionalNumber(value: unknown) {
     if (value === null || value === undefined) return null;
     return readNumeric(value);
+}
+
+async function readProxyTokenBalance(
+    admin: SupabaseAdmin,
+    accountKind: "individual" | "organization" | null,
+    profileId: string,
+    organizationId: string | null
+) {
+    const empty = {
+        ok: true,
+        hasTokenLimit: false,
+        totalTokens: 0,
+        usedTokens: 0,
+        remainingTokens: 0,
+    };
+
+    if (accountKind === "organization") {
+        if (!organizationId) return empty;
+        const { data, error } = await admin
+            .from("organizations")
+            .select("included_tokens, purchased_tokens, used_tokens, remaining_tokens")
+            .eq("id", organizationId)
+            .maybeSingle<TokenBalanceRow>();
+        if (error) return { ...empty, ok: false };
+        return normalizeTokenBalance(data);
+    }
+
+    if (accountKind === "individual") {
+        const { data, error } = await admin
+            .from("individual_accounts")
+            .select("included_tokens, purchased_tokens, used_tokens, remaining_tokens")
+            .eq("profile_id", profileId)
+            .maybeSingle<TokenBalanceRow>();
+        if (error) return { ...empty, ok: false };
+        return normalizeTokenBalance(data);
+    }
+
+    return empty;
+}
+
+function normalizeTokenBalance(row: TokenBalanceRow | null) {
+    const includedTokens = readNumeric(row?.included_tokens);
+    const purchasedTokens = readNumeric(row?.purchased_tokens);
+    const usedTokens = readNumeric(row?.used_tokens);
+    const totalTokens = includedTokens + purchasedTokens;
+    const remainingTokens = row ? readNumeric(row.remaining_tokens) : 0;
+
+    return {
+        ok: true,
+        hasTokenLimit: totalTokens > 0,
+        totalTokens,
+        usedTokens,
+        remainingTokens,
+    };
 }
 
 function reasonFromAccessResolverError(error: unknown): ProxyQuotaReason {

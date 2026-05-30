@@ -18,6 +18,8 @@ declare
   target_billable_cents numeric(14,6);
   target_provider_cents numeric(14,6);
   target_billable_tokens bigint;
+  target_total_tokens bigint := 0;
+  target_remaining_tokens bigint := 0;
 begin
   select *
     into target_session
@@ -87,6 +89,30 @@ begin
   target_provider_cents := coalesce((payload->>'provider_cost_cents')::numeric, 0);
   target_billable_cents := coalesce((payload->>'billable_cost_cents')::numeric, 0);
   target_billable_tokens := coalesce((payload->>'billable_tokens')::bigint, 0);
+
+  if target_grant.account_kind = 'organization' then
+    select
+      coalesce(included_tokens, 0) + coalesce(purchased_tokens, 0),
+      coalesce(remaining_tokens, 0)
+    into target_total_tokens, target_remaining_tokens
+    from public.organizations
+    where id = target_grant.organization_id;
+  else
+    select
+      coalesce(included_tokens, 0) + coalesce(purchased_tokens, 0),
+      coalesce(remaining_tokens, 0)
+    into target_total_tokens, target_remaining_tokens
+    from public.individual_accounts
+    where profile_id = target_session.profile_id;
+  end if;
+
+  if target_billable_tokens > 0 and target_total_tokens > 0 and target_remaining_tokens <= 0 then
+    raise exception 'quota_exhausted' using errcode = 'P0001';
+  end if;
+
+  if target_billable_tokens > 0 and target_total_tokens > 0 and target_billable_tokens > target_remaining_tokens then
+    raise exception 'quota_exhausted' using errcode = 'P0001';
+  end if;
 
   if target_billable_cents > 0 and target_grant.usage_budget_cents <= 0 then
     raise exception 'quota_exhausted' using errcode = 'P0001';

@@ -1156,7 +1156,7 @@ export default function DashboardPage() {
                         />
                     ) : null}
                     {activeTab === "usage" ? <UsageTab usage={dashboardData.usage} account={dashboardData.account} /> : null}
-                    {activeTab === "spending" ? <SpendingTab payments={dashboardData.payments} usage={dashboardData.usage} /> : null}
+                    {activeTab === "spending" ? <SpendingTab account={dashboardData.account} payments={dashboardData.payments} usage={dashboardData.usage} /> : null}
                     {activeTab === "billing" ? <BillingTab account={dashboardData.account} billingPeriods={dashboardData.billingPeriods} /> : null}
                     {activeTab === "invoices" ? <InvoicesTab payments={dashboardData.payments} /> : null}
                 </section>
@@ -1775,18 +1775,29 @@ function OrganisationTab({
     );
 }
 
-function SpendingTab({ payments, usage }: { payments: Payment[]; usage: UsageRollup[] }) {
+function SpendingTab({ account, payments, usage }: { account: IndividualAccount | null; payments: Payment[]; usage: UsageRollup[] }) {
     const totalPaid = payments
         .filter((payment) => payment.status === "captured")
         .reduce((sum, payment) => sum + toUsdCents(payment.amount_cents, payment.currency), 0);
     const usageSpend = usage.reduce((sum, item) => sum + Number(item.cost_cents || 0), 0);
+    const remainingPaymentBalance = Math.max(totalPaid - usageSpend, 0);
+    const remainingTokens = Number(account?.remaining_tokens || 0);
 
     return (
         <div className="mt-6 space-y-6">
-            <div className="grid gap-3 sm:grid-cols-2">
-                <MetricCard icon="billing" label="Subscription payments" value={`${formatMoney(totalPaid, "USD")} USD`} />
+            <div className="grid gap-3 md:grid-cols-3">
+                <MetricCard icon="billing" label="Payment balance remaining" value={`${formatMoney(remainingPaymentBalance, "USD")} USD`} />
                 <MetricCard icon="spend" label="Usage cost tracked" value={`${formatMoney(usageSpend, "USD")} USD`} />
+                <MetricCard icon="tokens" label="Tokens remaining" value={formatCompactNumber(remainingTokens)} />
             </div>
+            <InfoPanel
+                title="Spending summary"
+                rows={[
+                    ["Captured payments", `${formatMoney(totalPaid, "USD")} USD`],
+                    ["Usage deducted", `${formatMoney(usageSpend, "USD")} USD`],
+                    ["Remaining paid balance", `${formatMoney(remainingPaymentBalance, "USD")} USD`],
+                ]}
+            />
             <PaymentList payments={payments} title="Recent payments" emptyText="No payments have been recorded in Supabase yet." />
         </div>
     );

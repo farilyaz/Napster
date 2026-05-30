@@ -57,6 +57,9 @@ export async function GET(request: NextRequest) {
                 budgetCents: quota.budgetCents,
                 usedCents: quota.usedCents,
                 remainingCents: quota.remainingCents,
+                tokenLimitTokens: quota.tokenLimitTokens,
+                tokenUsedTokens: quota.tokenUsedTokens,
+                tokenRemainingTokens: quota.tokenRemainingTokens,
             },
             proxy: hostedToolsConfigStatus(),
         }, {
