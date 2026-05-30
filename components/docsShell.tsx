@@ -68,20 +68,34 @@ function hrefFor(id: string) {
     return `/docs/${id}`;
 }
 
-function MediaFrame({ src, alt, caption }: { src: string; alt: string; caption: string }) {
+function MediaFrame({ src, alt, caption, type = "image", poster }: { src: string; alt: string; caption: string; type?: "image" | "video"; poster?: string }) {
     const isCommandImage = src.includes("/images/commands/");
 
     return (
         <figure className={`mt-6 rounded-xl bg-[#0b0b0b] p-3 ${isCommandImage ? "mx-auto max-w-xl" : "mx-auto max-w-2xl"}`}>
-            <Image
-                src={src}
-                alt={alt}
-                width={isCommandImage ? 900 : 1400}
-                height={isCommandImage ? 720 : 840}
-                unoptimized
-                sizes={isCommandImage ? "(min-width: 1280px) 36rem, 90vw" : "(min-width: 1280px) 42rem, 90vw"}
-                className="h-auto w-full rounded-lg object-contain"
-            />
+            {type === "video" ? (
+                <video
+                    src={src}
+                    poster={poster}
+                    className="aspect-[16/9] w-full rounded-lg object-cover"
+                    autoPlay
+                    loop
+                    muted
+                    playsInline
+                    preload="auto"
+                    aria-label={alt}
+                />
+            ) : (
+                <Image
+                    src={src}
+                    alt={alt}
+                    width={isCommandImage ? 900 : 1400}
+                    height={isCommandImage ? 720 : 840}
+                    unoptimized
+                    sizes={isCommandImage ? "(min-width: 1280px) 36rem, 90vw" : "(min-width: 1280px) 42rem, 90vw"}
+                    className="h-auto w-full rounded-lg object-contain"
+                />
+            )}
             <figcaption className="px-1 pt-3 text-xs leading-5 text-[#7c7c7c]">{caption}</figcaption>
         </figure>
     );

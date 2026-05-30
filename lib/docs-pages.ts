@@ -3,6 +3,8 @@ export type DocsMedia = {
     src: string;
     alt: string;
     caption: string;
+    type?: "image" | "video";
+    poster?: string;
 };
 
 export type DocsSection = {
@@ -85,7 +87,9 @@ export const docsPages: Record<string, DocsPage> = {
                 ],
                 code: "cd my-app\nnap \"explain the auth flow, find risky files, and suggest the smallest safe improvement\"",
                 image: {
-                    src: assetPath("/images/docs.png"),
+                    src: assetPath("/videos/security.mp4"),
+                    type: "video",
+                    poster: assetPath("/images/a1.png"),
                     alt: "Nap documentation and CLI workflow preview",
                     caption: "Use the docs as a working handbook: open a project, describe the task, let Nap inspect, then review the patch.",
                 },
