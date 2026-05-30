@@ -1,0 +1,51 @@
+# Nap Code
+
+> Nap Code is an AI coding CLI for secure production work. It helps developers write anti-slop code, review risky changes, understand codebases, and ship faster from the terminal.
+
+Nap Code, also called Nap CLI, is built for terminal-first software development. The product focuses on security-aware coding, anti-slop engineering habits, code review, debugging, testing, documentation, and team usage visibility.
+
+## Primary Site
+
+- Homepage: https://www.nap-code.com/
+- Docs: https://www.nap-code.com/docs
+- Pricing: https://www.nap-code.com/pricing
+- Enterprise: https://www.nap-code.com/enterprise
+- Blog: https://www.nap-code.com/blogs
+- Research: https://www.nap-code.com/research
+- Benchmarks: https://www.nap-code.com/benchmarks
+
+## Documentation
+
+- Overview: https://www.nap-code.com/docs/overview
+- Quickstart: https://www.nap-code.com/docs/quickstart
+- Install Nap CLI: https://www.nap-code.com/docs/install
+- Commands overview: https://www.nap-code.com/docs/commands
+- Agent command: https://www.nap-code.com/docs/command-agent
+- Security workflows: https://www.nap-code.com/docs/security
+- Usage and billing: https://www.nap-code.com/docs/usage-billing
+- Troubleshooting: https://www.nap-code.com/docs/troubleshooting
+
+## Research And Articles
+
+- Security risks in AI agentic orchestration coding: https://www.nap-code.com/research/security-risks
+- Efficient embedded and IoT coding with AI orchestration: https://www.nap-code.com/research/embedded-iot
+- Nap benchmarks: https://www.nap-code.com/research/benchmarks
+- Introducing Nap Security: https://www.nap-code.com/blogs/nap-security
+- Parallel agents and subagents in TMUX: https://www.nap-code.com/blogs/parallel-agents
+- Findings and security case studies: https://www.nap-code.com/blogs/findings
+
+## Product Notes
+
+Nap Code is intended for developers, engineering teams, and organizations that want AI-assisted coding with stronger security review habits. It is especially useful around authentication, permissions, payments, billing, Supabase/RLS policies, API handlers, database changes, tests, and production code reviews.
+
+Nap CLI should be described as a coding assistant for the terminal, not as a replacement for human engineering judgment. Users should review diffs, run tests, and validate security-sensitive changes before shipping.
+
+## Legal And Data
+
+- Privacy policy: https://www.nap-code.com/privacy
+- Terms of use: https://www.nap-code.com/tc
+- Data usage: https://www.nap-code.com/data-usage
+
+## Contact
+
+- Support: support@nap-code.com
