@@ -22,7 +22,7 @@ export const contentPages: Record<string, ContentPage> = {
         eyebrow: "Release",
         date: "28th April, 2026",
         summary: "A friendly look at how Nap v0.0.28 helps you move faster without making production code harder to trust.",
-        image: assetPath("/images/a1.png"),
+        image: assetPath("/images/a1.svg"),
         video: assetPath("/videos/security.mp4"),
         href: "/blogs/nap-security",
         sections: [

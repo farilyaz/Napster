@@ -89,7 +89,7 @@ export const docsPages: Record<string, DocsPage> = {
                 image: {
                     src: assetPath("/videos/security.mp4"),
                     type: "video",
-                    poster: assetPath("/images/a1.png"),
+                    poster: assetPath("/images/a1.svg"),
                     alt: "Nap documentation and CLI workflow preview",
                     caption: "Use the docs as a working handbook: open a project, describe the task, let Nap inspect, then review the patch.",
                 },
@@ -145,7 +145,7 @@ export const docsPages: Record<string, DocsPage> = {
                 ],
                 code: "nap \"inspect the login page and explain how email OTP works. Do not edit yet.\"\nnap \"fix the broken OTP submit state and run npm run build\"",
                 image: {
-                    src: assetPath("/images/a1.png"),
+                    src: assetPath("/images/a1.svg"),
                     alt: "Nap product interface preview",
                     caption: "Start with one concrete task. Nap works best when the goal, files, and verification command are visible.",
                 },

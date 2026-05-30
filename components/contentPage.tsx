@@ -1,13 +1,17 @@
 import Footer from "@/components/footer";
 import Navbar from "@/components/navbar";
-import { ContentPage } from "@/lib/content-pages";
+import { ContentPage, contentPages } from "@/lib/content-pages";
 import { absoluteUrl } from "@/lib/seo";
 import Image from "next/image";
+import Link from "next/link";
 
 export default function ContentPageView({ page }: { page: ContentPage }) {
     const heroImageClass = "aspect-[16/9] w-full rounded-lg object-cover object-center";
     const introClass = "flex flex-col items-center text-center";
     const summaryClass = "mt-5 max-w-3xl text-base leading-8 text-[#b8b8b8]";
+    const relatedWriting = Object.values(contentPages)
+        .filter((item) => item.href !== page.href && item.type !== "Research")
+        .slice(0, 2);
     const structuredData = {
         "@context": "https://schema.org",
         "@type": page.type === "Research" ? "ScholarlyArticle" : page.type === "Blog" ? "BlogPosting" : "Article",
@@ -96,6 +100,24 @@ export default function ContentPageView({ page }: { page: ContentPage }) {
                             </section>
                         ))}
                     </div>
+
+                    {page.type !== "Research" && relatedWriting.length > 0 ? (
+                        <section className="mt-20 border-t border-white/10 pt-10">
+                            <p className="text-sm text-[#979797]">Read more blogs</p>
+                            <div className="mt-5 grid gap-5 sm:grid-cols-2">
+                                {relatedWriting.map((item) => (
+                                    <Link key={item.href} href={item.href} className="group block">
+                                        <div className="overflow-hidden rounded-xl bg-[#0b0b0b] p-2">
+                                            <Image src={item.image} alt={item.title} width={720} height={460} sizes="(min-width: 1024px) 28rem, 90vw" className="aspect-[1.55] w-full rounded-lg object-cover transition duration-300 group-hover:scale-[1.02]" />
+                                        </div>
+                                        <p className="mt-4 text-xs text-[#8a8a8a]">{item.eyebrow} · {item.date}</p>
+                                        <h2 className="mt-2 text-xl font-medium tracking-[-0.035em] text-[#dcdcdc] transition group-hover:text-white">{item.title}</h2>
+                                        <p className="mt-3 text-sm leading-6 text-[#9a9a9a]">{item.summary}</p>
+                                    </Link>
+                                ))}
+                            </div>
+                        </section>
+                    ) : null}
                 </article>
             </main>
             <Footer />
