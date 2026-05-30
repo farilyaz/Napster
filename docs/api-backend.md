@@ -82,4 +82,16 @@ bodies, user authorization headers, or upstream bearer tokens.
 
 Set the variables in `env.example` on the Vercel project that serves `api.nap-code.com`. `OPENAI_API_KEY` is required for `/v1/responses`; the `NAP_PROXY_UPSTREAM_*` variables let production retarget public model slugs without changing CLI releases. The `NAP_APPS_MCP_*` and `NAP_PLUGIN_CATALOG_*` variables are required before enabling hosted Apps/MCP or remote plugin marketplace flows.
 
-Apply the usage pricing migrations and the `202605300001_manual_access_grants.sql`, `202605300002_manual_grant_usage_rpc.sql`, and `202605300003_manual_access_admin_helpers.sql` migrations before enabling hosted responses in production.
+Apply the usage pricing migrations and every manual-access migration before
+enabling hosted responses in production:
+
+- `202605300001_manual_access_grants.sql`
+- `202605300002_manual_grant_usage_rpc.sql`
+- `202605300003_manual_access_admin_helpers.sql`
+- `202605300004_manual_access_resolver_rpc.sql`
+- `202605300005_manual_access_email_helper.sql`
+
+After deploying, run `supabase/manual_access_health_check.sql` against
+production Supabase for the affected user. `/v1/responses` should not reach
+OpenAI until `resolve_proxy_access` reports an active manual grant with
+remaining balance.

@@ -16,7 +16,7 @@ export async function assertHostedProxyAccess(
 }
 
 export function statusForProxyAccessReason(reason: string) {
-    if (reason.endsWith("_lookup_failed") || reason === "quota_lookup_failed") {
+    if (reason === "access_schema_missing" || reason.endsWith("_lookup_failed") || reason === "quota_lookup_failed") {
         return 500;
     }
     return reason === "access_required" || reason === "quota_exhausted" || reason === "seat_limit_exceeded" ? 402 : 403;
@@ -26,6 +26,8 @@ export function messageForProxyAccessReason(reason: string) {
     switch (reason) {
         case "session_lookup_failed":
             return "Could not verify your Nap CLI session.";
+        case "access_schema_missing":
+            return "Nap hosted access is not fully deployed.";
         case "access_required":
             return "Nap hosted access is not active for this account.";
         case "membership_lookup_failed":

@@ -17,7 +17,11 @@ export async function GET(request: NextRequest) {
         const admin = createSupabaseAdminClient();
         const context = await authenticateProxyRequest(request, admin);
         const quota = await hasProxyQuota(admin, context.profileId, context.cliSessionId);
-        const diagnostics = hostedToolsDiagnostics(Boolean(quota.allowed), quota.reason || null);
+        const diagnostics = hostedToolsDiagnostics(
+            Boolean(quota.allowed),
+            quota.reason || null,
+            quota.diagnostics || null
+        );
         if (!quota.allowed) {
             const reason = quota.reason || "quota_lookup_failed";
             return Response.json({
@@ -66,11 +70,17 @@ export async function GET(request: NextRequest) {
     }
 }
 
-function hostedToolsDiagnostics(allowed: boolean, reason: string | null) {
+function hostedToolsDiagnostics(
+    allowed: boolean,
+    reason: string | null,
+    resolverDiagnostics: Record<string, unknown> | null
+) {
     return {
+        ...(resolverDiagnostics || {}),
         auth_ok: true,
+        resolver_ok: allowed || reason !== "access_schema_missing",
         session_ok: allowed || !["session_lookup_failed", "session_not_found", "session_revoked"].includes(reason || ""),
-        access_grant_ok: allowed || !["access_required", "access_lookup_failed"].includes(reason || ""),
+        access_grant_ok: allowed || !["access_required", "access_lookup_failed", "access_schema_missing"].includes(reason || ""),
         membership_ok: allowed || !["membership_lookup_failed", "membership_required"].includes(reason || ""),
         organization_ok: allowed || !["organization_lookup_failed"].includes(reason || ""),
         seat_ok: allowed || reason !== "seat_limit_exceeded",

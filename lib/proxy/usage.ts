@@ -16,34 +16,8 @@ export type ProxyUsageInput = {
     metadata?: Record<string, unknown>;
 };
 
-type CliSessionRow = {
-    id: string;
-    profile_id: string;
-    organization_id: string | null;
-    revoked_at: string | null;
-    status: string | null;
-};
-
-type OrganizationRow = {
-    id: string;
-    seat_limit?: number | null;
-};
-
-type AccessGrantRow = {
-    id: string;
-    account_kind: "individual" | "organization";
-    profile_id: string | null;
-    organization_id: string | null;
-    status: string;
-    seat_limit: number | null;
-    usage_budget_cents: number | string | null;
-    usage_used_cents: number | string | null;
-    period_start: string | null;
-    period_end: string | null;
-    created_at: string;
-};
-
 export type ProxyQuotaReason =
+    | "access_schema_missing"
     | "session_lookup_failed"
     | "session_not_found"
     | "session_revoked"
@@ -56,93 +30,62 @@ export type ProxyQuotaReason =
     | "quota_exhausted"
     | "quota_lookup_failed";
 
+type ProxyAccessResolution = {
+    allowed?: boolean;
+    reason?: ProxyQuotaReason | null;
+    accountKind?: "individual" | "organization" | null;
+    accessGrantId?: string | null;
+    organizationId?: string | null;
+    organizationMemberId?: string | null;
+    seatLimit?: number | string | null;
+    budgetCents?: number | string | null;
+    usedCents?: number | string | null;
+    remainingCents?: number | string | null;
+    diagnostics?: Record<string, unknown> | null;
+};
+
 export async function hasProxyQuota(admin: SupabaseAdmin, profileId: string, cliSessionId: string) {
-    const { data: session, error: sessionError } = await admin
-        .from("cli_sessions")
-        .select("id, profile_id, organization_id, revoked_at, status")
-        .eq("id", cliSessionId)
-        .maybeSingle<CliSessionRow>();
+    const { data, error } = await admin
+        .rpc("resolve_proxy_access", {
+            target_profile_id: profileId,
+            target_cli_session_id: cliSessionId,
+        })
+        .single<ProxyAccessResolution>();
 
-    if (sessionError) {
-        console.error("Nap proxy session quota lookup failed", redactSupabaseError(sessionError));
-        return { allowed: false, reason: "session_lookup_failed" as ProxyQuotaReason };
-    }
-    if (!session || session.profile_id !== profileId) {
-        return { allowed: false, reason: "session_not_found" as ProxyQuotaReason };
-    }
-    if (session.revoked_at || session.status === "revoked") {
-        return { allowed: false, reason: "session_revoked" as ProxyQuotaReason };
+    if (error) {
+        const reason = reasonFromAccessResolverError(error);
+        console.error("Nap proxy access resolver failed", {
+            reason,
+            ...redactSupabaseError(error),
+        });
+        return { allowed: false, reason };
     }
 
-    const [individualGrantResult, organizationResult, membershipResult, organizationGrantResult] = await Promise.all([
-        activeIndividualGrant(admin, profileId),
-        session.organization_id ? organizationById(admin, session.organization_id) : Promise.resolve({ data: null, error: null }),
-        session.organization_id ? activeMembership(admin, session.organization_id, profileId) : Promise.resolve({ data: null, error: null }),
-        session.organization_id ? activeOrganizationGrant(admin, session.organization_id) : Promise.resolve({ data: null, error: null }),
-    ]);
-
-    if (individualGrantResult.error || organizationGrantResult.error) {
-        console.error("Nap proxy access grant lookup failed", redactSupabaseError(individualGrantResult.error || organizationGrantResult.error));
+    if (!data || typeof data !== "object") {
         return { allowed: false, reason: "access_lookup_failed" as ProxyQuotaReason };
     }
 
-    if (membershipResult.error) {
-        console.error("Nap proxy membership lookup failed", redactSupabaseError(membershipResult.error));
-        return { allowed: false, reason: "membership_lookup_failed" as ProxyQuotaReason };
-    }
-
-    if (organizationResult.error) {
-        console.error("Nap proxy organization lookup failed", redactSupabaseError(organizationResult.error));
-        return { allowed: false, reason: "organization_lookup_failed" as ProxyQuotaReason };
-    }
-
-    const individualGrant = individualGrantResult.data || null;
-    const orgGrant = organizationGrantResult.data || null;
-    const membership = membershipResult.data || null;
-    const organization = organizationResult.data || null;
-
-    let grant = null as AccessGrantRow | null;
-    let membershipId: string | null = null;
-    if (orgGrant && membership) {
-        grant = orgGrant;
-        membershipId = membership.id;
-    } else if (individualGrant) {
-        grant = individualGrant;
-    } else if (session.organization_id && !membership) {
-        return { allowed: false, reason: "membership_required" as ProxyQuotaReason };
-    } else {
-        return { allowed: false, reason: "access_required" as ProxyQuotaReason };
-    }
-
-    if (grant.account_kind === "organization" && grant.seat_limit) {
-        const seatCount = await activeSeatCount(admin, grant.organization_id || "");
-        if (seatCount.error) {
-            console.error("Nap proxy organization seat lookup failed", redactSupabaseError(seatCount.error));
-            return { allowed: false, reason: "membership_lookup_failed" as ProxyQuotaReason };
-        }
-        if ((seatCount.count || 0) > grant.seat_limit) {
-            return { allowed: false, reason: "seat_limit_exceeded" as ProxyQuotaReason };
-        }
-    }
-
-    const budgetCents = readNumeric(grant.usage_budget_cents);
-    const usedCents = readNumeric(grant.usage_used_cents);
-    if (budgetCents <= 0 || usedCents >= budgetCents) {
-        return { allowed: false, reason: "quota_exhausted" as ProxyQuotaReason };
+    if (!data.allowed) {
+        return {
+            allowed: false,
+            reason: data.reason || "access_required",
+            diagnostics: data.diagnostics || null,
+        };
     }
 
     return {
         allowed: true,
         reason: null,
-        accountKind: grant.account_kind,
-        accessGrantId: grant.id,
+        accountKind: data.accountKind || null,
+        accessGrantId: data.accessGrantId || null,
         profileId,
-        organizationId: grant.account_kind === "organization" ? grant.organization_id : null,
-        organizationMemberId: membershipId,
-        seatLimit: grant.seat_limit || organization?.seat_limit || null,
-        budgetCents,
-        usedCents,
-        remainingCents: Math.max(budgetCents - usedCents, 0),
+        organizationId: data.organizationId || null,
+        organizationMemberId: data.organizationMemberId || null,
+        seatLimit: readOptionalNumber(data.seatLimit),
+        budgetCents: readNumeric(data.budgetCents),
+        usedCents: readNumeric(data.usedCents),
+        remainingCents: readNumeric(data.remainingCents),
+        diagnostics: data.diagnostics || null,
     };
 }
 
@@ -214,60 +157,26 @@ function readNumeric(value: unknown) {
     return Number.isFinite(parsed) ? parsed : 0;
 }
 
-function activeIndividualGrant(admin: SupabaseAdmin, profileId: string) {
-    return admin
-        .from("access_grants")
-        .select("id, account_kind, profile_id, organization_id, status, seat_limit, usage_budget_cents, usage_used_cents, period_start, period_end, created_at")
-        .eq("account_kind", "individual")
-        .eq("profile_id", profileId)
-        .eq("status", "active")
-        .or(`period_start.is.null,period_start.lte.${new Date().toISOString()}`)
-        .or(`period_end.is.null,period_end.gt.${new Date().toISOString()}`)
-        .order("period_end", { ascending: false, nullsFirst: false })
-        .order("created_at", { ascending: false })
-        .limit(1)
-        .maybeSingle<AccessGrantRow>();
+function readOptionalNumber(value: unknown) {
+    if (value === null || value === undefined) return null;
+    return readNumeric(value);
 }
 
-function activeOrganizationGrant(admin: SupabaseAdmin, organizationId: string) {
-    return admin
-        .from("access_grants")
-        .select("id, account_kind, profile_id, organization_id, status, seat_limit, usage_budget_cents, usage_used_cents, period_start, period_end, created_at")
-        .eq("account_kind", "organization")
-        .eq("organization_id", organizationId)
-        .eq("status", "active")
-        .or(`period_start.is.null,period_start.lte.${new Date().toISOString()}`)
-        .or(`period_end.is.null,period_end.gt.${new Date().toISOString()}`)
-        .order("period_end", { ascending: false, nullsFirst: false })
-        .order("created_at", { ascending: false })
-        .limit(1)
-        .maybeSingle<AccessGrantRow>();
-}
-
-function activeMembership(admin: SupabaseAdmin, organizationId: string, profileId: string) {
-    return admin
-        .from("organization_members")
-        .select("id")
-        .eq("organization_id", organizationId)
-        .eq("profile_id", profileId)
-        .eq("is_active", true)
-        .maybeSingle<{ id: string }>();
-}
-
-function organizationById(admin: SupabaseAdmin, organizationId: string) {
-    return admin
-        .from("organizations")
-        .select("id, seat_limit")
-        .eq("id", organizationId)
-        .maybeSingle<OrganizationRow>();
-}
-
-function activeSeatCount(admin: SupabaseAdmin, organizationId: string) {
-    return admin
-        .from("organization_members")
-        .select("id", { count: "exact", head: true })
-        .eq("organization_id", organizationId)
-        .eq("is_active", true);
+function reasonFromAccessResolverError(error: unknown): ProxyQuotaReason {
+    if (!error || typeof error !== "object") return "access_lookup_failed";
+    const record = error as { code?: string; message?: string; details?: string; hint?: string };
+    const text = `${record.code || ""} ${record.message || ""} ${record.details || ""} ${record.hint || ""}`.toLowerCase();
+    if (
+        record.code === "PGRST202" ||
+        record.code === "42883" ||
+        text.includes("resolve_proxy_access") ||
+        text.includes("access_grants") ||
+        text.includes("does not exist") ||
+        text.includes("schema cache")
+    ) {
+        return "access_schema_missing";
+    }
+    return "access_lookup_failed";
 }
 
 function redactSupabaseError(error: unknown) {

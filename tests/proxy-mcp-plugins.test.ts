@@ -124,10 +124,15 @@ test("proxy response headers drop hop by hop fields", () => {
 });
 
 test("hosted tool access errors keep stable manual access codes", () => {
+    assert.equal(statusForProxyAccessReason("access_schema_missing"), 500);
     assert.equal(statusForProxyAccessReason("access_required"), 402);
     assert.equal(statusForProxyAccessReason("quota_exhausted"), 402);
     assert.equal(statusForProxyAccessReason("seat_limit_exceeded"), 402);
     assert.equal(statusForProxyAccessReason("membership_required"), 403);
+    assert.equal(
+        messageForProxyAccessReason("access_schema_missing"),
+        "Nap hosted access is not fully deployed."
+    );
     assert.equal(
         messageForProxyAccessReason("quota_exhausted"),
         "Your Nap usage balance is exhausted."
