@@ -6,6 +6,7 @@ import { authenticateProxyRequest, proxyAuthErrorResponse, ProxyAuthError, verif
 import { buildModelsResponse } from "../lib/proxy/models";
 import { calculateUsageCost, usageFromOpenAiResponse, type PricingRow } from "../lib/proxy/pricing";
 import { prepareResponsesBody, ProxyRequestError } from "../lib/proxy/responses";
+import { hasProxyQuota } from "../lib/proxy/usage";
 
 test("hosted proxy exposes exactly the public Nap models", () => {
     const slugs = buildModelsResponse().models.map((model) => model.slug);
@@ -103,6 +104,54 @@ test("hosted proxy manual access errors expose stable codes", async () => {
     assert.equal(response.headers.get("x-openai-authorization-error"), null);
     assert.equal(body.error.code, "access_required");
     assert.equal(body.error.message, "Nap hosted access is not active for this account.");
+});
+
+test("hosted proxy accepts active manual access resolver result", async () => {
+    const admin = fakeAccessResolver({
+        allowed: true,
+        reason: null,
+        accountKind: "individual",
+        accessGrantId: "grant-1",
+        budgetCents: "500",
+        usedCents: "125.5",
+        remainingCents: "374.5",
+        diagnostics: { access_grant_ok: true, balance_ok: true },
+    });
+
+    const quota = await hasProxyQuota(admin, "profile-1", "session-1");
+
+    assert.equal(quota.allowed, true);
+    assert.equal(quota.accessGrantId, "grant-1");
+    assert.equal(quota.accountKind, "individual");
+    assert.equal(quota.budgetCents, 500);
+    assert.equal(quota.usedCents, 125.5);
+    assert.equal(quota.remainingCents, 374.5);
+});
+
+test("hosted proxy preserves manual access resolver rejection reason", async () => {
+    const admin = fakeAccessResolver({
+        allowed: false,
+        reason: "quota_exhausted",
+        diagnostics: { access_grant_ok: true, balance_ok: false },
+    });
+
+    const quota = await hasProxyQuota(admin, "profile-1", "session-1");
+
+    assert.equal(quota.allowed, false);
+    assert.equal(quota.reason, "quota_exhausted");
+    assert.deepEqual(quota.diagnostics, { access_grant_ok: true, balance_ok: false });
+});
+
+test("hosted proxy reports missing access resolver migration", async () => {
+    const admin = fakeAccessResolver(null, {
+        code: "PGRST202",
+        message: "Could not find the function public.resolve_proxy_access in the schema cache",
+    });
+
+    const quota = await hasProxyQuota(admin, "profile-1", "session-1");
+
+    assert.equal(quota.allowed, false);
+    assert.equal(quota.reason, "access_schema_missing");
 });
 
 test("hosted proxy parses OpenAI usage token categories exactly", () => {
@@ -243,6 +292,23 @@ function fakeAdminSession(row: Record<string, unknown>) {
                 },
                 async maybeSingle() {
                     return { data: row, error: null };
+                },
+            };
+        },
+    } as never;
+}
+
+function fakeAccessResolver(row: Record<string, unknown> | null, error: Record<string, unknown> | null = null) {
+    return {
+        rpc(name: string, args: Record<string, unknown>) {
+            assert.equal(name, "resolve_proxy_access");
+            assert.deepEqual(args, {
+                target_profile_id: "profile-1",
+                target_cli_session_id: "session-1",
+            });
+            return {
+                async single() {
+                    return { data: row, error };
                 },
             };
         },
