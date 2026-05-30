@@ -158,7 +158,7 @@ export default function Enterprise() {
                         </div>
 
                         <div className="overflow-hidden rounded-xl bg-[#0b0b0b]">
-                            <Image src={assetPath("/images/yop.jpeg")} alt="Nap Enterprise dashboard and evaluation preview" width={1200} height={675} className="aspect-[16/9] w-full rounded-xl object-cover object-center" priority />
+                            <Image src={assetPath("/images/enterprise.svg")} alt="Nap Enterprise dashboard and evaluation preview" width={1200} height={675} className="aspect-[16/9] w-full rounded-xl object-cover object-center" priority />
                             
                         </div>
                     </div>

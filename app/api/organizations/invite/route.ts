@@ -23,7 +23,7 @@ async function sendInviteEmail({ request, email, organizationName, inviteId, rol
         acceptUrl,
         email,
         expiresIn: "14 days",
-        logoUrl: `${origin}/yop.png`,
+        logoUrl: `${origin}/images/enterprise.svg`,
         organizationName,
         role,
     });

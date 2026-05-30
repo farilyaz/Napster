@@ -26,7 +26,7 @@ export default function ContentPageView({ page }: { page: ContentPage }) {
             name: "Nap Code",
             logo: {
                 "@type": "ImageObject",
-                url: absoluteUrl("/yop.png"),
+                url: absoluteUrl("/images/enterprise.svg"),
             },
         },
     };
