@@ -62,7 +62,7 @@ export const contentPages: Record<string, ContentPage> = {
         eyebrow: "Visual agents",
         date: "12th February, 2026",
         summary: "How visual context helps Nap understand what you mean when a page feels wrong, too wide, too loud, or not polished enough.",
-        image: assetPath("/images/a2.svg"),
+        image: assetPath("/images/a2.webp"),
         href: "/blogs/advanced-graphic-memory",
         sections: [
             {
@@ -210,7 +210,7 @@ export const contentPages: Record<string, ContentPage> = {
         eyebrow: "Research",
         date: "28th April, 2026",
         summary: "A readable research note on where coding agents can create security risk, and how to keep their work reviewable.",
-        image: assetPath("/images/r1.svg"),
+        image: assetPath("/images/r1.webp"),
         href: "/research/security-risks",
         pdfHref: "/r1.pdf",
         sections: [
@@ -267,7 +267,7 @@ export const contentPages: Record<string, ContentPage> = {
         eyebrow: "Research",
         date: "12th February, 2026",
         summary: "A friendly research note on how AI coding agents can help embedded and IoT work without ignoring hardware reality.",
-        image: assetPath("/images/r2.svg"),
+        image: assetPath("/images/r2.webp"),
         href: "/research/embedded-iot",
         pdfHref: "/r2.pdf",
         sections: [
