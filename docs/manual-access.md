@@ -40,6 +40,11 @@ Organization admins can add or invite members until the active member count reac
 After granting access:
 
 1. Ask the user to run `nap logout && nap login`.
-2. Run `nap doctor --json`.
-3. Confirm `/v1/hosted-tools/health` reports `access_grant_ok: true` and `balance_ok: true`.
-4. Send a small prompt through Nap and confirm a `usage_events.access_grant_id` row is written.
+2. Run `supabase/manual_access_health_check.sql` with the user's email or profile ID.
+3. Run `nap doctor --json`.
+4. Confirm `/v1/hosted-tools/health` reports `resolver_ok: true`, `access_grant_ok: true`, and `balance_ok: true`.
+5. Send a small prompt through Nap and confirm a `usage_events.access_grant_id` row is written.
+
+If the CLI shows `Nap access needs setup now`, production is missing the resolver
+RPC or one of the manual-access migrations. Apply all `20260530000*_manual_*`
+migrations before changing user balances.
