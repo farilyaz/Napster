@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono, Wix_Madefor_Text, Sarina } from "next/font/google";
 import "./globals.css";
-import { absoluteUrl, pageMetadata, siteUrl } from "@/lib/seo";
+import { pageMetadata, siteUrl } from "@/lib/seo";
 
 
 const geistSans = Geist({
@@ -41,8 +41,9 @@ export const metadata: Metadata = {
   creator: "Nap Code",
   publisher: "Nap Code",
   icons: {
-    icon: absoluteUrl("/logo.svg"),
-    apple: absoluteUrl("/logo.svg"),
+    icon: [{ url: "/favicon.svg", type: "image/svg+xml" }],
+    shortcut: ["/favicon.svg"],
+    apple: "/favicon.svg",
   },
 };
 
