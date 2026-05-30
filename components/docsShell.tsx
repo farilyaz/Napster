@@ -72,14 +72,14 @@ function MediaFrame({ src, alt, caption }: { src: string; alt: string; caption: 
     const isCommandImage = src.includes("/images/commands/");
 
     return (
-        <figure className={`mt-6 rounded-xl bg-[#0b0b0b] p-3 ${isCommandImage ? "mx-auto max-w-[300px]" : "mx-auto max-w-xl"}`}>
+        <figure className={`mt-6 rounded-xl bg-[#0b0b0b] p-3 ${isCommandImage ? "mx-auto max-w-xl" : "mx-auto max-w-2xl"}`}>
             <Image
                 src={src}
                 alt={alt}
-                width={isCommandImage ? 300 : 1200}
-                height={isCommandImage ? 280 : 720}
+                width={isCommandImage ? 900 : 1400}
+                height={isCommandImage ? 720 : 840}
                 unoptimized
-                sizes={isCommandImage ? "300px" : "(min-width: 1280px) 36rem, 90vw"}
+                sizes={isCommandImage ? "(min-width: 1280px) 36rem, 90vw" : "(min-width: 1280px) 42rem, 90vw"}
                 className="h-auto w-full rounded-lg object-contain"
             />
             <figcaption className="px-1 pt-3 text-xs leading-5 text-[#7c7c7c]">{caption}</figcaption>
