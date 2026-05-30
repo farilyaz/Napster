@@ -28,7 +28,21 @@ export default function BlogsPage() {
                     {writingItems.map((item) => (
                         <Link key={item.href} href={item.href} className="">
                             <div className="overflow-hidden rounded-xl bg-[#0b0b0b]">
-                                <Image src={item.image} alt={item.title} width={640} height={420} sizes="(min-width: 1024px) 30vw, 90vw" className="aspect-[1.45] w-full rounded-lg object-cover opacity-100 " />
+                                {item.video ? (
+                                    <video
+                                        src={item.video}
+                                        poster={item.image}
+                                        className="aspect-[1.45] w-full rounded-lg object-cover opacity-100"
+                                        autoPlay
+                                        loop
+                                        muted
+                                        playsInline
+                                        preload="auto"
+                                        aria-label={item.title}
+                                    />
+                                ) : (
+                                    <Image src={item.image} alt={item.title} width={640} height={420} sizes="(min-width: 1024px) 30vw, 90vw" className="aspect-[1.45] w-full rounded-lg object-cover opacity-100 " />
+                                )}
                             </div>
                             <article className="flex flex-col justify-center">
                                 

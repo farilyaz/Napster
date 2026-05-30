@@ -30,7 +30,7 @@ export const metadata: Metadata = {
     title: "Nap Code | Code With AI Securely",
     description: "AI CLI orchestration for writing secure, anti-slop, production-ready code.",
     path: "/",
-    image: "/yop.png",
+    image: "/logo.svg",
   }),
   title: {
     default: "Nap Code | Code With AI Securely",
@@ -41,8 +41,8 @@ export const metadata: Metadata = {
   creator: "Nap Code",
   publisher: "Nap Code",
   icons: {
-    icon: absoluteUrl("/yop.png"),
-    apple: absoluteUrl("/yop.png"),
+    icon: absoluteUrl("/logo.svg"),
+    apple: absoluteUrl("/logo.svg"),
   },
 };
 

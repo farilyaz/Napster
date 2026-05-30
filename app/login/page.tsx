@@ -297,7 +297,7 @@ export default function Login() {
             <main className="min-h-screen bg-black text-white flex flex-col items-center">
                 <nav className="sticky top-0 z-50 w-full h-12 flex items-center justify-between px-5 bg-black sm:px-10 lg:px-20">
                     <Link href="/" className="text-lg font-bold">
-                        <Image src={assetPath("/yop.png")} alt="Nap Code Logo" width={20} height={20} className="inline-block h-6 w-auto" />
+                        <Image src={assetPath("/logo.svg")} alt="Nap Code Logo" width={20} height={20} className="inline-block h-6 w-auto" />
                     </Link>
                 </nav>
 
@@ -341,7 +341,7 @@ export default function Login() {
         <main className="min-h-screen bg-black text-white flex flex-col items-center ">
             <nav className="sticky top-0 z-50 w-full h-12 flex items-center justify-between px-5 bg-black sm:px-10 lg:px-20">
                 <Link href="/" className="text-lg font-bold">
-                    <Image src={assetPath("/yop.png")} alt="Nap Code Logo" width={20} height={20} className="inline-block h-6 w-auto" />
+                    <Image src={assetPath("/logo.svg")} alt="Nap Code Logo" width={20} height={20} className="inline-block h-6 w-auto" />
                 </Link>
 
 

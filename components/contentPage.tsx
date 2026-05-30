@@ -26,7 +26,7 @@ export default function ContentPageView({ page }: { page: ContentPage }) {
             name: "Nap Code",
             logo: {
                 "@type": "ImageObject",
-                url: absoluteUrl("/yop.png"),
+                url: absoluteUrl("/logo.svg"),
             },
         },
     };
@@ -61,7 +61,21 @@ export default function ContentPageView({ page }: { page: ContentPage }) {
                     </div>
 
                     <div className="mt-10 overflow-hidden rounded-xl bg-[#0b0b0b] p-3">
-                        <Image src={page.image} alt={page.title} width={1400} height={780} sizes="(min-width: 1024px) 64rem, 90vw" priority className={heroImageClass} />
+                        {page.video ? (
+                            <video
+                                src={page.video}
+                                poster={page.image}
+                                className={heroImageClass}
+                                autoPlay
+                                loop
+                                muted
+                                playsInline
+                                preload="auto"
+                                aria-label={page.title}
+                            />
+                        ) : (
+                            <Image src={page.image} alt={page.title} width={1400} height={780} sizes="(min-width: 1024px) 64rem, 90vw" priority className={heroImageClass} />
+                        )}
                     </div>
 
                     <div className="mt-14 space-y-12">

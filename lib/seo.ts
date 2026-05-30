@@ -15,7 +15,7 @@ export function pageMetadata({
     title,
     description,
     path,
-    image = "/yop.png",
+    image = "/logo.svg",
     noIndex = false,
 }: {
     title: string;

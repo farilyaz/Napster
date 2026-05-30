@@ -15,7 +15,16 @@ export default function Announcements() {
             </div>
             <div className="flex w-full flex-col gap-6 mt-5 lg:flex-row">
                 <Link href={"/blogs/nap-security"} className="w-full lg:w-3/4">
-                    <Image src={assetPath("/images/a1.png")} alt="Nap CLI Demo" width={720} height={450} className=" w-full" />
+                    <video
+                        src={assetPath("/videos/security.mp4")}
+                        className="aspect-[16/10] w-full object-cover"
+                        autoPlay
+                        loop
+                        muted
+                        playsInline
+                        preload="auto"
+                        aria-label="Nap Security demo"
+                    />
                 </Link>
                 <div className="w-full lg:w-1/4">
                     <Link href="/blogs/advanced-graphic-memory" className="block">
