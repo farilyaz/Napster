@@ -22,7 +22,7 @@ export default function Research() {
         <div className="flex min-h-screen flex-col bg-black text-white">
             <Navbar />
             <main className="flex w-full flex-col items-center justify-center gap-10 px-5 py-24 sm:px-10 sm:py-30 lg:px-20">
-                <h1 className="w-full pb-5 text-left text-4xl sm:text-5xl">Research</h1>
+                <h1 className="w-full pb-5 text-left  text-4xl sm:text-5xl">Research</h1>
 
                 
 

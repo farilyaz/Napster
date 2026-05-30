@@ -99,7 +99,7 @@ export const contentPages: Record<string, ContentPage> = {
         eyebrow: "Article",
         date: "2nd May, 2026",
         summary: "A practical guide to splitting coding work across agent lanes without losing control of the repo.",
-        image: assetPath("/images/Group 547.png"),
+        image: assetPath("/images/blog-main.png"),
         href: "/blogs/parallel-agents",
         sections: [
             {
@@ -147,11 +147,11 @@ export const contentPages: Record<string, ContentPage> = {
     findings: {
         slug: "findings",
         type: "Blog",
-        title: "What Nap Finds: Bugs, Security Threats, and Real Code Review",
+        title: "What Nap Found: Case Studies On OpenSource Codebases",
         eyebrow: "Findings",
         date: "25th May, 2026",
         summary: "How Nap is used to inspect payment flows, auth paths, open-source projects, and company-style codebases for risky bugs before they become production incidents.",
-        image: assetPath("/images/abs.jpeg"),
+        image: assetPath("/images/case-study.svg"),
         href: "/blogs/findings",
         sections: [
             {
@@ -208,7 +208,7 @@ export const contentPages: Record<string, ContentPage> = {
         eyebrow: "Research",
         date: "28th April, 2026",
         summary: "A readable research note on where coding agents can create security risk, and how to keep their work reviewable.",
-        image: assetPath("/images/r1.png"),
+        image: assetPath("/images/r1.svg"),
         href: "/research/security-risks",
         pdfHref: "/r1.pdf",
         sections: [
@@ -265,7 +265,7 @@ export const contentPages: Record<string, ContentPage> = {
         eyebrow: "Research",
         date: "12th February, 2026",
         summary: "A friendly research note on how AI coding agents can help embedded and IoT work without ignoring hardware reality.",
-        image: assetPath("/images/r2.png"),
+        image: assetPath("/images/r2.svg"),
         href: "/research/embedded-iot",
         pdfHref: "/r2.pdf",
         sections: [

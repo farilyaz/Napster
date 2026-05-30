@@ -90,9 +90,9 @@ export default function Navbar() {
 
     return (
         <nav className="sticky top-0 z-50 flex min-h-12 w-full items-center justify-between bg-black px-4 py-3 sm:px-6 lg:h-12 lg:px-20 lg:py-0">
-            <Link href="/" onClick={() => setMobileMenuOpen(false)} className="group relative z-[70] block h-6 w-6" aria-label="Nap Code home">
-                <Image src={assetPath("/yop.png")} alt="Nap Code Logo" width={20} height={20} className="absolute inset-0 h-6 w-auto" />
-            </Link>
+            <Link href="/" onClick={() => setMobileMenuOpen(false)} className="group relative z-[70] block h-6 w-10" aria-label="Nap Code home">
+                <Image src={assetPath("/yop.png")} alt="Nap Code Logo" width={20} height={20} className="absolute inset-0  w-auto h-6" />
+                </Link>
             <div className="hidden items-center gap-7 text-sm lg:flex">
                 {navLinks.map((link) => (
                     <Link key={link.href} href={link.href} className="shrink-0 hover:text-gray-400">

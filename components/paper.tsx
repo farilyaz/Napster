@@ -19,12 +19,12 @@ export default function Paper() {
 
             <div className="grid grid-cols-1 gap-10 w-full sm:grid-cols-2 lg:grid-cols-3">
                 <Link href={firstPaper.href} className="flex flex-col gap-5">
-                    <Image src={firstPaper.image} alt={firstPaper.title} width={400} height={250} className=" w-full" />
+                    <Image src={firstPaper.image} alt={firstPaper.title} width={400} height={250} className=" w-full rounded-sm" />
                     <h3 className="text-xl text-[#dcdcdc] hover:text-white">{firstPaper.title}</h3>
                     <p className="text-[#B8B8B8]">{firstPaper.date}</p>
                 </Link>
                 <Link href={secondPaper.href} className="flex flex-col gap-5">
-                    <Image src={secondPaper.image} alt={secondPaper.title} width={400} height={250} className=" w-full" />
+                    <Image src={secondPaper.image} alt={secondPaper.title} width={400} height={250} className=" w-full rounded-sm" />
                     <h3 className="text-xl text-[#dcdcdc] hover:text-white">{secondPaper.title}</h3>
                     <p className="text-[#B8B8B8]">{secondPaper.date}</p>
                 </Link>

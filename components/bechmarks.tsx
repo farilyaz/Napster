@@ -15,8 +15,11 @@ export default function Benchmarks() {
             </div>
 
             <div className="grid grid-cols-1 items-center gap-8 w-full lg:grid-cols-3 lg:gap-10">
-                <Link href="/benchmarks" className="flex flex-col gap-5 lg:col-span-2">
-                    <Image src={assetPath("/images/bench.png")} alt="Nap CLI Demo" width={400} height={250} className=" w-full h-auto" />
+                <Link href="/benchmarks" className="flex flex-col gap-5">
+                    <Image src={assetPath("/images/bench1.svg")} alt="Bench 1" width={400} height={300} className="rounded-lg w-full" />
+                </Link>
+                <Link href="/benchmarks" className="flex flex-col gap-5">
+                    <Image src={assetPath("/images/bench2.svg")} alt="Bench 1" width={400} height={300} className="rounded-lg w-full" />
                 </Link>
                 <div className="flex flex-col gap-5 justify-center items-left p-0 lg:p-10">
                     <h3 className="text-xl font-medium">Evals and industry benchmarks score</h3>
