@@ -1715,12 +1715,15 @@ function OrganisationTab({
 
             <section className="grid gap-3 md:grid-cols-3">
                 {[
-                    ["Shared credits", "One billing owner can pay for a pool of Nap credits and distribute access through organisation roles."],
-                    ["Invite approval", "New people receive an invitation first. They only join after accepting from their own account."],
-                    ["Managed visibility", "Owners can view usage per member, billing periods, active seats, and spending from the organisation page."],
-                ].map(([title, copy]) => (
+                    ["tokens", "Shared credits", "One billing owner can pay for a pool of Nap credits and distribute access through organisation roles."],
+                    ["team", "Invite approval", "New people receive an invitation first. They only join after accepting from their own account."],
+                    ["activity", "Managed visibility", "Owners can view usage per member, billing periods, active seats, and spending from the organisation page."],
+                ].map(([icon, title, copy]) => (
                     <div key={title} className="rounded-xl bg-[#0b0b0b] p-4">
-                        <h3 className="text-sm font-medium text-white">{title}</h3>
+                        <div className="flex items-center gap-2 text-white">
+                            <UiIcon name={icon as IconName} />
+                            <h3 className="text-sm font-medium">{title}</h3>
+                        </div>
                         <p className="mt-2 text-sm leading-6 text-[#8a8a8a]">{copy}</p>
                     </div>
                 ))}
