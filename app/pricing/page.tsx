@@ -162,7 +162,7 @@ export default function Pricing() {
                                 }`}
                             >
                                 {plan.popular ? (
-                                    <span className="absolute right-5 top-5 rounded-full bg-white px-3 py-1 text-xs font-medium text-black ring-1 ring-black/10">
+                                    <span className="absolute right-5 top-5 rounded-full bg-black px-3 py-1 text-xs font-medium text-white ring-1 ring-white/15">
                                         Popular
                                     </span>
                                 ) : null}
