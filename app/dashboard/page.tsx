@@ -1667,7 +1667,7 @@ function OrganisationTab({
                             >
                                 <div className="relative h-28 overflow-hidden bg-[#111111]">
                                     <img
-                                        src={organization.metadata?.logoUrl || "/images/enter.svg"}
+                                        src="/images/enter.svg"
                                         alt=""
                                         draggable={false}
                                         className="h-full w-full object-cover opacity-70 transition duration-300 group-hover:scale-[1.03] group-hover:opacity-85"

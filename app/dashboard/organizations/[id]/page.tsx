@@ -412,7 +412,7 @@ export default function OrganizationDetailPage() {
                         <>
                             <header className="overflow-hidden rounded-xl bg-[#0b0b0b]">
                                 <div className="relative h-44 overflow-hidden bg-[#111111]">
-                                    <img src={organization.metadata?.logoUrl || "/images/enter.svg"} alt="" draggable={false} className="h-full w-full object-cover opacity-70" />
+                                    <img src="/images/enter.svg" alt="" draggable={false} className="h-full w-full object-cover opacity-70" />
                                     <div className="absolute inset-0 bg-black/45" />
                                     <div className="absolute inset-x-0 bottom-0 p-5">
                                         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
