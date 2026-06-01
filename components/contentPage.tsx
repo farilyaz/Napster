@@ -103,15 +103,12 @@ export default function ContentPageView({ page }: { page: ContentPage }) {
 
                     {page.type !== "Research" && relatedWriting.length > 0 ? (
                         <section className="mt-20 border-t border-white/10 pt-10">
-                            <p className="text-sm text-[#979797]">Read more blogs</p>
-                            <div className="mt-5 grid gap-5 sm:grid-cols-2">
+                            <p className="text-2xl font-medium tracking-[-0.035em] text-white sm:text-3xl">Read more blogs</p>
+                            <div className="mt-7 grid gap-5 sm:grid-cols-2">
                                 {relatedWriting.map((item) => (
-                                    <Link key={item.href} href={item.href} className="group block">
-                                        <div className="overflow-hidden rounded-xl bg-[#0b0b0b] p-2">
-                                            <Image src={item.image} alt={item.title} width={720} height={460} sizes="(min-width: 1024px) 28rem, 90vw" className="aspect-[1.55] w-full rounded-lg object-cover transition duration-300 group-hover:scale-[1.02]" />
-                                        </div>
-                                        <p className="mt-4 text-xs text-[#8a8a8a]">{item.eyebrow} · {item.date}</p>
-                                        <h2 className="mt-2 text-xl font-medium tracking-[-0.035em] text-[#dcdcdc] transition group-hover:text-white">{item.title}</h2>
+                                    <Link key={item.href} href={item.href} className="group block border-l border-white/20 pl-5 transition hover:border-white">
+                                        <p className="text-xs text-[#8a8a8a]">{item.eyebrow} · {item.date}</p>
+                                        <h2 className="mt-2 text-xl font-medium tracking-[-0.035em] text-white transition group-hover:text-[#d9d9d9]">{item.title}</h2>
                                         <p className="mt-3 text-sm leading-6 text-[#9a9a9a]">{item.summary}</p>
                                     </Link>
                                 ))}
