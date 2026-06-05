@@ -21,12 +21,15 @@ export default function Research() {
     return (
         <div className="flex min-h-screen flex-col bg-black text-white">
             <Navbar />
-            <main className="flex w-full flex-col items-center justify-center gap-10 px-5 py-24 sm:px-10 sm:py-30 lg:px-20">
-                <h1 className="w-full pb-5 text-left  text-4xl sm:text-5xl">Research</h1>
+            <main className="w-full px-6 py-30 sm:px-10 lg:px-20">
+                <section className="mx-auto w-full">
+                    <h1 className="text-left text-3xl font-bold sm:text-5xl">
+                        <span className="text-[#3D3D3D]">Frontier.</span>{" "}
+                        <span className="text-white">Research.</span>
+                    </h1>
+                </section>
 
-                
-
-                <section className="flex w-full flex-col gap-15 pt-6 text-left ">
+                <section className="flex w-full flex-col gap-15 pt-16 text-left ">
                     {researchPapers.map((article) => (
                         <div key={article.href} className="flex flex-col gap-5 lg:flex-row lg:items-start">
                             <Link href={article.href} rel="noopener noreferrer" className="block w-full overflow-hidden rounded-lg border border-white/15 lg:w-[38vw] lg:max-w-[560px] lg:min-w-[440px] lg:shrink-0">
