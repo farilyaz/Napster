@@ -206,11 +206,11 @@ export const contentPages: Record<string, ContentPage> = {
     "security-risks": {
         slug: "security-risks",
         type: "Research",
-        title: "Security Risks and Code Vulnerability In AI Agentic Orchestration Coding",
+        title: "SECURITY: AN OVERVIEW OF SCALING CODEBASES",
         eyebrow: "Research",
         date: "28th April, 2026",
         summary: "A readable research note on where coding agents can create security risk, and how to keep their work reviewable.",
-        image: assetPath("/images/r1.webp"),
+        image: assetPath("/images/re1.png"),
         href: "/research/security-risks",
         pdfHref: "/r1.pdf",
         sections: [
@@ -263,11 +263,11 @@ export const contentPages: Record<string, ContentPage> = {
     "embedded-iot": {
         slug: "embedded-iot",
         type: "Research",
-        title: "Making Machine, Embedded & IoT Coding more efficient in AI Orchestration for Coding",
+        title: "MEMORY & CONTEXT FOR THE NEW AI AGENTS ",
         eyebrow: "Research",
         date: "12th February, 2026",
         summary: "A friendly research note on how AI coding agents can help embedded and IoT work without ignoring hardware reality.",
-        image: assetPath("/images/r2.webp"),
+        image: assetPath("/images/re2.png"),
         href: "/research/embedded-iot",
         pdfHref: "/r2.pdf",
         sections: [
