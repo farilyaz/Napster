@@ -18,7 +18,6 @@ const workSans = Work_Sans({
 const navLinks = [
     { href: "/research", label: "Research" },
     { href: "/docs", label: "Docs" },
-    { href: "/blogs", label: "Blogs" },
     { href: "/pricing", label: "Pricing" },
     { href: "/enterprise", label: "Enterprise" },
 ];
@@ -96,10 +95,10 @@ export default function Navbar() {
 
     return (
         <nav className="sticky top-0 z-50 flex min-h-12 w-full items-center justify-between bg-black px-4 py-3 sm:px-6 lg:h-12 lg:px-20 lg:py-0">
-            <Link href="/" onClick={() => setMobileMenuOpen(false)} className="group relative z-[70] block h-6 w-10" aria-label="Nap Code home">
-                <h2 className={`${workSans.className} text-white`}>NAP</h2>
+            <Link href="/" onClick={() => setMobileMenuOpen(false)} className="" aria-label="Nap Code home">
+                <h2 className={`${workSans.className} text-white text-lg font-black italic  tracking-[-0.1em]`}>NAP</h2>
             </Link>
-            <div className="hidden items-center gap-7 text-sm lg:flex">
+            <div className="hidden items-center gap-7 text-sm lg:flex w-full  px-5">
                 {navLinks.map((link) => (
                     <Link key={link.href} href={link.href} className="shrink-0 hover:text-gray-400">
                         {link.label}
@@ -107,7 +106,7 @@ export default function Navbar() {
                 ))}
             </div>
 
-            <div className="hidden items-center gap-3 lg:flex">
+            <div className="hidden items-center gap-3 lg:flex ">
                 <div className="relative h-8 w-6">
                     <button
                         type="button"
@@ -183,7 +182,7 @@ export default function Navbar() {
                     </form>
                 </div>
 
-                <Link href={isLoggedIn ? "/dashboard" : "/login"} className="rounded-full bg-[#161616] px-5 py-1.5 text-sm text-white transition hover:bg-[#2b2b2b]">
+                <Link href={isLoggedIn ? "/dashboard" : "/login"} className="rounded-full bg-[#161616] px-5 py-1.5 text-sm text-white transition hover:bg-[#2b2b2b] text-nowrap">
                     {isLoggedIn ? "Dashboard" : "Log in"}
                 </Link>
             </div>
