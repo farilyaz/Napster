@@ -64,9 +64,11 @@ export default function Enterprise() {
                             <textarea name="use_case" required rows={7} className="mt-2 w-full resize-none rounded-xl bg-[#181818] px-5 py-4 text-sm leading-6 text-white outline-none ring-1 ring-white/10 transition placeholder:text-[#525252] focus:ring-white/25" placeholder="Tell us about your team, codebase, security needs, and rollout goals." />
                         </label>
 
-                        <button type="submit" className="mt-6 inline-flex w-full items-center justify-center rounded-full bg-white px-5 py-3 text-sm font-medium text-black transition hover:bg-[#d9d9d9] sm:w-auto sm:min-w-40">
-                            Send
-                        </button>
+                        <div className="mt-6 flex justify-center">
+                            <button type="submit" className="inline-flex w-full items-center justify-center rounded-full bg-white px-5 py-3 text-sm font-medium text-black transition hover:bg-[#d9d9d9] sm:w-auto sm:min-w-40">
+                                Send
+                            </button>
+                        </div>
                     </form>
                 </section>
             </main>
