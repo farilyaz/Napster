@@ -8,30 +8,55 @@ import Link from "next/link";
 import type { MouseEvent } from "react";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 
-const commandTokens = new Set(["agent", "bin", "cd", "code", "debug", "git", "i", "install", "list", "nap", "npm", "plan", "review", "security", "subagents", "which"]);
+const terminalCommandTokens = new Set(["agent", "cd", "code", "debug", "git", "mcp", "nap", "npm", "plan", "security", "skills", "subagents", "test", "which"]);
+const terminalSubcommandTokens = new Set(["add", "bin", "commit", "diff", "i", "implement", "install", "list", "plugins", "review", "run", "status", "summarize", "use"]);
+const terminalColors = {
+    command: "text-[#9A3C36]",
+    package: "text-[#447B9E]",
+    flag: "text-[#9a9a9a]",
+    path: "text-[#c8a96a]",
+    comment: "text-[#6f6f6f]",
+    quoted: "text-[#f0f0f0]",
+    text: "text-[#d8d8d8]",
+};
 
-function classForTerminalToken(token: string) {
-    const cleanToken = token.replace(/[",;]$/g, "");
+function cleanTerminalToken(token: string) {
+    return token.replace(/^[([{]+|[)\]},.;:]+$/g, "");
+}
 
-    if (cleanToken === "$") return "text-[#9A3C36]";
-    if (commandTokens.has(cleanToken)) return "text-[#9A3C36]";
-    if (cleanToken.startsWith("@") || cleanToken.includes("@nap") || cleanToken.includes("nap-cli")) return "text-[#447B9E]";
-    if (/^-{1,2}[\w-]+/.test(cleanToken)) return "text-[#b8b8b8]";
-    if (cleanToken.includes("/") || cleanToken.startsWith("~/")) return "text-[#c8a96a]";
+function classForTerminalToken(token: string, commandSeen: boolean) {
+    const cleanToken = cleanTerminalToken(token);
 
-    return "text-[#e7e7e7]";
+    if (cleanToken === "$" || cleanToken === ">") return terminalColors.command;
+    if (cleanToken.startsWith("#")) return terminalColors.comment;
+    if (/^["'].*["']$/.test(token)) return terminalColors.quoted;
+    if (/^-{1,2}[\w-]+/.test(cleanToken)) return terminalColors.flag;
+    if (cleanToken.startsWith("@") || cleanToken.includes("@nap") || cleanToken.includes("nap-cli")) return terminalColors.package;
+    if (cleanToken.includes("/") || cleanToken.startsWith("~/") || cleanToken.startsWith("./")) return terminalColors.path;
+    if (terminalCommandTokens.has(cleanToken)) return terminalColors.command;
+    if (commandSeen && terminalSubcommandTokens.has(cleanToken)) return terminalColors.command;
+
+    return terminalColors.text;
 }
 
 function TerminalLine({ line, lineIndex }: { line: string; lineIndex: number }) {
     const tokens = line.match(/(\s+|["'][^"']*["']|\S+)/g) || [line];
+    let commandSeen = false;
+    const isCommentLine = line.trimStart().startsWith("#");
 
     return (
         <span className="block">
             {tokens.map((token, tokenIndex) => {
                 if (/^\s+$/.test(token)) return <span key={`${lineIndex}-${tokenIndex}`}>{token}</span>;
 
+                const className = isCommentLine ? terminalColors.comment : classForTerminalToken(token, commandSeen);
+                const cleanToken = cleanTerminalToken(token);
+                if (terminalCommandTokens.has(cleanToken) || cleanToken === "$" || cleanToken === ">") {
+                    commandSeen = true;
+                }
+
                 return (
-                    <span key={`${lineIndex}-${tokenIndex}`} className={classForTerminalToken(token)}>
+                    <span key={`${lineIndex}-${tokenIndex}`} className={className}>
                         {token}
                     </span>
                 );
