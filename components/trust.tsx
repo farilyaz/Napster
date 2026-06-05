@@ -6,6 +6,7 @@ const trustCards = [
     {
         title: "WE SPUN OFF 12 PARALLEL AGENTS AND NAP REFACTORED ALL OUR CODEBASE IN 3 HOURS",
         image: "/t1.png",
+        logo: "/supamemory.png",
     },
     {
         title: "AT ZETA, ITS IMPORTANT FOR US TO FIND BUGS AND FLAWS BEFORE WE DEPLOY. NOW ITS ENTIRELY HANDLED BY NAP",
@@ -34,7 +35,9 @@ export default function Trust() {
                             <h3 className={`${funnelSans.className} max-w-sm text-2xl font-extrabold leading-tight tracking-[-0.04em] text-white sm:text-3xl`}>
                                 {card.title}
                             </h3>
-                            <Image src={assetPath("/logo.svg")} alt="Nap Code" width={80} height={80} className="h-8 w-auto object-contain" />
+                            {card.logo ? (
+                                <Image src={assetPath(card.logo)} alt="" width={120} height={40} className="self-end h-8 w-auto object-contain" />
+                            ) : <span aria-hidden="true" />}
                         </div>
                     </div>
                 ))}
