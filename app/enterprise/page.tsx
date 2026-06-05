@@ -74,7 +74,9 @@ export default function Enterprise() {
             </main>
 
             <Trust />
-            <FAQ />
+            <section className="pb-20">
+                <FAQ />
+            </section>
             <Footer />
         </div>
     );
