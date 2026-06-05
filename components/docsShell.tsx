@@ -257,7 +257,7 @@ export default function DocsShell({ page }: { page: DocsPage }) {
                                     {docsNavigation.map((group) => (
                                         <div key={group.title} className="py-2 first:pt-0 last:pb-0">
                                             <h2 className="text-sm font-semibold text-white">{group.title}</h2>
-                                            <div className="mt-2 flex flex-col gap-1 pl-4">
+                                            <div className="mt-2 flex flex-col gap-1 pl-2">
                                                 {group.items.map((item) => {
                                                     const isActive = page.id === item.id;
                                                     return (
@@ -287,7 +287,7 @@ export default function DocsShell({ page }: { page: DocsPage }) {
                         {docsNavigation.map((group) => (
                             <div key={group.title}>
                                 <h2 className="text-sm font-semibold text-white">{group.title}</h2>
-                                <div className="mt-2 flex flex-col gap-1 pl-4">
+                                <div className="mt-2 flex flex-col gap-1 pl-2">
                                     {group.items.map((item) => {
                                         const isActive = page.id === item.id;
                                         return (
