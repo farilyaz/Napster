@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Wix_Madefor_Text, Sarina } from "next/font/google";
+import { Fustat, Geist, Geist_Mono, Sarina } from "next/font/google";
 import "./globals.css";
 import { absoluteUrl, pageMetadata, siteUrl } from "@/lib/seo";
 
@@ -13,8 +13,8 @@ const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
 });
-const wix = Wix_Madefor_Text({
-  variable: "--font-wix-madefor-text",
+const fustat = Fustat({
+  variable: "--font-fustat",
   subsets: ["latin"],
 });
 
@@ -90,7 +90,7 @@ const identityStructuredData = {
 
 export default function RootLayout({children}: Readonly<{children: React.ReactNode;}>) {
   return (
-    <html lang="en" className={` ${wix.variable}  h-full antialiased`} suppressHydrationWarning>
+    <html lang="en" className={`${fustat.className} h-full antialiased`} suppressHydrationWarning>
       <head>
         <script
           type="application/ld+json"
