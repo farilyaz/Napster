@@ -182,7 +182,7 @@ export default function Pricing() {
                                     </div>
                                 ) : null}
 
-                                <p className="mt-8 text-sm font-medium text-white">Includes</p>
+                                <p className="mt-8 text-sm font-medium text-[#b8b8b8]">Includes</p>
                                 <ul className="mt-4 space-y-3">
                                     {plan.features.map((feature) => (
                                         <li key={feature} className="flex gap-3 text-sm leading-6">
