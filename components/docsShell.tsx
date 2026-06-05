@@ -312,12 +312,7 @@ export default function DocsShell({ page }: { page: DocsPage }) {
 
                 <article className="mx-auto w-full min-w-0 max-w-2xl pb-30">
                     <div className="pb-8">
-                        <div className="flex flex-wrap items-center gap-2 text-xs text-[#8a8a8a]">
-                            <span>Docs</span>
-                            <span>/</span>
-                            <span>{page.group}</span>
-                        </div>
-                        <h1 className="mt-4 text-3xl font-medium tracking-[-0.045em] text-white sm:text-4xl">{page.title}</h1>
+                        <h1 className="text-3xl font-medium tracking-[-0.045em] text-white sm:text-4xl">{page.title}</h1>
                         <p className="mt-4 text-sm leading-7 text-[#b8b8b8]">{page.summary}</p>
                     </div>
 
