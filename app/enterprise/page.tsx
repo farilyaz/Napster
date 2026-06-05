@@ -30,38 +30,38 @@ export default function Enterprise() {
                     </div>
                 </section>
 
-                <section className="mt-16 max-w-4xl">
-                    <form action="mailto:support@nap-code.com" method="post" encType="text/plain" className="rounded-3xl bg-[#181818] p-6 sm:p-8">
+                <section className="mx-auto mt-16 max-w-4xl">
+                    <form action="mailto:support@nap-code.com" method="post" encType="text/plain" className="bg-transparent">
                         <div className="grid gap-4 sm:grid-cols-2">
                             <label className="block">
                                 <span className="text-sm text-[#b8b8b8]">Name</span>
-                                <input name="name" type="text" required className="mt-2 w-full rounded-full bg-black px-5 py-3 text-sm text-white outline-none ring-1 ring-white/10 transition placeholder:text-[#525252] focus:ring-white/25" placeholder="Your name" />
+                                <input name="name" type="text" required className="mt-2 w-full rounded-xl bg-[#181818] px-5 py-3 text-sm text-white outline-none ring-1 ring-white/10 transition placeholder:text-[#525252] focus:ring-white/25" placeholder="Your name" />
                             </label>
                             <label className="block">
                                 <span className="text-sm text-[#b8b8b8]">Role</span>
-                                <input name="role" type="text" required className="mt-2 w-full rounded-full bg-black px-5 py-3 text-sm text-white outline-none ring-1 ring-white/10 transition placeholder:text-[#525252] focus:ring-white/25" placeholder="Founder, CTO, Engineering Lead" />
+                                <input name="role" type="text" required className="mt-2 w-full rounded-xl bg-[#181818] px-5 py-3 text-sm text-white outline-none ring-1 ring-white/10 transition placeholder:text-[#525252] focus:ring-white/25" placeholder="Founder, CTO, Engineering Lead" />
                             </label>
                         </div>
 
                         <label className="mt-4 block">
                             <span className="text-sm text-[#b8b8b8]">Company name</span>
-                            <input name="company" type="text" required className="mt-2 w-full rounded-full bg-black px-5 py-3 text-sm text-white outline-none ring-1 ring-white/10 transition placeholder:text-[#525252] focus:ring-white/25" placeholder="Company or team name" />
+                            <input name="company" type="text" required className="mt-2 w-full rounded-xl bg-[#181818] px-5 py-3 text-sm text-white outline-none ring-1 ring-white/10 transition placeholder:text-[#525252] focus:ring-white/25" placeholder="Company or team name" />
                         </label>
 
                         <div className="mt-4 grid gap-4 sm:grid-cols-2">
                             <label className="block">
                                 <span className="text-sm text-[#b8b8b8]">Company email</span>
-                                <input name="email" type="email" required className="mt-2 w-full rounded-full bg-black px-5 py-3 text-sm text-white outline-none ring-1 ring-white/10 transition placeholder:text-[#525252] focus:ring-white/25" placeholder="you@company.com" />
+                                <input name="email" type="email" required className="mt-2 w-full rounded-xl bg-[#181818] px-5 py-3 text-sm text-white outline-none ring-1 ring-white/10 transition placeholder:text-[#525252] focus:ring-white/25" placeholder="you@company.com" />
                             </label>
                             <label className="block">
                                 <span className="text-sm text-[#b8b8b8]">Employees</span>
-                                <input name="employees" type="number" min="1" required className="mt-2 w-full rounded-full bg-black px-5 py-3 text-sm text-white outline-none ring-1 ring-white/10 transition placeholder:text-[#525252] focus:ring-white/25" placeholder="50" />
+                                <input name="employees" type="number" min="1" required className="mt-2 w-full rounded-xl bg-[#181818] px-5 py-3 text-sm text-white outline-none ring-1 ring-white/10 transition placeholder:text-[#525252] focus:ring-white/25" placeholder="50" />
                             </label>
                         </div>
 
                         <label className="mt-4 block">
                             <span className="text-sm text-[#b8b8b8]">Where would you like to use Nap?</span>
-                            <textarea name="use_case" required rows={7} className="mt-2 w-full resize-none rounded-3xl bg-black px-5 py-4 text-sm leading-6 text-white outline-none ring-1 ring-white/10 transition placeholder:text-[#525252] focus:ring-white/25" placeholder="Tell us about your team, codebase, security needs, and rollout goals." />
+                            <textarea name="use_case" required rows={7} className="mt-2 w-full resize-none rounded-xl bg-[#181818] px-5 py-4 text-sm leading-6 text-white outline-none ring-1 ring-white/10 transition placeholder:text-[#525252] focus:ring-white/25" placeholder="Tell us about your team, codebase, security needs, and rollout goals." />
                         </label>
 
                         <button type="submit" className="mt-6 inline-flex w-full items-center justify-center rounded-full bg-white px-5 py-3 text-sm font-medium text-black transition hover:bg-[#d9d9d9] sm:w-auto sm:min-w-40">
