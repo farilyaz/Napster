@@ -363,7 +363,7 @@ export default function Login() {
                                 </p>
                             </>
                         ) : (
-                            <h1 className="mt-4 text-4xl font-semibold tracking-[-0.02em]">
+                            <h1 className="mt-4 text-4xl font-bold tracking-[-0.02em]">
                                 <span className="block text-[#3D3D3D]">Log in.</span>
                                 <span className="block text-white">Start building.</span>
                             </h1>
