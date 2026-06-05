@@ -12,7 +12,8 @@ import { FormEvent, useEffect, useMemo, useState } from "react";
 
 const workSans = Work_Sans({
     subsets: ["latin"],
-    weight: ["500", "600"],
+    weight: ["800", "900"],
+    style: ["italic"],
 });
 
 const navLinks = [
@@ -96,9 +97,9 @@ export default function Navbar() {
     return (
         <nav className="sticky top-0 z-50 flex min-h-12 w-full items-center justify-between bg-black px-4 py-3 sm:px-6 lg:h-12 lg:px-20 lg:py-0">
             <Link href="/" onClick={() => setMobileMenuOpen(false)} className="" aria-label="Nap Code home">
-                <h2 className={`${workSans.className} text-white text-lg font-black italic  tracking-[-0.1em]`}>NAP</h2>
+                <h2 className={`${workSans.className} text-lg font-black italic tracking-[-0.1em] text-white`}>NAP</h2>
             </Link>
-            <div className="hidden items-center gap-7 text-sm lg:flex w-full  px-5">
+            <div className="hidden items-center gap-7 text-sm lg:flex w-full  px-9">
                 {navLinks.map((link) => (
                     <Link key={link.href} href={link.href} className="shrink-0 hover:text-gray-400">
                         {link.label}
