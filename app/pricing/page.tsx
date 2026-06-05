@@ -106,32 +106,33 @@ export default function Pricing() {
                                 className="relative flex min-h-[540px] flex-col rounded-3xl bg-[#181818] p-6 text-white transition hover:-translate-y-1"
                             >
                                 <div>
-                                    <h2 className="text-2xl font-medium text-[#525252]">{plan.name}</h2>
+                                    <div className="flex items-center justify-between gap-4">
+                                        <h2 className="text-2xl font-medium text-[#525252]">{plan.name}</h2>
+                                        {!isEnterprise ? (
+                                            <div className="flex items-center gap-3">
+                                                <span className="text-sm text-[#8a8a8a]">{isYearly ? "Annual" : "Monthly"}</span>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => changeBillingCycle(plan.slug, isYearly ? "monthly" : "yearly")}
+                                                    className={`relative h-8 w-14 rounded-full p-1 transition-colors duration-300 ${
+                                                        isYearly ? "bg-white" : "bg-[#2b2b2b]"
+                                                    }`}
+                                                    aria-label={`Switch ${plan.name} billing to ${isYearly ? "monthly" : "annual"}`}
+                                                    aria-pressed={isYearly}
+                                                >
+                                                    <span
+                                                        className={`block h-6 w-6 rounded-full shadow-sm transition-transform duration-300 ease-out ${
+                                                            isYearly ? "translate-x-6 bg-black" : "translate-x-0 bg-white"
+                                                        }`}
+                                                    />
+                                                </button>
+                                            </div>
+                                        ) : null}
+                                    </div>
                                     <p className="mt-4 min-h-[72px] text-sm leading-6 text-[#9a9a9a]">
                                         {plan.description}
                                     </p>
                                 </div>
-
-                                {!isEnterprise ? (
-                                    <div className="mt-6 flex items-center justify-between gap-4">
-                                        <span className="text-sm text-[#8a8a8a]">{isYearly ? "Yearly" : "Monthly"}</span>
-                                        <button
-                                            type="button"
-                                            onClick={() => changeBillingCycle(plan.slug, isYearly ? "monthly" : "yearly")}
-                                            className={`relative h-8 w-14 rounded-full p-1 transition-colors duration-300 ${
-                                                isYearly ? "bg-white" : "bg-[#2b2b2b]"
-                                            }`}
-                                            aria-label={`Switch ${plan.name} billing to ${isYearly ? "monthly" : "yearly"}`}
-                                            aria-pressed={isYearly}
-                                        >
-                                            <span
-                                                className={`block h-6 w-6 rounded-full shadow-sm transition-transform duration-300 ease-out ${
-                                                    isYearly ? "translate-x-6 bg-black" : "translate-x-0 bg-white"
-                                                }`}
-                                            />
-                                        </button>
-                                    </div>
-                                ) : null}
 
                                 <div className="transition-all duration-200 ease-out">
                                     <div className="mt-8 flex items-end gap-1">
