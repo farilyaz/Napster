@@ -31,7 +31,7 @@ export default function Paper() {
                             </h3>
                             <p className="mt-3 text-sm text-[#B8B8B8]">{firstPaper.date}</p>
                         </div>
-                        <span className="inline-flex w-max items-center rounded-full bg-white px-5 py-2 text-sm font-medium text-black transition group-hover:bg-[#d9d9d9]">
+                        <span className="inline-flex w-max items-center rounded-full bg-white px-5 py-2 text-sm font-medium text-black">
                             Read research
                         </span>
                     </div>
@@ -45,7 +45,7 @@ export default function Paper() {
                             </h3>
                             <p className="mt-3 text-sm text-[#B8B8B8]">{secondPaper.date}</p>
                         </div>
-                        <span className="inline-flex w-max items-center rounded-full bg-white px-5 py-2 text-sm font-medium text-black transition group-hover:bg-[#d9d9d9]">
+                        <span className="inline-flex w-max items-center rounded-full bg-white px-5 py-2 text-sm font-medium text-black">
                             Read research
                         </span>
                     </div>
