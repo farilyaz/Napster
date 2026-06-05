@@ -76,7 +76,7 @@ export default function Pricing() {
     };
 
     return (
-        <div className="min-h-screen bg-[#181818] text-white">
+        <div className="min-h-screen bg-black text-white">
             <Navbar />
 
             <main className="w-full px-6 py-30 sm:px-10 lg:px-20">
