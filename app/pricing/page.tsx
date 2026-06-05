@@ -9,7 +9,7 @@ import { useState } from "react";
 
 const plans = [
     {
-        name: "pro",
+        name: "Pro",
         slug: "pro",
         monthlyPrice: publicPlanPricing.pro.monthlyLabel,
         yearlyPrice: publicPlanPricing.pro.yearlyLabel,
@@ -27,7 +27,7 @@ const plans = [
         ],
     },
     {
-        name: "max",
+        name: "Max",
         slug: "ultra",
         monthlyPrice: publicPlanPricing.ultra.monthlyLabel,
         yearlyPrice: publicPlanPricing.ultra.yearlyLabel,
@@ -45,7 +45,7 @@ const plans = [
         ],
     },
     {
-        name: "custom",
+        name: "Custom",
         slug: "enterprise",
         monthlyPrice: publicPlanPricing.enterprise.monthlyLabel,
         yearlyPrice: publicPlanPricing.enterprise.yearlyLabel,
@@ -107,7 +107,7 @@ export default function Pricing() {
                             >
                                 <div>
                                     <div className="flex items-center justify-between gap-4">
-                                        <h2 className="text-2xl font-medium text-[#525252]">{plan.name}</h2>
+                                        <h2 className="text-2xl font-bold text-[#525252]">{plan.name}</h2>
                                         {!isEnterprise ? (
                                             <div className="flex items-center gap-3">
                                                 <span className="text-sm text-[#8a8a8a]">{isYearly ? "Annual" : "Monthly"}</span>
