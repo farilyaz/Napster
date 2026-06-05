@@ -154,8 +154,8 @@ export default function Pricing() {
                                 <ul className="mt-4 space-y-3">
                                     {plan.features.map((feature) => (
                                         <li key={feature} className="flex gap-3 text-sm leading-6">
-                                            <span className="mt-1 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-white/10 text-white">
-                                                <svg viewBox="0 0 20 20" className="h-3.5 w-3.5" fill="currentColor" aria-hidden="true">
+                                            <span className="mt-1 shrink-0 text-[#8a8a8a]">
+                                                <svg viewBox="0 0 20 20" className="h-4 w-4" fill="currentColor" aria-hidden="true">
                                                     <path d="M8.2 14.3 3.9 10l1.3-1.3 3 3 6.6-6.6L16.1 6z" />
                                                 </svg>
                                             </span>
