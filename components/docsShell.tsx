@@ -256,7 +256,7 @@ export default function DocsShell({ page }: { page: DocsPage }) {
                                 <nav className="max-h-[62vh] overflow-y-auto p-3" aria-label="Mobile docs navigation">
                                     {docsNavigation.map((group) => (
                                         <div key={group.title} className="py-1 first:pt-0 last:pb-0">
-                                            <h2 className="text-xs font-bold text-white">{group.title}</h2>
+                                            <h2 className="text-sm font-semibold text-white">{group.title}</h2>
                                             <div className="mt-1 flex flex-col gap-0.5 pl-0">
                                                 {group.items.map((item) => {
                                                     const isActive = page.id === item.id;
@@ -286,7 +286,7 @@ export default function DocsShell({ page }: { page: DocsPage }) {
                     <nav className="hidden space-y-3 lg:block" aria-label="Docs navigation">
                         {docsNavigation.map((group) => (
                             <div key={group.title}>
-                                <h2 className="text-xs font-bold text-white">{group.title}</h2>
+                                <h2 className="text-sm font-semibold text-white">{group.title}</h2>
                                 <div className="mt-1 flex flex-col gap-0.5 pl-0">
                                     {group.items.map((item) => {
                                         const isActive = page.id === item.id;
@@ -337,7 +337,7 @@ export default function DocsShell({ page }: { page: DocsPage }) {
                     <div className="space-y-10">
                         {page.sections.map((section) => (
                             <section key={section.id} id={section.id} data-doc-section className="scroll-mt-24">
-                                <h2 className="text-xl font-medium tracking-[-0.025em] text-white">{section.title}</h2>
+                                <h2 className="text-lg font-bold tracking-[-0.025em] text-white">{section.title}</h2>
                                 <div className="mt-4 space-y-3 text-sm leading-6 text-[#a7a7a7]">
                                     {section.body.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
                                 </div>
