@@ -19,7 +19,6 @@ const plans = [
         description: "For builders shipping real features with manually granted Nap usage.",
         cta: "Request access",
         href: "/enterprise?plan=pro",
-        popular: true,
         features: [
             "Priority model access",
             "Advanced anti-slop reviews",
@@ -106,11 +105,6 @@ export default function Pricing() {
                                 key={plan.name}
                                 className="relative flex min-h-[540px] flex-col rounded-3xl bg-[#181818] p-6 text-white transition hover:-translate-y-1"
                             >
-                                {plan.popular ? (
-                                    <span className="absolute right-5 top-5 rounded-full bg-black px-3 py-1 text-xs font-medium text-white ring-1 ring-white/15">
-                                        Popular
-                                    </span>
-                                ) : null}
                                 <div>
                                     <h2 className="text-2xl font-medium text-[#525252]">{plan.name}</h2>
                                     <p className="mt-4 min-h-[72px] text-sm leading-6 text-[#9a9a9a]">
