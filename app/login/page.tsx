@@ -439,7 +439,7 @@ export default function Login() {
                             </div>
 
                             <form onSubmit={sendEmailOtp} className="space-y-4">
-                                <label className="block text-sm text-white/65" htmlFor="email">Email address</label>
+                                <label className="sr-only" htmlFor="email">Email address</label>
                                 <input
                                     id="email"
                                     type="email"
