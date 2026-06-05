@@ -31,7 +31,7 @@ const plans = [
         slug: "ultra",
         monthlyPrice: publicPlanPricing.ultra.monthlyLabel,
         yearlyPrice: publicPlanPricing.ultra.yearlyLabel,
-        monthlyPeriod: "/ month",
+        monthlyPeriod: "/ user / month",
         yearlyPeriod: "/ year",
         yearlyNote: "2 months included",
         description: "For heavy usage, larger projects, and deeper manually approved coding sessions.",
