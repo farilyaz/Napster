@@ -8,6 +8,38 @@ import Link from "next/link";
 import type { MouseEvent } from "react";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 
+const commandTokens = new Set(["agent", "bin", "cd", "code", "debug", "git", "i", "install", "list", "nap", "npm", "plan", "review", "security", "subagents", "which"]);
+
+function classForTerminalToken(token: string) {
+    const cleanToken = token.replace(/[",;]$/g, "");
+
+    if (cleanToken === "$") return "text-[#9A3C36]";
+    if (commandTokens.has(cleanToken)) return "text-[#9A3C36]";
+    if (cleanToken.startsWith("@") || cleanToken.includes("@nap") || cleanToken.includes("nap-cli")) return "text-[#447B9E]";
+    if (/^-{1,2}[\w-]+/.test(cleanToken)) return "text-[#b8b8b8]";
+    if (cleanToken.includes("/") || cleanToken.startsWith("~/")) return "text-[#c8a96a]";
+
+    return "text-[#e7e7e7]";
+}
+
+function TerminalLine({ line, lineIndex }: { line: string; lineIndex: number }) {
+    const tokens = line.match(/(\s+|["'][^"']*["']|\S+)/g) || [line];
+
+    return (
+        <span className="block">
+            {tokens.map((token, tokenIndex) => {
+                if (/^\s+$/.test(token)) return <span key={`${lineIndex}-${tokenIndex}`}>{token}</span>;
+
+                return (
+                    <span key={`${lineIndex}-${tokenIndex}`} className={classForTerminalToken(token)}>
+                        {token}
+                    </span>
+                );
+            })}
+        </span>
+    );
+}
+
 function CodeBlock({ children }: { children: string }) {
     const [copied, setCopied] = useState(false);
 
@@ -31,17 +63,13 @@ function CodeBlock({ children }: { children: string }) {
     };
 
     return (
-        <div className="mt-5 overflow-hidden rounded-xl border border-white/10 bg-[#050505] shadow-[0_18px_60px_rgba(0,0,0,0.35)]">
-            <div className="flex items-center justify-between border-b border-white/10 bg-[#0d0d0d] px-4 py-2">
-                <div className="flex items-center gap-1.5" aria-hidden="true">
-                    <span className="h-2.5 w-2.5 rounded-full bg-[#ff5f57]" />
-                    <span className="h-2.5 w-2.5 rounded-full bg-[#ffbd2e]" />
-                    <span className="h-2.5 w-2.5 rounded-full bg-[#28c840]" />
-                </div>
+        <div className="mt-5 overflow-hidden rounded-xl bg-[#1A1A1A] shadow-[0_18px_60px_rgba(0,0,0,0.25)]">
+            <div className="flex items-center justify-between px-4 py-2">
+                <span className="font-mono text-[11px] text-[#7c7c7c]">bash</span>
                 <button
                     type="button"
                     onClick={copyCode}
-                    className="flex items-center gap-1.5 rounded-md px-2 py-1 font-mono text-[11px] text-[#8a8a8a] transition hover:bg-white/[0.06] hover:text-white focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/30"
+                    className="flex items-center gap-1.5 rounded-full px-2 py-1 font-mono text-[11px] text-white transition hover:bg-white/[0.06] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/30"
                     aria-label="Copy code block"
                 >
                     {copied ? (
@@ -57,8 +85,12 @@ function CodeBlock({ children }: { children: string }) {
                     <span>{copied ? "Copied" : "Copy"}</span>
                 </button>
             </div>
-            <pre className="overflow-x-auto px-4 py-4 font-mono text-xs leading-5 text-[#ededed]">
-                <code>{children}</code>
+            <pre className="overflow-x-auto px-4 pb-4 pt-2 font-mono text-xs leading-5">
+                <code>
+                    {children.split("\n").map((line, lineIndex) => (
+                        <TerminalLine key={`${line}-${lineIndex}`} line={line} lineIndex={lineIndex} />
+                    ))}
+                </code>
             </pre>
         </div>
     );
