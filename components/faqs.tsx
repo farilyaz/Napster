@@ -41,22 +41,63 @@ const faqs = [
     },
 ];
 
-export default function FAQ() {
+const enterpriseFaqs = [
+    {
+        question: "How does Nap work for an engineering team, not just one developer?",
+        answer: [
+            "Nap for enterprise teams is meant to fit into the way a real engineering org already ships software. Developers can use Nap from the terminal for feature work, code review, debugging, security checks, refactors, and release cleanup, while admins can keep usage, billing, seats, and access under control.",
+            "The important part is consistency. A team can use shared rules, common review expectations, security-first workflows, and organisation-level usage tracking so Nap does not become a random tool used differently by every person. The goal is to make AI coding useful without making the codebase harder to govern.",
+        ],
+    },
+    {
+        question: "Can Nap be rolled out safely across a private codebase?",
+        answer: [
+            "Yes, but we prefer doing it carefully. Enterprise rollout should start with a small group, a few representative repositories, and clear rules for what Nap can and cannot change. That gives your team room to test the workflow before it becomes part of daily engineering.",
+            "Security-sensitive areas like auth, payments, database policies, infrastructure, secrets, and customer data should be handled with extra review. Nap is designed around inspect-first workflows, scoped diffs, and visible verification so the team can understand what changed before anything is merged.",
+        ],
+    },
+    {
+        question: "How does billing work for teams and organisations?",
+        answer: [
+            "Enterprise billing can be handled at the organisation level instead of every developer paying separately. Seats, usage, credits, invoices, and plan details can be connected to the company account so finance and engineering both have a cleaner view of spend.",
+            "For larger teams, this matters because AI usage should not be invisible. You should be able to understand who is using Nap, how much is being used, what plan the team is on, and when the next billing cycle happens. That makes it easier to forecast spend and avoid surprise usage problems.",
+        ],
+    },
+    {
+        question: "What kind of support do enterprise teams get?",
+        answer: [
+            "Enterprise teams can reach us for onboarding, rollout planning, workflow design, billing questions, and help shaping Nap around the way their engineering team works. If your team has strict security, review, or compliance habits, we can help map Nap into those habits instead of forcing a generic setup.",
+            "You can write to support@nap-code.com with your team size, codebase type, security concerns, and what you want Nap to help with first. We will use that context to recommend a practical rollout instead of handing you a vague sales answer.",
+        ],
+    },
+    {
+        question: "Can Nap help with security reviews and anti-slop standards across the company?",
+        answer: [
+            "That is one of the main reasons teams bring Nap in. Nap can help developers review risky changes, inspect generated code, check sensitive flows, and keep diffs smaller and easier to reason about. It is especially useful around auth, permissions, APIs, billing, Supabase, environment handling, and production-facing code.",
+            "Nap should not replace your final human review, but it can make the review process stronger. The point is to catch more problems earlier, make AI-generated patches less messy, and give teams a shared standard for what good, secure, anti-slop code should look like.",
+        ],
+    },
+];
+
+type FAQVariant = "default" | "enterprise";
+
+export default function FAQ({ variant = "default" }: { variant?: FAQVariant }) {
     const [openIndex, setOpenIndex] = useState<number | null>(null);
+    const activeFaqs = variant === "enterprise" ? enterpriseFaqs : faqs;
 
     return (
         <section className="mt-12 flex w-full justify-center px-5 sm:px-10 lg:px-20">
             <div className="w-full py-6 font-ubuntu sm:py-10">
                 <h2 className="py-5 text-3xl sm:text-4xl">FAQs</h2>
                 <div>
-                    {faqs.map((faq, index) => {
+                    {activeFaqs.map((faq, index) => {
                         const isOpen = openIndex === index;
                         const answerId = `faq-answer-${index}`;
 
                         return (
                             <div
                                 key={faq.question}
-                                className={index === faqs.length - 1 ? "" : "border-b border-[#282828]"}
+                                className={index === activeFaqs.length - 1 ? "" : "border-b border-[#282828]"}
                             >
                                 <button
                                     type="button"
