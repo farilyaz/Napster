@@ -30,7 +30,7 @@ export default function Enterprise() {
                     </div>
                 </section>
 
-                <section className="mx-auto mt-16 max-w-4xl">
+                <section className="mx-auto mt-24 max-w-4xl">
                     <form action="mailto:support@nap-code.com" method="post" encType="text/plain" className="bg-transparent">
                         <div className="grid gap-4 sm:grid-cols-2">
                             <label className="block">
