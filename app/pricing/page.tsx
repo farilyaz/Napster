@@ -139,8 +139,8 @@ export default function Pricing() {
                                 {!isEnterprise ? (
                                     <div className="transition-all duration-200 ease-out">
                                         <div className="mt-8 flex items-end gap-1">
-                                            <span className="text-4xl font-medium tracking-[-0.05em]">{price}</span>
-                                            {period ? <span className="mb-1 text-sm text-[#8a8a8a]">{period}</span> : null}
+                                            <span className="text-3xl font-bold tracking-[-0.04em] text-white">{price}</span>
+                                            {period ? <span className="mb-1 text-xs text-[#8a8a8a]">{period}</span> : null}
                                         </div>
                                         {isYearly && plan.yearlyNote ? (
                                             <p className="mt-2 text-sm text-[#8a8a8a]">{plan.yearlyNote}</p>
