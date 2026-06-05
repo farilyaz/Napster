@@ -385,7 +385,7 @@ export default function DocsShell({ page }: { page: DocsPage }) {
                     <button
                         type="button"
                         onClick={copyDocsText}
-                        className="mt-5 flex w-full items-center justify-between rounded-xl bg-[#101010] px-3 py-2 text-left text-sm text-[#b8b8b8] transition hover:bg-[#161616] hover:text-white focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/30"
+                        className="mt-5 flex w-full items-center justify-between rounded-xl border border-white/10 bg-[#1E1E1E] px-3 py-2 text-left text-sm text-[#b8b8b8] transition hover:border-white/20 hover:bg-[#242424] hover:text-white focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/30"
                     >
                         <span>{copiedDocsText ? "Copied docs text" : "Copy page text"}</span>
                         {copiedDocsText ? (
