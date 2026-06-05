@@ -1,22 +1,28 @@
 import { assetPath } from "@/lib/assets";
 import Image from "next/image";
+import { Funnel_Sans } from "next/font/google";
 
 const trustCards = [
-    "Secure reviews moving through production codebases.",
-    "Teams using Nap to keep AI changes readable.",
-    "Builders shipping faster without letting code turn sloppy.",
+    "WE SPUN OFF 12 PARALLEL AGENTS AND NAP REFACTORED ALL OUR CODEBASE IN 3 HOURS",
+    "AT ZETA, ITS IMPORTANT FOR US TO FIND BUGS AND FLAWS BEFORE WE DEPLOY. NOW ITS ENTIRELY HANDLED BY NAP",
+    "END TO END INTEGRATION MATTER FOR OUR BUSINESS AND NAP IS GREAT FOR THAT",
 ];
+
+const funnelSans = Funnel_Sans({
+    subsets: ["latin"],
+    weight: ["700", "800"],
+});
 
 export default function Trust() {
     return (
         <div className="w-full flex flex-col items-left justify-center gap-10 px-5 py-20 sm:px-10 lg:gap-15 lg:px-20 lg:py-30">
-            <h2 className="font-bold sm:text-4xl -tracking-[0.02em]"><span className="text-[#3D3D3D]">Teams.</span> Shipping already.</h2>
+            <h2 className={`${funnelSans.className} font-bold sm:text-4xl -tracking-[0.02em]`}><span className="text-[#3D3D3D]">Teams.</span> Shipping already.</h2>
             <div className="w-full grid grid-cols-1 gap-3 lg:grid-cols-3">
                 {trustCards.map((title) => (
                     <div key={title} className="relative min-h-[320px] overflow-hidden rounded-sm bg-[#111111] sm:min-h-[420px]">
                         <Image src={assetPath("/images/re1.png")} alt="" fill sizes="(min-width: 1024px) 30vw, 90vw" className="object-cover" />
                         <div className="absolute inset-0 flex flex-col justify-between p-5 sm:p-6">
-                            <h3 className="max-w-sm text-2xl font-bold leading-tight tracking-[-0.04em] text-white sm:text-3xl">
+                            <h3 className={`${funnelSans.className} max-w-sm text-2xl font-extrabold leading-tight tracking-[-0.04em] text-white sm:text-3xl`}>
                                 {title}
                             </h3>
                             <Image src={assetPath("/logo.svg")} alt="Nap Code" width={80} height={80} className="h-8 w-auto object-contain" />
