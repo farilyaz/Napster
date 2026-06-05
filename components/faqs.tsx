@@ -88,7 +88,7 @@ export default function FAQ({ variant = "default" }: { variant?: FAQVariant }) {
     return (
         <section className="mt-12 flex w-full justify-center px-5 sm:px-10 lg:px-20">
             <div className="w-full py-6 font-ubuntu sm:py-10">
-                <h2 className="py-5 text-3xl sm:text-4xl">FAQs</h2>
+                <h2 className="py-5 text-3xl text-[#3D3D3D] sm:text-4xl">FAQs</h2>
                 <div>
                     {activeFaqs.map((faq, index) => {
                         const isOpen = openIndex === index;
