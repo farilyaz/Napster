@@ -2,6 +2,7 @@
 
 import Footer from "@/components/footer";
 import Navbar from "@/components/navbar";
+import Trust from "@/components/trust";
 import { trackSiteEvent } from "@/lib/analytics";
 import { publicPlanPricing, type BillingCycle } from "@/lib/pricing";
 import Link from "next/link";
@@ -212,6 +213,7 @@ export default function Pricing() {
                 </section>
             </main>
 
+            <Trust />
             <Footer />
         </div>
     );
