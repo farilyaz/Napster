@@ -17,11 +17,11 @@ export const publicPlanPricing: Record<string, PublicPlanPricing> = {
         yearlyLabel: "$0",
     },
     pro: {
-        monthlyPriceCents: 25000,
-        yearlyPriceCents: 250000,
+        monthlyPriceCents: 20000,
+        yearlyPriceCents: 200000,
         currency: "USD",
-        monthlyLabel: "$250",
-        yearlyLabel: "$2,500",
+        monthlyLabel: "$200",
+        yearlyLabel: "$2,000",
     },
     ultra: {
         monthlyPriceCents: 50000,
@@ -56,4 +56,3 @@ export function getPublicPlanAmount(slug: string | null | undefined, billingCycl
         currency: pricing.currency,
     };
 }
-
