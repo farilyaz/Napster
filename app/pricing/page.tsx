@@ -136,17 +136,19 @@ export default function Pricing() {
                                     ) : null}
                                 </div>
 
-                                <div className="transition-all duration-200 ease-out">
-                                    <div className="mt-8 flex items-end gap-1">
-                                        <span className="text-4xl font-medium tracking-[-0.05em]">{price}</span>
-                                        {period ? <span className="mb-1 text-sm text-[#8a8a8a]">{period}</span> : null}
+                                {!isEnterprise ? (
+                                    <div className="transition-all duration-200 ease-out">
+                                        <div className="mt-8 flex items-end gap-1">
+                                            <span className="text-4xl font-medium tracking-[-0.05em]">{price}</span>
+                                            {period ? <span className="mb-1 text-sm text-[#8a8a8a]">{period}</span> : null}
+                                        </div>
+                                        {isYearly && plan.yearlyNote ? (
+                                            <p className="mt-2 text-sm text-[#8a8a8a]">{plan.yearlyNote}</p>
+                                        ) : (
+                                            <p className="mt-2 text-sm text-transparent">.</p>
+                                        )}
                                     </div>
-                                    {isYearly && plan.yearlyNote ? (
-                                        <p className="mt-2 text-sm text-[#8a8a8a]">{plan.yearlyNote}</p>
-                                    ) : (
-                                        <p className="mt-2 text-sm text-transparent">.</p>
-                                    )}
-                                </div>
+                                ) : null}
 
                                 <p className="mt-8 text-sm font-medium text-white">Includes</p>
                                 <ul className="mt-4 space-y-3">
