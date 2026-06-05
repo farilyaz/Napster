@@ -312,7 +312,7 @@ export default function DocsShell({ page }: { page: DocsPage }) {
 
                 <article className="mx-auto w-full min-w-0 max-w-2xl pb-30">
                     <div className="pb-8">
-                        <h1 className="text-3xl font-medium tracking-[-0.045em] text-white sm:text-4xl">{page.title}</h1>
+                        <h1 className="text-2xl font-bold tracking-[-0.045em] text-white sm:text-3xl">{page.title}</h1>
                         <p className="mt-4 text-sm leading-7 text-[#b8b8b8]">{page.summary}</p>
                     </div>
 
