@@ -151,16 +151,7 @@ export default function Pricing() {
                                     )}
                                 </div>
 
-                                <Link
-                                    href={isEnterprise ? plan.href : `${plan.href}&billing=${billingCycle}`}
-                                    className="mt-8 inline-flex w-full items-center justify-center rounded-full bg-white px-5 py-3 text-sm font-medium text-black transition hover:bg-[#d9d9d9]"
-                                >
-                                    {plan.cta}
-                                </Link>
-
-                                <div className="my-7 h-px bg-white/10" />
-
-                                <p className="text-sm font-medium text-white">Includes</p>
+                                <p className="mt-8 text-sm font-medium text-white">Includes</p>
                                 <ul className="mt-4 space-y-3">
                                     {plan.features.map((feature) => (
                                         <li key={feature} className="flex gap-3 text-sm leading-6">
@@ -173,6 +164,13 @@ export default function Pricing() {
                                         </li>
                                     ))}
                                 </ul>
+
+                                <Link
+                                    href={isEnterprise ? plan.href : `${plan.href}&billing=${billingCycle}`}
+                                    className="mt-auto inline-flex w-full items-center justify-center rounded-full bg-white px-5 py-3 text-sm font-medium text-black transition hover:bg-[#d9d9d9]"
+                                >
+                                    {plan.cta}
+                                </Link>
                             </article>
                         );
                     })}
