@@ -314,6 +314,24 @@ export default function DocsShell({ page }: { page: DocsPage }) {
                     <div className="pb-8">
                         <h1 className="text-2xl font-bold tracking-[-0.045em] text-white sm:text-3xl">{page.title}</h1>
                         <p className="mt-4 text-sm leading-7 text-[#b8b8b8]">{page.summary}</p>
+                        <button
+                            type="button"
+                            onClick={copyDocsText}
+                            className="mt-5 inline-flex items-center gap-2 rounded-xl border border-white/10 bg-[#1E1E1E] px-3 py-2 text-sm text-[#b8b8b8] transition hover:border-white/20 hover:bg-[#242424] hover:text-white focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/30"
+                            aria-label={copiedDocsText ? "Copied docs text" : "Copy docs text"}
+                        >
+                            {copiedDocsText ? (
+                                <svg viewBox="0 0 20 20" className="h-4 w-4 text-white" fill="currentColor" aria-hidden="true">
+                                    <path d="M8.2 14.3 3.9 10l1.3-1.3 3 3 6.6-6.6L16.1 6z" />
+                                </svg>
+                            ) : (
+                                <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+                                    <rect x="7" y="5" width="8" height="10" rx="1.5" />
+                                    <path d="M5 12.5V4.8A1.8 1.8 0 0 1 6.8 3h5.7" />
+                                </svg>
+                            )}
+                            <span>Copy text</span>
+                        </button>
                     </div>
 
                     <div className="space-y-10">
@@ -382,23 +400,6 @@ export default function DocsShell({ page }: { page: DocsPage }) {
                             })}
                         </div>
                     </nav>
-                    <button
-                        type="button"
-                        onClick={copyDocsText}
-                        className="mt-5 flex w-full items-center justify-between rounded-xl border border-white/10 bg-[#1E1E1E] px-3 py-2 text-left text-sm text-[#b8b8b8] transition hover:border-white/20 hover:bg-[#242424] hover:text-white focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/30"
-                    >
-                        <span>{copiedDocsText ? "Copied docs text" : "Copy page text"}</span>
-                        {copiedDocsText ? (
-                            <svg viewBox="0 0 20 20" className="h-4 w-4 text-white" fill="currentColor" aria-hidden="true">
-                                <path d="M8.2 14.3 3.9 10l1.3-1.3 3 3 6.6-6.6L16.1 6z" />
-                            </svg>
-                        ) : (
-                            <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
-                                <rect x="7" y="5" width="8" height="10" rx="1.5" />
-                                <path d="M5 12.5V4.8A1.8 1.8 0 0 1 6.8 3h5.7" />
-                            </svg>
-                        )}
-                    </button>
                 </aside>
                 </div>
             </main>
