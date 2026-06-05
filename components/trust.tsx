@@ -26,17 +26,17 @@ const funnelSans = Funnel_Sans({
 export default function Trust() {
     return (
         <div className="w-full flex flex-col items-left justify-center gap-10 px-5 py-20 sm:px-10 lg:gap-15 lg:px-20 lg:py-30">
-            <h2 className={`${funnelSans.className} font-bold sm:text-4xl -tracking-[0.02em]`}><span className="text-[#3D3D3D]">Teams.</span> Shipping already.</h2>
+            <h2 className={`${funnelSans.className} font-bold sm:text-3xl -tracking-[0.02em]`}><span className="text-[#3D3D3D]">Teams.</span> Shipping already.</h2>
             <div className="w-full grid grid-cols-1 gap-3 lg:grid-cols-3">
                 {trustCards.map((card) => (
                     <div key={card.title} className="relative min-h-[320px] overflow-hidden rounded-sm bg-[#111111] sm:min-h-[420px]">
                         <Image src={assetPath(card.image)} alt="" fill sizes="(min-width: 1024px) 30vw, 90vw" className="object-cover" />
                         <div className={`absolute inset-0 flex flex-col p-5 sm:p-6 ${card.logo ? "justify-between" : "justify-end"}`}>
-                            <h3 className={`${funnelSans.className} max-w-sm text-2xl font-extrabold leading-tight tracking-[-0.04em] text-white sm:text-3xl`}>
+                            <h3 className={`${funnelSans.className} max-w-sm text-xl font-extrabold leading-tight tracking-[-0.04em] text-white sm:text-2xl`}>
                                 {card.title}
                             </h3>
                             {card.logo ? (
-                                <Image src={assetPath(card.logo)} alt="" width={120} height={40} className="self-end h-8 w-auto object-contain" />
+                                <Image src={assetPath(card.logo)} alt="" width={120} height={40} className="self-end h-7 w-auto object-contain" />
                             ) : <span aria-hidden="true" />}
                         </div>
                     </div>
