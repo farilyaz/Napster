@@ -1,16 +1,21 @@
 "use client";
 
-import { assetPath } from "@/lib/assets";
 import { trackSiteEvent } from "@/lib/analytics";
 import { appendCliAuthParams, cliStatusForSession, currentCliAuthParams, initialCliLoginStatus, isCliAuthParams, markCliLoginStarted, requestCliRedirectUrl, shouldAutoAuthorizeCliLogin, type CliLoginStatus } from "@/lib/auth/cli-browser";
 import { createSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import type { Provider, Session } from "@supabase/supabase-js";
-import Image from "next/image";
 import Link from "next/link";
+import { Work_Sans } from "next/font/google";
 import { useRouter } from "next/navigation";
 import { ChangeEvent, FormEvent, KeyboardEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 const otpLength = 6;
+
+const workSans = Work_Sans({
+    subsets: ["latin"],
+    weight: ["800", "900"],
+    style: ["italic"],
+});
 
 export default function Login() {
     const router = useRouter();
@@ -296,8 +301,8 @@ export default function Login() {
         return (
             <main className="min-h-screen bg-black text-white flex flex-col items-center">
                 <nav className="sticky top-0 z-50 w-full h-12 flex items-center justify-between px-5 bg-black sm:px-10 lg:px-20">
-                    <Link href="/" className="text-lg font-bold">
-                        <Image src={assetPath("/logo.svg")} alt="Nap Code Logo" width={20} height={20} className="inline-block h-6 w-auto" />
+                    <Link href="/" aria-label="Nap Code home">
+                        <h2 className={`${workSans.className} text-lg font-black italic tracking-[-0.1em] text-white`}>NAP</h2>
                     </Link>
                 </nav>
 
@@ -340,8 +345,8 @@ export default function Login() {
     return (
         <main className="min-h-screen bg-black text-white flex flex-col items-center ">
             <nav className="sticky top-0 z-50 w-full h-12 flex items-center justify-between px-5 bg-black sm:px-10 lg:px-20">
-                <Link href="/" className="text-lg font-bold">
-                    <Image src={assetPath("/logo.svg")} alt="Nap Code Logo" width={20} height={20} className="inline-block h-6 w-auto" />
+                <Link href="/" aria-label="Nap Code home">
+                    <h2 className={`${workSans.className} text-lg font-black italic tracking-[-0.1em] text-white`}>NAP</h2>
                 </Link>
 
 
