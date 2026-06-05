@@ -57,7 +57,7 @@ function CodeBlock({ children }: { children: string }) {
                     <span>{copied ? "Copied" : "Copy"}</span>
                 </button>
             </div>
-            <pre className="overflow-x-auto px-4 py-4 font-mono text-xs leading-6 text-[#ededed]">
+            <pre className="overflow-x-auto px-4 py-4 font-mono text-xs leading-5 text-[#ededed]">
                 <code>{children}</code>
             </pre>
         </div>
@@ -96,7 +96,7 @@ function MediaFrame({ src, alt, caption, type = "image", poster }: { src: string
                     className="h-auto w-full rounded-lg object-contain"
                 />
             )}
-            <figcaption className="px-1 pt-3 text-xs leading-5 text-[#7c7c7c]">{caption}</figcaption>
+            <figcaption className="px-1 pt-3 text-xs leading-4 text-[#7c7c7c]">{caption}</figcaption>
         </figure>
     );
 }
@@ -313,7 +313,7 @@ export default function DocsShell({ page }: { page: DocsPage }) {
                 <article className="mx-auto w-full min-w-0 max-w-2xl pb-30">
                     <div className="pb-8">
                         <h1 className="text-2xl font-bold tracking-[-0.045em] text-white sm:text-3xl">{page.title}</h1>
-                        <p className="mt-4 text-sm leading-7 text-[#b8b8b8]">{page.summary}</p>
+                        <p className="mt-4 text-sm leading-6 text-[#b8b8b8]">{page.summary}</p>
                         <button
                             type="button"
                             onClick={copyDocsText}
@@ -338,11 +338,11 @@ export default function DocsShell({ page }: { page: DocsPage }) {
                         {page.sections.map((section) => (
                             <section key={section.id} id={section.id} data-doc-section className="scroll-mt-24">
                                 <h2 className="text-xl font-medium tracking-[-0.025em] text-white">{section.title}</h2>
-                                <div className="mt-4 space-y-4 text-sm leading-7 text-[#a7a7a7]">
+                                <div className="mt-4 space-y-3 text-sm leading-6 text-[#a7a7a7]">
                                     {section.body.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
                                 </div>
                                 {section.bullets ? (
-                                    <ul className="mt-5 space-y-3 text-sm leading-6 text-[#b8b8b8]">
+                                    <ul className="mt-5 space-y-2 text-sm leading-5 text-[#b8b8b8]">
                                         {section.bullets.map((bullet) => (
                                             <li key={bullet} className="flex gap-3">
                                                 <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-white/70" />
