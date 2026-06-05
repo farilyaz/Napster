@@ -5,7 +5,7 @@ import Navbar from "@/components/navbar";
 import { trackSiteEvent } from "@/lib/analytics";
 import { publicPlanPricing, type BillingCycle } from "@/lib/pricing";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 const plans = [
     {
@@ -62,17 +62,41 @@ const plans = [
     },
 ];
 
+const initialBillingCycles = () =>
+    Object.fromEntries(plans.map((plan) => [plan.slug, "monthly"])) as Record<string, BillingCycle>;
+
 export default function Pricing() {
-    const [billingCycles, setBillingCycles] = useState<Record<string, BillingCycle>>(() =>
-        Object.fromEntries(plans.map((plan) => [plan.slug, "monthly"])) as Record<string, BillingCycle>,
-    );
+    const [billingCycles, setBillingCycles] = useState<Record<string, BillingCycle>>(initialBillingCycles);
+    const [displayedBillingCycles, setDisplayedBillingCycles] = useState<Record<string, BillingCycle>>(initialBillingCycles);
+    const [transitioningPrices, setTransitioningPrices] = useState<Record<string, boolean>>({});
+    const transitionTimersRef = useRef<Record<string, number>>({});
+
+    useEffect(() => {
+        return () => {
+            Object.values(transitionTimersRef.current).forEach((timer) => window.clearTimeout(timer));
+        };
+    }, []);
 
     const changeBillingCycle = (planSlug: string, cycle: BillingCycle) => {
+        if ((billingCycles[planSlug] || "monthly") === cycle) return;
+
+        if (transitionTimersRef.current[planSlug]) {
+            window.clearTimeout(transitionTimersRef.current[planSlug]);
+        }
+
+        trackSiteEvent("pricing_billing_toggle", { plan: planSlug, cycle });
         setBillingCycles((current) => {
-            if (current[planSlug] === cycle) return current;
-            trackSiteEvent("pricing_billing_toggle", { plan: planSlug, cycle });
             return { ...current, [planSlug]: cycle };
         });
+        setTransitioningPrices((current) => ({ ...current, [planSlug]: true }));
+
+        transitionTimersRef.current[planSlug] = window.setTimeout(() => {
+            setDisplayedBillingCycles((current) => ({ ...current, [planSlug]: cycle }));
+            window.requestAnimationFrame(() => {
+                setTransitioningPrices((current) => ({ ...current, [planSlug]: false }));
+            });
+            delete transitionTimersRef.current[planSlug];
+        }, 140);
     };
 
     return (
@@ -95,10 +119,12 @@ export default function Pricing() {
                 <section className="mt-16 grid gap-6 lg:grid-cols-3">
                     {plans.map((plan) => {
                         const billingCycle = billingCycles[plan.slug] || "monthly";
+                        const displayedBillingCycle = displayedBillingCycles[plan.slug] || "monthly";
                         const isYearly = billingCycle === "yearly";
                         const isEnterprise = plan.slug === "enterprise";
-                        const price = isYearly ? plan.yearlyPrice : plan.monthlyPrice;
-                        const period = isYearly ? plan.yearlyPeriod : plan.monthlyPeriod;
+                        const isDisplayedYearly = displayedBillingCycle === "yearly";
+                        const price = isDisplayedYearly ? plan.yearlyPrice : plan.monthlyPrice;
+                        const period = isDisplayedYearly ? plan.yearlyPeriod : plan.monthlyPeriod;
 
                         return (
                             <article
@@ -137,12 +163,16 @@ export default function Pricing() {
                                 </div>
 
                                 {!isEnterprise ? (
-                                    <div className="transition-all duration-200 ease-out">
+                                    <div
+                                        className={`transition-all duration-300 ease-out ${
+                                            transitioningPrices[plan.slug] ? "translate-y-1 opacity-0 blur-[1px]" : "translate-y-0 opacity-100 blur-0"
+                                        }`}
+                                    >
                                         <div className="mt-8 flex items-end gap-1">
                                             <span className="text-3xl font-bold tracking-[-0.04em] text-white">{price}</span>
                                             {period ? <span className="mb-1 text-xs text-[#8a8a8a]">{period}</span> : null}
                                         </div>
-                                        {isYearly && plan.yearlyNote ? (
+                                        {isDisplayedYearly && plan.yearlyNote ? (
                                             <p className="mt-2 text-sm text-[#8a8a8a]">{plan.yearlyNote}</p>
                                         ) : (
                                             <p className="mt-2 text-sm text-transparent">.</p>
