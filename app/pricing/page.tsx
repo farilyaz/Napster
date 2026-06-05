@@ -1,6 +1,7 @@
 "use client";
 
 import Footer from "@/components/footer";
+import LowerHero from "@/components/lowerHero";
 import Navbar from "@/components/navbar";
 import Trust from "@/components/trust";
 import { trackSiteEvent } from "@/lib/analytics";
@@ -214,6 +215,7 @@ export default function Pricing() {
             </main>
 
             <Trust />
+            <LowerHero />
             <Footer />
         </div>
     );
