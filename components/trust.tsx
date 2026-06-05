@@ -31,7 +31,7 @@ export default function Trust() {
                 {trustCards.map((card) => (
                     <div key={card.title} className="relative min-h-[320px] overflow-hidden rounded-sm bg-[#111111] sm:min-h-[420px]">
                         <Image src={assetPath(card.image)} alt="" fill sizes="(min-width: 1024px) 30vw, 90vw" className="object-cover" />
-                        <div className="absolute inset-0 flex flex-col justify-between p-5 sm:p-6">
+                        <div className={`absolute inset-0 flex flex-col p-5 sm:p-6 ${card.logo ? "justify-between" : "justify-end"}`}>
                             <h3 className={`${funnelSans.className} max-w-sm text-2xl font-extrabold leading-tight tracking-[-0.04em] text-white sm:text-3xl`}>
                                 {card.title}
                             </h3>
