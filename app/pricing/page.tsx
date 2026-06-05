@@ -161,7 +161,11 @@ export default function Pricing() {
 
                                 <Link
                                     href={isEnterprise ? plan.href : `${plan.href}&billing=${billingCycle}`}
-                                    className="mt-auto inline-flex w-full items-center justify-center rounded-full bg-white px-5 py-3 text-sm font-medium text-black transition hover:bg-[#d9d9d9]"
+                                    className={`mt-auto inline-flex w-full items-center justify-center rounded-full px-5 py-3 text-sm font-medium transition ${
+                                        isEnterprise
+                                            ? "bg-white text-black hover:bg-[#d9d9d9]"
+                                            : "bg-[#313131] text-white hover:bg-[#3d3d3d]"
+                                    }`}
                                 >
                                     {plan.cta}
                                 </Link>
