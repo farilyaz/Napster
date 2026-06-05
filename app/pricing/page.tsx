@@ -13,7 +13,7 @@ const plans = [
         slug: "pro",
         monthlyPrice: publicPlanPricing.pro.monthlyLabel,
         yearlyPrice: publicPlanPricing.pro.yearlyLabel,
-        monthlyPeriod: "/ month",
+        monthlyPeriod: "/ user / month",
         yearlyPeriod: "/ year",
         yearlyNote: "2 months included",
         description: "For builders shipping real features with manually granted Nap usage.",
