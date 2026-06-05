@@ -159,16 +159,18 @@ export default function Pricing() {
                                     ))}
                                 </ul>
 
-                                <Link
-                                    href={isEnterprise ? plan.href : `${plan.href}&billing=${billingCycle}`}
-                                    className={`mt-auto inline-flex w-full items-center justify-center rounded-full px-5 py-3 text-sm font-medium transition ${
-                                        isEnterprise
-                                            ? "bg-white text-black hover:bg-[#d9d9d9]"
-                                            : "bg-[#313131] text-white hover:bg-[#3d3d3d]"
-                                    }`}
-                                >
-                                    {plan.cta}
-                                </Link>
+                                <div className="mt-auto pt-8">
+                                    <Link
+                                        href={isEnterprise ? plan.href : `${plan.href}&billing=${billingCycle}`}
+                                        className={`inline-flex w-full items-center justify-center rounded-full px-5 py-3 text-sm font-medium transition ${
+                                            isEnterprise
+                                                ? "bg-white text-black hover:bg-[#d9d9d9]"
+                                                : "bg-[#313131] text-white hover:bg-[#3d3d3d]"
+                                        }`}
+                                    >
+                                        {plan.cta}
+                                    </Link>
+                                </div>
                             </article>
                         );
                     })}
