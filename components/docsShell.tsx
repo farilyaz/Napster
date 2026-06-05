@@ -255,9 +255,9 @@ export default function DocsShell({ page }: { page: DocsPage }) {
                             <div className="overflow-hidden rounded-xl bg-[#101010]">
                                 <nav className="max-h-[62vh] overflow-y-auto p-3" aria-label="Mobile docs navigation">
                                     {docsNavigation.map((group) => (
-                                        <div key={group.title} className="py-2 first:pt-0 last:pb-0">
+                                        <div key={group.title} className="py-1 first:pt-0 last:pb-0">
                                             <h2 className="text-xs font-bold text-white">{group.title}</h2>
-                                            <div className="mt-2 flex flex-col gap-1 pl-0">
+                                            <div className="mt-1 flex flex-col gap-0.5 pl-0">
                                                 {group.items.map((item) => {
                                                     const isActive = page.id === item.id;
                                                     return (
@@ -265,7 +265,7 @@ export default function DocsShell({ page }: { page: DocsPage }) {
                                                             key={item.id}
                                                             href={hrefFor(item.id)}
                                                             onClick={() => setDocsMenuOpen(false)}
-                                                            className={`block rounded-lg px-2 py-2 text-sm transition ${
+                                                            className={`block rounded-lg px-2 py-1.5 text-sm transition ${
                                                                 isActive
                                                                     ? "bg-[#1E1E1E] text-white"
                                                                     : "text-[#9a9a9a] hover:bg-white/[0.06] hover:text-white"
@@ -283,18 +283,18 @@ export default function DocsShell({ page }: { page: DocsPage }) {
                         </div>
                     </div>
 
-                    <nav className="hidden space-y-5 lg:block" aria-label="Docs navigation">
+                    <nav className="hidden space-y-3 lg:block" aria-label="Docs navigation">
                         {docsNavigation.map((group) => (
                             <div key={group.title}>
                                 <h2 className="text-xs font-bold text-white">{group.title}</h2>
-                                <div className="mt-2 flex flex-col gap-1 pl-0">
+                                <div className="mt-1 flex flex-col gap-0.5 pl-0">
                                     {group.items.map((item) => {
                                         const isActive = page.id === item.id;
                                         return (
                                             <Link
                                                 key={item.id}
                                                 href={hrefFor(item.id)}
-                                                className={`block rounded-lg px-3 py-2 text-sm transition ${
+                                                className={`block rounded-lg px-3 py-1.5 text-sm transition ${
                                                     isActive
                                                         ? "bg-[#1E1E1E] text-white"
                                                         : "text-[#9a9a9a] hover:bg-white/[0.06] hover:text-white"
