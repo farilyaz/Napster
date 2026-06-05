@@ -97,6 +97,7 @@ export default function Pricing() {
                     {plans.map((plan) => {
                         const billingCycle = billingCycles[plan.slug] || "monthly";
                         const isYearly = billingCycle === "yearly";
+                        const isEnterprise = plan.slug === "enterprise";
                         const price = isYearly ? plan.yearlyPrice : plan.monthlyPrice;
                         const period = isYearly ? plan.yearlyPeriod : plan.monthlyPeriod;
 
@@ -117,24 +118,26 @@ export default function Pricing() {
                                     </p>
                                 </div>
 
-                                <div className="mt-6 flex items-center justify-between gap-4">
-                                    <span className="text-sm text-[#8a8a8a]">{isYearly ? "Yearly" : "Monthly"}</span>
-                                    <button
-                                        type="button"
-                                        onClick={() => changeBillingCycle(plan.slug, isYearly ? "monthly" : "yearly")}
-                                        className={`relative h-8 w-14 rounded-full p-1 transition-colors duration-300 ${
-                                            isYearly ? "bg-white" : "bg-[#2b2b2b]"
-                                        }`}
-                                        aria-label={`Switch ${plan.name} billing to ${isYearly ? "monthly" : "yearly"}`}
-                                        aria-pressed={isYearly}
-                                    >
-                                        <span
-                                            className={`block h-6 w-6 rounded-full shadow-sm transition-transform duration-300 ease-out ${
-                                                isYearly ? "translate-x-6 bg-black" : "translate-x-0 bg-white"
+                                {!isEnterprise ? (
+                                    <div className="mt-6 flex items-center justify-between gap-4">
+                                        <span className="text-sm text-[#8a8a8a]">{isYearly ? "Yearly" : "Monthly"}</span>
+                                        <button
+                                            type="button"
+                                            onClick={() => changeBillingCycle(plan.slug, isYearly ? "monthly" : "yearly")}
+                                            className={`relative h-8 w-14 rounded-full p-1 transition-colors duration-300 ${
+                                                isYearly ? "bg-white" : "bg-[#2b2b2b]"
                                             }`}
-                                        />
-                                    </button>
-                                </div>
+                                            aria-label={`Switch ${plan.name} billing to ${isYearly ? "monthly" : "yearly"}`}
+                                            aria-pressed={isYearly}
+                                        >
+                                            <span
+                                                className={`block h-6 w-6 rounded-full shadow-sm transition-transform duration-300 ease-out ${
+                                                    isYearly ? "translate-x-6 bg-black" : "translate-x-0 bg-white"
+                                                }`}
+                                            />
+                                        </button>
+                                    </div>
+                                ) : null}
 
                                 <div className="transition-all duration-200 ease-out">
                                     <div className="mt-8 flex items-end gap-1">
@@ -149,7 +152,7 @@ export default function Pricing() {
                                 </div>
 
                                 <Link
-                                    href={`${plan.href}&billing=${billingCycle}`}
+                                    href={isEnterprise ? plan.href : `${plan.href}&billing=${billingCycle}`}
                                     className="mt-8 inline-flex w-full items-center justify-center rounded-full bg-white px-5 py-3 text-sm font-medium text-black transition hover:bg-[#d9d9d9]"
                                 >
                                     {plan.cta}
