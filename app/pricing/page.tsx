@@ -129,9 +129,11 @@ export default function Pricing() {
                                             </div>
                                         ) : null}
                                     </div>
-                                    <p className="mt-4 min-h-[72px] text-sm leading-6 text-[#9a9a9a]">
-                                        {plan.description}
-                                    </p>
+                                    {isEnterprise ? (
+                                        <p className="mt-4 min-h-[72px] text-sm leading-6 text-[#9a9a9a]">
+                                            {plan.description}
+                                        </p>
+                                    ) : null}
                                 </div>
 
                                 <div className="transition-all duration-200 ease-out">
