@@ -9,20 +9,6 @@ import { useEffect, useRef, useState } from "react";
 
 const plans = [
     {
-        name: "Testing",
-        slug: "hobby",
-        monthlyPrice: publicPlanPricing.hobby.monthlyLabel,
-        yearlyPrice: publicPlanPricing.hobby.yearlyLabel,
-        description: "For exploring Nap CLI on personal projects and small experiments.",
-        cta: "Start free",
-        href: "/login",
-        features: [
-            "Basic CLI workflows",
-            "Community support",
-            "Security-aware suggestions",
-        ],
-    },
-    {
         name: "Pro",
         slug: "pro",
         monthlyPrice: publicPlanPricing.pro.monthlyLabel,
@@ -147,7 +133,7 @@ export default function Pricing() {
                     </div>
                 </section>
 
-                <section className="mt-16 grid gap-3 lg:grid-cols-4">
+                <section className="mt-16 grid gap-3 lg:grid-cols-3">
                     {plans.map((plan) => {
                         const price = isYearly ? plan.yearlyPrice : plan.monthlyPrice;
                         const period = isYearly ? plan.yearlyPeriod : plan.monthlyPeriod;
@@ -191,7 +177,7 @@ export default function Pricing() {
                                 </div>
 
                                 <Link
-                                    href={plan.slug === "hobby" ? `${plan.href}?billing=${billingCycle}&plan=${plan.slug}` : `${plan.href}&billing=${billingCycle}`}
+                                    href={`${plan.href}&billing=${billingCycle}`}
                                     className={`mt-8 inline-flex w-full items-center justify-center rounded-full px-5 py-3 text-sm font-medium transition ${
                                         isPro
                                             ? "bg-black text-white hover:bg-[#2b2b2b]"
