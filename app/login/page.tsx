@@ -317,7 +317,7 @@ export default function Login() {
                                 type="button"
                                 onClick={() => approveCliLogin()}
                                 disabled={cliStatus === "authorizing"}
-                                className="w-full rounded-sm bg-white px-4 py-3 text-sm font-semibold text-black transition hover:bg-white/90 disabled:cursor-not-allowed disabled:opacity-60"
+                                className="w-full rounded-xl bg-white px-4 py-3 text-sm font-semibold text-black transition hover:bg-white/90 disabled:cursor-not-allowed disabled:opacity-60"
                             >
                                 {cliStatus === "authorizing" ? "Authorizing..." : cliStatus === "error" ? "Try again" : "Approve"}
                             </button>
@@ -326,7 +326,7 @@ export default function Login() {
                                 type="button"
                                 onClick={useAnotherAccount}
                                 disabled={cliStatus === "authorizing"}
-                                className="w-full rounded-sm border border-white/15 bg-white/[0.04] px-4 py-3 text-sm font-semibold text-white transition hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-60"
+                                className="w-full rounded-xl border border-white/15 bg-white/[0.04] px-4 py-3 text-sm font-semibold text-white transition hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-60"
                             >
                                 Use another account
                             </button>
@@ -366,17 +366,17 @@ export default function Login() {
                     </div>
 
                     {!configured ? (
-                        <div className="mt-8 rounded-sm border border-red-500/30 bg-red-500/10 p-4 text-sm leading-6 text-red-100">
+                        <div className="mt-8 rounded-xl border border-red-500/30 bg-red-500/10 p-4 text-sm leading-6 text-red-100">
                             Add <code>NEXT_PUBLIC_SUPABASE_URL</code> and <code>NEXT_PUBLIC_SUPABASE_ANON_KEY</code> to your env file to enable auth.
                         </div>
                     ) : sessionEmail ? (
-                        <div className="mt-8 rounded-sm border border-white/10 bg-white/[0.04] p-5">
+                        <div className="mt-8 rounded-xl border border-white/10 bg-white/[0.04] p-5">
                             <p className="text-sm text-white/50">Signed in as</p>
                             <p className="mt-1 font-medium">{sessionEmail}</p>
                             <button
                                 type="button"
                                 onClick={signOut}
-                                className="mt-5 w-full rounded-xs border border-white/15 px-4 py-3 text-sm font-medium transition hover:bg-white hover:text-black"
+                                className="mt-5 w-full rounded-xl border border-white/15 px-4 py-3 text-sm font-medium transition hover:bg-white hover:text-black"
                             >
                                 Sign out
                             </button>
@@ -388,7 +388,7 @@ export default function Login() {
                                     type="button"
                                     onClick={() => signInWithProvider("google")}
                                     disabled={loading}
-                                    className="flex w-full items-center justify-center gap-3 rounded-sm bg-white px-4 py-3 text-sm font-semibold text-black transition hover:bg-white/90 disabled:cursor-not-allowed disabled:opacity-60"
+                                    className="flex w-full items-center justify-center gap-3 rounded-xl bg-white px-4 py-3 text-sm font-semibold text-black transition hover:bg-white/90 disabled:cursor-not-allowed disabled:opacity-60"
                                 >
                                     <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden="true">
                                         <path fill="#4285F4" d="M22.6 12.2c0-.8-.1-1.5-.2-2.2H12v4.2h5.9c-.3 1.4-1 2.5-2.1 3.2v2.7h3.4c2-1.8 3.4-4.5 3.4-7.9z" />
@@ -403,7 +403,7 @@ export default function Login() {
                                     type="button"
                                     onClick={() => signInWithProvider("github")}
                                     disabled={loading}
-                                    className="flex w-full items-center justify-center gap-3 rounded-sm border border-white/15 bg-white/[0.04] px-4 py-3 text-sm font-semibold text-white transition hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-60"
+                                    className="flex w-full items-center justify-center gap-3 rounded-xl border border-white/15 bg-white/[0.04] px-4 py-3 text-sm font-semibold text-white transition hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-60"
                                 >
                                     <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor" aria-hidden="true">
                                         <path d="M12 .8a11.2 11.2 0 0 0-3.5 21.8c.6.1.8-.2.8-.6v-2.1c-3.3.7-4-1.4-4-1.4-.5-1.3-1.3-1.7-1.3-1.7-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 .1.8 2.1 3.4 1.5.1-.8.4-1.3.7-1.6-2.6-.3-5.4-1.3-5.4-5.6 0-1.2.4-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.3 1.2A11.3 11.3 0 0 1 12 6c1 0 2 .1 2.9.4 2.3-1.5 3.3-1.2 3.3-1.2.6 1.6.2 2.8.1 3.1.8.8 1.2 1.9 1.2 3.1 0 4.3-2.8 5.3-5.4 5.6.4.4.8 1.1.8 2.2V22c0 .4.2.7.8.6A11.2 11.2 0 0 0 12 .8Z" />
@@ -415,7 +415,7 @@ export default function Login() {
                                     type="button"
                                     onClick={() => signInWithProvider("azure")}
                                     disabled={loading}
-                                    className="flex w-full items-center justify-center gap-3 rounded-sm border border-white/15 bg-white/[0.04] px-4 py-3 text-sm font-semibold text-white transition hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-60"
+                                    className="flex w-full items-center justify-center gap-3 rounded-xl border border-white/15 bg-white/[0.04] px-4 py-3 text-sm font-semibold text-white transition hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-60"
                                 >
                                     <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden="true">
                                         <path fill="#f25022" d="M2 3h9v9H2z" />
@@ -442,12 +442,12 @@ export default function Login() {
                                     onChange={(event) => setEmail(event.target.value)}
                                     placeholder="you@company.com"
                                     required
-                                    className="w-full rounded-sm border border-white/10 bg-white/[0.04] px-4 py-3 text-white outline-none transition placeholder:text-white/25 focus:border-white/30"
+                                    className="w-full rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-white outline-none transition placeholder:text-white/25 focus:border-white/30"
                                 />
                                 <button
                                     type="submit"
                                     disabled={loading || !isEmailValid}
-                                    className="w-full rounded-sm bg-white px-4 py-3 text-sm font-semibold text-black transition hover:bg-white/90 disabled:cursor-not-allowed "
+                                    className="w-full rounded-xl bg-white px-4 py-3 text-sm font-semibold text-black transition hover:bg-white/90 disabled:cursor-not-allowed "
                                 >
                                     {loading ? "Sending..." : "Continue"}
                                 </button>
@@ -473,7 +473,7 @@ export default function Login() {
                                             handleOtpPaste(event.clipboardData.getData("text"));
                                         }}
                                         onKeyDown={(event) => handleOtpKeyDown(index, event)}
-                                        className="h-13 rounded-sm border border-white/10 bg-white/[0.04] text-center text-xl font-semibold text-white outline-none transition focus:border-white/40 focus:bg-white/[0.08] sm:h-14"
+                                        className="h-13 rounded-xl border border-white/10 bg-white/[0.04] text-center text-xl font-semibold text-white outline-none transition focus:border-white/40 focus:bg-white/[0.08] sm:h-14"
                                         aria-label={`OTP digit ${index + 1}`}
                                     />
                                 ))}
