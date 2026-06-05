@@ -8,12 +8,12 @@ import Link from "next/link";
 
 const researchPapers = [
     { ...contentPages["security-risks"], pdfHref: "/r1.pdf" },
-    { ...contentPages["embedded-iot"], pdfHref: "/r2.pdf" },
+    { ...contentPages["memory-context"], pdfHref: "/r2.pdf" },
 ];
 
 export const metadata: Metadata = pageMetadata({
     title: "Research",
-    description: "Read Nap Code research notes on security risks, agentic orchestration, embedded systems, IoT coding, and AI coding workflows.",
+    description: "Read Nap Code research notes on security risks, memory, context, agentic orchestration, and AI coding workflows.",
     path: "/research",
 });
 

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Gasoek_One } from "next/font/google";
 
 const firstPaper = contentPages["security-risks"];
-const secondPaper = contentPages["embedded-iot"];
+const secondPaper = contentPages["memory-context"];
 const gasoekOne = Gasoek_One({
     subsets: ["latin"],
     weight: "400",
