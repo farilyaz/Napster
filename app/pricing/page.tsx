@@ -17,7 +17,7 @@ const plans = [
         yearlyPeriod: "/ year",
         yearlyNote: "2 months included",
         description: "For builders shipping real features with manually granted Nap usage.",
-        cta: "Request access",
+        cta: "Get Pro",
         href: "/enterprise?plan=pro",
         features: [
             "Priority model access",
@@ -35,7 +35,7 @@ const plans = [
         yearlyPeriod: "/ year",
         yearlyNote: "2 months included",
         description: "For heavy usage, larger projects, and deeper manually approved coding sessions.",
-        cta: "Request access",
+        cta: "Get Max",
         href: "/enterprise?plan=ultra",
         features: [
             "High-reasoning coding sessions",
@@ -50,7 +50,7 @@ const plans = [
         monthlyPrice: publicPlanPricing.enterprise.monthlyLabel,
         yearlyPrice: publicPlanPricing.enterprise.yearlyLabel,
         description: "For teams that need governance, onboarding, and stronger deployment controls.",
-        cta: "Contact sales",
+        cta: "Contact Sales",
         href: "/enterprise?plan=enterprise",
         features: [
             "Custom usage limits",
