@@ -1,30 +1,28 @@
 import { assetPath } from "@/lib/assets";
 import Image from "next/image";
 
-export default function Trust() {
-    const logoClass = "max-h-6 max-w-full object-contain";
+const trustCards = [
+    "Secure reviews moving through production codebases.",
+    "Teams using Nap to keep AI changes readable.",
+    "Builders shipping faster without letting code turn sloppy.",
+];
 
+export default function Trust() {
     return (
-        <div className="w-full flex flex-col items-center justify-center gap-10 px-5 py-20 sm:px-10 lg:gap-15 lg:px-20 lg:py-30">
-            <h2 className="">Trusted By Developers & Builders At</h2>
-            <div className="w-full grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-                <div className="bg-[#111111] flex min-h-24 justify-center items-center rounded-xl px-5 py-8 lg:py-0">
-                    <Image src={assetPath("/logos/11.png")} alt="Logo 1" width={100} height={50} className={logoClass} />
-                </div>
-                <div className="bg-[#111111] flex min-h-24 justify-center items-center py-10 px-3 rounded-xl">
-                    <Image src={assetPath("/logos/22.png")} alt="Logo 2" width={100} height={50} className={logoClass} />
-                </div>
-                <div className="bg-[#111111] flex min-h-24 justify-center items-center py-10 px-3 rounded-xl">
-                    <Image src={assetPath("/logos/3.png")} alt="Logo 3" width={100} height={50} className={`${logoClass} max-h-5 invert`} />
-                </div>
-                <div className="bg-[#111111] flex min-h-24 justify-center items-center py-10 px-3 rounded-xl">
-                    <Image src={assetPath("/logos/44.png")} alt="Logo 4" width={100} height={50} className={logoClass} />
-                </div>
-                <div className="bg-[#111111] flex min-h-24 justify-center items-center py-10 px-3 rounded-xl">
-                    <Image src={assetPath("/logos/55.png")} alt="Logo 5" width={100} height={50} className={logoClass} />
-                </div>
-                
-                
+        <div className="w-full flex flex-col items-left justify-center gap-10 px-5 py-20 sm:px-10 lg:gap-15 lg:px-20 lg:py-30">
+            <h2 className="font-bold sm:text-4xl -tracking-[0.02em]"><span className="text-[#3D3D3D]">Teams.</span> Shipping already.</h2>
+            <div className="w-full grid grid-cols-1 gap-3 lg:grid-cols-3">
+                {trustCards.map((title) => (
+                    <div key={title} className="relative min-h-[320px] overflow-hidden rounded-sm bg-[#111111] sm:min-h-[420px]">
+                        <Image src={assetPath("/images/re1.png")} alt="" fill sizes="(min-width: 1024px) 30vw, 90vw" className="object-cover" />
+                        <div className="absolute inset-0 flex flex-col justify-between p-5 sm:p-6">
+                            <h3 className="max-w-sm text-2xl font-bold leading-tight tracking-[-0.04em] text-white sm:text-3xl">
+                                {title}
+                            </h3>
+                            <Image src={assetPath("/logo.svg")} alt="Nap Code" width={80} height={80} className="h-8 w-auto object-contain" />
+                        </div>
+                    </div>
+                ))}
             </div>
         </div>
     );
