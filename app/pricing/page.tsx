@@ -93,7 +93,7 @@ export default function Pricing() {
                     </div>
                 </section>
 
-                <section className="mt-16 grid gap-3 lg:grid-cols-3">
+                <section className="mt-16 grid gap-6 lg:grid-cols-3">
                     {plans.map((plan) => {
                         const billingCycle = billingCycles[plan.slug] || "monthly";
                         const isYearly = billingCycle === "yearly";
@@ -103,7 +103,7 @@ export default function Pricing() {
                         return (
                             <article
                                 key={plan.name}
-                                className="relative flex min-h-[540px] flex-col rounded-3xl bg-[#181818] p-6 text-white transition hover:-translate-y-1"
+                                className="relative flex min-h-[540px] flex-col gap-6 rounded-3xl bg-[#181818] p-6 text-white transition hover:-translate-y-1"
                             >
                                 {plan.popular ? (
                                     <span className="absolute right-5 top-5 rounded-full bg-black px-3 py-1 text-xs font-medium text-white ring-1 ring-white/15">
