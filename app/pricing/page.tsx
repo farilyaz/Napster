@@ -110,11 +110,13 @@ export default function Pricing() {
             <main className="w-full px-6 py-30 sm:px-10 lg:px-20">
                 <section className="mx-auto w-full">
                     <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
-
-                            <h1 className="text-3xl text-left w-full sm:text-5xl">
-                                Pricing
+                        <div>
+                            <h1 className="text-left text-3xl font-bold sm:text-5xl">
+                                <span className="text-[#3D3D3D]">Flexible.</span>{" "}
+                                <span className="text-white">Pricing.</span>
                             </h1>
-                            
+                            <p className="mt-4 max-w-3xl text-sm leading-6 text-[#9a9a9a]">Pricing plans for the Enterprise access to your teams</p>
+                        </div>
 
                         <div className="relative grid w-[218px] grid-cols-2 rounded-full border border-white/10 bg-[#0b0b0b] p-1 text-sm">
                             <span
@@ -143,7 +145,6 @@ export default function Pricing() {
                             </button>
                         </div>
                     </div>
-                    <p className="mt-6 max-w-3xl text-sm leading-6 text-[#9a9a9a]">Nap access is granted manually. We set monthly usage budgets and seats directly for approved individuals and teams.</p>
                 </section>
 
                 <section className="mt-16 grid gap-3 lg:grid-cols-4">
