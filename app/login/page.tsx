@@ -350,14 +350,19 @@ export default function Login() {
 
                 <section className="mt-6 rounded-xl  p-7 shadow-2xl sm:p-9">
                     <div>
-                        <h1 className="mt-4 text-4xl font-semibold tracking-[-0.04em]">
-                            {step === "otp" ? "Enter OTP" : "Log in to Nap Code"}
-                        </h1>
-                        <p className="mt-3 text-sm leading-6 text-white/55">
-                            {step === "otp"
-                                ? `Enter the 6-digit code sent to ${email}.`
-                                : "Sign in with Email & OTP or continue with Google, GitHub, or Microsoft."}
-                        </p>
+                        {step === "otp" ? (
+                            <>
+                                <h1 className="mt-4 text-4xl font-semibold tracking-[-0.02em]">Enter OTP</h1>
+                                <p className="mt-3 text-sm leading-6 text-white/55">
+                                    Enter the 6-digit code sent to {email}.
+                                </p>
+                            </>
+                        ) : (
+                            <h1 className="mt-4 text-4xl font-semibold tracking-[-0.02em]">
+                                <span className="block text-[#3D3D3D]">Log in.</span>
+                                <span className="block text-white">Start building.</span>
+                            </h1>
+                        )}
                     </div>
 
                     {!configured ? (
