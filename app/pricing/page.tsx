@@ -142,15 +142,15 @@ export default function Pricing() {
                                                 <button
                                                     type="button"
                                                     onClick={() => changeBillingCycle(plan.slug, isYearly ? "monthly" : "yearly")}
-                                                    className={`relative h-8 w-14 rounded-full p-1 transition-colors duration-300 ${
+                                                    className={`relative h-7 w-12 rounded-full p-1 transition-colors duration-300 ${
                                                         isYearly ? "bg-white" : "bg-[#2b2b2b]"
                                                     }`}
                                                     aria-label={`Switch ${plan.name} billing to ${isYearly ? "monthly" : "annual"}`}
                                                     aria-pressed={isYearly}
                                                 >
                                                     <span
-                                                        className={`block h-6 w-6 rounded-full shadow-sm transition-transform duration-300 ease-out ${
-                                                            isYearly ? "translate-x-6 bg-black" : "translate-x-0 bg-white"
+                                                        className={`block h-5 w-5 rounded-full shadow-sm transition-transform duration-300 ease-out ${
+                                                            isYearly ? "translate-x-5 bg-black" : "translate-x-0 bg-white"
                                                         }`}
                                                     />
                                                 </button>
