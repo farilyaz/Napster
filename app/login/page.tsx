@@ -5,10 +5,17 @@ import { appendCliAuthParams, cliStatusForSession, currentCliAuthParams, initial
 import { createSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import type { Provider, Session } from "@supabase/supabase-js";
 import Link from "next/link";
+import { Work_Sans } from "next/font/google";
 import { useRouter } from "next/navigation";
 import { ChangeEvent, FormEvent, KeyboardEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 const otpLength = 6;
+
+const workSans = Work_Sans({
+    subsets: ["latin"],
+    weight: ["800", "900"],
+    style: ["italic"],
+});
 
 export default function Login() {
     const router = useRouter();
@@ -293,6 +300,12 @@ export default function Login() {
     if (isCliLogin && (cliStatus === "needs_approval" || cliStatus === "authorizing" || cliStatus === "error")) {
         return (
             <main className="min-h-screen bg-black text-white flex flex-col items-center">
+                <nav className="sticky top-0 z-50 w-full h-12 flex items-center justify-between px-5 bg-black sm:px-10 lg:px-20">
+                    <Link href="/" aria-label="Nap Code home">
+                        <h2 className={`${workSans.className} text-lg font-black italic tracking-[-0.1em] text-white`}>NAP</h2>
+                    </Link>
+                </nav>
+
                 <div className="flex w-full max-w-md flex-1 items-center px-5 sm:px-0">
                     <section className="w-full p-7 text-center sm:p-9">
                         <h1 className="text-4xl font-semibold tracking-[-0.04em]">Nap CLI wants to log in</h1>
@@ -331,6 +344,12 @@ export default function Login() {
 
     return (
         <main className="min-h-screen bg-black text-white flex flex-col items-center ">
+            <nav className="sticky top-0 z-50 w-full h-12 flex items-center justify-between px-5 bg-black sm:px-10 lg:px-20">
+                <Link href="/" aria-label="Nap Code home">
+                    <h2 className={`${workSans.className} text-lg font-black italic tracking-[-0.1em] text-white`}>NAP</h2>
+                </Link>
+            </nav>
+
             <div className="w-full max-w-md px-5 pt-12 sm:px-0 sm:pt-20">
 
                 <section className="mt-6 rounded-2xl  p-7 shadow-2xl sm:p-9">
