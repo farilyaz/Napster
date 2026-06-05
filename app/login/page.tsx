@@ -456,6 +456,12 @@ export default function Login() {
                                 >
                                     {loading ? "Sending..." : "Continue"}
                                 </button>
+                                <p className="text-center text-xs leading-5 text-white/35">
+                                    By continuing, you agree to our{" "}
+                                    <Link href="/tc" className="text-white/55 transition hover:text-white">Terms of Service</Link>
+                                    {" "}and{" "}
+                                    <Link href="/privacy" className="text-white/55 transition hover:text-white">Privacy Policy</Link>.
+                                </p>
                             </form>
                         </>
                     ) : (
