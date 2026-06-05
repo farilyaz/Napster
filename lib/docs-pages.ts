@@ -74,7 +74,7 @@ export const docsPages: Record<string, DocsPage> = {
         id: "overview",
         label: "Overview",
         group: "Start",
-        title: "Nap CLI overview",
+        title: "Nap CLI Overview",
         summary: "Learn how Nap works as a security-focused coding CLI for real repositories, not toy snippets.",
         sections: [
             {
