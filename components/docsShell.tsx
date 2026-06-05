@@ -256,8 +256,8 @@ export default function DocsShell({ page }: { page: DocsPage }) {
                                 <nav className="max-h-[62vh] overflow-y-auto p-3" aria-label="Mobile docs navigation">
                                     {docsNavigation.map((group) => (
                                         <div key={group.title} className="py-2 first:pt-0 last:pb-0">
-                                            <h2 className="px-2 text-xs font-medium text-[#6f6f6f]">{group.title}</h2>
-                                            <div className="mt-2 flex flex-col gap-1">
+                                            <h2 className="text-sm font-semibold text-white">{group.title}</h2>
+                                            <div className="mt-2 flex flex-col gap-1 pl-4">
                                                 {group.items.map((item) => {
                                                     const isActive = page.id === item.id;
                                                     return (
@@ -286,8 +286,8 @@ export default function DocsShell({ page }: { page: DocsPage }) {
                     <nav className="hidden space-y-5 lg:block" aria-label="Docs navigation">
                         {docsNavigation.map((group) => (
                             <div key={group.title}>
-                                <h2 className="px-3 text-xs font-medium text-[#6f6f6f]">{group.title}</h2>
-                                <div className="mt-2 flex flex-col gap-1">
+                                <h2 className="text-sm font-semibold text-white">{group.title}</h2>
+                                <div className="mt-2 flex flex-col gap-1 pl-4">
                                     {group.items.map((item) => {
                                         const isActive = page.id === item.id;
                                         return (
