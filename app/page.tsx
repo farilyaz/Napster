@@ -1,14 +1,9 @@
-import Announcements from "@/components/announcements";
-import Benchmarks from "@/components/bechmarks";
-import Docs from "@/components/docs";
-import FAQs from "@/components/faqs";
 import Features from "@/components/features";
 import Footer from "@/components/footer";
 import Hero from "@/components/hero";
 import LowerHero from "@/components/lowerHero";
 import Navbar from "@/components/navbar";
 import Paper from "@/components/paper";
-import Reviews from "@/components/reviews";
 import Trust from "@/components/trust";
 import { absoluteUrl, pageMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
@@ -45,12 +40,11 @@ export default function Home() {
       </h1>
       <Navbar />
       <Hero />
-      <Trust />
-      <Announcements />
+      <Features />
+
       <Paper />
-      <Benchmarks />
-      <Docs />
-      <FAQs />
+      <Trust />
+
       <LowerHero />
       <Footer />
 
