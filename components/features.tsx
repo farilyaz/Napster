@@ -48,10 +48,10 @@ export default function Features() {
                 {features.map((feature) => (
                     <div key={feature.title} className="grid overflow-hidden rounded-2xl bg-[#1A1A1A] lg:grid-cols-2">
                         <div className={`flex min-h-[300px] flex-col justify-center p-6 sm:p-10 lg:min-h-[420px] ${feature.reverse ? "lg:order-2" : ""}`}>
-                            <h3 className="max-w-xl text-2xl font-semibold leading-tight tracking-[-0.035em] text-white sm:text-4xl">
+                            <h3 className="max-w-xl text-xl font-semibold leading-tight tracking-[-0.035em] text-white sm:text-3xl">
                                 {feature.title}
                             </h3>
-                            <p className="mt-5 max-w-xl text-sm leading-7 text-[#b8b8b8]">
+                            <p className="mt-4 max-w-xl text-xs leading-6 text-[#b8b8b8] sm:text-sm">
                                 {feature.description}
                             </p>
                         </div>
