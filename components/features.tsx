@@ -47,7 +47,7 @@ export default function Features() {
             <div className="grid gap-20">
                 {features.map((feature) => (
                     <div key={feature.title} className="grid overflow-hidden rounded-2xl bg-[#1A1A1A] lg:grid-cols-2">
-                        <div className={`flex min-h-[300px] flex-col justify-center p-6 sm:p-10 lg:min-h-[420px] ${feature.reverse ? "lg:order-2" : ""}`}>
+                        <div className={`flex flex-col justify-center p-6 sm:p-10 ${feature.reverse ? "lg:order-2" : ""}`}>
                             <h3 className="max-w-xl text-xl font-semibold leading-tight tracking-[-0.035em] text-white sm:text-3xl">
                                 {feature.title}
                             </h3>
@@ -56,13 +56,14 @@ export default function Features() {
                             </p>
                         </div>
 
-                        <div className={`relative min-h-[260px] bg-[#181818] sm:min-h-[360px] lg:min-h-[420px] ${feature.reverse ? "lg:order-1" : ""}`}>
+                        <div className={`bg-[#181818] ${feature.reverse ? "lg:order-1" : ""}`}>
                             <Image
                                 src={assetPath(feature.image)}
                                 alt={feature.imageAlt}
-                                fill
+                                width={568}
+                                height={517}
                                 sizes="(min-width: 1024px) 50vw, 100vw"
-                                className="object-cover"
+                                className="h-auto w-full object-cover"
                             />
                         </div>
                     </div>
