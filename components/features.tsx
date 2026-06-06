@@ -34,6 +34,23 @@ const features = [
     },
 ];
 
+const featureCallouts = [
+    {
+        afterIndex: 1,
+        title: "The best frontier models",
+        description: "/security scans and identifies all the potential vulnerabilities and fix it",
+        boxes: 8,
+        boxLayout: "grid grid-cols-4 sm:grid-cols-8",
+    },
+    {
+        afterIndex: 3,
+        title: "Run anywhere you want",
+        description: "Nap provides frontier models of OpenAI, Anthropic, XAI and Moonshot with some fine tuned.",
+        boxes: 7,
+        boxLayout: "grid grid-cols-4 sm:grid-cols-7",
+    },
+];
+
 export default function Features() {
     return (
         <section className="w-full px-5 py-24 sm:px-10 lg:px-20 lg:py-32">
@@ -44,30 +61,54 @@ export default function Features() {
                 </h2>
             </div>
 
-            <div className="grid gap-20">
-                {features.map((feature) => (
-                    <div key={feature.title} className="grid overflow-hidden rounded-2xl bg-[#1A1A1A] lg:grid-cols-2">
-                        <div className={`flex flex-col justify-center p-6 sm:p-10 ${feature.reverse ? "lg:order-2" : ""}`}>
-                            <h3 className="max-w-xl text-xl font-semibold leading-tight tracking-[-0.035em] text-white sm:text-3xl">
-                                {feature.title}
-                            </h3>
-                            <p className="mt-4 max-w-xl text-xs leading-6 text-[#b8b8b8] sm:text-sm">
-                                {feature.description}
-                            </p>
-                        </div>
+            <div className="grid gap-5">
+                {features.map((feature, index) => {
+                    const callout = featureCallouts.find((item) => item.afterIndex === index);
 
-                        <div className={`bg-[#181818] ${feature.reverse ? "lg:order-1" : ""}`}>
-                            <Image
-                                src={assetPath(feature.image)}
-                                alt={feature.imageAlt}
-                                width={568}
-                                height={517}
-                                sizes="(min-width: 1024px) 50vw, 100vw"
-                                className="h-auto w-full object-cover"
-                            />
+                    return (
+                        <div key={feature.title} className="grid gap-5">
+                            <div className="grid overflow-hidden rounded-2xl bg-[#1A1A1A] lg:grid-cols-2">
+                                <div className={`flex flex-col justify-center p-6 sm:p-10 ${feature.reverse ? "lg:order-2" : ""}`}>
+                                    <h3 className="max-w-xl text-xl font-semibold leading-tight tracking-[-0.035em] text-white sm:text-3xl">
+                                        {feature.title}
+                                    </h3>
+                                    <p className="mt-4 max-w-xl text-xs leading-6 text-[#b8b8b8] sm:text-sm">
+                                        {feature.description}
+                                    </p>
+                                </div>
+
+                                <div className={`bg-[#181818] ${feature.reverse ? "lg:order-1" : ""}`}>
+                                    <Image
+                                        src={assetPath(feature.image)}
+                                        alt={feature.imageAlt}
+                                        width={568}
+                                        height={517}
+                                        sizes="(min-width: 1024px) 50vw, 100vw"
+                                        className="h-auto w-full object-cover"
+                                    />
+                                </div>
+                            </div>
+
+                            {callout ? (
+                                <div className="grid items-center gap-6 rounded-2xl bg-[#1A1A1A] p-6 sm:p-8 lg:grid-cols-[minmax(0,1fr)_minmax(320px,0.8fr)]">
+                                    <div>
+                                        <h3 className="text-lg font-semibold tracking-[-0.03em] text-white sm:text-2xl">
+                                            {callout.title}
+                                        </h3>
+                                        <p className="mt-3 max-w-xl text-xs leading-6 text-[#b8b8b8] sm:text-sm">
+                                            {callout.description}
+                                        </p>
+                                    </div>
+                                    <div className={`${callout.boxLayout} gap-3`}>
+                                        {Array.from({ length: callout.boxes }).map((_, boxIndex) => (
+                                            <div key={`${callout.title}-${boxIndex}`} className="aspect-square rounded-xl border border-white/15 bg-[#181818]" />
+                                        ))}
+                                    </div>
+                                </div>
+                            ) : null}
                         </div>
-                    </div>
-                ))}
+                    );
+                })}
             </div>
         </section>
     );
