@@ -44,7 +44,7 @@ export default function Features() {
                 </h2>
             </div>
 
-            <div className="grid gap-5">
+            <div className="grid gap-20">
                 {features.map((feature) => (
                     <div key={feature.title} className="grid overflow-hidden rounded-2xl bg-[#1A1A1A] lg:grid-cols-2">
                         <div className={`flex min-h-[300px] flex-col justify-center p-6 sm:p-10 lg:min-h-[420px] ${feature.reverse ? "lg:order-2" : ""}`}>
