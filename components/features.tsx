@@ -1,5 +1,6 @@
 import { assetPath } from "@/lib/assets";
 import Image from "next/image";
+import Link from "next/link";
 
 const features = [
     {
@@ -110,6 +111,13 @@ export default function Features() {
                     );
                 })}
             </div>
+            <p className="mt-6 text-xs leading-5 text-[#6B6B6B] sm:text-sm">
+                For more detailed analysis and understanding about features and commands, refer to{" "}
+                <Link href="/docs" className="text-[#E5E5E5] transition hover:text-white">
+                    docs
+                </Link>
+                .
+            </p>
         </section>
     );
 }
