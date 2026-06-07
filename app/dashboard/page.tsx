@@ -1682,9 +1682,84 @@ function UsageCalendar({ usage }: { usage: UsageRollup[] }) {
 
 function UsageTab() {
     return (
-        <div className="mt-6">
+        <div className="mt-6 space-y-6">
             <OverviewStatsCard />
+            <UsageDetailsTable />
         </div>
+    );
+}
+
+const usageTableRows = [
+    { date: "Jun 07, 2026", model: "GPT-5 Code", user: "Prathmesh", tokens: "4.8M", requests: "148", cost: "$18.42" },
+    { date: "Jun 06, 2026", model: "Claude Sonnet 4.5", user: "Farzeen", tokens: "3.2M", requests: "96", cost: "$11.86" },
+    { date: "Jun 05, 2026", model: "GPT-5 Mini", user: "Team API", tokens: "2.6M", requests: "73", cost: "$7.20" },
+    { date: "Jun 04, 2026", model: "Grok Code", user: "Security Agent", tokens: "5.1M", requests: "184", cost: "$21.04" },
+    { date: "Jun 03, 2026", model: "Moonshot K2", user: "Prathmesh", tokens: "1.9M", requests: "52", cost: "$5.88" },
+    { date: "Jun 02, 2026", model: "GPT-5 Code", user: "Farzeen", tokens: "3.7M", requests: "121", cost: "$13.64" },
+];
+
+function UsageDetailsTable() {
+    return (
+        <section className="rounded-xl bg-[#151515] p-6">
+            <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
+                <div>
+                    <h2 className="text-xl font-bold tracking-[-0.035em] text-white">Usage</h2>
+                    <p className="mt-2 text-sm leading-6 text-[#525252]">Track of tokens consumed and Lines of code generated</p>
+                </div>
+                <button
+                    type="button"
+                    className="inline-flex w-fit items-center justify-center gap-2 rounded-full bg-[#1C1C1C] px-5 py-2 text-sm font-medium text-[#919191] transition hover:bg-[#232323] hover:text-white"
+                >
+                    <svg viewBox="0 0 20 20" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                        <path d="M10 3v9" />
+                        <path d="m6.5 8.5 3.5 3.5 3.5-3.5" />
+                        <path d="M4 16.5h12" />
+                    </svg>
+                    Export data
+                </button>
+            </div>
+
+            <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+                {["Date to date", "Sort by users"].map((label) => (
+                    <button
+                        key={label}
+                        type="button"
+                        className="inline-flex w-fit items-center justify-center gap-2 rounded-full bg-[#1C1C1C] px-4 py-2 text-sm font-medium text-[#919191] transition hover:bg-[#232323] hover:text-white"
+                    >
+                        {label}
+                        <svg viewBox="0 0 20 20" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                            <path d="m5 8 5 5 5-5" />
+                        </svg>
+                    </button>
+                ))}
+            </div>
+
+            <div className="mt-6 overflow-x-auto">
+                <table className="w-full min-w-[760px] border-collapse text-left text-sm">
+                    <thead>
+                        <tr className="text-[#525252]">
+                            {["Date", "Model", "User", "Token", "Requests", "Cost"].map((heading) => (
+                                <th key={heading} className="py-3 pr-5 font-medium">
+                                    {heading}
+                                </th>
+                            ))}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {usageTableRows.map((row) => (
+                            <tr key={`${row.date}-${row.model}-${row.user}`} className="border-t border-white/[0.06] text-[#C8C8C8]">
+                                <td className="py-4 pr-5 text-[#919191]">{row.date}</td>
+                                <td className="py-4 pr-5 text-white">{row.model}</td>
+                                <td className="py-4 pr-5">{row.user}</td>
+                                <td className="py-4 pr-5">{row.tokens}</td>
+                                <td className="py-4 pr-5">{row.requests}</td>
+                                <td className="py-4 pr-5 text-white">{row.cost}</td>
+                            </tr>
+                        ))}
+                    </tbody>
+                </table>
+            </div>
+        </section>
     );
 }
 
