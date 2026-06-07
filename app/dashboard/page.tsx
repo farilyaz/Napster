@@ -1877,7 +1877,19 @@ function BillingOverviewTab() {
                                     <td className="py-4 pr-5">{seats}</td>
                                     <td className="py-4 pr-5">{pricing}</td>
                                     <td className="py-4 pr-5 text-white">{amount}</td>
-                                    <td className="py-4 pr-5 text-[#919191]">{invoice}</td>
+                                    <td className="py-4 pr-5">
+                                        <button
+                                            type="button"
+                                            className="grid h-8 w-8 place-items-center rounded-full bg-[#1C1C1C] text-[#919191] transition hover:bg-[#232323] hover:text-white"
+                                            aria-label={`Download ${invoice}`}
+                                        >
+                                            <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                                                <path d="M10 3v9" />
+                                                <path d="m6.5 8.5 3.5 3.5 3.5-3.5" />
+                                                <path d="M4 16.5h12" />
+                                            </svg>
+                                        </button>
+                                    </td>
                                 </tr>
                             ))}
                         </tbody>
