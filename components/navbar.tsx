@@ -3,6 +3,7 @@
 import { assetPath } from "@/lib/assets";
 import { trackSiteEvent } from "@/lib/analytics";
 import { authLoginUrl } from "@/lib/auth-domain";
+import { demoAuthBypassEnabled } from "@/lib/demo-auth";
 import { createSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import { siteSearchItems } from "@/lib/site-search";
 import Image from "next/image";
@@ -27,7 +28,7 @@ const navLinks = [
 const loginHref = authLoginUrl();
 
 export default function Navbar() {
-    const [isLoggedIn, setIsLoggedIn] = useState(false);
+    const [isLoggedIn, setIsLoggedIn] = useState(demoAuthBypassEnabled);
     const [searchQuery, setSearchQuery] = useState("");
     const [searchOpen, setSearchOpen] = useState(false);
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -56,6 +57,11 @@ export default function Navbar() {
     }, [searchQuery]);
 
     useEffect(() => {
+        if (demoAuthBypassEnabled) {
+            setIsLoggedIn(true);
+            return;
+        }
+
         if (!supabase) return;
 
         supabase.auth.getSession().then(({ data }) => {
