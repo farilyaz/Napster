@@ -1426,8 +1426,8 @@ export default function DashboardPage() {
                 </aside>
 
                 <section className="py-6">
-                    <header className={activeTab === "overview" && !errorMessage ? "hidden" : "pb-2"}>
-                        {activeTab !== "overview" ? (
+                    <header className={(["overview", "members", "settings"] as DashboardTab[]).includes(activeTab) && !errorMessage ? "hidden" : "pb-2"}>
+                        {!["overview", "members", "settings"].includes(activeTab) ? (
                             <h1 className="text-xl font-medium tracking-[-0.04em] text-white">
                                 {tabs.find((tab) => tab.id === activeTab)?.label}
                             </h1>
