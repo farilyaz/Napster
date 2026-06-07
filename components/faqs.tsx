@@ -88,14 +88,14 @@ const enterpriseFaqs = [
 type FAQVariant = "default" | "enterprise";
 
 export default function FAQ({ variant = "default" }: { variant?: FAQVariant }) {
-    const [openIndex, setOpenIndex] = useState<number | null>(null);
+    const [openIndex, setOpenIndex] = useState<number | null>(0);
     const activeFaqs = variant === "enterprise" ? enterpriseFaqs : faqs;
 
     return (
         <section className="mt-6 flex w-full justify-center px-5 sm:px-10 lg:px-20">
             <div className="w-full py-4 font-ubuntu sm:py-6">
                 <h2 className={`${funnelSans.className} w-full py-3 font-bold -tracking-[0.02em] text-white sm:text-3xl`}>FAQs</h2>
-                <div>
+                <div className="mt-6">
                     {activeFaqs.map((faq, index) => {
                         const isOpen = openIndex === index;
                         const answerId = `faq-answer-${index}`;
@@ -130,7 +130,7 @@ export default function FAQ({ variant = "default" }: { variant?: FAQVariant }) {
                                 >
                                     <div className="min-h-0">
                                         <div
-                                            className={`w-full space-y-5 pr-0 text-base font-normal leading-8 text-[#B8B8B8] transition-all duration-300 ease-out sm:pr-12 sm:text-lg sm:leading-9 ${
+                                            className={`w-full space-y-4 pr-0 text-base font-normal leading-7 text-[#B8B8B8] transition-all duration-300 ease-out sm:pr-12 sm:text-lg sm:leading-8 ${
                                                 isOpen ? "translate-y-0 pb-8" : "-translate-y-1 pb-0"
                                             }`}
                                         >
