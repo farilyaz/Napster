@@ -1440,7 +1440,7 @@ export default function DashboardPage() {
                         ) : null}
                     </header>
 
-                    {activeTab === "overview" ? <OverviewTab data={dashboardData} currentPlan={currentPlan} /> : null}
+                    {activeTab === "overview" ? <OverviewTab data={dashboardData} onInviteMembers={() => setActiveTab("members")} /> : null}
                     {activeTab === "settings" ? (
                         <SettingsTab
                             key={user?.id || "settings"}
@@ -1478,12 +1478,7 @@ export default function DashboardPage() {
     );
 }
 
-function OverviewTab({ data, currentPlan }: { data: DashboardData; currentPlan: string }) {
-    const currentPlanData = data.plans.find((plan) => plan.slug === currentPlan);
-    const paidUsdCents = data.payments
-        .filter((payment) => payment.status === "captured")
-        .reduce((sum, payment) => sum + toUsdCents(payment.amount_cents, payment.currency), 0);
-
+function OverviewTab({ data, onInviteMembers }: { data: DashboardData; onInviteMembers: () => void }) {
     return (
         <div className="mt-6 space-y-6">
             <section className="rounded-xl bg-[#151515] p-6">
@@ -1510,73 +1505,21 @@ function OverviewTab({ data, currentPlan }: { data: DashboardData; currentPlan: 
 
             <UsageOverviewGraph usage={data.usage} />
 
-            <div className="grid gap-6 xl:grid-cols-[1fr_390px]">
-                <section className="rounded-xl bg-[#0b0b0b] p-5">
-                    <SectionTitle icon="activity" title="Daily usage" />
-                    <div className="mt-4 divide-y divide-white/10">
-                        {getRecentDailyUsage(data.usage).map((item) => (
-                            <div key={item.key} className="grid grid-cols-[1fr_auto_auto] items-center gap-4 py-3 text-sm">
-                                <span className="text-[#d7d7d7]">{item.label}</span>
-                                <span className="text-[#8a8a8a]">{formatNumber(item.actions)} actions</span>
-                                <span className="text-[#8a8a8a]">{formatCompactNumber(item.tokens)} tokens</span>
-                            </div>
-                        ))}
+            <section className="rounded-xl bg-[#151515] p-6">
+                <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+                    <div>
+                        <h2 className="text-2xl font-medium tracking-[-0.04em] text-white">Your team, shipping with Nap</h2>
+                        <p className="mt-2 text-sm leading-6 text-[#525252]">Invite member to collaborate and build together.</p>
                     </div>
-                </section>
-
-                <section className="rounded-xl bg-[#0b0b0b] p-5">
-                    <div className="flex items-center justify-between gap-4">
-                        <SectionTitle icon="plans" title="Plans" />
-                        <Link href="/pricing" className="inline-flex items-center gap-2 text-sm text-[#d7d7d7] hover:text-white">
-                            <UiIcon name="plans" className="h-3.5 w-3.5" />
-                            View all
-                        </Link>
-                    </div>
-                    <div className="mt-4 space-y-3">
-                        {data.plans.length > 0 ? data.plans.map((plan) => (
-                            <div
-                                key={plan.slug}
-                                className={`rounded-xl p-4 transition ${
-                                    plan.slug === currentPlan
-                                        ? "bg-[#171717] text-white ring-1 ring-white/15 shadow-[0_18px_60px_rgba(0,0,0,0.35)]"
-                                        : "bg-black text-white"
-                                }`}
-                            >
-                                <div className="flex items-start justify-between gap-3">
-                                    <div>
-                                        <p className="font-medium text-white">
-                                            {plan.slug === "hobby" ? "Testing" : plan.name}
-                                        </p>
-                                        <p className={`mt-1 text-sm ${plan.slug === currentPlan ? "text-[#b8b8b8]" : "text-[#8a8a8a]"}`}>
-                                            {plan.monthly_action_limit ? `${formatNumber(plan.monthly_action_limit)} actions` : "Custom usage"}
-                                        </p>
-                                        <p className={`mt-1 text-xs ${plan.slug === currentPlan ? "text-[#8f8f8f]" : "text-[#6f6f6f]"}`}>
-                                            {formatCompactNumber(plan.included_tokens)} included tokens
-                                        </p>
-                                    </div>
-                                    <div className="text-right">
-                                        <p className="text-sm text-white">{formatPlanPrice(plan)}</p>
-                                        {plan.slug === currentPlan ? (
-                                            <p className="mt-1 inline-flex items-center gap-1 rounded-full bg-white/10 px-2 py-0.5 text-xs text-white">
-                                                <span className="h-1.5 w-1.5 rounded-full bg-[#43d464]" />
-                                                Active
-                                            </p>
-                                        ) : null}
-                                    </div>
-                                </div>
-                            </div>
-                        )) : (
-                            <EmptyState text="No plans found in Supabase." />
-                        )}
-                    </div>
-                    {currentPlanData ? (
-                        <div className="mt-4 grid gap-2 text-xs text-[#8a8a8a] sm:grid-cols-2">
-                            <p>Current allowance: {formatCompactNumber(currentPlanData.included_tokens)} tokens per {currentPlanData.interval}.</p>
-                            <p>Paid so far: {formatMoney(paidUsdCents, "USD")} USD equivalent.</p>
-                        </div>
-                    ) : null}
-                </section>
-            </div>
+                    <button
+                        type="button"
+                        onClick={onInviteMembers}
+                        className="inline-flex w-fit items-center justify-center rounded-full bg-white px-5 py-2 text-sm font-medium text-black transition hover:bg-[#d9d9d9]"
+                    >
+                        Invite members
+                    </button>
+                </div>
+            </section>
         </div>
     );
 }
