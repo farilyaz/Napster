@@ -14,12 +14,14 @@ const trustCards = [
         logo: "/logos/55.png",
         logoWhite: true,
         logoPosition: "bottom",
+        logoClassName: "h-5",
     },
     {
         title: "END TO END INTEGRATION MATTER FOR OUR BUSINESS AND NAP IS GREAT FOR THAT",
         image: "/t3.png",
         logo: "/logos/3.png",
         logoWhite: true,
+        logoClassName: "h-5",
         alignBottom: true,
     },
 ];
@@ -40,13 +42,13 @@ export default function Trust() {
                         <div className="absolute inset-0 bg-black/35" aria-hidden="true" />
                         <div className={`absolute inset-0 flex flex-col p-5 sm:p-6 ${card.logo ? "justify-between" : card.alignBottom ? "justify-end" : "justify-start"}`}>
                             {card.logo && card.logoPosition !== "bottom" ? (
-                                <Image src={assetPath(card.logo)} alt="" width={120} height={40} className={`self-end h-7 w-auto object-contain ${card.logoWhite ? "brightness-0 invert grayscale" : ""}`} />
+                                <Image src={assetPath(card.logo)} alt="" width={120} height={40} className={`self-end ${card.logoClassName || "h-7"} w-auto object-contain ${card.logoWhite ? "brightness-0 invert grayscale" : ""}`} />
                             ) : null}
                             <h3 className={`${funnelSans.className} max-w-sm text-xl font-extrabold leading-tight tracking-[-0.04em] text-white sm:text-2xl`}>
                                 {card.title}
                             </h3>
                             {card.logo && card.logoPosition === "bottom" ? (
-                                <Image src={assetPath(card.logo)} alt="" width={120} height={40} className={`self-end h-7 w-auto object-contain ${card.logoWhite ? "brightness-0 invert grayscale" : ""}`} />
+                                <Image src={assetPath(card.logo)} alt="" width={120} height={40} className={`self-end ${card.logoClassName || "h-7"} w-auto object-contain ${card.logoWhite ? "brightness-0 invert grayscale" : ""}`} />
                             ) : null}
                             {!card.logo ? <span aria-hidden="true" /> : null}
                         </div>
