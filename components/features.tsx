@@ -42,6 +42,7 @@ const featureCallouts = [
         description: "/security scans and identifies all the potential vulnerabilities and fix it",
         logos: Array.from({ length: 8 }, (_, index) => `/ai-logos/${index + 1}.svg`),
         boxLayout: "grid grid-cols-4 sm:grid-cols-8",
+        containerLayout: "lg:grid-cols-[minmax(240px,0.65fr)_minmax(560px,1.35fr)]",
     },
     {
         afterIndex: 3,
@@ -49,6 +50,7 @@ const featureCallouts = [
         description: "Nap provides frontier models of OpenAI, Anthropic, XAI and Moonshot with some fine tuned.",
         logos: Array.from({ length: 7 }, (_, index) => `/terminal-logos/${index + 1}.svg`),
         boxLayout: "grid grid-cols-4 sm:grid-cols-7",
+        containerLayout: "lg:grid-cols-[minmax(0,1fr)_minmax(320px,0.8fr)]",
     },
 ];
 
@@ -91,7 +93,7 @@ export default function Features() {
                             </div>
 
                             {callout ? (
-                                <div className="grid items-center gap-6 rounded-2xl bg-[#1A1A1A] p-6 sm:p-8 lg:grid-cols-[minmax(0,1fr)_minmax(320px,0.8fr)]">
+                                <div className={`grid items-center gap-6 rounded-2xl bg-[#1A1A1A] p-6 sm:p-8 ${callout.containerLayout}`}>
                                     <div>
                                         <h3 className="text-base font-semibold tracking-[-0.03em] text-white sm:text-xl">
                                             {callout.title}
