@@ -21,7 +21,8 @@ function AuthCallbackContent() {
                 return;
             }
 
-            const next = searchParams.get("next") || "/";
+            const requestedNext = searchParams.get("next") || "/dashboard";
+            const next = requestedNext.startsWith("/") && !requestedNext.startsWith("//") ? requestedNext : "/dashboard";
             const code = searchParams.get("code");
             const errorDescription = searchParams.get("error_description") || searchParams.get("error");
             const cliParams = new URLSearchParams(searchParams.toString());
