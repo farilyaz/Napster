@@ -1481,7 +1481,7 @@ export default function DashboardPage() {
 function OverviewTab({ data, onInviteMembers }: { data: DashboardData; onInviteMembers: () => void }) {
     return (
         <div className="mt-6 space-y-6">
-            <section className="rounded-xl bg-[#151515] p-6">
+            <section className="rounded-xl bg-[#151515] p-7 sm:p-8">
                 <div className="grid gap-8 lg:grid-cols-3">
                     <div>
                         <p className="text-2xl font-medium tracking-[-0.04em] text-white sm:text-3xl">28.2M</p>
