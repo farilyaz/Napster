@@ -1832,25 +1832,56 @@ function BillingOverviewTab() {
             </section>
 
             <section className="rounded-xl bg-[#151515] p-6 lg:col-span-3">
-                <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+                <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
                     <div>
-                        <h2 className="text-xl font-bold tracking-[-0.035em] text-white">Billing summary</h2>
-                        <p className="mt-2 text-sm leading-6 text-[#525252]">Recent invoices, renewal details, and payment status for your workspace.</p>
+                        <h2 className="text-xl font-bold tracking-[-0.035em] text-white">Billing</h2>
+                        <p className="mt-2 text-sm leading-6 text-[#525252]">Track of your billings and invoices</p>
                     </div>
-                    <span className="text-sm text-[#919191]">Next invoice: July 18, 2026</span>
+                    <button
+                        type="button"
+                        className="inline-flex w-fit items-center justify-center gap-2 rounded-full bg-[#1C1C1C] px-5 py-2 text-sm font-medium text-[#919191] transition hover:bg-[#232323] hover:text-white"
+                    >
+                        <svg viewBox="0 0 20 20" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                            <path d="M10 3v9" />
+                            <path d="m6.5 8.5 3.5 3.5 3.5-3.5" />
+                            <path d="M4 16.5h12" />
+                        </svg>
+                        Export data
+                    </button>
                 </div>
-                <div className="mt-6 grid gap-4 md:grid-cols-3">
-                    {[
-                        ["Payment method", "Visa ending 4242", "Default card for renewals"],
-                        ["Seats", "10 active users", "Pro billing seats included"],
-                        ["Latest invoice", "$54.28 paid", "June 07, 2026"],
-                    ].map(([label, value, detail]) => (
-                        <div key={label} className="rounded-xl bg-[#1C1C1C] p-4">
-                            <p className="text-sm text-[#525252]">{label}</p>
-                            <p className="mt-3 text-lg font-bold tracking-[-0.03em] text-white">{value}</p>
-                            <p className="mt-2 text-sm leading-5 text-[#919191]">{detail}</p>
-                        </div>
-                    ))}
+
+                <div className="mt-6 overflow-x-auto">
+                    <table className="w-full min-w-[840px] border-collapse text-left text-sm">
+                        <thead>
+                            <tr className="text-[#525252]">
+                                {["Date", "Plan", "Status", "Seats", "Pricing", "Amount", "Invoice"].map((heading) => (
+                                    <th key={heading} className="py-3 pr-5 font-medium">
+                                        {heading}
+                                    </th>
+                                ))}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {[
+                                ["Jun 07, 2026", "Pro", "Paid", "10", "$250/user/month", "$54.28", "INV-2026-006"],
+                                ["May 18, 2026", "Pro", "Paid", "10", "$250/user/month", "$250.00", "INV-2026-005"],
+                                ["Apr 18, 2026", "Pro", "Paid", "8", "$250/user/month", "$2,000.00", "INV-2026-004"],
+                                ["Mar 18, 2026", "Pro", "Paid", "7", "$250/user/month", "$1,750.00", "INV-2026-003"],
+                            ].map(([date, plan, status, seats, pricing, amount, invoice]) => (
+                                <tr key={invoice} className="border-t border-white/[0.06] text-[#C8C8C8]">
+                                    <td className="py-4 pr-5 text-[#919191]">{date}</td>
+                                    <td className="py-4 pr-5 text-white">{plan}</td>
+                                    <td className="py-4 pr-5">
+                                        <span className="rounded-full bg-[#1C1C1C] px-2.5 py-1 text-xs text-[#919191]">{status}</span>
+                                    </td>
+                                    <td className="py-4 pr-5">{seats}</td>
+                                    <td className="py-4 pr-5">{pricing}</td>
+                                    <td className="py-4 pr-5 text-white">{amount}</td>
+                                    <td className="py-4 pr-5 text-[#919191]">{invoice}</td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
                 </div>
             </section>
         </div>
