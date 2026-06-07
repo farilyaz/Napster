@@ -1309,13 +1309,13 @@ export default function DashboardPage() {
             </header>
 
             <div className="min-h-screen pt-12 lg:pl-[268px]">
-                <aside className="flex flex-col border-b border-white/10 bg-black px-5 py-5 lg:fixed lg:inset-x-auto lg:bottom-0 lg:left-0 lg:top-12 lg:w-[268px] lg:border-b-0 lg:border-r lg:border-white/10">
+                <aside className="flex flex-col border-b border-white/10 bg-black px-4 py-3 lg:fixed lg:inset-x-auto lg:bottom-0 lg:left-0 lg:top-12 lg:w-[268px] lg:border-b-0 lg:border-r lg:border-white/10">
                     <div className="relative">
-                        <div className="flex items-center gap-3 rounded-xl bg-[#0b0b0b] p-3">
+                        <div className="flex items-center gap-2.5 rounded-xl bg-[#0b0b0b] px-3 py-2">
                             {user?.avatarUrl ? (
-                                <img src={user.avatarUrl} alt="Profile" className="h-9 w-9 rounded-full object-cover" />
+                                <img src={user.avatarUrl} alt="Profile" className="h-8 w-8 rounded-full object-cover" />
                             ) : (
-                                <span className="grid h-9 w-9 place-items-center rounded-full bg-white text-sm font-medium uppercase text-black">
+                                <span className="grid h-8 w-8 place-items-center rounded-full bg-white text-xs font-medium uppercase text-black">
                                     {user?.name?.slice(0, 1) || "N"}
                                 </span>
                             )}
@@ -1326,11 +1326,11 @@ export default function DashboardPage() {
                             <button
                                 type="button"
                                 onClick={() => setAccountMenuOpen((value) => !value)}
-                                className="grid h-9 w-9 shrink-0 place-items-center rounded-lg text-[#8a8a8a] transition-colors hover:text-white focus-visible:outline focus-visible:outline-1 focus-visible:outline-white/30"
+                                className="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-[#8a8a8a] transition-colors hover:text-white focus-visible:outline focus-visible:outline-1 focus-visible:outline-white/30"
                                 aria-label="Open account menu"
                                 aria-expanded={accountMenuOpen}
                             >
-                                <svg viewBox="0 0 20 20" className="h-5 w-5" fill="currentColor" aria-hidden="true">
+                                <svg viewBox="0 0 20 20" className="h-4 w-4" fill="currentColor" aria-hidden="true">
                                     <circle cx="5" cy="10" r="1.35" />
                                     <circle cx="10" cy="10" r="1.35" />
                                     <circle cx="15" cy="10" r="1.35" />
@@ -1380,12 +1380,12 @@ export default function DashboardPage() {
                         ) : null}
                     </div>
 
-                    <nav className="mt-8 text-sm">
+                    <nav className="mt-5 text-sm">
                         {dashboardNavGroups.map((group, groupIndex) => (
-                            <div key={groupIndex} className={groupIndex === 0 ? "space-y-1" : "mt-4 space-y-1 border-t border-[#515151] pt-4"}>
+                            <div key={groupIndex} className={groupIndex === 0 ? "space-y-0.5" : "mt-2.5 space-y-0.5 border-t border-[#515151] pt-2.5"}>
                                 {group.map((item) => {
                                     const active = item.tab ? activeTab === item.tab : false;
-                                    const className = `flex w-full items-center gap-3 rounded-lg px-4 py-2 text-left transition ${
+                                    const className = `flex w-full items-center gap-2.5 rounded-lg px-3 py-1.5 text-left transition ${
                                         active
                                             ? "bg-[#1E1E1E] text-white"
                                             : "text-[#9a9a9a] hover:bg-white/[0.06] hover:text-white"
@@ -1416,7 +1416,7 @@ export default function DashboardPage() {
                         ))}
                     </nav>
 
-                    <Link href="/" className="mt-8 flex w-max items-center gap-2 rounded-lg px-3 py-1.5 text-sm text-[#d7d7d7] transition hover:bg-white/[0.06] hover:text-white lg:mt-auto">
+                    <Link href="/" className="mt-5 flex w-max items-center gap-2 rounded-lg px-2.5 py-1 text-sm text-[#d7d7d7] transition hover:bg-white/[0.06] hover:text-white lg:mt-auto">
                         <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
                             <path d="M12.5 5 7.5 10l5 5" />
                             <path d="M8 10h8" />
