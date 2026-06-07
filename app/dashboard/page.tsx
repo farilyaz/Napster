@@ -1384,7 +1384,7 @@ export default function DashboardPage() {
 
                     <nav className="mt-12 text-sm">
                         {dashboardNavGroups.map((group, groupIndex) => (
-                            <div key={groupIndex} className={groupIndex === 0 ? "space-y-0.5" : "mt-2.5 space-y-0.5 border-t border-[#515151] pt-2.5"}>
+                            <div key={groupIndex} className={groupIndex === 0 ? "space-y-0.5" : "mt-2.5 space-y-0.5 border-t border-t-[#515151] pt-2.5"}>
                                 {group.map((item) => {
                                     const active = item.tab ? activeTab === item.tab : false;
                                     const className = `flex w-full items-center gap-2.5 rounded-lg px-3 py-1.5 text-left transition ${
