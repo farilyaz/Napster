@@ -42,7 +42,7 @@ const featureCallouts = [
         description: "/security scans and identifies all the potential vulnerabilities and fix it",
         logos: Array.from({ length: 8 }, (_, index) => `/ai-logos/${index + 1}.svg`),
         boxLayout: "grid grid-cols-4 sm:grid-cols-8",
-        containerLayout: "lg:grid-cols-[minmax(240px,0.65fr)_minmax(560px,1.35fr)]",
+        containerLayout: "lg:grid-cols-[minmax(0,0.9fr)_minmax(380px,1.1fr)]",
     },
     {
         afterIndex: 3,
