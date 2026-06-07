@@ -32,6 +32,7 @@ export default function Trust() {
                 {trustCards.map((card) => (
                     <div key={card.title} className="relative min-h-[320px] overflow-hidden rounded-sm bg-[#111111] sm:min-h-[420px]">
                         <Image src={assetPath(card.image)} alt="" fill sizes="(min-width: 1024px) 30vw, 90vw" className="object-cover" />
+                        <div className="absolute inset-0 bg-black/35" aria-hidden="true" />
                         <div className={`absolute inset-0 flex flex-col p-5 sm:p-6 ${card.logo ? "justify-between" : card.alignBottom ? "justify-end" : "justify-start"}`}>
                             {card.logo ? (
                                 <Image src={assetPath(card.logo)} alt="" width={120} height={40} className="self-end h-7 w-auto object-contain" />
