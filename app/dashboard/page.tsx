@@ -1310,7 +1310,7 @@ export default function DashboardPage() {
 
             <div className="min-h-screen px-4 pt-12 sm:px-6 lg:px-20">
                 <div className="lg:grid lg:min-h-[calc(100vh-3rem)] lg:grid-cols-[268px_minmax(0,1fr)] lg:gap-20">
-                <aside className="flex flex-col border-b border-white/10 bg-black px-4 py-3 lg:sticky lg:top-12 lg:h-[calc(100vh-3rem)] lg:border-b-0 lg:border-r lg:border-white/10">
+                <aside className="flex flex-col border-b border-white/10 bg-black py-3 lg:sticky lg:top-12 lg:h-[calc(100vh-3rem)] lg:border-b-0 lg:border-r lg:border-white/10">
                     <div className="relative">
                         <div className="flex items-center gap-2.5 rounded-xl bg-[#0b0b0b] px-3 py-2">
                             {user?.avatarUrl ? (
