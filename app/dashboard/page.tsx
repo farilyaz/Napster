@@ -1728,7 +1728,7 @@ function SettingsTab({
     const [flexibleUsageEnabled, setFlexibleUsageEnabled] = useState(false);
 
     return (
-        <div className="mt-6 space-y-4">
+        <div className="mt-6 space-y-3">
             <SettingsToggleSection
                 title="Data sharing"
                 description="Share your data with Nap for more personalised experience."
@@ -1757,11 +1757,11 @@ function SettingsToggleSection({
     onChange: (enabled: boolean) => void;
 }) {
     return (
-        <section className="rounded-xl bg-[#151515] p-6">
-            <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+        <section className="rounded-xl bg-[#151515] p-5">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                    <h2 className="text-xl font-bold tracking-[-0.035em] text-white">{title}</h2>
-                    <p className="mt-2 text-sm leading-6 text-[#525252]">{description}</p>
+                    <h2 className="text-base font-bold tracking-[-0.02em] text-white">{title}</h2>
+                    <p className="mt-1 text-sm leading-5 text-[#525252]">{description}</p>
                 </div>
                 <button
                     type="button"
