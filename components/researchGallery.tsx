@@ -48,7 +48,7 @@ export default function ResearchGallery({ papers }: { papers: ContentPage[] }) {
                                 ].join(" ")}
                             >
                                 <h2
-                                    className="mt-3 max-w-3xl text-4xl font-black uppercase leading-[0.92] tracking-[-0.07em] text-white sm:text-6xl"
+                                    className="mt-3 max-w-2xl text-3xl font-black uppercase leading-[0.94] tracking-[-0.065em] text-white sm:text-5xl"
                                     style={{ fontFamily: 'Futura, "Futura PT", "Trebuchet MS", sans-serif' }}
                                 >
                                     {paper.title}
