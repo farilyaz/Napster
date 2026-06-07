@@ -1485,19 +1485,19 @@ function OverviewTab({ data, onInviteMembers }: { data: DashboardData; onInviteM
                 <div className="grid gap-8 lg:grid-cols-3">
                     <div>
                         <p className="text-2xl font-medium tracking-[-0.04em] text-white sm:text-3xl">28.2M</p>
-                        <p className="mt-4 text-sm font-medium text-[#525252]">Tokens used</p>
+                        <p className="mt-2 text-sm font-medium text-[#525252]">Tokens used</p>
                         <p className="mt-2 text-sm leading-6 text-[#C8C8C8]">Included Input and Output tokens</p>
                     </div>
                     <div>
                         <p className="text-2xl font-medium tracking-[-0.04em] text-white sm:text-3xl">88</p>
-                        <p className="mt-4 text-sm font-medium text-[#525252]">Requests made</p>
+                        <p className="mt-2 text-sm font-medium text-[#525252]">Requests made</p>
                         <p className="mt-2 text-sm leading-6 text-[#CCCCCC]">Including API &amp; tool calls</p>
                     </div>
                     <div>
                         <p className="text-2xl font-medium tracking-[-0.04em] text-white sm:text-3xl">
                             $54.28 <span className="text-lg text-[#555555] sm:text-xl">/ $2500</span>
                         </p>
-                        <div className="mt-5 h-2 overflow-hidden rounded-full bg-[#232323]">
+                        <div className="mt-3 h-2 overflow-hidden rounded-full bg-[#232323]">
                             <div className="h-full w-[2.17%] rounded-full bg-white" />
                         </div>
                         <p className="mt-4 text-sm leading-6 text-[#C8C8C8]">Total spending for the included plan</p>
