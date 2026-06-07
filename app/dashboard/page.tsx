@@ -1516,8 +1516,9 @@ function OverviewTab({ data, onInviteMembers }: { data: DashboardData; onInviteM
                     <button
                         type="button"
                         onClick={onInviteMembers}
-                        className="inline-flex w-fit items-center justify-center rounded-full bg-white px-5 py-2 text-sm font-medium text-black transition hover:bg-[#d9d9d9]"
+                        className="inline-flex w-fit items-center justify-center gap-2 rounded-full bg-[#1C1C1C] px-5 py-2 text-sm font-medium text-[#919191] transition hover:bg-[#232323] hover:text-white"
                     >
+                        <UiIcon name="team" className="h-3.5 w-3.5" />
                         Invite members
                     </button>
                 </div>
