@@ -1560,8 +1560,8 @@ function UsageOverviewGraph({ usage }: { usage: UsageRollup[] }) {
                     <p className="mt-2 max-w-xl text-sm leading-6 text-[#C8C8C8]">Track of tokens consumed and Lines of code generated</p>
                 </div>
                 <div className="flex flex-wrap items-center gap-5 text-sm">
-                    <span className="inline-flex items-center gap-2 text-[#C7C7C7]">
-                        <span className="h-2.5 w-2.5 rounded-full bg-[#C7C7C7]" />
+                    <span className="inline-flex items-center gap-2 text-white">
+                        <span className="h-2.5 w-2.5 rounded-full bg-white" />
                         tokens used
                     </span>
                     <span className="inline-flex items-center gap-2 text-[#C8C8C8]">
@@ -1598,13 +1598,13 @@ function UsageOverviewGraph({ usage }: { usage: UsageRollup[] }) {
                         const y = paddingTop + (line * innerHeight) / 3;
                         return <line key={line} x1={paddingX} x2={width - paddingX} y1={y} y2={y} stroke="#232323" strokeWidth="1" />;
                     })}
-                    <polyline points={tokenPolyline} fill="none" stroke="#C7C7C7" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+                    <polyline points={tokenPolyline} fill="none" stroke="#FFFFFF" strokeWidth="2.75" strokeLinecap="round" strokeLinejoin="round" />
                     <polyline points={linePolyline} fill="none" stroke="#474747" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
                     {points.map((point, index) => (
                         <g key={point.key}>
                             <line x1={point.x} x2={point.x} y1={paddingTop} y2={height - paddingBottom + 8} stroke="transparent" strokeWidth="34" onMouseEnter={() => setHoveredIndex(index)} />
-                            <circle cx={point.x} cy={point.tokenY} r={hoveredIndex === index ? 4.5 : 3} fill="#C7C7C7" />
-                            <circle cx={point.x} cy={point.lineY} r={hoveredIndex === index ? 4.5 : 3} fill="#474747" />
+                            <circle cx={point.x} cy={point.tokenY} r={hoveredIndex === index ? 6.5 : 5} fill="#FFFFFF" stroke="#151515" strokeWidth="2" />
+                            <circle cx={point.x} cy={point.lineY} r={hoveredIndex === index ? 5.5 : 4} fill="#474747" stroke="#151515" strokeWidth="2" />
                             <text x={point.x} y={height - 12} textAnchor="middle" fill="#727272" fontSize="11">
                                 {point.date}
                             </text>
