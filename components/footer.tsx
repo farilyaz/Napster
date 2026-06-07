@@ -26,7 +26,7 @@ export default function Footer() {
                     
                 </p>
             </div>
-            <div className="w-full mx-auto flex flex-col items-center justify-between gap-2 text-xs text-[#555555] sm:flex-row border-t border-[#555555] py-2 tracking-[-0.015em]">
+            <div className="w-full mx-auto flex flex-col items-center justify-between gap-2 text-xs text-[#555555] sm:flex-row border-t border-[#343434] py-2 tracking-[-0.015em]">
                 <span className="whitespace-nowrap">Copyright © 2026 Nap Inc. All Rights Reserved.</span>
                 <div className="hidden flex-wrap items-center justify-center gap-2 sm:flex sm:justify-end">
                     <Link className="whitespace-nowrap transition-colors hover:text-[#555555]" href="/privacy">Privacy Policy</Link>
