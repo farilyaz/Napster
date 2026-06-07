@@ -27,8 +27,10 @@ Nap Code, also called Nap CLI, is built for terminal-first software development.
 
 ## Research And Articles
 
-- Security risks in AI agentic orchestration coding: https://www.nap-code.com/research/security-risks
-- Efficient embedded and IoT coding with AI orchestration: https://www.nap-code.com/research/embedded-iot
+- Security: An Overview Of Scaling Codebases: https://www.nap-code.com/research/security-risks
+- Memory & Context For The New AI Agents: https://www.nap-code.com/research/memory-context
+- Agent Reliability In Production Codebases: https://www.nap-code.com/research/agent-reliability
+- Secure Review Loops For AI Coding: https://www.nap-code.com/research/secure-review-loops
 - Nap benchmarks: https://www.nap-code.com/research/benchmarks
 - Introducing Nap Security: https://www.nap-code.com/blogs/nap-security
 - Parallel agents and subagents in TMUX: https://www.nap-code.com/blogs/parallel-agents

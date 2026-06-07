@@ -1,5 +1,6 @@
 import Footer from "@/components/footer";
 import Navbar from "@/components/navbar";
+import ResearchGallery from "@/components/researchGallery";
 import { contentPages } from "@/lib/content-pages";
 import { pageMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
@@ -9,6 +10,8 @@ import Link from "next/link";
 const researchPapers = [
     { ...contentPages["security-risks"], pdfHref: "/r1.pdf" },
     { ...contentPages["memory-context"], pdfHref: "/r2.pdf" },
+    contentPages["agent-reliability"],
+    contentPages["secure-review-loops"],
 ];
 
 export const metadata: Metadata = pageMetadata({
@@ -32,6 +35,8 @@ export default function Research() {
                     </p>
                 </section>
 
+                <ResearchGallery papers={researchPapers} />
+
                 <section className="flex w-full flex-col gap-15 pt-16 text-left">
                     {researchPapers.map((article) => (
                         <div key={article.href} className="flex flex-col gap-5 lg:flex-row lg:items-start">
@@ -44,8 +49,8 @@ export default function Research() {
                                     <h2 className="text-2xl sm:text-3xl">{article.title}</h2>
                                 </Link>
                                 <p className="text-sm leading-7 text-[#B8B8B8]">{article.summary}</p>
-                                <Link href={article.pdfHref} target="_blank" rel="noopener noreferrer" className="mt-4 flex items-center gap-2 text-sm text-[#B8B8B8] hover:text-white">
-                                    Read research paper
+                                <Link href={article.pdfHref || article.href} target={article.pdfHref ? "_blank" : undefined} rel="noopener noreferrer" className="mt-4 flex items-center gap-2 text-sm text-[#B8B8B8] hover:text-white">
+                                    Read research
                                     <Image src={("/icons/arrow-right.png")} alt="Arrow Right" width={10} height={10} className="h-3 w-auto invert opacity-70" />
                                 </Link>
                             </div>

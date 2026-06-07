@@ -206,7 +206,7 @@ export const contentPages: Record<string, ContentPage> = {
     "security-risks": {
         slug: "security-risks",
         type: "Research",
-        title: "SECURITY: AN OVERVIEW OF SCALING CODEBASES",
+        title: "Security: An Overview Of Scaling Codebases",
         eyebrow: "Research",
         date: "28th April, 2026",
         summary: "A readable research note on where coding agents can create security risk, and how to keep their work reviewable.",
@@ -263,7 +263,7 @@ export const contentPages: Record<string, ContentPage> = {
     "memory-context": {
         slug: "memory-context",
         type: "Research",
-        title: "MEMORY & CONTEXT FOR THE NEW AI AGENTS",
+        title: "Memory & Context For The New AI Agents",
         eyebrow: "Research",
         date: "12th February, 2026",
         summary: "A readable research note on how coding agents remember project intent, use context, and stay useful inside large real-world codebases.",
@@ -313,6 +313,84 @@ export const contentPages: Record<string, ContentPage> = {
                     "Nap treats memory and context as part of the engineering workflow, not decoration. It should inspect first, identify the relevant files, keep the user's boundaries alive, make small patches, and run the strongest practical check before summarizing.",
                     "The best version of this is collaborative. You bring intent, product taste, and final judgment. Nap brings repository awareness, terminal evidence, and a bias toward reviewable anti-slop changes.",
                     "That does not make coding fully autonomous, and it should not. It makes each step easier to understand: what changed, why it changed, what context it depended on, and how you can verify it before trusting it.",
+                ],
+            },
+        ],
+    },
+    "agent-reliability": {
+        slug: "agent-reliability",
+        type: "Research",
+        title: "Agent Reliability In Production Codebases",
+        eyebrow: "Research",
+        date: "18th May, 2026",
+        summary: "A research note on making coding agents more predictable, reviewable, and useful when they work across real production repositories.",
+        image: assetPath("/images/r3.png"),
+        href: "/research/agent-reliability",
+        sections: [
+            {
+                heading: "Reliability starts before the first edit",
+                body: [
+                    "A coding agent feels reliable when it understands what kind of work it is doing before it starts changing files. A small copy fix, a dashboard layout change, a migration, and a payment verification bug should not all be treated with the same level of freedom.",
+                    "In production codebases, reliability comes from a rhythm. The agent should inspect the repository, identify the relevant files, understand the risky boundaries, and then make the smallest useful change. That sounds simple, but it is where many sloppy agent sessions go wrong.",
+                    "The real problem is usually not that an agent cannot write code. It is that it writes code before it has enough evidence. It guesses a helper name, invents a table relationship, ignores an existing style pattern, or changes a nearby file because it looks convenient.",
+                    "Nap is built around the opposite habit. It should read first, patch second, and explain the path between the two in language a developer can actually review.",
+                ],
+            },
+            {
+                heading: "Predictable agents make smaller promises",
+                body: [
+                    "A reliable agent does not need to sound heroic. In fact, the best agents are often calm and narrow. They say what they checked, what they changed, what they could not verify, and what still needs a human decision.",
+                    "That matters because production work is full of hidden context. A component may be reused in three places. A route may rely on middleware. A Supabase table may have an RLS policy that changes what a query can see. A payment flow may look fine in the browser while the server callback is still the source of truth.",
+                    "When Nap works well, it keeps those conditions visible. It should avoid large rewrites unless the user asks for one, avoid changing unrelated files, and avoid presenting a build as proof of business correctness.",
+                    "This makes the output more predictable. You know where the change came from, why it exists, and how to check it before shipping.",
+                ],
+            },
+            {
+                heading: "Verification is part of the product",
+                body: [
+                    "A coding agent without verification is just a confident patch generator. Useful reliability requires evidence: a build, a test, a typecheck, a local reproduction, a browser check, or at least a clear manual checklist.",
+                    "Verification does not have to be heavy every time. A Tailwind spacing change may only need a visual check. A database migration may need a much stricter path. The important part is matching the check to the risk.",
+                    "Nap should make that matching explicit. If it changes auth, billing, organization membership, tokens, usage limits, or API access, it should treat the work as sensitive and say exactly how the change was tested.",
+                    "That is the difference between speed and slop. Speed still respects evidence. Slop only cares that something appears to work once.",
+                ],
+            },
+        ],
+    },
+    "secure-review-loops": {
+        slug: "secure-review-loops",
+        type: "Research",
+        title: "Secure Review Loops For AI Coding",
+        eyebrow: "Research",
+        date: "27th May, 2026",
+        summary: "A research note on building review loops where AI-generated code stays readable, bounded, and safe enough for real engineering teams.",
+        image: assetPath("/images/r4.png"),
+        href: "/research/secure-review-loops",
+        sections: [
+            {
+                heading: "The review loop is where quality appears",
+                body: [
+                    "AI coding does not become production-ready at generation time. It becomes useful through the review loop: inspect the intent, read the diff, check the risky areas, run the right command, and decide whether the patch belongs in the codebase.",
+                    "This is why Nap focuses on anti-slop behavior. A patch can be visually impressive and still be hard to trust. It may touch too many files, skip a security check, add a duplicate helper, or solve the visible page while ignoring the API underneath it.",
+                    "A secure review loop keeps the work small enough to understand. It asks the agent to explain the assumption, make a narrow edit, and give the reviewer evidence instead of vibes.",
+                    "That does not make the process slow. It makes the speed usable. You can move quickly because the shape of the change is legible.",
+                ],
+            },
+            {
+                heading: "Security review should be boring in a good way",
+                body: [
+                    "The best security review is often quiet. It catches the missing role check, the trusted client value, the broad database query, the weak payment state, or the redirect path that works locally but breaks in production.",
+                    "These issues do not always look dramatic. They often sit inside ordinary feature work. That is exactly why an agent needs to know when to slow down and look across the whole path: UI, route, server handler, database policy, and final user state.",
+                    "Nap should help by naming the risk early. If a change touches Supabase, Razorpay, OAuth, organizations, tokens, or usage limits, the review should not be treated like a simple styling patch.",
+                    "The goal is not fear. The goal is fewer surprises after deploy.",
+                ],
+            },
+            {
+                heading: "Readable output compounds",
+                body: [
+                    "A readable agent patch saves time today and protects the codebase tomorrow. The next engineer can understand what changed without reverse-engineering a giant diff. The next agent can inspect the same area without carrying accidental noise forward.",
+                    "This is especially important for teams. Once multiple people and multiple agents touch the same product, the review loop becomes shared infrastructure. Clear summaries, small commits, explicit tests, and stable naming all make future work easier.",
+                    "Secure review loops are not only about catching bugs. They are about keeping the codebase understandable while AI increases the pace of change.",
+                    "That is the version of AI coding Nap is trying to push toward: faster work, but with enough taste, restraint, and evidence that humans still feel in control.",
                 ],
             },
         ],
