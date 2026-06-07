@@ -1778,7 +1778,9 @@ function BillingOverviewTab() {
                 <p className="text-sm font-medium text-[#525252]">Current plan</p>
                 <div className="mt-5">
                     <h2 className="text-2xl font-bold tracking-[-0.04em] text-[#525252]">Pro</h2>
-                    <p className="mt-3 text-2xl font-bold tracking-[-0.04em] text-white">$250/user/month</p>
+                    <p className="mt-3 text-2xl font-bold tracking-[-0.04em] text-white">
+                        $250<span className="ml-1 text-sm tracking-normal text-[#555555]">/user/month</span>
+                    </p>
                     <p className="mt-2 text-sm text-[#525252]">10 users</p>
                 </div>
 
@@ -1802,7 +1804,9 @@ function BillingOverviewTab() {
                 <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
                     <div>
                         <h2 className="text-2xl font-bold tracking-[-0.04em] text-[#525252]">Max</h2>
-                        <p className="mt-3 text-2xl font-bold tracking-[-0.04em] text-white">$500/user/month</p>
+                        <p className="mt-3 text-2xl font-bold tracking-[-0.04em] text-white">
+                            $500<span className="ml-1 text-sm tracking-normal text-[#555555]">/user/month</span>
+                        </p>
                         <p className="mt-3 max-w-xl text-sm leading-6 text-[#9a9a9a]">
                             For heavy usage, larger projects, and deeper manually approved coding sessions.
                         </p>
