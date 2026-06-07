@@ -1427,10 +1427,12 @@ export default function DashboardPage() {
                 </aside>
 
                 <section className="py-6">
-                    <header className="pb-2">
-                        <h1 className="text-xl font-medium tracking-[-0.04em] text-white">
-                            {tabs.find((tab) => tab.id === activeTab)?.label}
-                        </h1>
+                    <header className={activeTab === "overview" && !errorMessage ? "hidden" : "pb-2"}>
+                        {activeTab !== "overview" ? (
+                            <h1 className="text-xl font-medium tracking-[-0.04em] text-white">
+                                {tabs.find((tab) => tab.id === activeTab)?.label}
+                            </h1>
+                        ) : null}
                         {errorMessage ? (
                             <p className="mt-4 rounded-xl bg-[#0b0b0b] p-4 text-sm text-[#d7d7d7]">
                                 {errorMessage}
