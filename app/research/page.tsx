@@ -53,9 +53,9 @@ export default function Research() {
                                     <h2 className="text-2xl font-semibold sm:text-3xl">{article.title}</h2>
                                 </Link>
                                 <p className="text-sm leading-7 text-[#B8B8B8]">{article.summary}</p>
-                                <Link href={article.pdfHref || article.href} target={article.pdfHref ? "_blank" : undefined} rel="noopener noreferrer" className="mt-4 flex items-center gap-2 text-sm text-[#B8B8B8] hover:text-white">
+                                <Link href={article.pdfHref || article.href} target={article.pdfHref ? "_blank" : undefined} rel="noopener noreferrer" className="group mt-4 flex items-center gap-2 text-sm text-[#B8B8B8] transition duration-300 hover:text-white">
                                     Read research
-                                    <Image src={("/icons/arrow-right.png")} alt="Arrow Right" width={10} height={10} className="h-3 w-auto invert opacity-70" />
+                                    <Image src={("/icons/arrow-right.png")} alt="Arrow Right" width={10} height={10} className="h-3 w-auto invert opacity-70 transition duration-300 ease-out group-hover:translate-x-1.5 group-hover:opacity-100" />
                                 </Link>
                             </div>
                         </div>
