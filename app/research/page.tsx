@@ -44,13 +44,13 @@ export default function Research() {
                 <section className="flex w-full flex-col gap-15 pt-8 text-left">
                     {researchPapers.map((article) => (
                         <div key={article.href} className="flex flex-col gap-5 lg:flex-row lg:items-start">
-                            <Link href={article.href} rel="noopener noreferrer" className="block w-full overflow-hidden rounded-lg border border-white/15 lg:w-[38vw] lg:max-w-[560px] lg:min-w-[440px] lg:shrink-0">
-                                <Image src={article.image} alt={article.title} width={700} height={350} sizes="(min-width: 1280px) 560px, (min-width: 1024px) 38vw, 90vw" className="aspect-[2/1] w-full object-cover object-center" />
+                            <Link href={article.href} rel="noopener noreferrer" className="block w-full overflow-hidden rounded-lg border border-white/15 lg:w-[32vw] lg:max-w-[500px] lg:min-w-[380px] lg:shrink-0">
+                                <Image src={article.image} alt={article.title} width={640} height={320} sizes="(min-width: 1280px) 500px, (min-width: 1024px) 32vw, 90vw" className="aspect-[2/1] w-full object-cover object-center" />
                             </Link>
                             <div className="flex flex-col gap-3">
                                 <p className="text-sm text-[#B8B8B8]">{article.date}</p>
                                 <Link href={article.href} rel="noopener noreferrer" className="transition text-[#e0e0e0] hover:text-white">
-                                    <h2 className="text-2xl sm:text-3xl">{article.title}</h2>
+                                    <h2 className="text-2xl font-semibold sm:text-3xl">{article.title}</h2>
                                 </Link>
                                 <p className="text-sm leading-7 text-[#B8B8B8]">{article.summary}</p>
                                 <Link href={article.pdfHref || article.href} target={article.pdfHref ? "_blank" : undefined} rel="noopener noreferrer" className="mt-4 flex items-center gap-2 text-sm text-[#B8B8B8] hover:text-white">
