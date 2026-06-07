@@ -40,14 +40,14 @@ const featureCallouts = [
         afterIndex: 1,
         title: "The best frontier models",
         description: "/security scans and identifies all the potential vulnerabilities and fix it",
-        boxes: 8,
+        logos: Array.from({ length: 8 }, (_, index) => `/ai-logos/${index + 1}.svg`),
         boxLayout: "grid grid-cols-4 sm:grid-cols-8",
     },
     {
         afterIndex: 3,
         title: "Run anywhere you want",
         description: "Nap provides frontier models of OpenAI, Anthropic, XAI and Moonshot with some fine tuned.",
-        boxes: 7,
+        logos: Array.from({ length: 7 }, (_, index) => `/terminal-logos/${index + 1}.svg`),
         boxLayout: "grid grid-cols-4 sm:grid-cols-7",
     },
 ];
@@ -101,8 +101,16 @@ export default function Features() {
                                         </p>
                                     </div>
                                     <div className={`${callout.boxLayout} gap-3`}>
-                                        {Array.from({ length: callout.boxes }).map((_, boxIndex) => (
-                                            <div key={`${callout.title}-${boxIndex}`} className="aspect-square rounded-xl border border-white/15 bg-[#181818]" />
+                                        {callout.logos.map((logo, logoIndex) => (
+                                            <div key={`${callout.title}-${logo}`} className="flex aspect-square items-center justify-center rounded-xl border border-white/15 bg-[#181818] p-3">
+                                                <Image
+                                                    src={assetPath(logo)}
+                                                    alt={`${callout.title} logo ${logoIndex + 1}`}
+                                                    width={36}
+                                                    height={36}
+                                                    className="h-7 w-7 object-contain"
+                                                />
+                                            </div>
                                         ))}
                                     </div>
                                 </div>
