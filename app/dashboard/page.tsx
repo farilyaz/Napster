@@ -1534,9 +1534,12 @@ function UsageOverviewGraph({ usage }: { usage: UsageRollup[] }) {
     const paddingTop = 34;
     const paddingBottom = 44;
     const innerHeight = height - paddingTop - paddingBottom;
-    const days = getRecentDailyUsage(usage, 7).reverse().map((item) => ({
+    const temporaryTokenValues = [14800000, 22100000, 17600000, 28200000, 24400000, 31500000, 26800000];
+    const temporaryLineValues = [4200, 7800, 6100, 9400, 5200, 11800, 8600];
+    const days = getRecentDailyUsage(usage, 7).reverse().map((item, index) => ({
         ...item,
-        lines: Math.round(Number(item.tokens || 0) / 120),
+        tokens: temporaryTokenValues[index] ?? item.tokens,
+        lines: temporaryLineValues[index] ?? Math.round(Number(item.tokens || 0) / 120),
         date: item.label,
     }));
     const maxTokens = Math.max(1, ...days.map((item) => item.tokens));
