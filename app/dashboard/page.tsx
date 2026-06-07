@@ -1,6 +1,7 @@
 "use client";
 
 import AppleSpinner from "@/components/appleSpinner";
+import { demoAuthBypassEnabled } from "@/lib/demo-auth";
 import { getAvatarUrlFromUser, getDisplayNameFromUser } from "@/lib/profile";
 import { getPublicPlanPricing } from "@/lib/pricing";
 import { createSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase/client";
@@ -535,6 +536,138 @@ function getRecentDailyUsage(usage: UsageRollup[], days = 7) {
     });
 }
 
+const demoUser: DashboardUser = {
+    id: "demo-profile",
+    email: "demo@nap-code.com",
+    name: "Nap Demo",
+};
+
+function createDemoDashboardData(): DashboardData {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const periodStart = new Date(today);
+    periodStart.setDate(today.getDate() - 12);
+    const periodEnd = new Date(today);
+    periodEnd.setDate(today.getDate() + 18);
+    const nextBilling = new Date(periodEnd);
+    nextBilling.setDate(periodEnd.getDate() + 1);
+
+    const usage: UsageRollup[] = Array.from({ length: 42 }, (_, index) => {
+        const date = new Date(today);
+        date.setDate(today.getDate() - (41 - index));
+        const actions = index % 6 === 0 ? 0 : 8 + ((index * 7) % 34);
+        const billableTokens = actions * (900 + (index % 5) * 140);
+
+        return {
+            usage_date: formatDateKey(date),
+            input_tokens: Math.round(billableTokens * 0.58),
+            output_tokens: Math.round(billableTokens * 0.32),
+            cached_tokens: Math.round(billableTokens * 0.1),
+            billable_tokens: billableTokens,
+            cost_cents: Math.round(billableTokens / 1200),
+            action_count: actions,
+            security_review_count: actions > 0 ? Math.max(1, Math.round(actions / 9)) : 0,
+        };
+    });
+
+    const usedTokens = usage.reduce((sum, item) => sum + item.billable_tokens, 0);
+    const includedTokens = 1_500_000;
+
+    return {
+        account: {
+            display_name: demoUser.name,
+            plan_slug: "pro",
+            subscription_status: "active",
+            included_tokens: includedTokens,
+            purchased_tokens: 0,
+            used_tokens: usedTokens,
+            remaining_tokens: Math.max(includedTokens - usedTokens, 0),
+            monthly_action_limit: 10_000,
+            current_period_start: periodStart.toISOString(),
+            current_period_end: periodEnd.toISOString(),
+            next_billing_at: nextBilling.toISOString(),
+        },
+        subscription: {
+            plan_id: "plan-pro-monthly",
+            status: "active",
+            amount_cents: 20_000,
+            currency: "USD",
+            current_period_start: periodStart.toISOString(),
+            current_period_end: periodEnd.toISOString(),
+            next_billing_at: nextBilling.toISOString(),
+        },
+        plans: [
+            {
+                id: "plan-pro-monthly",
+                slug: "pro",
+                name: "Pro",
+                price_cents: 20_000,
+                currency: "USD",
+                interval: "month",
+                included_tokens: includedTokens,
+                monthly_action_limit: 10_000,
+            },
+            {
+                id: "plan-max-monthly",
+                slug: "max",
+                name: "Max",
+                price_cents: 50_000,
+                currency: "USD",
+                interval: "month",
+                included_tokens: 4_000_000,
+                monthly_action_limit: 30_000,
+            },
+            {
+                id: "plan-enterprise",
+                slug: "enterprise",
+                name: "Enterprise",
+                price_cents: 0,
+                currency: "USD",
+                interval: "custom",
+                included_tokens: 0,
+                monthly_action_limit: null,
+            },
+        ],
+        usage,
+        payments: [
+            {
+                id: "demo-payment-pro",
+                amount_cents: 20_000,
+                currency: "USD",
+                status: "captured",
+                provider: "demo",
+                paid_at: periodStart.toISOString(),
+                created_at: periodStart.toISOString(),
+            },
+        ],
+        billingPeriods: [
+            {
+                id: "demo-billing-period",
+                period_start: periodStart.toISOString(),
+                period_end: periodEnd.toISOString(),
+                amount_due_cents: 0,
+                amount_paid_cents: 20_000,
+                tokens_included: includedTokens,
+                tokens_used: usedTokens,
+                action_count: usage.reduce((sum, item) => sum + item.action_count, 0),
+                status: "active",
+            },
+        ],
+        organizations: [
+            {
+                id: "demo-organization",
+                name: "Nap Demo Org",
+                slug: "nap-demo-org",
+                seat_count: 3,
+                plan_slug: "pro",
+                subscription_status: "active",
+                metadata: { workspaceType: "demo", logoUrl: "/enter.svg" },
+                created_at: periodStart.toISOString(),
+            },
+        ],
+    };
+}
+
 export default function DashboardPage() {
     const router = useRouter();
     const [user, setUser] = useState<DashboardUser | null>(null);
@@ -562,6 +695,13 @@ export default function DashboardPage() {
 
     useEffect(() => {
         const loadDashboard = async () => {
+            if (demoAuthBypassEnabled) {
+                setUser(demoUser);
+                setDashboardData(createDemoDashboardData());
+                setLoading(false);
+                return;
+            }
+
             if (!supabase) {
                 setLoading(false);
                 return;
@@ -685,6 +825,7 @@ export default function DashboardPage() {
     }, [router, supabase]);
 
     useEffect(() => {
+        if (demoAuthBypassEnabled) return;
         if (!supabase || inviteLinkHandled) return;
 
         const invitationId = new URLSearchParams(window.location.search).get("acceptInvite");
@@ -730,6 +871,11 @@ export default function DashboardPage() {
     }, []);
 
     const signOut = async () => {
+        if (demoAuthBypassEnabled) {
+            router.replace("/");
+            return;
+        }
+
         if (!supabase) return;
         await supabase.auth.signOut();
         router.replace("/login");
@@ -742,6 +888,31 @@ export default function DashboardPage() {
     };
 
     const createOrganisation = async (name: string) => {
+        if (demoAuthBypassEnabled) {
+            const cleanName = name.trim();
+            if (cleanName.length < 2) {
+                return { ok: false, error: "Organisation name must be at least 2 characters." };
+            }
+
+            const organization: Organization = {
+                id: `demo-org-${Date.now()}`,
+                name: cleanName,
+                slug: cleanName.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, ""),
+                seat_count: 1,
+                plan_slug: "pro",
+                subscription_status: "active",
+                metadata: { workspaceType: "demo", logoUrl: "/enter.svg" },
+                created_at: new Date().toISOString(),
+            };
+
+            setDashboardData((current) => ({
+                ...current,
+                organizations: [organization, ...current.organizations],
+            }));
+
+            return { ok: true, organization };
+        }
+
         if (!supabase || !user) {
             return { ok: false, error: "You need to be logged in before creating an organisation." };
         }
@@ -779,6 +950,26 @@ export default function DashboardPage() {
     };
 
     const loadOrganisationMembers = async (organizationId: string) => {
+        if (demoAuthBypassEnabled) {
+            return {
+                ok: true,
+                members: [
+                    {
+                        id: `${organizationId}-owner`,
+                        profileId: demoUser.id,
+                        name: demoUser.name,
+                        email: demoUser.email,
+                        avatarUrl: null,
+                        role: "owner",
+                        isActive: true,
+                        joinedAt: new Date().toISOString(),
+                        usedTokens: 286_000,
+                        remainingTokens: 1_214_000,
+                    },
+                ] as OrganizationMember[],
+            };
+        }
+
         const accessToken = await getAccessToken();
         if (!accessToken) {
             return { ok: false, error: "Your login expired. Please log in again.", members: [] as OrganizationMember[] };
@@ -797,6 +988,21 @@ export default function DashboardPage() {
     };
 
     const searchOrganisationUsers = async (organizationId: string, query: string) => {
+        if (demoAuthBypassEnabled) {
+            const users: SearchUser[] = query.trim()
+                ? [
+                    {
+                        id: "demo-user-security",
+                        name: "Security Teammate",
+                        email: "security@nap-code.com",
+                        avatarUrl: null,
+                        alreadyMember: false,
+                    },
+                ]
+                : [];
+            return { ok: true, users };
+        }
+
         const accessToken = await getAccessToken();
         if (!accessToken) {
             return { ok: false, error: "Your login expired. Please log in again.", users: [] as SearchUser[] };
@@ -815,6 +1021,18 @@ export default function DashboardPage() {
     };
 
     const addOrganisationMember = async (organizationId: string, profileId: string, role: string) => {
+        if (demoAuthBypassEnabled) {
+            setDashboardData((current) => ({
+                ...current,
+                organizations: current.organizations.map((organization) => (
+                    organization.id === organizationId
+                        ? { ...organization, seat_count: organization.seat_count + 1 }
+                        : organization
+                )),
+            }));
+            return { ok: true, seatCount: undefined };
+        }
+
         const accessToken = await getAccessToken();
         if (!accessToken) {
             return { ok: false, error: "Your login expired. Please log in again." };
@@ -847,6 +1065,10 @@ export default function DashboardPage() {
     };
 
     const loadMyInvitations = async () => {
+        if (demoAuthBypassEnabled) {
+            return { ok: true, invitations: [] as PendingInvitation[] };
+        }
+
         const accessToken = await getAccessToken();
         if (!accessToken) {
             return { ok: false, error: "Your login expired. Please log in again.", invitations: [] as PendingInvitation[] };
@@ -869,6 +1091,10 @@ export default function DashboardPage() {
     };
 
     const acceptInvitation = async (invitationId: string) => {
+        if (demoAuthBypassEnabled) {
+            return { ok: true, organizationId: invitationId };
+        }
+
         const accessToken = await getAccessToken();
         if (!accessToken) {
             return { ok: false, error: "Your login expired. Please log in again." };
@@ -892,6 +1118,20 @@ export default function DashboardPage() {
     };
 
     const updateAccountName = async (name: string) => {
+        if (demoAuthBypassEnabled) {
+            const cleanName = name.trim();
+            if (cleanName.length < 2) {
+                return { ok: false, error: "Account name must be at least 2 characters." };
+            }
+
+            setDashboardData((current) => ({
+                ...current,
+                account: current.account ? { ...current.account, display_name: cleanName } : current.account,
+            }));
+            setUser((current) => current ? { ...current, name: cleanName } : current);
+            return { ok: true };
+        }
+
         if (!supabase || !user) {
             return { ok: false, error: "You need to be logged in before changing your account name." };
         }
@@ -940,6 +1180,16 @@ export default function DashboardPage() {
     };
 
     const updateProfilePicture = async (file: File) => {
+        if (demoAuthBypassEnabled) {
+            if (!file.type.startsWith("image/")) {
+                return { ok: false, error: "Please choose an image file." };
+            }
+
+            const avatarUrl = URL.createObjectURL(file);
+            setUser((current) => current ? { ...current, avatarUrl } : current);
+            return { ok: true, avatarUrl };
+        }
+
         if (!supabase || !user) {
             return { ok: false, error: "You need to be logged in before changing your profile picture." };
         }
@@ -1007,7 +1257,7 @@ export default function DashboardPage() {
         );
     }
 
-    if (!configured) {
+    if (!configured && !demoAuthBypassEnabled) {
         return (
             <main className="flex min-h-screen items-center justify-center bg-black px-6 text-white">
                 <div className="max-w-md rounded-xl bg-[#0b0b0b] p-8">

@@ -1,3 +1,4 @@
+import { demoAuthBypassEnabled } from "@/lib/demo-auth";
 import { NextRequest, NextResponse } from "next/server";
 
 function hostFromUrl(url: string) {
@@ -18,10 +19,17 @@ export function proxy(request: NextRequest) {
     const host = request.headers.get("host")?.toLowerCase() || "";
     const pathname = request.nextUrl.pathname;
 
-    if (host === authHost && pathname === "/") {
-        const rewriteUrl = request.nextUrl.clone();
-        rewriteUrl.pathname = "/login";
-        return NextResponse.rewrite(rewriteUrl);
+    if (host === authHost && (pathname === "/" || pathname === "/login")) {
+        if (!demoAuthBypassEnabled) {
+            const rewriteUrl = request.nextUrl.clone();
+            rewriteUrl.pathname = "/login";
+            return NextResponse.rewrite(rewriteUrl);
+        }
+
+        const redirectUrl = request.nextUrl.clone();
+        redirectUrl.pathname = "/dashboard";
+        redirectUrl.search = "";
+        return NextResponse.redirect(redirectUrl);
     }
 
     if (productionSiteHosts.has(host) && pathname === "/login") {

@@ -2,6 +2,7 @@
 
 import { trackSiteEvent } from "@/lib/analytics";
 import { appendCliAuthParams, cliStatusForSession, currentCliAuthParams, initialCliLoginStatus, isCliAuthParams, markCliLoginStarted, requestCliRedirectUrl, shouldAutoAuthorizeCliLogin, type CliLoginStatus } from "@/lib/auth/cli-browser";
+import { demoAuthBypassEnabled } from "@/lib/demo-auth";
 import { createSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import type { Provider, Session } from "@supabase/supabase-js";
 import Link from "next/link";
@@ -38,6 +39,12 @@ export default function Login() {
         if (!configured) return null;
         return createSupabaseBrowserClient();
     }, [configured]);
+
+    useEffect(() => {
+        if (demoAuthBypassEnabled) {
+            router.replace("/dashboard");
+        }
+    }, [router]);
 
     const otp = otpDigits.join("");
     const isEmailValid = /\S+@\S+\.\S+/.test(email);
@@ -278,7 +285,7 @@ export default function Login() {
         setMessage("Signed out.");
     };
 
-    if (checkingSession || (isCliLogin && cliStatus === "checking")) {
+    if (demoAuthBypassEnabled || checkingSession || (isCliLogin && cliStatus === "checking")) {
         return (
             <main className="flex min-h-screen items-center justify-center bg-black text-white">
                 <div className="h-8 w-8 animate-spin rounded-full border border-white/15 border-t-white" />

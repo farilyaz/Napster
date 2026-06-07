@@ -1,6 +1,7 @@
 "use client";
 
 import AppleSpinner from "@/components/appleSpinner";
+import { demoAuthBypassEnabled } from "@/lib/demo-auth";
 import { createSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
@@ -200,6 +201,132 @@ function MetricCard({ label, value, icon }: { label: string; value: string; icon
     );
 }
 
+function createDemoOrgDetail(organizationId: string): OrgDetail {
+    const now = new Date();
+    const periodStart = new Date(now);
+    periodStart.setDate(now.getDate() - 12);
+    const periodEnd = new Date(now);
+    periodEnd.setDate(now.getDate() + 18);
+    const usage: UsageItem[] = Array.from({ length: 18 }, (_, index) => {
+        const date = new Date(periodStart);
+        date.setDate(periodStart.getDate() + index);
+        const actions = 12 + ((index * 5) % 26);
+        const billableTokens = actions * 1250;
+
+        return {
+            usage_date: date.toISOString().slice(0, 10),
+            profile_id: index % 2 === 0 ? "demo-profile" : "demo-member-security",
+            input_tokens: Math.round(billableTokens * 0.55),
+            output_tokens: Math.round(billableTokens * 0.32),
+            cached_input_tokens: Math.round(billableTokens * 0.09),
+            reasoning_output_tokens: Math.round(billableTokens * 0.04),
+            provider_cost_cents: Math.round(billableTokens / 1800),
+            billable_cost_cents: Math.round(billableTokens / 1200),
+            billable_tokens: billableTokens,
+            cost_cents: Math.round(billableTokens / 1200),
+            action_count: actions,
+            security_review_count: Math.max(1, Math.round(actions / 8)),
+        };
+    });
+    const totalTokens = usage.reduce((sum, item) => sum + item.billable_tokens, 0);
+    const totalCost = usage.reduce((sum, item) => sum + item.billable_cost_cents, 0);
+
+    return {
+        organization: {
+            id: organizationId,
+            name: organizationId === "demo-organization" ? "Nap Demo Org" : "Demo Organisation",
+            slug: "nap-demo-org",
+            billing_email: "billing@nap-code.com",
+            money_per_seat_cents: 20_000,
+            seat_count: 3,
+            seat_limit: 12,
+            plan_slug: "pro",
+            subscription_status: "active",
+            current_period_start: periodStart.toISOString(),
+            current_period_end: periodEnd.toISOString(),
+            next_billing_at: periodEnd.toISOString(),
+            included_tokens: 1_500_000,
+            purchased_tokens: 0,
+            used_tokens: totalTokens,
+            remaining_tokens: Math.max(1_500_000 - totalTokens, 0),
+            usage_budget_cents: 60_000,
+            usage_used_cents: totalCost,
+            usage_budget_period_start: periodStart.toISOString(),
+            usage_budget_period_end: periodEnd.toISOString(),
+            monthly_action_limit: 10_000,
+            metadata: { logoUrl: "/enter.svg", workspaceType: "demo" },
+            created_at: periodStart.toISOString(),
+        },
+        accessGrant: {
+            id: "demo-access-grant",
+            status: "active",
+            seat_limit: 12,
+            usage_budget_cents: 60_000,
+            usage_used_cents: totalCost,
+            period_start: periodStart.toISOString(),
+            period_end: periodEnd.toISOString(),
+            notes: "Demo access grant for dashboard iteration.",
+        },
+        members: [
+            {
+                id: "demo-member-owner",
+                profileId: "demo-profile",
+                name: "Nap Demo",
+                email: "demo@nap-code.com",
+                avatarUrl: null,
+                role: "owner",
+                joinedAt: periodStart.toISOString(),
+                includedTokens: 1_500_000,
+                purchasedTokens: 0,
+                usedTokens: Math.round(totalTokens * 0.55),
+                remainingTokens: Math.round(1_500_000 - totalTokens * 0.55),
+                organizationActions: 286,
+                organizationTokens: Math.round(totalTokens * 0.55),
+                organizationCostCents: Math.round(totalCost * 0.55),
+                organizationProviderCostCents: Math.round(totalCost * 0.38),
+                organizationInputTokens: Math.round(totalTokens * 0.31),
+                organizationCachedInputTokens: Math.round(totalTokens * 0.08),
+                organizationOutputTokens: Math.round(totalTokens * 0.13),
+                organizationReasoningOutputTokens: Math.round(totalTokens * 0.03),
+            },
+            {
+                id: "demo-member-security",
+                profileId: "demo-member-security",
+                name: "Security Teammate",
+                email: "security@nap-code.com",
+                avatarUrl: null,
+                role: "admin",
+                joinedAt: periodStart.toISOString(),
+                includedTokens: 1_500_000,
+                purchasedTokens: 0,
+                usedTokens: Math.round(totalTokens * 0.45),
+                remainingTokens: Math.round(1_500_000 - totalTokens * 0.45),
+                organizationActions: 218,
+                organizationTokens: Math.round(totalTokens * 0.45),
+                organizationCostCents: Math.round(totalCost * 0.45),
+                organizationProviderCostCents: Math.round(totalCost * 0.31),
+                organizationInputTokens: Math.round(totalTokens * 0.24),
+                organizationCachedInputTokens: Math.round(totalTokens * 0.06),
+                organizationOutputTokens: Math.round(totalTokens * 0.12),
+                organizationReasoningOutputTokens: Math.round(totalTokens * 0.03),
+            },
+        ],
+        usage,
+        modelUsage: [
+            { model: "nap-pro", upstreamModel: "frontier", actions: 312, tokens: Math.round(totalTokens * 0.64), providerCostCents: Math.round(totalCost * 0.44), billableCostCents: Math.round(totalCost * 0.64) },
+            { model: "nap-security", upstreamModel: "security", actions: 192, tokens: Math.round(totalTokens * 0.36), providerCostCents: Math.round(totalCost * 0.25), billableCostCents: Math.round(totalCost * 0.36) },
+        ],
+        payments: [
+            { id: "demo-org-payment", amount_cents: 60_000, currency: "USD", status: "captured", provider: "demo", paid_at: periodStart.toISOString(), created_at: periodStart.toISOString() },
+        ],
+        billingPeriods: [
+            { id: "demo-org-billing", period_start: periodStart.toISOString(), period_end: periodEnd.toISOString(), amount_due_cents: 0, amount_paid_cents: 60_000, tokens_included: 1_500_000, tokens_used: totalTokens, action_count: usage.reduce((sum, item) => sum + item.action_count, 0), status: "active" },
+        ],
+        invitations: [],
+        invitationError: null,
+    };
+}
+
 export default function OrganizationDetailPage() {
     const params = useParams<{ id: string }>();
     const router = useRouter();
@@ -227,6 +354,14 @@ export default function OrganizationDetailPage() {
     };
 
     const loadDetail = async () => {
+        if (demoAuthBypassEnabled) {
+            setLoading(true);
+            setMessage("");
+            setDetail(createDemoOrgDetail(organizationId || "demo-organization"));
+            setLoading(false);
+            return;
+        }
+
         if (!supabase || !organizationId) return;
         setLoading(true);
         setMessage("");
@@ -254,6 +389,13 @@ export default function OrganizationDetailPage() {
     };
 
     useEffect(() => {
+        if (demoAuthBypassEnabled) {
+            queueMicrotask(() => {
+                void loadDetail();
+            });
+            return;
+        }
+
         if (!configured) {
             queueMicrotask(() => setLoading(false));
             return;
@@ -266,6 +408,19 @@ export default function OrganizationDetailPage() {
     useEffect(() => {
         if (!organizationId || searchQuery.trim().length < 2) {
             queueMicrotask(() => setSearchResults([]));
+            return;
+        }
+
+        if (demoAuthBypassEnabled) {
+            queueMicrotask(() => setSearchResults([
+                {
+                    id: "demo-user-infra",
+                    name: "Infra Teammate",
+                    email: "infra@nap-code.com",
+                    avatarUrl: null,
+                    alreadyMember: false,
+                },
+            ]));
             return;
         }
 
@@ -294,6 +449,29 @@ export default function OrganizationDetailPage() {
     }, [organizationId, searchQuery]);
 
     const invitePerson = async ({ email, profileId }: { email?: string; profileId?: string }) => {
+        if (demoAuthBypassEnabled) {
+            const invitedEmail = email || searchResults.find((user) => user.id === profileId)?.email || "teammate@nap-code.com";
+            setManualEmail("");
+            setSearchQuery("");
+            setSearchResults([]);
+            setDetail((current) => current ? {
+                ...current,
+                invitations: [
+                    {
+                        id: `demo-invite-${Date.now()}`,
+                        email: invitedEmail,
+                        role: selectedRole,
+                        status: "pending",
+                        expires_at: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString(),
+                        created_at: new Date().toISOString(),
+                    },
+                    ...current.invitations,
+                ],
+            } : current);
+            setMessage("Demo invitation created.");
+            return;
+        }
+
         const accessToken = await getAccessToken();
         if (!accessToken) {
             setMessage("Your login expired. Please log in again.");
@@ -334,6 +512,12 @@ export default function OrganizationDetailPage() {
         event.preventDefault();
         if (!organizationId) return;
 
+        if (demoAuthBypassEnabled) {
+            setDeleteDialogOpen(false);
+            router.replace("/dashboard?tab=members");
+            return;
+        }
+
         const accessToken = await getAccessToken();
         if (!accessToken) {
             setMessage("Your login expired. Please log in again.");
@@ -370,7 +554,7 @@ export default function OrganizationDetailPage() {
         );
     }
 
-    if (!configured) {
+    if (!configured && !demoAuthBypassEnabled) {
         return <main className="flex min-h-screen items-center justify-center bg-black text-white">Supabase is not configured.</main>;
     }
 
