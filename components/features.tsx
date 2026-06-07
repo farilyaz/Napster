@@ -102,13 +102,13 @@ export default function Features() {
                                     </div>
                                     <div className={`${callout.boxLayout} gap-3`}>
                                         {callout.logos.map((logo, logoIndex) => (
-                                            <div key={`${callout.title}-${logo}`} className="flex aspect-square items-center justify-center rounded-xl border border-white/15 bg-[#181818] p-3">
+                                            <div key={`${callout.title}-${logo}`} className="flex aspect-square items-center justify-center overflow-hidden rounded-xl bg-[#181818]">
                                                 <Image
                                                     src={assetPath(logo)}
                                                     alt={`${callout.title} logo ${logoIndex + 1}`}
                                                     width={36}
                                                     height={36}
-                                                    className="h-7 w-7 object-contain"
+                                                    className="h-full w-full object-cover"
                                                 />
                                             </div>
                                         ))}
