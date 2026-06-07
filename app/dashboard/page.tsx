@@ -1758,7 +1758,7 @@ function SettingsTab({
                 enabled={experimentalFeaturesEnabled}
                 onChange={setExperimentalFeaturesEnabled}
             />
-            <div className="flex flex-col gap-3 pt-3 sm:flex-row sm:justify-end">
+            <div className="flex flex-col gap-3 pt-3 sm:flex-row">
                 <button
                     type="button"
                     className="inline-flex items-center justify-center rounded-full border border-[#A24B4B] bg-[#5B2828]/20 px-5 py-2 text-sm font-medium text-[#ffb0b0] transition hover:bg-[#5B2828]/30"
