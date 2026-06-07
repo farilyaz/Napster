@@ -1461,6 +1461,7 @@ export default function DashboardPage() {
                     ) : null}
                     {activeTab === "usage" ? <UsageTab /> : null}
                     {activeTab === "spending" ? <SpendingTab account={dashboardData.account} payments={dashboardData.payments} usage={dashboardData.usage} /> : null}
+                    {activeTab === "billing" ? <BillingOverviewTab /> : null}
                 </section>
                 </div>
             </div>
@@ -1760,6 +1761,99 @@ function UsageDetailsTable() {
                 </table>
             </div>
         </section>
+    );
+}
+
+function BillingOverviewTab() {
+    const maxFeatures = [
+        "High-reasoning coding sessions",
+        "Security review workflows",
+        "Longer project context",
+        "24/7 dedicated support",
+    ];
+
+    return (
+        <div className="mt-6 grid gap-6 lg:grid-cols-3">
+            <section className="rounded-xl bg-[#151515] p-6 lg:col-span-1">
+                <p className="text-sm font-medium text-[#525252]">Current plan</p>
+                <div className="mt-5">
+                    <h2 className="text-2xl font-bold tracking-[-0.04em] text-[#525252]">Pro</h2>
+                    <p className="mt-3 text-2xl font-bold tracking-[-0.04em] text-white">$250/user/month</p>
+                    <p className="mt-2 text-sm text-[#525252]">10 users</p>
+                </div>
+
+                <div className="mt-8">
+                    <p className="text-2xl font-bold tracking-[-0.04em] text-white">
+                        $54.28 <span className="text-lg text-[#555555]">/ $2500</span>
+                    </p>
+                    <div className="mt-3 h-2 overflow-hidden rounded-full bg-[#232323]">
+                        <div className="h-full w-[2.17%] rounded-full bg-white" />
+                    </div>
+                    <p className="mt-4 text-sm leading-6 text-[#C8C8C8]">Total spending for the included plan</p>
+                </div>
+
+                <div className="mt-10">
+                    <p className="text-sm font-medium text-[#525252]">Expires</p>
+                    <p className="mt-2 text-xl font-bold tracking-[-0.035em] text-white">July 18, 2026</p>
+                </div>
+            </section>
+
+            <section className="flex flex-col rounded-xl bg-[#151515] p-6 lg:col-span-2">
+                <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
+                    <div>
+                        <h2 className="text-2xl font-bold tracking-[-0.04em] text-[#525252]">Max</h2>
+                        <p className="mt-3 text-2xl font-bold tracking-[-0.04em] text-white">$500/user/month</p>
+                        <p className="mt-3 max-w-xl text-sm leading-6 text-[#9a9a9a]">
+                            For heavy usage, larger projects, and deeper manually approved coding sessions.
+                        </p>
+                    </div>
+                    <span className="w-fit rounded-full bg-[#1C1C1C] px-3 py-1 text-xs font-medium text-[#919191]">Upgrade</span>
+                </div>
+
+                <div className="mt-8 grid gap-3 sm:grid-cols-2">
+                    {maxFeatures.map((feature) => (
+                        <div key={feature} className="flex items-center gap-3 text-sm text-[#b8b8b8]">
+                            <svg viewBox="0 0 20 20" className="h-4 w-4 shrink-0 text-[#8a8a8a]" fill="currentColor" aria-hidden="true">
+                                <path d="M8.2 14.3 3.9 10l1.3-1.3 3 3 6.6-6.6L16.1 6z" />
+                            </svg>
+                            <span>{feature}</span>
+                        </div>
+                    ))}
+                </div>
+
+                <div className="mt-auto pt-10">
+                    <button
+                        type="button"
+                        className="inline-flex w-fit items-center justify-center rounded-full bg-[#1C1C1C] px-5 py-2 text-sm font-medium text-[#919191] transition hover:bg-[#232323] hover:text-white"
+                    >
+                        Upgrade to Max
+                    </button>
+                </div>
+            </section>
+
+            <section className="rounded-xl bg-[#151515] p-6 lg:col-span-3">
+                <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+                    <div>
+                        <h2 className="text-xl font-bold tracking-[-0.035em] text-white">Billing summary</h2>
+                        <p className="mt-2 text-sm leading-6 text-[#525252]">Recent invoices, renewal details, and payment status for your workspace.</p>
+                    </div>
+                    <span className="text-sm text-[#919191]">Next invoice: July 18, 2026</span>
+                </div>
+                <div className="mt-6 grid gap-4 md:grid-cols-3">
+                    {[
+                        ["Payment method", "Visa ending 4242", "Default card for renewals"],
+                        ["Seats", "10 active users", "Pro billing seats included"],
+                        ["Latest invoice", "$54.28 paid", "June 07, 2026"],
+                    ].map(([label, value, detail]) => (
+                        <div key={label} className="rounded-xl bg-[#1C1C1C] p-4">
+                            <p className="text-sm text-[#525252]">{label}</p>
+                            <p className="mt-3 text-lg font-bold tracking-[-0.03em] text-white">{value}</p>
+                            <p className="mt-2 text-sm leading-5 text-[#919191]">{detail}</p>
+                        </div>
+                    ))}
+                </div>
+            </section>
+        </div>
     );
 }
 
