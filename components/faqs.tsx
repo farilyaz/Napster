@@ -1,6 +1,12 @@
 "use client";
 
+import { Funnel_Sans } from "next/font/google";
 import { useState } from "react";
+
+const funnelSans = Funnel_Sans({
+    subsets: ["latin"],
+    weight: ["700", "800"],
+});
 
 const faqs = [
     {
@@ -86,9 +92,9 @@ export default function FAQ({ variant = "default" }: { variant?: FAQVariant }) {
     const activeFaqs = variant === "enterprise" ? enterpriseFaqs : faqs;
 
     return (
-        <section className="mt-12 flex w-full justify-center px-5 sm:px-10 lg:px-20">
-            <div className="w-full py-6 font-ubuntu sm:py-10">
-                <h2 className="py-5 text-3xl text-[#3D3D3D] sm:text-4xl">FAQs</h2>
+        <section className="mt-6 flex w-full justify-center px-5 sm:px-10 lg:px-20">
+            <div className="w-full py-4 font-ubuntu sm:py-6">
+                <h2 className={`${funnelSans.className} w-full py-3 font-bold -tracking-[0.02em] text-white sm:text-3xl`}>FAQs</h2>
                 <div>
                     {activeFaqs.map((faq, index) => {
                         const isOpen = openIndex === index;
