@@ -1597,10 +1597,6 @@ function UsageOverviewGraph({ usage }: { usage: UsageRollup[] }) {
                     aria-label="Seven day usage graph for tokens used and lines of code generated"
                     onMouseLeave={() => setHoveredIndex(null)}
                 >
-                    {[0, 1, 2, 3].map((line) => {
-                        const y = paddingTop + (line * innerHeight) / 3;
-                        return <line key={line} x1={paddingX} x2={width - paddingX} y1={y} y2={y} stroke="#232323" strokeWidth="1" />;
-                    })}
                     <polyline points={tokenPolyline} fill="none" stroke="#FFFFFF" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
                     <polyline points={linePolyline} fill="none" stroke="#474747" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
                     {points.map((point, index) => (
