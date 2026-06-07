@@ -277,7 +277,7 @@ export default function DocsShell({ page }: { page: DocsPage }) {
         <div className="min-h-screen bg-black text-white">
             <Navbar />
             <main className="mt-10 w-full px-4 py-10 sm:px-6 lg:px-20">
-                <div className="grid w-full grid-cols-1 gap-6 lg:grid-cols-[220px_minmax(0,660px)_180px]">
+                <div className="grid w-full grid-cols-1 gap-6 lg:grid-cols-[220px_minmax(0,1fr)_180px]">
                 <aside className="min-w-0 pb-10 lg:sticky lg:top-[5rem] lg:h-[calc(100vh-5rem)] lg:overflow-y-auto lg:pr-4">
                     <div className="sticky top-14 z-30 lg:hidden">
                         <button
@@ -367,7 +367,7 @@ export default function DocsShell({ page }: { page: DocsPage }) {
                     </nav>
                 </aside>
 
-                <article className="mx-auto w-full min-w-0 max-w-2xl pt-12 pb-30">
+                <article className="w-full min-w-0 pt-12 pb-30">
                     <div className="pb-8">
                         <h1 className="text-2xl font-extrabold tracking-[-0.045em] text-white sm:text-3xl">{page.title}</h1>
                         <p className="mt-2 text-sm leading-6 text-[#b8b8b8]">{page.summary}</p>
