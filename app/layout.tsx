@@ -30,7 +30,7 @@ export const metadata: Metadata = {
     title: "Nap Code | Secure AI Coding CLI for Anti-Slop Code",
     description: "Nap Code is a secure AI coding CLI that helps teams write anti-slop code, review risky changes, and ship production software faster.",
     path: "/",
-    image: "/logo.svg",
+    image: "/logo.png",
   }),
   title: {
     default: "Nap Code | Secure AI Coding CLI for Anti-Slop Code",
@@ -41,9 +41,9 @@ export const metadata: Metadata = {
   creator: "Nap Code",
   publisher: "Nap Code",
   icons: {
-    icon: [{ url: "/favicon.svg", type: "image/svg+xml" }],
-    shortcut: ["/favicon.svg"],
-    apple: "/favicon.svg",
+    icon: [{ url: "/logo.png", type: "image/png" }],
+    shortcut: ["/logo.png"],
+    apple: "/logo.png",
   },
 };
 
@@ -59,7 +59,7 @@ const identityStructuredData = {
       email: "support@nap-code.com",
       logo: {
         "@type": "ImageObject",
-        url: absoluteUrl("/logo.svg"),
+        url: absoluteUrl("/logo.png"),
       },
       contactPoint: {
         "@type": "ContactPoint",

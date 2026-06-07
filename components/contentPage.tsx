@@ -30,7 +30,7 @@ export default function ContentPageView({ page }: { page: ContentPage }) {
             name: "Nap Code",
             logo: {
                 "@type": "ImageObject",
-                url: absoluteUrl("/logo.svg"),
+                url: absoluteUrl("/logo.png"),
             },
         },
     };
