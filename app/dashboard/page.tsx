@@ -1308,8 +1308,8 @@ export default function DashboardPage() {
                 </button>
             </header>
 
-            <div className="min-h-screen pt-12 lg:pl-[268px]">
-                <aside className="flex flex-col border-b border-white/10 bg-black px-4 py-3 lg:fixed lg:inset-x-auto lg:bottom-0 lg:left-0 lg:top-12 lg:w-[268px] lg:border-b-0 lg:border-r lg:border-white/10">
+            <div className="min-h-screen pt-12 lg:pl-[calc(268px+5rem)]">
+                <aside className="flex flex-col border-b border-white/10 bg-black px-4 py-3 lg:fixed lg:inset-x-auto lg:bottom-0 lg:left-20 lg:top-12 lg:w-[268px] lg:border-b-0 lg:border-r lg:border-white/10">
                     <div className="relative">
                         <div className="flex items-center gap-2.5 rounded-xl bg-[#0b0b0b] px-3 py-2">
                             {user?.avatarUrl ? (
