@@ -158,11 +158,27 @@ type CalendarDay = {
 const tabs: { id: DashboardTab; label: string }[] = [
     { id: "overview", label: "Overview" },
     { id: "settings", label: "Settings" },
-    { id: "members", label: "Organisation" },
+    { id: "members", label: "Members" },
     { id: "usage", label: "Usage" },
     { id: "spending", label: "Spending" },
-    { id: "billing", label: "Billing" },
+    { id: "billing", label: "Billing & invoices" },
     { id: "invoices", label: "Invoices" },
+];
+
+const dashboardNavGroups: Array<Array<{ label: string; icon: IconName; tab?: DashboardTab; href?: string }>> = [
+    [
+        { label: "Overview", icon: "activity", tab: "overview" },
+        { label: "Members", icon: "team", tab: "members" },
+        { label: "Settings", icon: "settings", tab: "settings" },
+    ],
+    [
+        { label: "Usage", icon: "tokens", tab: "usage" },
+        { label: "Billing & invoices", icon: "billing", tab: "billing" },
+    ],
+    [
+        { label: "Docs", icon: "docs", href: "/docs" },
+        { label: "Contact sales", icon: "contact", href: "/enterprise" },
+    ],
 ];
 
 const usageLevelClasses = [
@@ -1272,37 +1288,44 @@ export default function DashboardPage() {
 
     return (
         <main className="min-h-screen bg-black text-white">
-            <div className="min-h-screen lg:pl-[268px]">
-                <aside className="flex flex-col border-b border-white/10 bg-black px-5 py-5 lg:fixed lg:inset-y-0 lg:left-0 lg:w-[268px] lg:border-b-0 lg:border-r">
-                    <Link href="/" className="flex w-max items-center gap-2 rounded-lg px-3 py-1.5 text-sm text-[#d7d7d7] transition hover:bg-white/[0.06] hover:text-white">
-                        <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-                            <path d="M12.5 5 7.5 10l5 5" />
-                            <path d="M8 10h8" />
-                        </svg>
-                        <span>Go back</span>
-                    </Link>
+            <header className="fixed inset-x-0 top-0 z-50 flex h-12 items-center justify-between border-b border-white/10 bg-black px-5 sm:px-8 lg:px-10">
+                <Link href="/" aria-label="Nap Code home" className="text-lg font-black italic tracking-[-0.1em] text-white">
+                    NAP
+                </Link>
+            </header>
 
-                    <nav className="mt-8 space-y-1 text-sm">
-                        {tabs.map((tab) => (
+            <div className="min-h-screen pt-12 lg:pl-[268px]">
+                <aside className="flex flex-col border-b border-white/10 bg-black px-5 py-5 lg:fixed lg:inset-x-auto lg:bottom-0 lg:left-0 lg:top-12 lg:w-[268px] lg:border-b-0 lg:border-r lg:border-white/10">
+                    <div className="relative">
+                        <div className="flex items-center gap-3 rounded-xl bg-[#0b0b0b] p-3">
+                            {user?.avatarUrl ? (
+                                <img src={user.avatarUrl} alt="Profile" className="h-9 w-9 rounded-full object-cover" />
+                            ) : (
+                                <span className="grid h-9 w-9 place-items-center rounded-full bg-white text-sm font-medium uppercase text-black">
+                                    {user?.name?.slice(0, 1) || "N"}
+                                </span>
+                            )}
+                            <div className="min-w-0 flex-1">
+                                <p className="truncate text-sm font-medium">{user?.name}</p>
+                                <p className="text-xs text-[#8a8a8a]">{subscriptionTier}</p>
+                            </div>
                             <button
-                                key={tab.id}
                                 type="button"
-                                onClick={() => setActiveTab(tab.id)}
-                                className={`flex w-full items-center gap-3 rounded-lg px-4 py-2 text-left transition ${
-                                    activeTab === tab.id
-                                        ? "bg-[#1E1E1E] text-white"
-                                        : "text-[#9a9a9a] hover:bg-white/[0.06] hover:text-white"
-                                }`}
+                                onClick={() => setAccountMenuOpen((value) => !value)}
+                                className="grid h-9 w-9 shrink-0 place-items-center rounded-lg text-[#8a8a8a] transition-colors hover:text-white focus-visible:outline focus-visible:outline-1 focus-visible:outline-white/30"
+                                aria-label="Open account menu"
+                                aria-expanded={accountMenuOpen}
                             >
-                                <TabIcon id={tab.id} />
-                                {tab.label}
+                                <svg viewBox="0 0 20 20" className="h-5 w-5" fill="currentColor" aria-hidden="true">
+                                    <circle cx="5" cy="10" r="1.35" />
+                                    <circle cx="10" cy="10" r="1.35" />
+                                    <circle cx="15" cy="10" r="1.35" />
+                                </svg>
                             </button>
-                        ))}
-                    </nav>
+                        </div>
 
-                    <div className="relative mt-auto pt-6">
                         {accountMenuOpen ? (
-                            <div className="absolute bottom-[82px] left-0 right-0 z-20 rounded-xl bg-[#101010] p-2 shadow-[0_24px_80px_rgba(0,0,0,0.65)]">
+                            <div className="absolute left-0 right-0 top-[calc(100%+10px)] z-20 rounded-xl bg-[#101010] p-2 shadow-[0_24px_80px_rgba(0,0,0,0.65)]">
                                 <div className="px-3 py-2">
                                     <p className="text-sm font-medium text-white">{user?.name}</p>
                                     <p className="mt-0.5 truncate text-xs text-[#8a8a8a]">{user?.email}</p>
@@ -1341,34 +1364,51 @@ export default function DashboardPage() {
                                 </button>
                             </div>
                         ) : null}
-
-                        <div className="flex items-center gap-3 rounded-xl bg-[#0b0b0b] p-3">
-                            {user?.avatarUrl ? (
-                                <img src={user.avatarUrl} alt="Profile" className="h-9 w-9 rounded-full object-cover" />
-                            ) : (
-                                <span className="grid h-9 w-9 place-items-center rounded-full bg-white text-sm font-medium uppercase text-black">
-                                    {user?.name?.slice(0, 1) || "N"}
-                                </span>
-                            )}
-                            <div className="min-w-0 flex-1">
-                                <p className="truncate text-sm font-medium">{user?.name}</p>
-                                <p className="text-xs text-[#8a8a8a]">{subscriptionTier}</p>
-                            </div>
-                            <button
-                                type="button"
-                                onClick={() => setAccountMenuOpen((value) => !value)}
-                                className="grid h-9 w-9 shrink-0 place-items-center rounded-lg text-[#8a8a8a] transition-colors hover:text-white focus-visible:outline focus-visible:outline-1 focus-visible:outline-white/30"
-                                aria-label="Open account menu"
-                                aria-expanded={accountMenuOpen}
-                            >
-                                <svg viewBox="0 0 20 20" className="h-5 w-5" fill="currentColor" aria-hidden="true">
-                                    <circle cx="5" cy="10" r="1.35" />
-                                    <circle cx="10" cy="10" r="1.35" />
-                                    <circle cx="15" cy="10" r="1.35" />
-                                </svg>
-                            </button>
-                        </div>
                     </div>
+
+                    <nav className="mt-8 text-sm">
+                        {dashboardNavGroups.map((group, groupIndex) => (
+                            <div key={groupIndex} className={groupIndex === 0 ? "space-y-1" : "mt-4 space-y-1 border-t border-[#515151] pt-4"}>
+                                {group.map((item) => {
+                                    const active = item.tab ? activeTab === item.tab : false;
+                                    const className = `flex w-full items-center gap-3 rounded-lg px-4 py-2 text-left transition ${
+                                        active
+                                            ? "bg-[#1E1E1E] text-white"
+                                            : "text-[#9a9a9a] hover:bg-white/[0.06] hover:text-white"
+                                    }`;
+
+                                    if (item.href) {
+                                        return (
+                                            <Link key={item.label} href={item.href} className={className}>
+                                                <UiIcon name={item.icon} />
+                                                {item.label}
+                                            </Link>
+                                        );
+                                    }
+
+                                    return (
+                                        <button
+                                            key={item.label}
+                                            type="button"
+                                            onClick={() => item.tab && setActiveTab(item.tab)}
+                                            className={className}
+                                        >
+                                            <UiIcon name={item.icon} />
+                                            {item.label}
+                                        </button>
+                                    );
+                                })}
+                            </div>
+                        ))}
+                    </nav>
+
+                    <Link href="/" className="mt-8 flex w-max items-center gap-2 rounded-lg px-3 py-1.5 text-sm text-[#d7d7d7] transition hover:bg-white/[0.06] hover:text-white lg:mt-auto">
+                        <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                            <path d="M12.5 5 7.5 10l5 5" />
+                            <path d="M8 10h8" />
+                        </svg>
+                        <span>Go back</span>
+                    </Link>
                 </aside>
 
                 <section className="px-5 py-6 sm:px-8 lg:px-10">
@@ -1407,7 +1447,12 @@ export default function DashboardPage() {
                     ) : null}
                     {activeTab === "usage" ? <UsageTab usage={dashboardData.usage} account={dashboardData.account} /> : null}
                     {activeTab === "spending" ? <SpendingTab account={dashboardData.account} payments={dashboardData.payments} usage={dashboardData.usage} /> : null}
-                    {activeTab === "billing" ? <BillingTab account={dashboardData.account} billingPeriods={dashboardData.billingPeriods} /> : null}
+                    {activeTab === "billing" ? (
+                        <div className="space-y-6">
+                            <BillingTab account={dashboardData.account} billingPeriods={dashboardData.billingPeriods} />
+                            <InvoicesTab payments={dashboardData.payments} />
+                        </div>
+                    ) : null}
                     {activeTab === "invoices" ? <InvoicesTab payments={dashboardData.payments} /> : null}
                 </section>
             </div>
