@@ -187,6 +187,8 @@ const dashboardNavGroups: Array<Array<{ label: string; icon: IconName; tab?: Das
     ],
 ];
 
+const headerlessDashboardTabs: DashboardTab[] = ["overview", "members", "settings", "usage", "billing", "invoices"];
+
 const usageLevelClasses = [
     "border-white/10 bg-[#111111]",
     "border-[#12351f] bg-[#12351f]",
@@ -1426,8 +1428,8 @@ export default function DashboardPage() {
                 </aside>
 
                 <section className="py-6">
-                    <header className={(["overview", "members", "settings"] as DashboardTab[]).includes(activeTab) && !errorMessage ? "hidden" : "pb-2"}>
-                        {!["overview", "members", "settings"].includes(activeTab) ? (
+                    <header className={headerlessDashboardTabs.includes(activeTab) && !errorMessage ? "hidden" : "pb-2"}>
+                        {!headerlessDashboardTabs.includes(activeTab) ? (
                             <h1 className="text-xl font-medium tracking-[-0.04em] text-white">
                                 {tabs.find((tab) => tab.id === activeTab)?.label}
                             </h1>
@@ -1459,13 +1461,6 @@ export default function DashboardPage() {
                     ) : null}
                     {activeTab === "usage" ? <UsageTab /> : null}
                     {activeTab === "spending" ? <SpendingTab account={dashboardData.account} payments={dashboardData.payments} usage={dashboardData.usage} /> : null}
-                    {activeTab === "billing" ? (
-                        <div className="space-y-6">
-                            <BillingTab account={dashboardData.account} billingPeriods={dashboardData.billingPeriods} />
-                            <InvoicesTab payments={dashboardData.payments} />
-                        </div>
-                    ) : null}
-                    {activeTab === "invoices" ? <InvoicesTab payments={dashboardData.payments} /> : null}
                 </section>
                 </div>
             </div>
