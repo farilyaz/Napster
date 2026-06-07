@@ -18,8 +18,9 @@ const productionSiteHosts = new Set([primaryHost, "www.nap-code.com", "nap-code.
 export function proxy(request: NextRequest) {
     const host = request.headers.get("host")?.toLowerCase() || "";
     const pathname = request.nextUrl.pathname;
+    const isDedicatedAuthHost = host === authHost && host.startsWith("auth.") && !productionSiteHosts.has(host);
 
-    if (host === authHost && (pathname === "/" || pathname === "/login")) {
+    if (isDedicatedAuthHost && (pathname === "/" || pathname === "/login")) {
         if (!demoAuthBypassEnabled) {
             const rewriteUrl = request.nextUrl.clone();
             rewriteUrl.pathname = "/login";
@@ -32,7 +33,7 @@ export function proxy(request: NextRequest) {
         return NextResponse.redirect(redirectUrl);
     }
 
-    if (productionSiteHosts.has(host) && pathname === "/login") {
+    if (productionSiteHosts.has(host) && pathname === "/login" && authHost && !productionSiteHosts.has(authHost)) {
         const redirectUrl = new URL(authUrl);
         request.nextUrl.searchParams.forEach((value, key) => redirectUrl.searchParams.set(key, value));
         return NextResponse.redirect(redirectUrl);
