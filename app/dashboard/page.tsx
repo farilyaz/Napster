@@ -1814,7 +1814,7 @@ function BillingOverviewTab() {
                     <span className="w-fit rounded-full bg-[#1C1C1C] px-3 py-1 text-xs font-medium text-[#919191]">Upgrade</span>
                 </div>
 
-                <div className="mt-8 grid gap-3 sm:grid-cols-2">
+                <div className="mt-8 flex flex-col gap-3">
                     {maxFeatures.map((feature) => (
                         <div key={feature} className="flex items-center gap-3 text-sm text-[#b8b8b8]">
                             <svg viewBox="0 0 20 20" className="h-4 w-4 shrink-0 text-[#8a8a8a]" fill="currentColor" aria-hidden="true">
