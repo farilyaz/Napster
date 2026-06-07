@@ -47,7 +47,6 @@ export default function ResearchGallery({ papers }: { papers: ContentPage[] }) {
                                     active ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0 max-lg:opacity-100",
                                 ].join(" ")}
                             >
-                                <p className="text-xs text-[#b8b8b8]">{paper.date}</p>
                                 <h2
                                     className="mt-3 max-w-3xl text-4xl font-black uppercase leading-[0.92] tracking-[-0.07em] text-white sm:text-6xl"
                                     style={{ fontFamily: 'Futura, "Futura PT", "Trebuchet MS", sans-serif' }}
