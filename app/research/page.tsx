@@ -26,7 +26,7 @@ export default function Research() {
             <Navbar />
             <main className="w-full px-6 py-30 sm:px-10 lg:px-20">
                 <section className="mx-auto w-full">
-                    <h1 className="text-left text-3xl font-bold leading-tight sm:text-5xl">
+                    <h1 className="text-left text-3xl font-bold leading-tight tracking-[-0.02em] sm:text-5xl">
                         <span className="text-[#3D3D3D]">Frontier.</span>{" "}
                         <span className="text-white">Research.</span>
                     </h1>
