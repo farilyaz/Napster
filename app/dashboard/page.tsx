@@ -1484,18 +1484,18 @@ function OverviewTab({ data, onInviteMembers }: { data: DashboardData; onInviteM
             <section className="rounded-xl bg-[#151515] p-6">
                 <div className="grid gap-8 lg:grid-cols-3">
                     <div>
-                        <p className="text-3xl font-medium tracking-[-0.045em] text-white sm:text-4xl">28.2M</p>
+                        <p className="text-2xl font-medium tracking-[-0.04em] text-white sm:text-3xl">28.2M</p>
                         <p className="mt-4 text-sm font-medium text-[#525252]">Tokens used</p>
                         <p className="mt-2 text-sm leading-6 text-[#C8C8C8]">Included Input and Output tokens</p>
                     </div>
                     <div>
-                        <p className="text-3xl font-medium tracking-[-0.045em] text-white sm:text-4xl">88</p>
+                        <p className="text-2xl font-medium tracking-[-0.04em] text-white sm:text-3xl">88</p>
                         <p className="mt-4 text-sm font-medium text-[#525252]">Requests made</p>
                         <p className="mt-2 text-sm leading-6 text-[#CCCCCC]">Including API &amp; tool calls</p>
                     </div>
                     <div>
-                        <p className="text-3xl font-medium tracking-[-0.045em] text-white sm:text-4xl">
-                            $54.28 <span className="text-xl text-[#555555] sm:text-2xl">/ $2500</span>
+                        <p className="text-2xl font-medium tracking-[-0.04em] text-white sm:text-3xl">
+                            $54.28 <span className="text-lg text-[#555555] sm:text-xl">/ $2500</span>
                         </p>
                         <div className="mt-5 h-2 overflow-hidden rounded-full bg-[#232323]">
                             <div className="h-full w-[2.17%] rounded-full bg-white" />
