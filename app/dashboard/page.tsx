@@ -8,7 +8,6 @@ import { createSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabas
 import Link from "next/link";
 import { Work_Sans } from "next/font/google";
 import { useRouter } from "next/navigation";
-import type { FormEvent } from "react";
 import { useEffect, useMemo, useState } from "react";
 
 type DashboardUser = {
@@ -1456,12 +1455,7 @@ export default function DashboardPage() {
                         />
                     ) : null}
                     {activeTab === "members" ? (
-                        <OrganisationTab
-                            organizations={dashboardData.organizations}
-                            onCreateOrganisation={createOrganisation}
-                            onLoadInvitations={loadMyInvitations}
-                            onAcceptInvitation={acceptInvitation}
-                        />
+                        <OrganisationTab onInviteMembers={() => setActiveTab("members")} />
                     ) : null}
                     {activeTab === "usage" ? <UsageTab usage={dashboardData.usage} account={dashboardData.account} /> : null}
                     {activeTab === "spending" ? <SpendingTab account={dashboardData.account} payments={dashboardData.payments} usage={dashboardData.usage} /> : null}
@@ -1508,23 +1502,29 @@ function OverviewTab({ data, onInviteMembers }: { data: DashboardData; onInviteM
 
             <UsageOverviewGraph usage={data.usage} />
 
-            <section className="rounded-xl bg-[#151515] p-6">
-                <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
-                    <div>
-                        <h2 className="text-xl font-bold tracking-[-0.035em] text-white">Your team, shipping with Nap</h2>
-                        <p className="mt-2 text-sm leading-6 text-[#525252]">Invite member to collaborate and build together.</p>
-                    </div>
-                    <button
-                        type="button"
-                        onClick={onInviteMembers}
-                        className="inline-flex w-fit items-center justify-center gap-2 rounded-full bg-[#1C1C1C] px-5 py-2 text-sm font-medium text-[#919191] transition hover:bg-[#232323] hover:text-white"
-                    >
-                        <UiIcon name="team" className="h-3.5 w-3.5" />
-                        Invite members
-                    </button>
-                </div>
-            </section>
+            <TeamShippingCard onInviteMembers={onInviteMembers} />
         </div>
+    );
+}
+
+function TeamShippingCard({ onInviteMembers }: { onInviteMembers: () => void }) {
+    return (
+        <section className="rounded-xl bg-[#151515] p-6">
+            <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                    <h2 className="text-xl font-bold tracking-[-0.035em] text-white">Your team, shipping with Nap</h2>
+                    <p className="mt-2 text-sm leading-6 text-[#525252]">Invite member to collaborate and build together.</p>
+                </div>
+                <button
+                    type="button"
+                    onClick={onInviteMembers}
+                    className="inline-flex w-fit items-center justify-center gap-2 rounded-full bg-[#1C1C1C] px-5 py-2 text-sm font-medium text-[#919191] transition hover:bg-[#232323] hover:text-white"
+                >
+                    <UiIcon name="team" className="h-3.5 w-3.5" />
+                    Invite members
+                </button>
+            </div>
+        </section>
     );
 }
 
@@ -1816,248 +1816,13 @@ function SettingsToggleSection({
 }
 
 function OrganisationTab({
-    organizations,
-    onCreateOrganisation,
-    onLoadInvitations,
-    onAcceptInvitation,
+    onInviteMembers,
 }: {
-    organizations: Organization[];
-    onCreateOrganisation: (name: string) => Promise<{ ok: boolean; error?: string; organization?: Organization }>;
-    onLoadInvitations: () => Promise<{ ok: boolean; error?: string; invitations: PendingInvitation[] }>;
-    onAcceptInvitation: (invitationId: string) => Promise<{ ok: boolean; error?: string; organizationId?: string }>;
+    onInviteMembers: () => void;
 }) {
-    const router = useRouter();
-    const [showCreateForm, setShowCreateForm] = useState(false);
-    const [organisationName, setOrganisationName] = useState("");
-    const [message, setMessage] = useState("");
-    const [creating, setCreating] = useState(false);
-    const [invitations, setInvitations] = useState<PendingInvitation[]>([]);
-    const [loadingInvitations, setLoadingInvitations] = useState(true);
-    const [acceptingInviteId, setAcceptingInviteId] = useState<string | null>(null);
-
-    useEffect(() => {
-        let cancelled = false;
-        queueMicrotask(() => {
-            if (!cancelled) setLoadingInvitations(true);
-        });
-        onLoadInvitations().then((result) => {
-            if (cancelled) return;
-            setLoadingInvitations(false);
-            if (!result.ok || result.error) {
-                setMessage(result.error || "Could not load organisation invitations.");
-            }
-            setInvitations(result.invitations);
-        });
-
-        return () => {
-            cancelled = true;
-        };
-    }, [onLoadInvitations]);
-
-    const submitOrganisation = async (event: FormEvent<HTMLFormElement>) => {
-        event.preventDefault();
-        setMessage("");
-        setCreating(true);
-
-        const result = await onCreateOrganisation(organisationName);
-        setCreating(false);
-
-        if (!result.ok || !result.organization) {
-            setMessage(result.error || "Could not create organisation.");
-            return;
-        }
-
-        setOrganisationName("");
-        setShowCreateForm(false);
-        setMessage("Organisation created. Open it to manage members, billing, usage, and credits.");
-    };
-
-    const acceptInvite = async (invitation: PendingInvitation) => {
-        setMessage("");
-        setAcceptingInviteId(invitation.id);
-        const result = await onAcceptInvitation(invitation.id);
-        setAcceptingInviteId(null);
-
-        if (!result.ok || !result.organizationId) {
-            setMessage(result.error || "Could not accept invitation.");
-            return;
-        }
-
-        setInvitations((current) => current.filter((item) => item.id !== invitation.id));
-        router.push(`/dashboard/organizations/${result.organizationId}`);
-    };
-
     return (
-        <div className="mt-6 space-y-6">
-            <section className="rounded-xl bg-[#0b0b0b] p-5">
-                <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-                    <div>
-                        <SectionTitle icon="team" title="Organisation" />
-                        <p className="mt-2 max-w-2xl text-sm leading-6 text-[#8a8a8a]">
-                            Keep personal usage separate from company work. Each organisation gets its own members, roles, credits, billing, and usage visibility.
-                        </p>
-                    </div>
-                    <button
-                        type="button"
-                        onClick={() => setShowCreateForm(true)}
-                        className="inline-flex items-center justify-center gap-2 rounded-lg bg-white px-4 py-2 text-sm font-medium text-black transition hover:bg-[#d9d9d9]"
-                    >
-                        <UiIcon name="plus" />
-                        Add organisation
-                    </button>
-                </div>
-
-                {message ? (
-                    <p className="mt-4 rounded-xl bg-black p-4 text-sm text-[#d7d7d7]">{message}</p>
-                ) : null}
-
-                {loadingInvitations ? (
-                    <p className="mt-4 text-sm text-[#8a8a8a]">Checking pending organisation invitations...</p>
-                ) : invitations.length > 0 ? (
-                    <div className="mt-5 rounded-xl bg-black p-4">
-                        <div className="flex items-center justify-between gap-3">
-                            <div>
-                                <h3 className="text-sm font-medium text-white">Pending invitations</h3>
-                                <p className="mt-1 text-xs text-[#8a8a8a]">Accept an invitation to make the organisation appear in your workspace list.</p>
-                            </div>
-                            <span className="rounded-lg bg-[#171717] px-3 py-1 text-xs text-[#b8b8b8]">{invitations.length} waiting</span>
-                        </div>
-                        <div className="mt-4 grid gap-3 lg:grid-cols-2">
-                            {invitations.map((invitation) => (
-                                <div key={invitation.id} className="rounded-xl bg-[#0b0b0b] p-4">
-                                    <p className="text-sm font-medium text-white">{invitation.organization?.name || "Organisation invite"}</p>
-                                    <p className="mt-1 text-xs text-[#8a8a8a]">Role: {formatStatus(invitation.role)} · expires {formatLongDate(invitation.expires_at)}</p>
-                                    <button
-                                        type="button"
-                                        onClick={() => acceptInvite(invitation)}
-                                        disabled={acceptingInviteId === invitation.id}
-                                        className="mt-4 rounded-lg bg-white px-3 py-2 text-xs font-medium text-black transition hover:bg-[#d9d9d9] disabled:cursor-not-allowed disabled:opacity-60"
-                                    >
-                                        {acceptingInviteId === invitation.id ? "Accepting..." : "Accept invitation"}
-                                    </button>
-                                </div>
-                            ))}
-                        </div>
-                    </div>
-                ) : null}
-
-                {organizations.length > 0 ? (
-                    <div className="mt-5 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-                        {organizations.map((organization) => (
-                            <Link
-                                key={organization.id}
-                                href={`/dashboard/organizations/${organization.id}`}
-                                className="group overflow-hidden rounded-xl bg-black transition hover:bg-[#111111]"
-                            >
-                                <div className="relative h-28 overflow-hidden bg-[#111111]">
-                                    <img
-                                        src="/images/enter.svg"
-                                        alt=""
-                                        draggable={false}
-                                        className="h-full w-full object-cover opacity-70 transition duration-300 group-hover:scale-[1.03] group-hover:opacity-85"
-                                    />
-                                    <div className="absolute inset-0 bg-black/35" />
-                                    <span className="absolute left-4 top-4 grid h-11 w-11 place-items-center rounded-xl bg-black/80 text-sm font-medium uppercase text-white ring-1 ring-white/10">
-                                        {organization.name.slice(0, 2)}
-                                    </span>
-                                </div>
-                                <div className="flex items-center justify-between gap-4 p-4">
-                                    <div className="min-w-0">
-                                        <p className="truncate text-sm font-medium text-white">{organization.name}</p>
-                                        <p className="mt-1 text-xs text-[#8a8a8a]">
-                                            {organization.seat_count} member{organization.seat_count === 1 ? "" : "s"} · {formatStatus(organization.subscription_status)}
-                                        </p>
-                                    </div>
-                                    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-[#171717] text-[#b8b8b8] transition group-hover:bg-white group-hover:text-black" aria-hidden="true">
-                                        <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8">
-                                            <path d="M7.5 4.5 13 10l-5.5 5.5" />
-                                        </svg>
-                                    </span>
-                                </div>
-                            </Link>
-                        ))}
-                    </div>
-                ) : (
-                    <div className="mt-5 rounded-xl bg-black p-8 text-center">
-                        <div className="mx-auto grid h-16 w-16 place-items-center rounded-xl bg-[#171717] text-white">
-                            <UiIcon name="team" className="h-6 w-6" />
-                        </div>
-                        <h3 className="mt-5 text-lg font-medium text-white">Create your first organisation</h3>
-                        <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-[#8a8a8a]">
-                            Use organisations when a company, client, or team should own credits and billing while individual members keep their own accounts.
-                        </p>
-                        <button
-                            type="button"
-                            onClick={() => setShowCreateForm(true)}
-                            className="mt-5 rounded-lg bg-white px-4 py-2 text-sm font-medium text-black transition hover:bg-[#d9d9d9]"
-                        >
-                            Add organisation
-                        </button>
-                    </div>
-                )}
-            </section>
-
-            <section className="grid gap-3 md:grid-cols-3">
-                {[
-                    ["tokens", "Shared credits", "One billing owner can pay for a pool of Nap credits and distribute access through organisation roles."],
-                    ["team", "Invite approval", "New people receive an invitation first. They only join after accepting from their own account."],
-                    ["activity", "Managed visibility", "Owners can view usage per member, billing periods, active seats, and spending from the organisation page."],
-                ].map(([icon, title, copy]) => (
-                    <div key={title} className="rounded-xl bg-[#0b0b0b] p-4">
-                        <div className="flex items-center gap-2 text-white">
-                            <UiIcon name={icon as IconName} />
-                            <h3 className="text-sm font-medium">{title}</h3>
-                        </div>
-                        <p className="mt-2 text-sm leading-6 text-[#8a8a8a]">{copy}</p>
-                    </div>
-                ))}
-            </section>
-
-            {showCreateForm ? (
-                <div className="fixed inset-0 z-50 grid place-items-center bg-black/70 px-4 backdrop-blur-sm">
-                    <form onSubmit={submitOrganisation} className="w-full max-w-md rounded-xl bg-[#0b0b0b] p-5 shadow-[0_28px_90px_rgba(0,0,0,0.7)]">
-                        <div className="flex items-start justify-between gap-4">
-                            <div>
-                                <h3 className="text-lg font-medium text-white">New organisation</h3>
-                                <p className="mt-2 text-sm leading-6 text-[#8a8a8a]">Choose the workspace name first. After it is created, you can open it to add members, billing, usage, and credits.</p>
-                            </div>
-                            <button
-                                type="button"
-                                onClick={() => setShowCreateForm(false)}
-                                className="rounded-lg px-2 py-1 text-[#8a8a8a] hover:bg-white/[0.06] hover:text-white"
-                                aria-label="Close organisation modal"
-                            >
-                                ×
-                            </button>
-                        </div>
-                        <label htmlFor="organisation-name" className="mt-5 block text-sm font-medium text-white">Organisation name</label>
-                        <input
-                            id="organisation-name"
-                            value={organisationName}
-                            onChange={(event) => setOrganisationName(event.target.value)}
-                            placeholder="Acme Engineering"
-                            autoFocus
-                            className="mt-2 min-h-11 w-full rounded-lg bg-black px-3 py-2 text-sm text-white outline-none transition placeholder:text-[#5f5f5f] focus:ring-1 focus:ring-white/20"
-                        />
-                        <div className="mt-5 flex justify-end gap-3">
-                            <button
-                                type="button"
-                                onClick={() => setShowCreateForm(false)}
-                                className="rounded-lg bg-[#171717] px-4 py-2 text-sm font-medium text-white transition hover:bg-[#222222]"
-                            >
-                                Cancel
-                            </button>
-                            <button
-                                type="submit"
-                                disabled={creating}
-                                className="rounded-lg bg-white px-4 py-2 text-sm font-medium text-black transition hover:bg-[#d9d9d9] disabled:cursor-not-allowed disabled:opacity-60"
-                            >
-                                {creating ? "Creating..." : "Create organisation"}
-                            </button>
-                        </div>
-                    </form>
-                </div>
-            ) : null}
+        <div className="mt-6">
+            <TeamShippingCard onInviteMembers={onInviteMembers} />
         </div>
     );
 }
