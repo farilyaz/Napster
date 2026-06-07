@@ -1494,7 +1494,9 @@ function OverviewTab({ data, onInviteMembers }: { data: DashboardData; onInviteM
                         <p className="mt-2 text-sm leading-6 text-[#CCCCCC]">Including API &amp; tool calls</p>
                     </div>
                     <div>
-                        <p className="text-3xl font-medium tracking-[-0.045em] text-white sm:text-4xl">$54.28 / $2500</p>
+                        <p className="text-3xl font-medium tracking-[-0.045em] text-white sm:text-4xl">
+                            $54.28 <span className="text-xl text-[#555555] sm:text-2xl">/ $2500</span>
+                        </p>
                         <div className="mt-5 h-2 overflow-hidden rounded-full bg-[#232323]">
                             <div className="h-full w-[2.17%] rounded-full bg-white" />
                         </div>
