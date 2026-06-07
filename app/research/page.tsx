@@ -38,7 +38,7 @@ export default function Research() {
                 <ResearchGallery papers={researchPapers} />
 
                 <section className="pt-18">
-                    <h2 className="text-2xl font-bold tracking-[-0.03em] text-white sm:text-3xl">All Papers.</h2>
+                    <h2 className="text-2xl font-black tracking-[-0.03em] text-white sm:text-3xl">All Papers</h2>
                 </section>
 
                 <section className="flex w-full flex-col gap-15 pt-8 text-left">
