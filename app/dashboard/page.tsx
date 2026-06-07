@@ -1417,7 +1417,7 @@ export default function DashboardPage() {
                         ))}
                     </nav>
 
-                    <Link href="/" className="mt-5 flex w-max items-center gap-2 rounded-lg px-2.5 py-1 text-sm text-[#d7d7d7] transition hover:bg-white/[0.06] hover:text-white lg:mt-auto">
+                    <Link href="/" className="mb-6 mt-5 flex w-max items-center gap-2 rounded-lg px-2.5 py-1 text-sm text-[#d7d7d7] transition hover:bg-white/[0.06] hover:text-white lg:mb-8 lg:mt-auto">
                         <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
                             <path d="M12.5 5 7.5 10l5 5" />
                             <path d="M8 10h8" />
