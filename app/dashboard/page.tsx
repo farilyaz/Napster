@@ -1768,7 +1768,7 @@ function SettingsTab({
                 <button
                     type="button"
                     onClick={onSignOut}
-                    className="inline-flex items-center justify-center rounded-full border border-[#919191] bg-[#343434] px-5 py-2 text-sm font-medium text-[#d7d7d7] transition hover:bg-[#3d3d3d] hover:text-white"
+                    className="inline-flex items-center justify-center rounded-full border border-[#343434] bg-[#151515] px-5 py-2 text-sm font-medium text-[#919191] transition hover:bg-[#1C1C1C] hover:text-white"
                 >
                     Logout
                 </button>
