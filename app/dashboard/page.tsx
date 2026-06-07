@@ -1381,7 +1381,7 @@ export default function DashboardPage() {
                         ) : null}
                     </div>
 
-                    <nav className="mt-8 text-sm">
+                    <nav className="mt-12 text-sm">
                         {dashboardNavGroups.map((group, groupIndex) => (
                             <div key={groupIndex} className={groupIndex === 0 ? "space-y-0.5" : "mt-2.5 space-y-0.5 border-t border-[#515151] pt-2.5"}>
                                 {group.map((item) => {
