@@ -1457,7 +1457,7 @@ export default function DashboardPage() {
                     {activeTab === "members" ? (
                         <OrganisationTab onInviteMembers={() => setActiveTab("members")} />
                     ) : null}
-                    {activeTab === "usage" ? <UsageTab usage={dashboardData.usage} account={dashboardData.account} /> : null}
+                    {activeTab === "usage" ? <UsageTab /> : null}
                     {activeTab === "spending" ? <SpendingTab account={dashboardData.account} payments={dashboardData.payments} usage={dashboardData.usage} /> : null}
                     {activeTab === "billing" ? (
                         <div className="space-y-6">
@@ -1476,34 +1476,40 @@ export default function DashboardPage() {
 function OverviewTab({ data, onInviteMembers }: { data: DashboardData; onInviteMembers: () => void }) {
     return (
         <div className="mt-6 space-y-6">
-            <section className="rounded-xl bg-[#151515] p-7 sm:p-8">
-                <div className="grid gap-8 lg:grid-cols-3">
-                    <div>
-                        <p className="text-2xl font-bold tracking-[-0.04em] text-white sm:text-3xl">28.2M</p>
-                        <p className="mt-2 text-sm font-medium text-[#525252]">Tokens used</p>
-                        <p className="mt-2 text-sm leading-6 text-[#C8C8C8]">Included Input and Output tokens</p>
-                    </div>
-                    <div>
-                        <p className="text-2xl font-bold tracking-[-0.04em] text-white sm:text-3xl">88</p>
-                        <p className="mt-2 text-sm font-medium text-[#525252]">Requests made</p>
-                        <p className="mt-2 text-sm leading-6 text-[#CCCCCC]">Including API &amp; tool calls</p>
-                    </div>
-                    <div>
-                        <p className="text-2xl font-bold tracking-[-0.04em] text-white sm:text-3xl">
-                            $54.28 <span className="text-lg text-[#555555] sm:text-xl">/ $2500</span>
-                        </p>
-                        <div className="mt-3 h-2 overflow-hidden rounded-full bg-[#232323]">
-                            <div className="h-full w-[2.17%] rounded-full bg-white" />
-                        </div>
-                        <p className="mt-4 text-sm leading-6 text-[#C8C8C8]">Total spending for the included plan</p>
-                    </div>
-                </div>
-            </section>
+            <OverviewStatsCard />
 
             <UsageOverviewGraph usage={data.usage} />
 
             <TeamShippingCard onInviteMembers={onInviteMembers} />
         </div>
+    );
+}
+
+function OverviewStatsCard() {
+    return (
+        <section className="rounded-xl bg-[#151515] p-7 sm:p-8">
+            <div className="grid gap-8 lg:grid-cols-3">
+                <div>
+                    <p className="text-2xl font-bold tracking-[-0.04em] text-white sm:text-3xl">28.2M</p>
+                    <p className="mt-2 text-sm font-medium text-[#525252]">Tokens used</p>
+                    <p className="mt-2 text-sm leading-6 text-[#C8C8C8]">Included Input and Output tokens</p>
+                </div>
+                <div>
+                    <p className="text-2xl font-bold tracking-[-0.04em] text-white sm:text-3xl">88</p>
+                    <p className="mt-2 text-sm font-medium text-[#525252]">Requests made</p>
+                    <p className="mt-2 text-sm leading-6 text-[#CCCCCC]">Including API &amp; tool calls</p>
+                </div>
+                <div>
+                    <p className="text-2xl font-bold tracking-[-0.04em] text-white sm:text-3xl">
+                        $54.28 <span className="text-lg text-[#555555] sm:text-xl">/ $2500</span>
+                    </p>
+                    <div className="mt-3 h-2 overflow-hidden rounded-full bg-[#232323]">
+                        <div className="h-full w-[2.17%] rounded-full bg-white" />
+                    </div>
+                    <p className="mt-4 text-sm leading-6 text-[#C8C8C8]">Total spending for the included plan</p>
+                </div>
+            </div>
+        </section>
     );
 }
 
@@ -1679,29 +1685,10 @@ function UsageCalendar({ usage }: { usage: UsageRollup[] }) {
     );
 }
 
-function UsageTab({ usage, account }: { usage: UsageRollup[]; account: IndividualAccount | null }) {
-    const totalInput = usage.reduce((sum, item) => sum + Number(item.input_tokens || 0), 0);
-    const totalOutput = usage.reduce((sum, item) => sum + Number(item.output_tokens || 0), 0);
-    const totalCached = usage.reduce((sum, item) => sum + Number(item.cached_tokens || 0), 0);
-    const totalReviews = usage.reduce((sum, item) => sum + Number(item.security_review_count || 0), 0);
-
+function UsageTab() {
     return (
-        <div className="mt-6 space-y-6">
-            <div className="grid gap-3 sm:grid-cols-4">
-                <MetricCard icon="tokens" label="Input tokens" value={formatCompactNumber(totalInput)} />
-                <MetricCard icon="tokens" label="Output tokens" value={formatCompactNumber(totalOutput)} />
-                <MetricCard icon="tokens" label="Cached tokens" value={formatCompactNumber(totalCached)} />
-                <MetricCard icon="activity" label="Security reviews" value={formatNumber(totalReviews)} />
-            </div>
-            <UsageCalendar usage={usage} />
-            <section className="rounded-xl bg-[#0b0b0b] p-5">
-                <SectionTitle icon="tokens" title="Token balance" />
-                <div className="mt-4 grid gap-3 sm:grid-cols-3">
-                    <MetricCard icon="tokens" label="Included" value={formatCompactNumber(account?.included_tokens)} />
-                    <MetricCard icon="activity" label="Used" value={formatCompactNumber(account?.used_tokens)} />
-                    <MetricCard icon="plans" label="Remaining" value={formatCompactNumber(account?.remaining_tokens)} />
-                </div>
-            </section>
+        <div className="mt-6">
+            <OverviewStatsCard />
         </div>
     );
 }
