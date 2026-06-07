@@ -1773,8 +1773,8 @@ function BillingOverviewTab() {
     ];
 
     return (
-        <div className="mt-6 grid gap-6 lg:grid-cols-3">
-            <section className="rounded-xl bg-[#151515] p-6 lg:col-span-1">
+        <div className="mt-6 grid gap-6 lg:grid-cols-5">
+            <section className="rounded-xl bg-[#151515] p-6 lg:col-span-2">
                 <p className="text-sm font-medium text-[#525252]">Current plan</p>
                 <div className="mt-5">
                     <h2 className="text-2xl font-bold tracking-[-0.04em] text-[#525252]">Pro</h2>
@@ -1798,7 +1798,7 @@ function BillingOverviewTab() {
                 </div>
             </section>
 
-            <section className="flex flex-col rounded-xl bg-[#151515] p-6 lg:col-span-2">
+            <section className="flex flex-col rounded-xl bg-[#151515] p-6 lg:col-span-3">
                 <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
                     <div>
                         <h2 className="text-2xl font-bold tracking-[-0.04em] text-[#525252]">Max</h2>
@@ -1831,7 +1831,7 @@ function BillingOverviewTab() {
                 </div>
             </section>
 
-            <section className="rounded-xl bg-[#151515] p-6 lg:col-span-3">
+            <section className="rounded-xl bg-[#151515] p-6 lg:col-span-5">
                 <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
                     <div>
                         <h2 className="text-xl font-bold tracking-[-0.035em] text-white">Billing</h2>
