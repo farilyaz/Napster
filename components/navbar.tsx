@@ -2,6 +2,7 @@
 
 import { assetPath } from "@/lib/assets";
 import { trackSiteEvent } from "@/lib/analytics";
+import { authLoginUrl } from "@/lib/auth-domain";
 import { createSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import { siteSearchItems } from "@/lib/site-search";
 import Image from "next/image";
@@ -22,6 +23,8 @@ const navLinks = [
     { href: "/pricing", label: "Pricing" },
     { href: "/enterprise", label: "Enterprise" },
 ];
+
+const loginHref = authLoginUrl();
 
 export default function Navbar() {
     const [isLoggedIn, setIsLoggedIn] = useState(false);
@@ -183,7 +186,7 @@ export default function Navbar() {
                     </form>
                 </div>
 
-                <Link href={isLoggedIn ? "/dashboard" : "/login"} className="rounded-full bg-[#161616] px-5 py-1.5 text-sm text-white transition hover:bg-[#2b2b2b] text-nowrap">
+                <Link href={isLoggedIn ? "/dashboard" : loginHref} className="rounded-full bg-[#161616] px-5 py-1.5 text-sm text-white transition hover:bg-[#2b2b2b] text-nowrap">
                     {isLoggedIn ? "Dashboard" : "Log in"}
                 </Link>
             </div>
@@ -233,7 +236,7 @@ export default function Navbar() {
                 </div>
 
                 <Link
-                    href={isLoggedIn ? "/dashboard" : "/login"}
+                    href={isLoggedIn ? "/dashboard" : loginHref}
                     onClick={() => setMobileMenuOpen(false)}
                     className={`mt-8 inline-flex w-full items-center justify-center rounded-full border border-white/15 bg-white px-5 py-3 text-sm font-medium text-black transition-all duration-500 ease-out hover:bg-[#d9d9d9] ${
                         mobileMenuOpen ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"
