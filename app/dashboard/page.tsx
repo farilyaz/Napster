@@ -1559,7 +1559,7 @@ function UsageOverviewGraph({ usage }: { usage: UsageRollup[] }) {
         <section className="relative overflow-hidden rounded-xl bg-[#151515] p-6">
             <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
                 <div>
-                    <h2 className="text-2xl font-medium tracking-[-0.04em] text-white">Usage</h2>
+                    <h2 className="text-xl font-bold tracking-[-0.035em] text-white">Usage</h2>
                     <p className="mt-2 max-w-xl text-sm leading-6 text-[#C8C8C8]">Track of tokens consumed and Lines of code generated</p>
                 </div>
                 <div className="flex flex-wrap items-center gap-5 text-sm">
