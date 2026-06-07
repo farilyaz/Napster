@@ -1726,6 +1726,8 @@ function SettingsTab({
 }) {
     const [dataSharingEnabled, setDataSharingEnabled] = useState(false);
     const [flexibleUsageEnabled, setFlexibleUsageEnabled] = useState(false);
+    const [dashboardAccessEnabled, setDashboardAccessEnabled] = useState(false);
+    const [experimentalFeaturesEnabled, setExperimentalFeaturesEnabled] = useState(false);
 
     return (
         <div className="mt-6 space-y-3">
@@ -1740,6 +1742,18 @@ function SettingsTab({
                 description="Enables power users to consume more tokens if required"
                 enabled={flexibleUsageEnabled}
                 onChange={setFlexibleUsageEnabled}
+            />
+            <SettingsToggleSection
+                title="Dashboard access"
+                description="Enable members to access dashboard content"
+                enabled={dashboardAccessEnabled}
+                onChange={setDashboardAccessEnabled}
+            />
+            <SettingsToggleSection
+                title="Experimental features"
+                description="Enable experimental features for members to use"
+                enabled={experimentalFeaturesEnabled}
+                onChange={setExperimentalFeaturesEnabled}
             />
         </div>
     );
