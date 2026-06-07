@@ -7,14 +7,14 @@ const features = [
         title: "Security-first coding sessions.",
         description:
             "Nap treats auth, payments, database policies, secrets, and production routes as sensitive surfaces. It inspects first, explains the risk, and keeps patches small enough for a human to trust.",
-        image: "/images/Group 690.png",
+        image: "/images/Group 690 (1).png",
         imageAlt: "Nap security workflow preview",
     },
     {
         title: "Context that stays with the task.",
         description:
             "Large codebases punish shallow context. Nap keeps the goal, boundaries, touched files, and verification path close while it works, so the final diff still matches what you actually asked for.",
-        image: "/images/Group 690.png",
+        image: "/images/Group 690 (1).png",
         imageAlt: "Nap memory and context research preview",
         reverse: true,
     },
@@ -22,14 +22,14 @@ const features = [
         title: "Parallel agents without chaos.",
         description:
             "Split work into focused lanes for UI, APIs, reviews, tests, and security passes. Nap keeps each lane understandable instead of turning parallel work into a pile of conflicting edits.",
-        image: "/images/Group 690.png",
+        image: "/images/Group 690 (1).png",
         imageAlt: "Parallel agents in terminal panes",
     },
     {
         title: "Anti-slop reviews before shipping.",
         description:
             "Nap looks for fake data, broad rewrites, missing checks, unclear state, and risky generated code. The goal is not more output. The goal is cleaner code you can explain.",
-        image: "/images/Group 690.png",
+        image: "/images/Group 690 (1).png",
         imageAlt: "Nap evaluation and review preview",
         reverse: true,
     },
