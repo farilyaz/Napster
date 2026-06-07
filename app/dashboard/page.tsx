@@ -1510,7 +1510,7 @@ function OverviewTab({ data, onInviteMembers }: { data: DashboardData; onInviteM
             <section className="rounded-xl bg-[#151515] p-6">
                 <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
                     <div>
-                        <h2 className="text-2xl font-medium tracking-[-0.04em] text-white">Your team, shipping with Nap</h2>
+                        <h2 className="text-xl font-bold tracking-[-0.035em] text-white">Your team, shipping with Nap</h2>
                         <p className="mt-2 text-sm leading-6 text-[#525252]">Invite member to collaborate and build together.</p>
                     </div>
                     <button
