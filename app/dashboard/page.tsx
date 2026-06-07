@@ -6,6 +6,7 @@ import { getAvatarUrlFromUser, getDisplayNameFromUser } from "@/lib/profile";
 import { getPublicPlanPricing } from "@/lib/pricing";
 import { createSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import Link from "next/link";
+import { Work_Sans } from "next/font/google";
 import { useRouter } from "next/navigation";
 import type { ChangeEvent, FormEvent } from "react";
 import { useEffect, useMemo, useState } from "react";
@@ -16,6 +17,12 @@ type DashboardUser = {
     name: string;
     avatarUrl?: string;
 };
+
+const workSans = Work_Sans({
+    subsets: ["latin"],
+    weight: ["800", "900"],
+    style: ["italic"],
+});
 
 type DashboardTab = "overview" | "settings" | "members" | "usage" | "spending" | "billing" | "invoices";
 
@@ -1288,10 +1295,17 @@ export default function DashboardPage() {
 
     return (
         <main className="min-h-screen bg-black text-white">
-            <header className="fixed inset-x-0 top-0 z-50 flex h-12 items-center justify-between border-b border-white/10 bg-black px-5 sm:px-8 lg:px-10">
-                <Link href="/" aria-label="Nap Code home" className="text-lg font-black italic tracking-[-0.1em] text-white">
-                    NAP
+            <header className="fixed inset-x-0 top-0 z-50 flex min-h-12 w-full items-center justify-between bg-black px-4 py-3 sm:px-6 lg:h-12 lg:px-20 lg:py-0">
+                <Link href="/" aria-label="Nap Code home">
+                    <h2 className={`${workSans.className} text-lg font-black italic tracking-[-0.1em] text-white`}>NAP</h2>
                 </Link>
+                <button
+                    type="button"
+                    onClick={signOut}
+                    className="rounded-full bg-[#161616] px-5 py-1.5 text-sm text-white transition hover:bg-[#2b2b2b] text-nowrap"
+                >
+                    Logout
+                </button>
             </header>
 
             <div className="min-h-screen pt-12 lg:pl-[268px]">
