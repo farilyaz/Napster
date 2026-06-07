@@ -1452,6 +1452,7 @@ export default function DashboardPage() {
                             currentPlan={currentPlan}
                             onUpdateName={updateAccountName}
                             onUpdateProfilePicture={updateProfilePicture}
+                            onSignOut={signOut}
                         />
                     ) : null}
                     {activeTab === "members" ? (
@@ -1714,6 +1715,7 @@ function SettingsTab({
     currentPlan: _currentPlan,
     onUpdateName: _onUpdateName,
     onUpdateProfilePicture: _onUpdateProfilePicture,
+    onSignOut,
 }: {
     user: DashboardUser | null;
     account: IndividualAccount | null;
@@ -1723,6 +1725,7 @@ function SettingsTab({
     currentPlan: string;
     onUpdateName: (name: string) => Promise<{ ok: boolean; error?: string }>;
     onUpdateProfilePicture: (file: File) => Promise<{ ok: boolean; error?: string; avatarUrl?: string }>;
+    onSignOut: () => Promise<void>;
 }) {
     const [dataSharingEnabled, setDataSharingEnabled] = useState(false);
     const [flexibleUsageEnabled, setFlexibleUsageEnabled] = useState(false);
@@ -1755,6 +1758,21 @@ function SettingsTab({
                 enabled={experimentalFeaturesEnabled}
                 onChange={setExperimentalFeaturesEnabled}
             />
+            <div className="flex flex-col gap-3 pt-3 sm:flex-row sm:justify-end">
+                <button
+                    type="button"
+                    className="inline-flex items-center justify-center rounded-full border border-[#A24B4B] bg-[#5B2828]/20 px-5 py-2 text-sm font-medium text-[#ffb0b0] transition hover:bg-[#5B2828]/30"
+                >
+                    Delete
+                </button>
+                <button
+                    type="button"
+                    onClick={onSignOut}
+                    className="inline-flex items-center justify-center rounded-full border border-[#919191] bg-[#343434] px-5 py-2 text-sm font-medium text-[#d7d7d7] transition hover:bg-[#3d3d3d] hover:text-white"
+                >
+                    Logout
+                </button>
+            </div>
         </div>
     );
 }
