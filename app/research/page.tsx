@@ -37,7 +37,11 @@ export default function Research() {
 
                 <ResearchGallery papers={researchPapers} />
 
-                <section className="flex w-full flex-col gap-15 pt-16 text-left">
+                <section className="pt-18">
+                    <h2 className="text-2xl font-bold tracking-[-0.03em] text-white sm:text-3xl">All Papers.</h2>
+                </section>
+
+                <section className="flex w-full flex-col gap-15 pt-8 text-left">
                     {researchPapers.map((article) => (
                         <div key={article.href} className="flex flex-col gap-5 lg:flex-row lg:items-start">
                             <Link href={article.href} rel="noopener noreferrer" className="block w-full overflow-hidden rounded-lg border border-white/15 lg:w-[38vw] lg:max-w-[560px] lg:min-w-[440px] lg:shrink-0">
