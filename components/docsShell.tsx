@@ -20,15 +20,6 @@ const terminalColors = {
     text: "text-[#d8d8d8]",
 };
 
-function DocsLinkIcon() {
-    return (
-        <svg viewBox="0 0 16 16" className="h-3.5 w-3.5 shrink-0 opacity-60" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
-            <path d="M6 4h6v6" />
-            <path d="m5 11 7-7" />
-        </svg>
-    );
-}
-
 function cleanTerminalToken(token: string) {
     return token.replace(/^[([{]+|[)\]},.;:]+$/g, "");
 }
@@ -331,14 +322,13 @@ export default function DocsShell({ page }: { page: DocsPage }) {
                                                             key={item.id}
                                                             href={hrefFor(item.id)}
                                                             onClick={() => setDocsMenuOpen(false)}
-                                                            className={`flex items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-sm transition ${
+                                                            className={`block rounded-lg px-2 py-1.5 text-sm transition ${
                                                                 isActive
                                                                     ? "bg-[#1E1E1E] text-white"
                                                                     : "text-[#9a9a9a] hover:bg-white/[0.06] hover:text-white"
                                                             }`}
                                                         >
-                                                            <span>{item.label}</span>
-                                                            <DocsLinkIcon />
+                                                            {item.label}
                                                         </Link>
                                                     );
                                                 })}
@@ -361,14 +351,13 @@ export default function DocsShell({ page }: { page: DocsPage }) {
                                             <Link
                                                 key={item.id}
                                                 href={hrefFor(item.id)}
-                                                className={`flex items-center justify-between gap-2 rounded-lg px-3 py-1.5 text-sm transition ${
+                                                className={`block rounded-lg px-3 py-1.5 text-sm transition ${
                                                     isActive
                                                         ? "bg-[#1E1E1E] text-white"
                                                         : "text-[#9a9a9a] hover:bg-white/[0.06] hover:text-white"
                                                 }`}
                                             >
-                                                <span>{item.label}</span>
-                                                <DocsLinkIcon />
+                                                {item.label}
                                             </Link>
                                         );
                                     })}
