@@ -1508,7 +1508,7 @@ function OverviewTab({ data, currentPlan }: { data: DashboardData; currentPlan: 
                 </div>
             </section>
 
-            <UsageCalendar usage={data.usage} />
+            <UsageOverviewGraph usage={data.usage} />
 
             <div className="grid gap-6 xl:grid-cols-[1fr_390px]">
                 <section className="rounded-xl bg-[#0b0b0b] p-5">
@@ -1578,6 +1578,96 @@ function OverviewTab({ data, currentPlan }: { data: DashboardData; currentPlan: 
                 </section>
             </div>
         </div>
+    );
+}
+
+function UsageOverviewGraph({ usage }: { usage: UsageRollup[] }) {
+    const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
+    const width = 720;
+    const height = 260;
+    const paddingX = 28;
+    const paddingTop = 34;
+    const paddingBottom = 44;
+    const innerHeight = height - paddingTop - paddingBottom;
+    const days = getRecentDailyUsage(usage, 7).reverse().map((item) => ({
+        ...item,
+        lines: Math.round(Number(item.tokens || 0) / 120),
+        date: item.label,
+    }));
+    const maxTokens = Math.max(1, ...days.map((item) => item.tokens));
+    const maxLines = Math.max(1, ...days.map((item) => item.lines));
+    const points = days.map((item, index) => {
+        const x = paddingX + (index * (width - paddingX * 2)) / Math.max(days.length - 1, 1);
+        const tokenY = paddingTop + (1 - item.tokens / maxTokens) * innerHeight;
+        const lineY = paddingTop + (1 - item.lines / maxLines) * innerHeight;
+
+        return { ...item, x, tokenY, lineY };
+    });
+    const tokenPolyline = points.map((point) => `${point.x},${point.tokenY}`).join(" ");
+    const linePolyline = points.map((point) => `${point.x},${point.lineY}`).join(" ");
+    const hoveredPoint = hoveredIndex === null ? null : points[hoveredIndex];
+
+    return (
+        <section className="relative overflow-hidden rounded-xl bg-[#151515] p-6">
+            <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
+                <div>
+                    <h2 className="text-2xl font-medium tracking-[-0.04em] text-white">Usage</h2>
+                    <p className="mt-2 max-w-xl text-sm leading-6 text-[#C8C8C8]">Track of tokens consumed and Lines of code generated</p>
+                </div>
+                <div className="flex flex-wrap items-center gap-5 text-sm">
+                    <span className="inline-flex items-center gap-2 text-[#C7C7C7]">
+                        <span className="h-2.5 w-2.5 rounded-full bg-[#C7C7C7]" />
+                        tokens used
+                    </span>
+                    <span className="inline-flex items-center gap-2 text-[#C8C8C8]">
+                        <span className="h-2.5 w-2.5 rounded-full bg-[#474747]" />
+                        lines of code
+                    </span>
+                </div>
+            </div>
+
+            <div className="relative mt-8">
+                {hoveredPoint ? (
+                    <div
+                        className="pointer-events-none absolute z-20 min-w-44 rounded-lg bg-black px-3 py-2 text-xs text-white shadow-[0_18px_60px_rgba(0,0,0,0.55)]"
+                        style={{
+                            left: `${(hoveredPoint.x / width) * 100}%`,
+                            top: `${Math.min(hoveredPoint.tokenY, hoveredPoint.lineY) - 64}px`,
+                            transform: "translateX(-50%)",
+                        }}
+                    >
+                        <p className="font-medium">{hoveredPoint.date}</p>
+                        <p className="mt-1 text-[#C7C7C7]">{formatCompactNumber(hoveredPoint.tokens)} tokens used</p>
+                        <p className="mt-0.5 text-[#CCCCCC]">{formatNumber(hoveredPoint.lines)} lines of code</p>
+                    </div>
+                ) : null}
+
+                <svg
+                    viewBox={`0 0 ${width} ${height}`}
+                    className="h-[260px] w-full overflow-visible"
+                    role="img"
+                    aria-label="Seven day usage graph for tokens used and lines of code generated"
+                    onMouseLeave={() => setHoveredIndex(null)}
+                >
+                    {[0, 1, 2, 3].map((line) => {
+                        const y = paddingTop + (line * innerHeight) / 3;
+                        return <line key={line} x1={paddingX} x2={width - paddingX} y1={y} y2={y} stroke="#232323" strokeWidth="1" />;
+                    })}
+                    <polyline points={tokenPolyline} fill="none" stroke="#C7C7C7" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+                    <polyline points={linePolyline} fill="none" stroke="#474747" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+                    {points.map((point, index) => (
+                        <g key={point.key}>
+                            <line x1={point.x} x2={point.x} y1={paddingTop} y2={height - paddingBottom + 8} stroke="transparent" strokeWidth="34" onMouseEnter={() => setHoveredIndex(index)} />
+                            <circle cx={point.x} cy={point.tokenY} r={hoveredIndex === index ? 4.5 : 3} fill="#C7C7C7" />
+                            <circle cx={point.x} cy={point.lineY} r={hoveredIndex === index ? 4.5 : 3} fill="#474747" />
+                            <text x={point.x} y={height - 12} textAnchor="middle" fill="#727272" fontSize="11">
+                                {point.date}
+                            </text>
+                        </g>
+                    ))}
+                </svg>
+            </div>
+        </section>
     );
 }
 
