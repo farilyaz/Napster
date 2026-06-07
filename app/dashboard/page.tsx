@@ -1603,8 +1603,6 @@ function UsageOverviewGraph({ usage }: { usage: UsageRollup[] }) {
                     {points.map((point, index) => (
                         <g key={point.key}>
                             <line x1={point.x} x2={point.x} y1={paddingTop} y2={height - paddingBottom + 8} stroke="transparent" strokeWidth="34" onMouseEnter={() => setHoveredIndex(index)} />
-                            <circle cx={point.x} cy={point.tokenY} r={hoveredIndex === index ? 6.5 : 5} fill="#FFFFFF" stroke="#151515" strokeWidth="2" />
-                            <circle cx={point.x} cy={point.lineY} r={hoveredIndex === index ? 5.5 : 4} fill="#474747" stroke="#151515" strokeWidth="2" />
                             <text x={point.x} y={height - 12} textAnchor="middle" fill="#727272" fontSize="11">
                                 {point.date}
                             </text>
