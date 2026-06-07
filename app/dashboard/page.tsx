@@ -8,7 +8,7 @@ import { createSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabas
 import Link from "next/link";
 import { Work_Sans } from "next/font/google";
 import { useRouter } from "next/navigation";
-import type { ChangeEvent, FormEvent } from "react";
+import type { FormEvent } from "react";
 import { useEffect, useMemo, useState } from "react";
 
 type DashboardUser = {
@@ -1706,14 +1706,14 @@ function UsageTab({ usage, account }: { usage: UsageRollup[]; account: Individua
 }
 
 function SettingsTab({
-    user,
-    account,
-    subscription,
-    plans,
-    payments,
-    currentPlan,
-    onUpdateName,
-    onUpdateProfilePicture,
+    user: _user,
+    account: _account,
+    subscription: _subscription,
+    plans: _plans,
+    payments: _payments,
+    currentPlan: _currentPlan,
+    onUpdateName: _onUpdateName,
+    onUpdateProfilePicture: _onUpdateProfilePicture,
 }: {
     user: DashboardUser | null;
     account: IndividualAccount | null;
@@ -1724,167 +1724,60 @@ function SettingsTab({
     onUpdateName: (name: string) => Promise<{ ok: boolean; error?: string }>;
     onUpdateProfilePicture: (file: File) => Promise<{ ok: boolean; error?: string; avatarUrl?: string }>;
 }) {
-    const [accountName, setAccountName] = useState(user?.name || "");
-    const [avatarUrl, setAvatarUrl] = useState(user?.avatarUrl || "");
-    const [saving, setSaving] = useState(false);
-    const [uploadingAvatar, setUploadingAvatar] = useState(false);
-    const [message, setMessage] = useState("");
-    const [avatarMessage, setAvatarMessage] = useState("");
-    const currentPlanData = plans.find((plan) => plan.slug === currentPlan);
-    const totalPaidUsdCents = payments
-        .filter((payment) => payment.status === "captured")
-        .reduce((sum, payment) => sum + toUsdCents(payment.amount_cents, payment.currency), 0);
-    const latestPayment = payments.find((payment) => payment.status === "captured") || payments[0];
-
-    const submitName = async (event: FormEvent<HTMLFormElement>) => {
-        event.preventDefault();
-        setMessage("");
-        setSaving(true);
-
-        const result = await onUpdateName(accountName);
-        setSaving(false);
-
-        if (!result.ok) {
-            setMessage(result.error || "Could not update account name.");
-            return;
-        }
-
-        setMessage("Account name updated.");
-    };
-
-    const uploadProfilePicture = async (event: ChangeEvent<HTMLInputElement>) => {
-        const file = event.target.files?.[0];
-        event.target.value = "";
-        if (!file) return;
-
-        setAvatarMessage("");
-        setUploadingAvatar(true);
-        const result = await onUpdateProfilePicture(file);
-        setUploadingAvatar(false);
-
-        if (!result.ok || !result.avatarUrl) {
-            setAvatarMessage(result.error || "Could not update profile picture.");
-            return;
-        }
-
-        setAvatarUrl(result.avatarUrl);
-        setAvatarMessage("Profile picture updated.");
-    };
+    const [dataSharingEnabled, setDataSharingEnabled] = useState(false);
+    const [flexibleUsageEnabled, setFlexibleUsageEnabled] = useState(false);
 
     return (
-        <section className="mt-6 rounded-xl bg-[#0b0b0b] p-5">
-            <SectionTitle icon="settings" title="Settings" />
+        <div className="mt-6 space-y-4">
+            <SettingsToggleSection
+                title="Data sharing"
+                description="Share your data with Nap for more personalised experience."
+                enabled={dataSharingEnabled}
+                onChange={setDataSharingEnabled}
+            />
+            <SettingsToggleSection
+                title="Flexible usage"
+                description="Enables power users to consume more tokens if required"
+                enabled={flexibleUsageEnabled}
+                onChange={setFlexibleUsageEnabled}
+            />
+        </div>
+    );
+}
 
-            <div className="mt-5 border-b border-white/10 pb-5">
-                <p className="text-sm font-medium text-white">Profile picture</p>
-                <div className="mt-3 flex flex-col gap-4 sm:flex-row sm:items-center">
-                    {avatarUrl ? (
-                        <img src={avatarUrl} alt="Profile" draggable={false} className="h-16 w-16 rounded-xl object-cover" />
-                    ) : (
-                        <span className="grid h-16 w-16 place-items-center rounded-xl bg-white text-lg font-medium uppercase text-black">
-                            {user?.name?.slice(0, 1) || "N"}
-                        </span>
-                    )}
-                    <div>
-                        <label className="inline-flex cursor-pointer items-center justify-center rounded-lg bg-white px-4 py-2 text-sm font-medium text-black transition hover:bg-[#d9d9d9]">
-                            {uploadingAvatar ? "Uploading..." : "Upload from computer"}
-                            <input
-                                type="file"
-                                accept="image/png,image/jpeg,image/webp,image/gif"
-                                className="sr-only"
-                                disabled={uploadingAvatar}
-                                onChange={uploadProfilePicture}
-                            />
-                        </label>
-                        <p className="mt-2 text-xs leading-5 text-[#8a8a8a]">PNG, JPG, WebP, or GIF. Max 5 MB.</p>
-                        {avatarMessage ? <p className="mt-2 text-sm text-[#8a8a8a]">{avatarMessage}</p> : null}
-                    </div>
+function SettingsToggleSection({
+    title,
+    description,
+    enabled,
+    onChange,
+}: {
+    title: string;
+    description: string;
+    enabled: boolean;
+    onChange: (enabled: boolean) => void;
+}) {
+    return (
+        <section className="rounded-xl bg-[#151515] p-6">
+            <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                    <h2 className="text-xl font-bold tracking-[-0.035em] text-white">{title}</h2>
+                    <p className="mt-2 text-sm leading-6 text-[#525252]">{description}</p>
                 </div>
-            </div>
-
-            <form onSubmit={submitName} className="border-b border-white/10 py-5">
-                <label htmlFor="account-name" className="text-sm font-medium text-white">Account name</label>
-                <div className="mt-3 flex flex-col gap-3 sm:flex-row">
-                    <input
-                        id="account-name"
-                        value={accountName}
-                        onChange={(event) => setAccountName(event.target.value)}
-                        className="min-h-10 flex-1 rounded-lg bg-black px-3 py-2 text-sm text-white outline-none transition placeholder:text-[#5f5f5f] focus:border-white/30"
+                <button
+                    type="button"
+                    onClick={() => onChange(!enabled)}
+                    className={`relative h-7 w-12 shrink-0 rounded-full p-1 transition-colors duration-300 ${
+                        enabled ? "bg-white" : "bg-[#2b2b2b]"
+                    }`}
+                    aria-label={`${enabled ? "Disable" : "Enable"} ${title}`}
+                    aria-pressed={enabled}
+                >
+                    <span
+                        className={`block h-5 w-5 rounded-full shadow-sm transition-transform duration-300 ease-out ${
+                            enabled ? "translate-x-5 bg-black" : "translate-x-0 bg-white"
+                        }`}
                     />
-                    <button
-                        type="submit"
-                        disabled={saving || accountName.trim() === (user?.name || "").trim()}
-                        className="rounded-lg bg-white px-4 py-2 text-sm font-medium text-black transition hover:bg-[#d9d9d9] disabled:cursor-not-allowed disabled:opacity-60"
-                    >
-                        {saving ? "Saving..." : "Save name"}
-                    </button>
-                </div>
-                {message ? <p className="mt-3 text-sm text-[#8a8a8a]">{message}</p> : null}
-            </form>
-
-            <div className="divide-y divide-white/10">
-                <div className="grid gap-1 py-4 text-sm sm:grid-cols-[220px_1fr]">
-                    <span className="text-[#8a8a8a]">Account email</span>
-                    <span className="text-[#d7d7d7]">{user?.email || "Not available"}</span>
-                </div>
-                <div className="grid gap-3 py-4 text-sm sm:grid-cols-[220px_1fr] sm:items-center">
-                    <span className="text-[#8a8a8a]">Plan</span>
-                    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                        <div>
-                            <span className="text-[#d7d7d7]">{getPlanLabel(currentPlan)}</span>
-                            {currentPlanData ? (
-                                <p className="mt-1 text-xs text-[#8a8a8a]">
-                                    {formatCompactNumber(currentPlanData.included_tokens)} included tokens per {currentPlanData.interval}
-                                </p>
-                            ) : null}
-                        </div>
-                        <Link
-                            href="/pricing"
-                            className="inline-flex w-max items-center justify-center gap-2 rounded-lg bg-[#1E1E1E] px-4 py-2 text-sm font-medium text-white transition hover:bg-[#2a2a2a]"
-                        >
-                            <UiIcon name="plans" />
-                            Check out plans
-                        </Link>
-                    </div>
-                </div>
-                <div className="grid gap-1 py-4 text-sm sm:grid-cols-[220px_1fr]">
-                    <span className="text-[#8a8a8a]">Subscription</span>
-                    <span className="text-[#d7d7d7]">{formatStatus(subscription?.status || account?.subscription_status)}</span>
-                </div>
-                <div className="grid gap-1 py-4 text-sm sm:grid-cols-[220px_1fr]">
-                    <span className="text-[#8a8a8a]">Token balance</span>
-                    <span className="text-[#d7d7d7]">
-                        {formatCompactNumber(account?.remaining_tokens)} remaining of {formatCompactNumber(account?.included_tokens)} included
-                    </span>
-                </div>
-                <div className="grid gap-1 py-4 text-sm sm:grid-cols-[220px_1fr]">
-                    <span className="text-[#8a8a8a]">Used tokens</span>
-                    <span className="text-[#d7d7d7]">{formatCompactNumber(account?.used_tokens)}</span>
-                </div>
-                <div className="grid gap-1 py-4 text-sm sm:grid-cols-[220px_1fr]">
-                    <span className="text-[#8a8a8a]">Current period</span>
-                    <span className="text-[#d7d7d7]">
-                        {subscription?.current_period_start && subscription?.current_period_end
-                            ? `${formatLongDate(subscription.current_period_start)} to ${formatLongDate(subscription.current_period_end)}`
-                            : account?.current_period_start && account?.current_period_end
-                                ? `${formatLongDate(account.current_period_start)} to ${formatLongDate(account.current_period_end)}`
-                                : "Not active"}
-                    </span>
-                </div>
-                <div className="grid gap-1 py-4 text-sm sm:grid-cols-[220px_1fr]">
-                    <span className="text-[#8a8a8a]">Next billing</span>
-                    <span className="text-[#d7d7d7]">{formatLongDate(subscription?.next_billing_at || account?.next_billing_at)}</span>
-                </div>
-                <div className="grid gap-1 py-4 text-sm sm:grid-cols-[220px_1fr]">
-                    <span className="text-[#8a8a8a]">Total paid</span>
-                    <span className="text-[#d7d7d7]">{formatMoney(totalPaidUsdCents, "USD")} USD equivalent</span>
-                </div>
-                <div className="grid gap-1 py-4 text-sm sm:grid-cols-[220px_1fr]">
-                    <span className="text-[#8a8a8a]">Latest payment</span>
-                    <span className="text-[#d7d7d7]">
-                        {latestPayment ? `${formatPaymentAmount(latestPayment.amount_cents, latestPayment.currency)} · ${formatStatus(latestPayment.status)}` : "No payment recorded"}
-                    </span>
-                </div>
+                </button>
             </div>
         </section>
     );
