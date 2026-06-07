@@ -2020,13 +2020,13 @@ function OrganisationTab({
 }) {
     const [openMemberMenu, setOpenMemberMenu] = useState<string | null>(null);
     const teamMembers = [
-        { id: "member-prathmesh", name: "Prathmesh Avhad", role: "Owner", email: "pba.avhad@gmail.com", initials: "PA" },
-        { id: "member-farzeen", name: "Farzeen Ilyas Zargar", role: "Admin", email: "farzeen@nap-code.com", initials: "FZ" },
-        { id: "member-security", name: "Security Agent", role: "Member", email: "security@nap-code.com", initials: "SA" },
+        { id: "member-prathmesh", name: "Prathmesh Avhad", role: "Owner", initials: "PA" },
+        { id: "member-farzeen", name: "Farzeen Ilyas Zargar", role: "Admin", initials: "FZ" },
+        { id: "member-security", name: "Security Agent", role: "Member", initials: "SA" },
     ];
     const pendingInvites = [
-        { id: "invite-frontend", name: "Frontend Team", role: "Member", email: "frontend@company.com", initials: "FT" },
-        { id: "invite-platform", name: "Platform Lead", role: "Admin", email: "platform@company.com", initials: "PL" },
+        { id: "invite-frontend", name: "Frontend Team", role: "Member", initials: "FT" },
+        { id: "invite-platform", name: "Platform Lead", role: "Admin", initials: "PL" },
     ];
 
     return (
@@ -2075,7 +2075,7 @@ function MemberCard({
     onToggleMenu,
     pending = false,
 }: {
-    member: { id: string; name: string; role: string; email: string; initials: string };
+    member: { id: string; name: string; role: string; initials: string };
     menuOpen: boolean;
     onToggleMenu: () => void;
     pending?: boolean;
@@ -2089,7 +2089,7 @@ function MemberCard({
                     </span>
                     <div className="min-w-0">
                         <p className="truncate text-sm font-bold text-white">{member.name}</p>
-                        <p className="mt-1 text-xs text-[#525252]">{pending ? "Pending" : member.role} · {member.email}</p>
+                        <p className="mt-1 text-xs text-[#525252]">{pending ? "Pending" : member.role}</p>
                     </div>
                 </div>
                 <button
