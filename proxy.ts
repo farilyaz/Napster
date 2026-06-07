@@ -25,7 +25,7 @@ export function proxy(request: NextRequest) {
     }
 
     if (productionSiteHosts.has(host) && pathname === "/login") {
-        const redirectUrl = new URL(`${authUrl}/login`);
+        const redirectUrl = new URL(authUrl);
         request.nextUrl.searchParams.forEach((value, key) => redirectUrl.searchParams.set(key, value));
         return NextResponse.redirect(redirectUrl);
     }

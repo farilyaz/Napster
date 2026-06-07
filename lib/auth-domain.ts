@@ -4,14 +4,14 @@ export const authSiteUrl = (process.env.NEXT_PUBLIC_AUTH_URL || fallbackAuthUrl)
     .trim()
     .replace(/\/$/, "");
 
-export function authAbsoluteUrl(path = "/login") {
+export function authAbsoluteUrl(path = "/") {
     if (/^https?:\/\//.test(path)) return path;
     const cleanPath = path.startsWith("/") ? path : `/${path}`;
     return `${authSiteUrl}${cleanPath}`;
 }
 
 export function authLoginUrl(params?: URLSearchParams | Record<string, string>) {
-    const url = new URL(authAbsoluteUrl("/login"));
+    const url = new URL(authAbsoluteUrl("/"));
     if (params instanceof URLSearchParams) {
         params.forEach((value, key) => url.searchParams.set(key, value));
     } else if (params) {
