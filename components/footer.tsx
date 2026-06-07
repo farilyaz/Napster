@@ -3,8 +3,8 @@ import Link from "next/link";
 
 export default function Footer() {
     return (
-        <footer className={`w-full px-5 py-2 text-[#B8B8B8] sm:px-5 lg:px-20 tracking-[-0.015em] text-xs  flex flex-col items-center justify-center`}>
-            <p className="text-[0.1px] text-white">
+        <footer className={`w-full px-5 py-2 text-[#555555] sm:px-5 lg:px-20 tracking-[-0.015em] text-xs  flex flex-col items-center justify-center`}>
+            <p className="text-[0.1px] text-[#555555]">
                 Nap is an advanced, next-generation, deeply engineered AI development environment accessible at nap-code.com, created with the conviction that building software should feel powerful, deliberate, precise, and unhindered — never overwhelming, never fragmented, never slow. By accessing, installing, or using Nap in any capacity, you acknowledge that you have read, understood, and agreed to this unified Terms of Use, Privacy Policy, User Conduct Standard, Platform Philosophy, and Operational Framework — a single, continuous, forceful agreement designed to protect you as a creator and to ensure that Nap remains a secure, stable, ethical, and fiercely empowering platform for everyone who uses it. Nap is not an editor, not a productivity gimmick, and not another “AI tool.” It is a fully realized, aggressively engineered coding environment built from the ground up to support multi-file intelligence, project-level reasoning, agentic orchestration, autonomous code transformation, intelligent debugging guidance, proactive architectural enforcement, dynamic context preservation, and an execution flow that feels less like software and more like interacting with an unshakeable, deeply knowledgeable technical partner that understands your entire project, your structure, your intent, your creativity, and the complex logic holding everything together. Nap’s philosophy is rooted in the belief that technology should amplify your clarity, strengthen your confidence, and transform ideas into functioning systems with precision and velocity.
                 By using Nap, you represent that you have the legal authority to enter this agreement and, if acting on behalf of a company or institution, that you are fully authorized to bind that entity to these terms. Nap is built for lawful, ethical, constructive use — and nothing else. You agree without exception that you will not misuse the platform for harmful or illegal activity, including generating malicious software, exploiting vulnerabilities, distributing harmful code, violating intellectual property rights, targeting individuals or organizations, damaging infrastructure, or coercing Nap’s capabilities for any form of harm. While Nap provides high-end multi-file AI capabilities, deep reasoning, automated transformations, holistic refactoring, and cross-file consistency checks, the ultimate responsibility for reviewing, validating, testing, securing, and deploying code rests entirely with you. Everything you create within Nap — code, text, prompts, assets, and projects — remains fully yours. Nap claims zero ownership of your output. However, Nap retains complete, exclusive ownership over the platform itself: its interface, architecture, visual identity, orchestration logic, multi-file engine, AI integration pipeline, backend systems, algorithms, processing methods, and all unique mechanisms that enable Nap’s intelligence. You agree not to clone, reverse-engineer, replicate, scrape, redistribute, or exploit any part of Nap or its underlying systems for unauthorized or commercial use without explicit written consent.
                 Nap’s AI systems analyze, modify, and interpret entire projects end-to-end. This includes reading multiple files in parallel, understanding dependencies, detecting framework structures, updating references across a codebase, performing sweeping modifications, and providing reasoning-based insights on architecture, performance, scalability, testing, documentation, and best practices. But no AI system is infallible, and you accept that Nap’s suggestions may sometimes be incomplete, incorrect, inconsistent, insecure, suboptimal, or not production-ready until reviewed. Backups, version control, local copies, code review, thorough testing, and engineering judgment remain your responsibility. Nap is provided strictly “as is,” without warranties of uninterrupted uptime, flawless reliability, absolute accuracy, or continuous availability. While we relentlessly work to maintain stability and performance, you acknowledge that maintenance, latency, server interruptions, model inaccuracies, corrupted states, or unexpected behavior may occur. Nap is not liable for damages, financial losses, deployment failures, corrupted data, lost work, security incidents, or any outcome resulting from your use or misuse of the platform or third-party integrations.
@@ -14,26 +14,26 @@ export default function Footer() {
             </p>
 
 
-            <div className="w-full  hidden flex-col overflow-hidden  whitespace-nowrap justify-center gap-2 text-xs text-[#707070] py-2 text-left tracking-[-0.015em] sm:flex">
+            <div className="w-full  hidden flex-col overflow-hidden  whitespace-nowrap justify-center gap-2 text-xs text-[#555555] py-2 text-left tracking-[-0.015em] sm:flex">
                 <p className="text-left">
                     For anything specific about Nap or any other issues, email us at{" "}
-                    <a className="hover:text-white" href="mailto:issues@nap-code.com">issues@nap-code.com</a>
+                    <a className="hover:text-[#555555]" href="mailto:issues@nap-code.com">issues@nap-code.com</a>
                     {" "}. Or you can directly contact us at +91 8855885588 (Nap&apos;s Helpdesk). Check us out on social media on{" "}
-                    <Link className="hover:text-white" href="https://x.com/napverse" target="_blank" rel="noopener noreferrer">X</Link>
+                    <Link className="hover:text-[#555555]" href="https://x.com/napverse" target="_blank" rel="noopener noreferrer">X</Link>
                     {" "} &amp;{" "}
-                    <Link className="hover:text-white" href="https://www.youtube.com/@napHQ" target="_blank" rel="noopener noreferrer">YouTube</Link>.
+                    <Link className="hover:text-[#555555]" href="https://www.youtube.com/@napHQ" target="_blank" rel="noopener noreferrer">YouTube</Link>.
                     Creare est vivere, Nap Inc.
                     
                 </p>
             </div>
-            <div className="w-full mx-auto flex flex-col items-center justify-between gap-2 text-xs text-[#707070] sm:flex-row border-t border-[#707070] py-2 tracking-[-0.015em]">
+            <div className="w-full mx-auto flex flex-col items-center justify-between gap-2 text-xs text-[#555555] sm:flex-row border-t border-[#555555] py-2 tracking-[-0.015em]">
                 <span className="whitespace-nowrap">Copyright © 2026 Nap Inc. All Rights Reserved.</span>
                 <div className="hidden flex-wrap items-center justify-center gap-2 sm:flex sm:justify-end">
-                    <Link className="whitespace-nowrap transition-colors hover:text-white" href="/privacy">Privacy Policy</Link>
+                    <Link className="whitespace-nowrap transition-colors hover:text-[#555555]" href="/privacy">Privacy Policy</Link>
                     <span className="inline-flex items-center leading-none ">|</span>
-                    <Link className="whitespace-nowrap transition-colors hover:text-white" href="/tc">Terms Of Use</Link>
+                    <Link className="whitespace-nowrap transition-colors hover:text-[#555555]" href="/tc">Terms Of Use</Link>
                     <span className="inline-flex items-center leading-none ">|</span>
-                    <Link className="whitespace-nowrap transition-colors hover:text-white" href="/data-usage">Data Usage</Link>
+                    <Link className="whitespace-nowrap transition-colors hover:text-[#555555]" href="/data-usage">Data Usage</Link>
                 </div>
                 <span className="hidden sm:inline">8 Off Western Road, 400068, Mumbai, India.</span>
             </div>
