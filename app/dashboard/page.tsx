@@ -1601,8 +1601,8 @@ function UsageOverviewGraph({ usage }: { usage: UsageRollup[] }) {
                         const y = paddingTop + (line * innerHeight) / 3;
                         return <line key={line} x1={paddingX} x2={width - paddingX} y1={y} y2={y} stroke="#232323" strokeWidth="1" />;
                     })}
-                    <polyline points={tokenPolyline} fill="none" stroke="#FFFFFF" strokeWidth="2.75" strokeLinecap="round" strokeLinejoin="round" />
-                    <polyline points={linePolyline} fill="none" stroke="#474747" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+                    <polyline points={tokenPolyline} fill="none" stroke="#FFFFFF" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
+                    <polyline points={linePolyline} fill="none" stroke="#474747" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
                     {points.map((point, index) => (
                         <g key={point.key}>
                             <line x1={point.x} x2={point.x} y1={paddingTop} y2={height - paddingBottom + 8} stroke="transparent" strokeWidth="34" onMouseEnter={() => setHoveredIndex(index)} />
