@@ -40,7 +40,7 @@ export default function Paper() {
                     <Image src={"/images/re2.png"} alt={secondPaper.title} fill sizes="(min-width: 1024px) 45vw, 90vw" className="object-cover transition duration-500 group-hover:scale-[1.03]" />
                     <div className="absolute inset-0 flex flex-col justify-between p-6 sm:p-8">
                         <div>
-                            <h3 className={`${gasoekOne.className} max-w-xl text-4xl uppercase leading-[0.95] tracking-[-0.04em] text-white sm:text-6xl`}>
+                            <h3 className={`${gasoekOne.className} max-w-xl text-4xl uppercase leading-[0.95] tracking-[-0.02em] text-white sm:text-6xl`}>
                                 {secondPaper.title}
                             </h3>
                             <p className="mt-3 text-sm text-[#B8B8B8]">{secondPaper.date}</p>

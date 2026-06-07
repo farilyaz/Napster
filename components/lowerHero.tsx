@@ -4,7 +4,7 @@ export default function LowerHero() {
     return (
         <div className="w-full flex flex-col items-center justify-center gap-8 px-5 py-24 text-center lg:py-45 lg:pb-60">
             <h2 className="text-4xl font-bold sm:text-5xl lg:text-6xl"><span className="text-[#3D3D3D]">The future ships</span> securely.</h2>
-            <Link href="/enterprise" className="rounded-full bg-white px-5 py-2 text-black transition hover:bg-[#e8e8e8]">
+            <Link href="/enterprise" className="rounded-full bg-white px-8 py-2 text-black transition hover:bg-[#e8e8e8]">
                 Contact Sales
             </Link>
             <p className="text-[0.1px] text-black">
