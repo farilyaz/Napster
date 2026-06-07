@@ -1877,9 +1877,106 @@ function OrganisationTab({
 }: {
     onInviteMembers: () => void;
 }) {
+    const [openMemberMenu, setOpenMemberMenu] = useState<string | null>(null);
+    const teamMembers = [
+        { id: "member-prathmesh", name: "Prathmesh Avhad", role: "Owner", email: "pba.avhad@gmail.com", initials: "PA" },
+        { id: "member-farzeen", name: "Farzeen Ilyas Zargar", role: "Admin", email: "farzeen@nap-code.com", initials: "FZ" },
+        { id: "member-security", name: "Security Agent", role: "Member", email: "security@nap-code.com", initials: "SA" },
+    ];
+    const pendingInvites = [
+        { id: "invite-frontend", name: "Frontend Team", role: "Member", email: "frontend@company.com", initials: "FT" },
+        { id: "invite-platform", name: "Platform Lead", role: "Admin", email: "platform@company.com", initials: "PL" },
+    ];
+
     return (
-        <div className="mt-6">
+        <div className="mt-6 space-y-6">
             <TeamShippingCard onInviteMembers={onInviteMembers} />
+            <section>
+                <div>
+                    <h2 className="text-xl font-bold tracking-[-0.035em] text-white">Team</h2>
+                    <p className="mt-2 text-sm leading-6 text-[#525252]">Members of your organisation.</p>
+                </div>
+                <div className="mt-5 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+                    {teamMembers.map((member) => (
+                        <MemberCard
+                            key={member.id}
+                            member={member}
+                            menuOpen={openMemberMenu === member.id}
+                            onToggleMenu={() => setOpenMemberMenu((current) => current === member.id ? null : member.id)}
+                        />
+                    ))}
+                </div>
+            </section>
+            <section>
+                <div>
+                    <h2 className="text-xl font-bold tracking-[-0.035em] text-white">Invite Pending</h2>
+                    <p className="mt-2 text-sm leading-6 text-[#525252]">Invited members yet to join</p>
+                </div>
+                <div className="mt-5 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+                    {pendingInvites.map((member) => (
+                        <MemberCard
+                            key={member.id}
+                            member={member}
+                            menuOpen={openMemberMenu === member.id}
+                            onToggleMenu={() => setOpenMemberMenu((current) => current === member.id ? null : member.id)}
+                            pending
+                        />
+                    ))}
+                </div>
+            </section>
+        </div>
+    );
+}
+
+function MemberCard({
+    member,
+    menuOpen,
+    onToggleMenu,
+    pending = false,
+}: {
+    member: { id: string; name: string; role: string; email: string; initials: string };
+    menuOpen: boolean;
+    onToggleMenu: () => void;
+    pending?: boolean;
+}) {
+    return (
+        <div className="relative rounded-xl bg-[#151515] p-5">
+            <div className="flex items-start justify-between gap-4">
+                <div className="flex min-w-0 items-center gap-3">
+                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#1C1C1C] text-xs font-bold text-[#919191]">
+                        {member.initials}
+                    </span>
+                    <div className="min-w-0">
+                        <p className="truncate text-sm font-bold text-white">{member.name}</p>
+                        <p className="mt-1 text-xs text-[#525252]">{pending ? "Pending" : member.role} · {member.email}</p>
+                    </div>
+                </div>
+                <button
+                    type="button"
+                    onClick={onToggleMenu}
+                    className="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-[#919191] transition hover:text-white"
+                    aria-label={`Manage ${member.name}`}
+                    aria-expanded={menuOpen}
+                >
+                    <span className="flex flex-col gap-1">
+                        <span className="h-px w-4 bg-current" />
+                        <span className="h-px w-4 bg-current" />
+                    </span>
+                </button>
+            </div>
+            {menuOpen ? (
+                <div className="absolute right-5 top-14 z-20 w-44 rounded-xl bg-[#101010] p-2 shadow-[0_20px_70px_rgba(0,0,0,0.65)]">
+                    {["Manage role", pending ? "Resend invite" : "View usage", pending ? "Cancel invite" : "Remove member"].map((item) => (
+                        <button
+                            key={item}
+                            type="button"
+                            className="block w-full rounded-lg px-3 py-2 text-left text-xs text-[#919191] transition hover:bg-white/[0.06] hover:text-white"
+                        >
+                            {item}
+                        </button>
+                    ))}
+                </div>
+            ) : null}
         </div>
     );
 }
