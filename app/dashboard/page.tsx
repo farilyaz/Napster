@@ -1479,23 +1479,34 @@ export default function DashboardPage() {
 }
 
 function OverviewTab({ data, currentPlan }: { data: DashboardData; currentPlan: string }) {
-    const totalActions = data.usage.reduce((sum, item) => sum + Number(item.action_count || 0), 0);
     const currentPlanData = data.plans.find((plan) => plan.slug === currentPlan);
     const paidUsdCents = data.payments
         .filter((payment) => payment.status === "captured")
         .reduce((sum, payment) => sum + toUsdCents(payment.amount_cents, payment.currency), 0);
-    const amountDueUsdCents = data.subscription?.status === "active" ? 0 : toUsdCents(data.subscription?.amount_cents, data.subscription?.currency);
-    const usedTokens = Number(data.account?.used_tokens || 0);
-    const remainingTokens = Number(data.account?.remaining_tokens || 0);
 
     return (
         <div className="mt-6 space-y-6">
-            <div className="grid gap-3 md:grid-cols-4">
-                <MetricCard icon="activity" label="Actions this period" value={formatNumber(totalActions)} />
-                <MetricCard icon="tokens" label="Tokens remaining" value={formatCompactNumber(remainingTokens)} />
-                <MetricCard icon="tokens" label="Tokens used" value={formatCompactNumber(usedTokens)} />
-                <MetricCard icon="spend" label="Amount due" value={formatMoney(amountDueUsdCents, "USD")} />
-            </div>
+            <section className="rounded-xl bg-[#151515] p-6">
+                <div className="grid gap-8 lg:grid-cols-3">
+                    <div>
+                        <p className="text-4xl font-medium tracking-[-0.05em] text-white sm:text-5xl">28.2M</p>
+                        <p className="mt-4 text-sm font-medium text-[#525252]">Tokens used</p>
+                        <p className="mt-2 text-sm leading-6 text-[#C8C8C8]">Included Input and Output tokens</p>
+                    </div>
+                    <div>
+                        <p className="text-4xl font-medium tracking-[-0.05em] text-white sm:text-5xl">88</p>
+                        <p className="mt-4 text-sm font-medium text-[#525252]">Requests made</p>
+                        <p className="mt-2 text-sm leading-6 text-[#CCCCCC]">Including API &amp; tool calls</p>
+                    </div>
+                    <div>
+                        <p className="text-4xl font-medium tracking-[-0.05em] text-white sm:text-5xl">$54.28 / $2500</p>
+                        <div className="mt-5 h-2 overflow-hidden rounded-full bg-[#232323]">
+                            <div className="h-full w-[2.17%] rounded-full bg-white" />
+                        </div>
+                        <p className="mt-4 text-sm leading-6 text-[#C8C8C8]">Total spending for the included plan</p>
+                    </div>
+                </div>
+            </section>
 
             <UsageCalendar usage={data.usage} />
 
