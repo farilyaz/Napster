@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
 import crypto from "node:crypto";
+import { readFileSync } from "node:fs";
 import test from "node:test";
 import { createTokenSet } from "../lib/auth/cli-oauth";
 import { authenticateProxyRequest, proxyAuthErrorResponse, ProxyAuthError, verifyCliJwt } from "../lib/proxy/auth";
-import { buildModelsResponse } from "../lib/proxy/models";
+import { buildModelsResponse, NAP_PROXY_MODELS } from "../lib/proxy/models";
 import { calculateUsageCost, usageFromOpenAiResponse, type PricingRow } from "../lib/proxy/pricing";
 import { providerCompactRequestConfig, providerConfigStatus, providerRequestConfig, providerUsageFromResponse } from "../lib/proxy/providers";
 import { prepareResponsesBody, ProxyRequestError } from "../lib/proxy/responses";
@@ -30,6 +31,42 @@ test("hosted proxy exposes exactly the public Nap models", () => {
         "minimax-m3",
         "minimax-m2.7",
     ]);
+});
+
+test("hosted proxy catalog does not expose disabled reasoning levels", () => {
+    for (const model of buildModelsResponse().models) {
+        const efforts = model.supported_reasoning_levels.map((reasoning) => reasoning.effort);
+        assert.equal(efforts.includes("minimal"), false, `${model.slug} must not expose minimal`);
+        assert.equal(efforts.includes("none"), false, `${model.slug} must not expose none`);
+        assert.ok(efforts.includes(model.default_reasoning_level), `${model.slug} default reasoning must be selectable`);
+    }
+});
+
+test("hosted proxy pricing migration covers every configured upstream", () => {
+    const migration = readFileSync("supabase/migrations/202606100001_sync_model_pricing.sql", "utf8");
+    const requiredUpstreams = new Set(NAP_PROXY_MODELS.map((model) => model.defaultUpstreamModel));
+
+    for (const upstreamModel of requiredUpstreams) {
+        assert.ok(
+            migration.includes(`'${upstreamModel}'`),
+            `missing pricing seed for ${upstreamModel}`
+        );
+    }
+    assert.equal(
+        /,\s*2\.0+\s*,\s*'2026-06-10T00:00:00Z'/.test(migration),
+        false,
+        "sync pricing must use the 1.25 retail multiplier"
+    );
+});
+
+test("hosted backend docs stay aligned with sync catalog", () => {
+    const docs = readFileSync("docs/api-backend.md", "utf8");
+
+    for (const model of NAP_PROXY_MODELS) {
+        assert.ok(docs.includes(model.slug), `docs missing public model ${model.slug}`);
+    }
+    assert.equal(docs.includes("claude-opus-4-7"), false);
+    assert.equal(docs.includes("default `2.0`"), false);
 });
 
 test("hosted proxy rewrites Claude profile slugs to configured OpenAI upstreams", () => {
