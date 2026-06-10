@@ -3,9 +3,10 @@ import { messageForProxyAccessReason, statusForProxyAccessReason } from "@/lib/p
 import { authenticateProxyRequest, proxyAuthErrorResponse, ProxyAuthError } from "@/lib/proxy/auth";
 import { isProviderStream, providerRequestConfig, providerRequestId, providerUsageFromResponse } from "@/lib/proxy/providers";
 import { prepareResponsesBody, ProxyRequestError } from "@/lib/proxy/responses";
-import { assertModelPricingConfigured, hasProxyQuota, recordProxyUsage, usageFromOpenAiResponse } from "@/lib/proxy/usage";
+import { assertModelPricingConfigured, authorizeProxyUsageReservation, hasProxyQuota, recordProxyUsage, releaseProxyUsageReservation, usageFromOpenAiResponse } from "@/lib/proxy/usage";
 import type { NapProvider } from "@/lib/proxy/models";
 import { NextRequest } from "next/server";
+import crypto from "crypto";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -18,6 +19,7 @@ export async function POST(request: NextRequest) {
     let upstreamModel = "";
     let provider: NapProvider = "openai";
     let reasoningEffort: string | null = null;
+    let reservationId: string | null = null;
     let upstreamAttempted = false;
 
     try {
@@ -40,6 +42,23 @@ export async function POST(request: NextRequest) {
             throw new ProxyAuthError(402, "pricing_not_configured", "Nap usage pricing is not configured for this model.");
         }
 
+        const reservation = await authorizeProxyUsageReservation(admin, {
+            profileId: context.profileId,
+            cliSessionId: context.cliSessionId,
+            modelSlug: publicModel,
+            upstreamModel,
+            body: prepared.body,
+            maxOutputTokens: prepared.maxOutputTokens,
+            requestId: request.headers.get("idempotency-key") || crypto.randomUUID(),
+        });
+        if (!reservation.allowed) {
+            const reason = reservation.reason === "reservation_denied"
+                ? "quota_exhausted"
+                : reservation.reason || "quota_exhausted";
+            throw new ProxyAuthError(statusForProxyAccessReason(reason), reason, messageForProxyAccessReason(reason));
+        }
+        reservationId = reservation.reservationId;
+
         upstreamAttempted = true;
         const providerConfig = providerRequestConfig(provider, request);
         const upstream = await fetch(providerConfig.url, {
@@ -52,9 +71,9 @@ export async function POST(request: NextRequest) {
         const contentType = upstream.headers.get("content-type") || "";
         if (upstream.body && isProviderStream(contentType)) {
             const { stream, usagePromise } = meterStreamingBody(upstream.body, provider);
-            usagePromise.then((usage) => {
+            usagePromise.then(async (usage) => {
                 if (!context) return;
-                recordProxyUsage(admin, {
+                await recordProxyUsage(admin, {
                     profileId: context.profileId,
                     cliSessionId: context.cliSessionId,
                     modelSlug: publicModel,
@@ -64,7 +83,10 @@ export async function POST(request: NextRequest) {
                     durationMs: Date.now() - startedAt,
                     requestId,
                     usage,
-                }).catch(() => undefined);
+                });
+                await releaseProxyUsageReservation(admin, reservationId, "finalized");
+            }).catch(async () => {
+                await releaseProxyUsageReservation(admin, reservationId, "released");
             });
 
             return new Response(stream, {
@@ -90,6 +112,7 @@ export async function POST(request: NextRequest) {
         }).catch((error) => {
             throw proxyUsageError(error);
         });
+        await releaseProxyUsageReservation(admin, reservationId, "finalized");
 
         return new Response(text, {
             status: upstream.status,
@@ -97,6 +120,7 @@ export async function POST(request: NextRequest) {
             headers: responseHeaders(upstream.headers),
         });
     } catch (error) {
+        await releaseProxyUsageReservation(admin, reservationId, "released").catch(() => undefined);
         if (upstreamAttempted && context && publicModel && upstreamModel) {
             await recordProxyUsage(admin, {
                 profileId: context.profileId,
