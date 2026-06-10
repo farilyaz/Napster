@@ -19,7 +19,7 @@ const plans = [
         yearlyPeriod: "/ user / month",
         yearlyNote: "2 months free included",
         description: "For builders shipping real features with manually granted Nap usage.",
-        cta: "Get Pro",
+        cta: "Request Pro Access",
         href: "/enterprise?plan=pro",
         features: [
             "Priority model access",
@@ -37,7 +37,7 @@ const plans = [
         yearlyPeriod: "/ user / month",
         yearlyNote: "2 months free included",
         description: "For heavy usage, larger projects, and deeper manually approved coding sessions.",
-        cta: "Get Max",
+        cta: "Request Max Access",
         href: "/enterprise?plan=ultra",
         features: [
             "High-reasoning coding sessions",
@@ -74,8 +74,9 @@ export default function Pricing() {
     const transitionTimersRef = useRef<Record<string, number>>({});
 
     useEffect(() => {
+        const transitionTimers = transitionTimersRef.current;
         return () => {
-            Object.values(transitionTimersRef.current).forEach((timer) => window.clearTimeout(timer));
+            Object.values(transitionTimers).forEach((timer) => window.clearTimeout(timer));
         };
     }, []);
 
@@ -198,7 +199,7 @@ export default function Pricing() {
 
                                 <div className="mt-auto pt-8">
                                     <Link
-                                        href={isEnterprise ? plan.href : `${plan.href}&billing=${billingCycle}`}
+                                        href={plan.href}
                                         className={`inline-flex w-full items-center justify-center rounded-full px-5 py-3 text-sm font-medium transition ${
                                             isEnterprise
                                                 ? "bg-white text-black hover:bg-[#d9d9d9]"
