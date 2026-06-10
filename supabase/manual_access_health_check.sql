@@ -23,6 +23,7 @@ declare
   resolver_result jsonb;
   required_name text;
   pricing_model text;
+  session_order_column text;
 begin
   foreach required_name in array array[
     'public.access_grants',
@@ -38,13 +39,27 @@ begin
   insert into nap_manual_access_health_check
   select 'required_function', 'public.resolve_proxy_access(uuid,uuid)', to_regprocedure('public.resolve_proxy_access(uuid,uuid)') is not null, null;
 
-  insert into nap_manual_access_health_check
-  select 'required_function', 'public.record_proxy_usage_atomic(jsonb)', to_regprocedure('public.record_proxy_usage_atomic(jsonb)') is not null, null;
+  foreach required_name in array array[
+    'public.record_proxy_usage_atomic(jsonb)',
+    'public.authorize_proxy_usage(jsonb)',
+    'public.finalize_proxy_usage(jsonb)',
+    'public.release_proxy_usage_reservation(uuid,text)'
+  ] loop
+    insert into nap_manual_access_health_check
+    select 'required_function', required_name, to_regprocedure(required_name) is not null, null;
+  end loop;
 
   insert into nap_manual_access_health_check
   select 'required_function', 'public.grant_manual_access_for_email(text,numeric,timestamp with time zone,timestamp with time zone,uuid,text)', to_regprocedure('public.grant_manual_access_for_email(text,numeric,timestamp with time zone,timestamp with time zone,uuid,text)') is not null, null;
 
-  foreach pricing_model in array array['gpt-5.5', 'gpt-5.4-mini', 'gpt-5.3-codex'] loop
+  foreach pricing_model in array array[
+    'gpt-5.5',
+    'gpt-5.4',
+    'gpt-5.4-mini',
+    'gpt-5.3-codex',
+    'MiniMax-M3',
+    'MiniMax-M2.7'
+  ] loop
     insert into nap_manual_access_health_check
     select 'pricing_row', pricing_model, exists (
       select 1
@@ -65,13 +80,34 @@ begin
   insert into nap_manual_access_health_check
   values ('profile', coalesce(resolved_email, target_email), resolved_profile_id is not null, resolved_profile_id::text);
 
-  select cs.id
+  select case
+      when exists (
+        select 1 from information_schema.columns
+        where table_schema = 'public' and table_name = 'cli_sessions' and column_name = 'created_at'
+      ) then 'created_at'
+      when exists (
+        select 1 from information_schema.columns
+        where table_schema = 'public' and table_name = 'cli_sessions' and column_name = 'updated_at'
+      ) then 'updated_at'
+      when exists (
+        select 1 from information_schema.columns
+        where table_schema = 'public' and table_name = 'cli_sessions' and column_name = 'last_seen_at'
+      ) then 'last_seen_at'
+      else 'id'
+    end
+    into session_order_column;
+
+  execute format(
+    'select cs.id
+       from public.cli_sessions cs
+      where cs.profile_id = $1
+        and ($2 is null or cs.id = $2)
+      order by cs.%I desc
+      limit 1',
+    session_order_column
+  )
     into resolved_session_id
-    from public.cli_sessions cs
-    where cs.profile_id = resolved_profile_id
-      and (target_cli_session_id is null or cs.id = target_cli_session_id)
-    order by cs.created_at desc
-    limit 1;
+    using resolved_profile_id, target_cli_session_id;
 
   insert into nap_manual_access_health_check
   values ('cli_session', coalesce(resolved_session_id::text, 'not found'), resolved_session_id is not null, null);
