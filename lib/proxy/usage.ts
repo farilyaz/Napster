@@ -16,6 +16,24 @@ export type ProxyUsageInput = {
     metadata?: Record<string, unknown>;
 };
 
+export type ProxyUsageReservationInput = {
+    profileId: string;
+    cliSessionId: string;
+    modelSlug: string;
+    upstreamModel: string;
+    body: Record<string, unknown>;
+    maxOutputTokens: number;
+    requestId: string | null;
+};
+
+export type ProxyUsageReservation = {
+    allowed: boolean;
+    reason: ProxyQuotaReason | "reservation_denied" | null;
+    reservationId: string | null;
+    accessGrantId: string | null;
+    estimatedBillableCostCents: number;
+};
+
 export type ProxyQuotaReason =
     | "access_schema_missing"
     | "session_lookup_failed"
@@ -142,6 +160,76 @@ export async function assertModelPricingConfigured(
     return Boolean(pricing);
 }
 
+export async function authorizeProxyUsageReservation(
+    admin: SupabaseAdmin,
+    input: ProxyUsageReservationInput
+): Promise<ProxyUsageReservation> {
+    const estimatedUsage = estimateReservationUsage(input.body, input.maxOutputTokens);
+    const pricing = await lookupModelPricing(admin, input.upstreamModel, estimatedUsage);
+    if (!pricing) {
+        return {
+            allowed: false,
+            reason: "quota_lookup_failed",
+            reservationId: null,
+            accessGrantId: null,
+            estimatedBillableCostCents: 0,
+        };
+    }
+
+    const estimatedCost = calculateUsageCost(estimatedUsage, pricing);
+    const payload = {
+        profile_id: input.profileId,
+        cli_session_id: input.cliSessionId,
+        public_model_slug: input.modelSlug,
+        upstream_model: input.upstreamModel,
+        estimated_billable_cost_cents: estimatedCost.billableCostCents,
+        idempotency_key: input.requestId ? `${input.cliSessionId}:reserve:${input.requestId}` : null,
+        metadata: {
+            pricing_id: estimatedCost.pricingId,
+            provider_cost_cents: estimatedCost.providerCostCents,
+            retail_multiplier: estimatedCost.retailMultiplier,
+            estimated_input_tokens: estimatedUsage.inputTokens,
+            estimated_output_tokens: estimatedUsage.outputTokens,
+        },
+    };
+
+    const { data, error } = await admin
+        .rpc("authorize_proxy_usage", { payload })
+        .single<Record<string, unknown>>();
+
+    if (error) {
+        console.error("Nap proxy usage reservation failed", redactSupabaseError(error));
+        return {
+            allowed: false,
+            reason: reasonFromAccessResolverError(error),
+            reservationId: null,
+            accessGrantId: null,
+            estimatedBillableCostCents: estimatedCost.billableCostCents,
+        };
+    }
+
+    const allowed = data?.allowed === true;
+    return {
+        allowed,
+        reason: allowed ? null : readReservationReason(data?.reason),
+        reservationId: typeof data?.reservation_id === "string" ? data.reservation_id : null,
+        accessGrantId: typeof data?.access_grant_id === "string" ? data.access_grant_id : null,
+        estimatedBillableCostCents: readNumeric(data?.estimated_billable_cost_cents) || estimatedCost.billableCostCents,
+    };
+}
+
+export async function releaseProxyUsageReservation(
+    admin: SupabaseAdmin,
+    reservationId: string | null,
+    status: "released" | "finalized" | "expired" = "released"
+) {
+    if (!reservationId) return;
+    await admin.rpc("release_proxy_usage_reservation", {
+        target_reservation_id: reservationId,
+        target_status: status,
+    });
+}
+
 export async function recordProxyUsage(admin: SupabaseAdmin, usage: ProxyUsageInput) {
     const pricing = await lookupModelPricing(admin, usage.upstreamModel, usage.usage);
     if (!pricing) {
@@ -189,6 +277,25 @@ export async function recordProxyUsage(admin: SupabaseAdmin, usage: ProxyUsageIn
 }
 
 export { usageFromOpenAiResponse };
+
+function estimateReservationUsage(body: Record<string, unknown>, maxOutputTokens: number): OpenAiUsageBreakdown {
+    const serializedInput = JSON.stringify(body.input ?? body.messages ?? body);
+    const inputTokens = Math.ceil(serializedInput.length / 4);
+    const outputTokens = Math.max(Math.floor(maxOutputTokens), 1);
+
+    return {
+        inputTokens,
+        cachedInputTokens: 0,
+        uncachedInputTokens: inputTokens,
+        outputTokens,
+        reasoningOutputTokens: 0,
+        totalTokens: inputTokens + outputTokens,
+    };
+}
+
+function readReservationReason(value: unknown): ProxyUsageReservation["reason"] {
+    return typeof value === "string" && value ? value as ProxyUsageReservation["reason"] : "reservation_denied";
+}
 
 function readNumeric(value: unknown) {
     const parsed = typeof value === "number" ? value : typeof value === "string" ? Number(value) : 0;

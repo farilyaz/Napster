@@ -5,37 +5,69 @@ import { createTokenSet } from "../lib/auth/cli-oauth";
 import { authenticateProxyRequest, proxyAuthErrorResponse, ProxyAuthError, verifyCliJwt } from "../lib/proxy/auth";
 import { buildModelsResponse } from "../lib/proxy/models";
 import { calculateUsageCost, usageFromOpenAiResponse, type PricingRow } from "../lib/proxy/pricing";
+import { providerCompactRequestConfig, providerConfigStatus, providerRequestConfig, providerUsageFromResponse } from "../lib/proxy/providers";
 import { prepareResponsesBody, ProxyRequestError } from "../lib/proxy/responses";
-import { hasProxyQuota } from "../lib/proxy/usage";
+import { authorizeProxyUsageReservation, hasProxyQuota } from "../lib/proxy/usage";
+import { buildUsageStatusPayload } from "../lib/proxy/usage-status";
+
+function restoreEnv(name: string, value: string | undefined) {
+    if (value === undefined) {
+        delete process.env[name];
+    } else {
+        process.env[name] = value;
+    }
+}
 
 test("hosted proxy exposes exactly the public Nap models", () => {
     const slugs = buildModelsResponse().models.map((model) => model.slug);
     assert.deepEqual(slugs, [
         "gpt-5.5",
+        "gpt-5.4",
         "gpt-5.4-mini",
         "gpt-5.3-codex",
-        "claude-opus-4-7",
+        "claude-opus-4-8",
         "claude-sonnet-4-6",
+        "minimax-m3",
+        "minimax-m2.7",
     ]);
 });
 
 test("hosted proxy rewrites Claude profile slugs to configured OpenAI upstreams", () => {
-    process.env.NAP_PROXY_UPSTREAM_CLAUDE_OPUS_4_7 = "gpt-5.5";
+    process.env.NAP_PROXY_UPSTREAM_CLAUDE_OPUS_4_8 = "gpt-5.5";
     const prepared = prepareResponsesBody({
-        model: "claude-opus-4-7",
-        reasoning: { effort: "high" },
+        model: "claude-opus-4-8",
+        reasoning: { effort: "max" },
         metadata: { caller: "test" },
         input: "hello",
     });
 
-    assert.equal(prepared.publicModel, "claude-opus-4-7");
+    assert.equal(prepared.publicModel, "claude-opus-4-8");
     assert.equal(prepared.upstreamModel, "gpt-5.5");
-    assert.equal(prepared.reasoningEffort, "high");
+    assert.equal(prepared.reasoningEffort, "max");
     assert.equal(prepared.body.model, "gpt-5.5");
+    assert.deepEqual((prepared.body.reasoning as Record<string, unknown>), { effort: "xhigh" });
     assert.deepEqual(prepared.body.metadata, {
         caller: "test",
-        nap_public_model: "claude-opus-4-7",
-        nap_model_profile: "Claude Opus 4.7",
+        nap_public_model: "claude-opus-4-8",
+        nap_requested_model: "claude-opus-4-8",
+        nap_model_profile: "Claude Opus 4.8",
+    });
+});
+
+test("hosted proxy accepts legacy Claude Opus 4.7 slug as Opus 4.8", () => {
+    const prepared = prepareResponsesBody({
+        model: "claude-opus-4-7",
+        reasoning: { effort: "xhigh" },
+        input: "hello",
+    });
+
+    assert.equal(prepared.publicModel, "claude-opus-4-8");
+    assert.equal(prepared.upstreamModel, "gpt-5.5");
+    assert.deepEqual((prepared.body.reasoning as Record<string, unknown>), { effort: "high" });
+    assert.deepEqual(prepared.body.metadata, {
+        nap_public_model: "claude-opus-4-8",
+        nap_requested_model: "claude-opus-4-7",
+        nap_model_profile: "Claude Opus 4.8",
     });
 });
 
@@ -44,6 +76,153 @@ test("hosted proxy rejects removed model slugs", () => {
         () => prepareResponsesBody({ model: "gpt-5.3-nap", input: "hello" }),
         (error) => error instanceof ProxyRequestError && error.code === "unsupported_model"
     );
+});
+
+test("hosted proxy rejects unsupported reasoning levels", () => {
+    assert.throws(
+        () => prepareResponsesBody({ model: "gpt-5.4-mini", reasoning: { effort: "minimal" }, input: "hello" }),
+        (error) => error instanceof ProxyRequestError && error.code === "unsupported_reasoning"
+    );
+});
+
+test("hosted proxy clamps max output tokens to model cap", () => {
+    const prepared = prepareResponsesBody({
+        model: "gpt-5.3-codex",
+        reasoning: { effort: "medium" },
+        max_output_tokens: 999_999,
+        input: "hello",
+    });
+
+    assert.equal(prepared.maxOutputTokens, 128_000);
+    assert.equal(prepared.body.max_output_tokens, 128_000);
+});
+
+test("hosted proxy prepares MiniMax models through MiniMax provider", () => {
+    process.env.NAP_PROXY_UPSTREAM_MINIMAX_M3 = "MiniMax-M3";
+    const prepared = prepareResponsesBody({
+        model: "minimax-m3",
+        reasoning: { effort: "high" },
+        input: "hello",
+    });
+
+    assert.equal(prepared.provider, "minimax");
+    assert.equal(prepared.publicModel, "minimax-m3");
+    assert.equal(prepared.upstreamModel, "MiniMax-M3");
+    assert.equal(prepared.body.model, "MiniMax-M3");
+    assert.deepEqual((prepared.body.reasoning as Record<string, unknown>), { effort: "high" });
+});
+
+test("hosted proxy injects MiniMax API key only server side", () => {
+    const previousKey = process.env.MINIMAX_API_KEY;
+    const previousUrl = process.env.MINIMAX_OPENAI_BASE_URL;
+    process.env.MINIMAX_API_KEY = "minimax-secret";
+    process.env.MINIMAX_OPENAI_BASE_URL = "https://api.minimax.io/v1";
+
+    const config = providerRequestConfig("minimax", new Request("https://api.nap-code.com/v1/responses") as never);
+
+    assert.equal(config.url, "https://api.minimax.io/v1/responses");
+    assert.equal(config.headers.get("authorization"), "Bearer minimax-secret");
+    if (previousKey === undefined) {
+        delete process.env.MINIMAX_API_KEY;
+    } else {
+        process.env.MINIMAX_API_KEY = previousKey;
+    }
+    if (previousUrl === undefined) {
+        delete process.env.MINIMAX_OPENAI_BASE_URL;
+    } else {
+        process.env.MINIMAX_OPENAI_BASE_URL = previousUrl;
+    }
+});
+
+test("hosted proxy builds provider compact URLs without exposing client keys", () => {
+    const previousOpenAiKey = process.env.OPENAI_API_KEY;
+    const previousOpenAiUrl = process.env.OPENAI_RESPONSES_COMPACT_URL;
+    const previousMiniMaxKey = process.env.MINIMAX_API_KEY;
+    const previousMiniMaxUrl = process.env.MINIMAX_OPENAI_BASE_URL;
+    process.env.OPENAI_API_KEY = "openai-secret";
+    process.env.OPENAI_RESPONSES_COMPACT_URL = "https://proxy.test/openai/compact";
+    process.env.MINIMAX_API_KEY = "minimax-secret";
+    process.env.MINIMAX_OPENAI_BASE_URL = "https://api.minimax.io/v1";
+
+    const openai = providerCompactRequestConfig("openai", new Request("https://api.nap-code.com/v1/responses/compact") as never);
+    const minimax = providerCompactRequestConfig("minimax", new Request("https://api.nap-code.com/v1/responses/compact") as never);
+
+    assert.equal(openai.url, "https://proxy.test/openai/compact");
+    assert.equal(openai.headers.get("authorization"), "Bearer openai-secret");
+    assert.equal(minimax.url, "https://api.minimax.io/v1/responses/compact");
+    assert.equal(minimax.headers.get("authorization"), "Bearer minimax-secret");
+    restoreEnv("OPENAI_API_KEY", previousOpenAiKey);
+    restoreEnv("OPENAI_RESPONSES_COMPACT_URL", previousOpenAiUrl);
+    restoreEnv("MINIMAX_API_KEY", previousMiniMaxKey);
+    restoreEnv("MINIMAX_OPENAI_BASE_URL", previousMiniMaxUrl);
+});
+
+test("hosted proxy provider health status redacts secrets", () => {
+    const previousOpenAi = process.env.OPENAI_API_KEY;
+    const previousMiniMax = process.env.MINIMAX_API_KEY;
+    process.env.OPENAI_API_KEY = "openai-secret";
+    process.env.MINIMAX_API_KEY = "minimax-secret";
+
+    const status = providerConfigStatus();
+    const serialized = JSON.stringify(status);
+
+    assert.equal(status.openai.configured, true);
+    assert.equal(status.minimax.configured, true);
+    assert.equal(status.openai.compactUrl.endsWith("/responses/compact"), true);
+    assert.equal(status.minimax.compactUrl.endsWith("/responses/compact"), true);
+    assert.equal(serialized.includes("openai-secret"), false);
+    assert.equal(serialized.includes("minimax-secret"), false);
+    if (previousOpenAi === undefined) {
+        delete process.env.OPENAI_API_KEY;
+    } else {
+        process.env.OPENAI_API_KEY = previousOpenAi;
+    }
+    if (previousMiniMax === undefined) {
+        delete process.env.MINIMAX_API_KEY;
+    } else {
+        process.env.MINIMAX_API_KEY = previousMiniMax;
+    }
+});
+
+test("hosted proxy parses MiniMax native cache usage", () => {
+    const usage = providerUsageFromResponse("minimax", {
+        usage: {
+            input_tokens: 108,
+            cache_read_input_tokens: 14813,
+            output_tokens: 91,
+            reasoning_tokens: 12,
+        },
+    });
+
+    assert.deepEqual(usage, {
+        inputTokens: 14921,
+        cachedInputTokens: 14813,
+        uncachedInputTokens: 108,
+        outputTokens: 91,
+        reasoningOutputTokens: 12,
+        totalTokens: 15012,
+    });
+});
+
+test("hosted proxy parses MiniMax OpenAI-compatible cache usage", () => {
+    const usage = providerUsageFromResponse("minimax", {
+        usage: {
+            prompt_tokens: 2000,
+            prompt_tokens_details: { cached_tokens: 1500 },
+            completion_tokens: 400,
+            completion_tokens_details: { reasoning_tokens: 100 },
+            total_tokens: 2400,
+        },
+    });
+
+    assert.deepEqual(usage, {
+        inputTokens: 2000,
+        cachedInputTokens: 1500,
+        uncachedInputTokens: 500,
+        outputTokens: 400,
+        reasoningOutputTokens: 100,
+        totalTokens: 2400,
+    });
 });
 
 test("hosted proxy verifies CLI access token and session row", async () => {
@@ -154,6 +333,76 @@ test("hosted proxy reports missing access resolver migration", async () => {
     assert.equal(quota.reason, "access_schema_missing");
 });
 
+test("hosted proxy reserves retail usage before upstream calls", async () => {
+    const captured: { payload?: Record<string, unknown> } = {};
+    const admin = fakeReservationAdmin(captured);
+
+    const reservation = await authorizeProxyUsageReservation(admin, {
+        profileId: "profile-1",
+        cliSessionId: "session-1",
+        modelSlug: "gpt-5.3-codex",
+        upstreamModel: "gpt-5.3-codex",
+        body: { input: "hello world" },
+        maxOutputTokens: 1000,
+        requestId: "request-1",
+    });
+
+    assert.equal(reservation.allowed, true);
+    assert.equal(reservation.reservationId, "reservation-1");
+    assert.equal(reservation.accessGrantId, "grant-1");
+    assert.equal(captured.payload?.profile_id, "profile-1");
+    assert.equal(captured.payload?.cli_session_id, "session-1");
+    assert.equal(captured.payload?.idempotency_key, "session-1:reserve:request-1");
+    assert.equal(captured.payload?.public_model_slug, "gpt-5.3-codex");
+    assert.equal(captured.payload?.upstream_model, "gpt-5.3-codex");
+    assert.equal(captured.payload?.estimated_billable_cost_cents, reservation.estimatedBillableCostCents);
+    assert.equal(reservation.estimatedBillableCostCents > 0, true);
+    assert.equal((captured.payload?.metadata as Record<string, unknown>).retail_multiplier, 1.25);
+});
+
+test("hosted usage status exposes plan usage without provider audit fields", () => {
+    const payload = buildUsageStatusPayload({
+        profileId: "profile-1",
+        cliSessionId: "session-1",
+        organizationId: "org-from-session",
+        email: "user@example.com",
+        scopes: [],
+    }, {
+        accountKind: "organization",
+        accessGrantId: "grant-1",
+        organizationId: "org-1",
+        organizationMemberId: "member-1",
+        seatLimit: 10,
+        budgetCents: 10_000,
+        usedCents: 2_500,
+        remainingCents: 7_500,
+        tokenLimitTokens: 1_000_000,
+        tokenUsedTokens: 125_000,
+        tokenRemainingTokens: 875_000,
+    });
+
+    assert.deepEqual(payload, {
+        status: "ok",
+        account: {
+            accountKind: "organization",
+            profileId: "profile-1",
+            organizationId: "org-1",
+            organizationMemberId: "member-1",
+            accessGrantId: "grant-1",
+            seatLimit: 10,
+        },
+        planUsage: {
+            budgetCents: 10_000,
+            usedCents: 2_500,
+            remainingCents: 7_500,
+            tokenLimitTokens: 1_000_000,
+            tokenUsedTokens: 125_000,
+            tokenRemainingTokens: 875_000,
+        },
+    });
+    assert.equal(JSON.stringify(payload).includes("provider"), false);
+});
+
 test("hosted proxy parses OpenAI usage token categories exactly", () => {
     const usage = usageFromOpenAiResponse({
         usage: {
@@ -188,7 +437,7 @@ test("hosted proxy applies default Nap retail multiplier to provider cost", () =
         cached_input_cost_per_million_cents: 50,
         output_cost_per_million_cents: 3000,
         reasoning_output_cost_per_million_cents: null,
-        retail_multiplier: 2,
+        retail_multiplier: 1.25,
     };
 
     const cost = calculateUsageCost({
@@ -201,8 +450,8 @@ test("hosted proxy applies default Nap retail multiplier to provider cost", () =
     }, pricing);
 
     assert.equal(cost.providerCostCents, 1.41);
-    assert.equal(cost.billableCostCents, 2.82);
-    assert.equal(cost.retailMultiplier, 2);
+    assert.equal(cost.billableCostCents, 1.7625);
+    assert.equal(cost.retailMultiplier, 1.25);
     if (previousMultiplier === undefined) {
         delete process.env.NAP_USAGE_RETAIL_MULTIPLIER;
     } else {
@@ -223,7 +472,7 @@ test("hosted proxy allows server-side retail multiplier override", () => {
         cached_input_cost_per_million_cents: 50,
         output_cost_per_million_cents: 3000,
         reasoning_output_cost_per_million_cents: null,
-        retail_multiplier: 2,
+        retail_multiplier: 1.25,
     };
 
     const cost = calculateUsageCost({
@@ -258,7 +507,7 @@ test("hosted proxy can price reasoning output separately", () => {
         cached_input_cost_per_million_cents: 50,
         output_cost_per_million_cents: 3000,
         reasoning_output_cost_per_million_cents: 4000,
-        retail_multiplier: 2,
+        retail_multiplier: 1.25,
     };
 
     const cost = calculateUsageCost({
@@ -271,7 +520,7 @@ test("hosted proxy can price reasoning output separately", () => {
     }, pricing);
 
     assert.equal(cost.providerCostCents, 3.25);
-    assert.equal(cost.billableCostCents, 6.5);
+    assert.equal(cost.billableCostCents, 4.0625);
     if (previousMultiplier === undefined) {
         delete process.env.NAP_USAGE_RETAIL_MULTIPLIER;
     } else {
@@ -309,6 +558,86 @@ function fakeAccessResolver(row: Record<string, unknown> | null, error: Record<s
             return {
                 async single() {
                     return { data: row, error };
+                },
+            };
+        },
+        from(table: string) {
+            assert.equal(table, "individual_accounts");
+            return {
+                select(columns: string) {
+                    assert.equal(columns, "included_tokens, purchased_tokens, used_tokens, remaining_tokens");
+                    return this;
+                },
+                eq(column: string, value: string) {
+                    assert.equal(column, "profile_id");
+                    assert.equal(value, "profile-1");
+                    return this;
+                },
+                async maybeSingle() {
+                    return {
+                        data: {
+                            included_tokens: 1000,
+                            purchased_tokens: 0,
+                            used_tokens: 100,
+                            remaining_tokens: 900,
+                        },
+                        error: null,
+                    };
+                },
+            };
+        },
+    } as never;
+}
+
+function fakeReservationAdmin(captured: { payload?: Record<string, unknown> }) {
+    const pricing: PricingRow = {
+        id: "pricing-1",
+        upstream_model: "gpt-5.3-codex",
+        service_tier: "standard",
+        context_tier: "short",
+        currency: "USD",
+        input_cost_per_million_cents: 500,
+        cached_input_cost_per_million_cents: 50,
+        output_cost_per_million_cents: 3000,
+        reasoning_output_cost_per_million_cents: null,
+        retail_multiplier: 1.25,
+    };
+
+    return {
+        from(table: string) {
+            assert.equal(table, "model_pricing");
+            return {
+                select() {
+                    return this;
+                },
+                eq() {
+                    return this;
+                },
+                in() {
+                    return this;
+                },
+                order() {
+                    return this;
+                },
+                async limit() {
+                    return { data: [pricing], error: null };
+                },
+            };
+        },
+        rpc(name: string, args: Record<string, unknown>) {
+            assert.equal(name, "authorize_proxy_usage");
+            captured.payload = args.payload as Record<string, unknown>;
+            return {
+                async single() {
+                    return {
+                        data: {
+                            allowed: true,
+                            reservation_id: "reservation-1",
+                            access_grant_id: "grant-1",
+                            estimated_billable_cost_cents: captured.payload?.estimated_billable_cost_cents,
+                        },
+                        error: null,
+                    };
                 },
             };
         },

@@ -2,7 +2,7 @@ import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 
 type SupabaseAdmin = ReturnType<typeof createSupabaseAdminClient>;
 
-export const DEFAULT_NAP_RETAIL_MULTIPLIER = 2;
+export const DEFAULT_NAP_RETAIL_MULTIPLIER = 1.25;
 
 export type OpenAiUsageBreakdown = {
     inputTokens: number;

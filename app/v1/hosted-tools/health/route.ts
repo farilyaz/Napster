@@ -1,6 +1,7 @@
 import { messageForProxyAccessReason, statusForProxyAccessReason } from "@/lib/proxy/access";
 import { authenticateProxyRequest, proxyAuthErrorResponse, ProxyAuthError, readBearerToken } from "@/lib/proxy/auth";
 import { hostedToolsConfigStatus } from "@/lib/proxy/hosted-tools";
+import { providerConfigStatus } from "@/lib/proxy/providers";
 import { hasProxyQuota } from "@/lib/proxy/usage";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { NextRequest } from "next/server";
@@ -62,6 +63,7 @@ export async function GET(request: NextRequest) {
                 tokenRemainingTokens: quota.tokenRemainingTokens,
             },
             proxy: hostedToolsConfigStatus(),
+            providers: providerConfigStatus(),
         }, {
             headers: {
                 "Cache-Control": "no-store",

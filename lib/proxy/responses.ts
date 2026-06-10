@@ -1,4 +1,5 @@
-import { isNapProxyModelSlug, resolveNapProxyModel, upstreamModelFor } from "@/lib/proxy/models";
+import { canonicalModelSlug, isNapProxyModelSlug, resolveNapProxyModel, upstreamModelFor, upstreamReasoningFor } from "@/lib/proxy/models";
+import type { NapProvider } from "@/lib/proxy/models";
 
 export class ProxyRequestError extends Error {
     code: string;
@@ -12,32 +13,59 @@ export class ProxyRequestError extends Error {
 export type PreparedResponsesBody = {
     publicModel: string;
     upstreamModel: string;
+    provider: NapProvider;
     reasoningEffort: string | null;
+    maxOutputTokens: number;
     body: Record<string, unknown>;
 };
 
 export function prepareResponsesBody(input: Record<string, unknown>): PreparedResponsesBody {
-    const publicModel = typeof input.model === "string" ? input.model : "";
-    if (!isNapProxyModelSlug(publicModel)) {
+    const requestedModel = typeof input.model === "string" ? input.model : "";
+    if (!isNapProxyModelSlug(requestedModel)) {
         throw new ProxyRequestError("unsupported_model", "Requested model is not available on Nap.");
     }
 
-    const upstreamModel = upstreamModelFor(publicModel) || publicModel;
-    const modelConfig = resolveNapProxyModel(publicModel);
+    const publicModel = canonicalModelSlug(requestedModel) || requestedModel;
+    const upstreamModel = upstreamModelFor(requestedModel) || publicModel;
+    const modelConfig = resolveNapProxyModel(requestedModel);
+    const requestedReasoningEffort = readReasoningEffort(input.reasoning);
+    const upstreamReasoningEffort = modelConfig
+        ? upstreamReasoningFor(modelConfig, requestedReasoningEffort)
+        : requestedReasoningEffort;
+    if (!upstreamReasoningEffort) {
+        throw new ProxyRequestError("unsupported_reasoning", "Requested reasoning level is not available on this model.");
+    }
+
+    const body = {
+        ...input,
+        model: upstreamModel,
+        max_output_tokens: clampMaxOutputTokens(input.max_output_tokens, modelConfig?.maxOutputTokens),
+        reasoning: {
+            ...(isPlainRecord(input.reasoning) ? input.reasoning : {}),
+            effort: upstreamReasoningEffort,
+        },
+        metadata: {
+            ...(isPlainRecord(input.metadata) ? input.metadata : {}),
+            nap_public_model: publicModel,
+            nap_requested_model: requestedModel,
+            nap_model_profile: modelConfig?.displayName || publicModel,
+        },
+    };
+
     return {
         publicModel,
         upstreamModel,
-        reasoningEffort: readReasoningEffort(input.reasoning),
-        body: {
-            ...input,
-            model: upstreamModel,
-            metadata: {
-                ...(isPlainRecord(input.metadata) ? input.metadata : {}),
-                nap_public_model: publicModel,
-                nap_model_profile: modelConfig?.displayName || publicModel,
-            },
-        },
+        provider: modelConfig?.provider || "openai",
+        reasoningEffort: requestedReasoningEffort || modelConfig?.defaultReasoningLevel || null,
+        maxOutputTokens: modelConfig?.maxOutputTokens || 4096,
+        body,
     };
+}
+
+function clampMaxOutputTokens(value: unknown, modelLimit: number | undefined) {
+    const limit = modelLimit || 4096;
+    const requested = typeof value === "number" && Number.isFinite(value) ? Math.floor(value) : limit;
+    return Math.max(1, Math.min(requested, limit));
 }
 
 function readReasoningEffort(value: unknown) {

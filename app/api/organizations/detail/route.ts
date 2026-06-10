@@ -28,7 +28,7 @@ export async function GET(request: NextRequest) {
         usageStart.setDate(today.getDate() - 90);
         const usageStartKey = usageStart.toISOString().slice(0, 10);
 
-        const [organizationResult, accessGrantResult, membersResult, usageResult, usageEventsResult, paymentsResult, billingResult, invitationsResult] = await Promise.all([
+        const [organizationResult, accessGrantResult, membersResult, usageResult, usageEventsResult, paymentsResult, billingResult, manualInvoicesResult, manualPaymentsResult, invitationsResult] = await Promise.all([
             admin
                 .from("organizations")
                 .select("id, name, slug, billing_email, money_per_seat_cents, seat_count, seat_limit, plan_slug, subscription_status, current_period_start, current_period_end, next_billing_at, included_tokens, purchased_tokens, used_tokens, remaining_tokens, monthly_action_limit, metadata, created_at")
@@ -50,13 +50,13 @@ export async function GET(request: NextRequest) {
                 .order("joined_at", { ascending: true }),
             admin
                 .from("usage_rollups_daily")
-                .select("usage_date, profile_id, input_tokens, output_tokens, cached_tokens, billable_tokens, cost_cents, action_count, security_review_count")
+                .select("usage_date, profile_id, input_tokens, output_tokens, cached_tokens, billable_tokens, cost_cents, action_count, security_review_count, uncached_input_tokens, cached_input_tokens, reasoning_output_tokens, exact_total_tokens, provider_cost_cents, billable_cost_cents")
                 .eq("organization_id", organizationId)
                 .gte("usage_date", usageStartKey)
                 .order("usage_date", { ascending: true }),
             admin
                 .from("usage_events")
-                .select("profile_id, model_provider, model_name, input_tokens, output_tokens, cached_tokens, billable_tokens, cost_cents, created_at")
+                .select("profile_id, model_provider, model_name, public_model_slug, upstream_model, input_tokens, output_tokens, cached_tokens, billable_tokens, cost_cents, uncached_input_tokens, cached_input_tokens, reasoning_output_tokens, exact_total_tokens, provider_cost_cents, billable_cost_cents, created_at")
                 .eq("organization_id", organizationId)
                 .gte("created_at", usageStart.toISOString())
                 .order("created_at", { ascending: false })
@@ -74,6 +74,18 @@ export async function GET(request: NextRequest) {
                 .order("period_start", { ascending: false })
                 .limit(12),
             admin
+                .from("billing_invoices")
+                .select("id, invoice_number, status, currency, amount_cents, seats, period_start, period_end, issued_at, due_at, paid_at, hosted_invoice_url, pdf_url, notes")
+                .eq("organization_id", organizationId)
+                .order("issued_at", { ascending: false })
+                .limit(24),
+            admin
+                .from("manual_payments")
+                .select("id, invoice_id, status, currency, amount_cents, provider, reference, paid_at, notes")
+                .eq("organization_id", organizationId)
+                .order("paid_at", { ascending: false })
+                .limit(24),
+            admin
                 .from("organization_invitations")
                 .select("id, email, role, status, expires_at, created_at")
                 .eq("organization_id", organizationId)
@@ -85,8 +97,8 @@ export async function GET(request: NextRequest) {
             return NextResponse.json({ error: organizationResult.error?.message || "Organisation not found." }, { status: 404 });
         }
 
-        if (accessGrantResult.error || membersResult.error || usageResult.error || usageEventsResult.error || paymentsResult.error || billingResult.error) {
-            return NextResponse.json({ error: accessGrantResult.error?.message || membersResult.error?.message || usageResult.error?.message || usageEventsResult.error?.message || paymentsResult.error?.message || billingResult.error?.message || "Could not load organisation." }, { status: 500 });
+        if (accessGrantResult.error || membersResult.error || usageResult.error || usageEventsResult.error || paymentsResult.error || billingResult.error || manualInvoicesResult.error || manualPaymentsResult.error) {
+            return NextResponse.json({ error: accessGrantResult.error?.message || membersResult.error?.message || usageResult.error?.message || usageEventsResult.error?.message || paymentsResult.error?.message || billingResult.error?.message || manualInvoicesResult.error?.message || manualPaymentsResult.error?.message || "Could not load organisation." }, { status: 500 });
         }
 
         const members = membersResult.data || [];
@@ -131,10 +143,12 @@ export async function GET(request: NextRequest) {
 
         const normalizedUsage = (usageResult.data || []).map((item) => ({
             ...item,
-            cached_input_tokens: Number(item.cached_tokens || 0),
-            reasoning_output_tokens: 0,
-            provider_cost_cents: Number(item.cost_cents || 0),
-            billable_cost_cents: Number(item.cost_cents || 0),
+            cached_input_tokens: Number(item.cached_input_tokens ?? item.cached_tokens ?? 0),
+            uncached_input_tokens: Number(item.uncached_input_tokens ?? Math.max(Number(item.input_tokens || 0) - Number(item.cached_tokens || 0), 0)),
+            reasoning_output_tokens: Number(item.reasoning_output_tokens || 0),
+            exact_total_tokens: Number(item.exact_total_tokens || item.billable_tokens || 0),
+            provider_cost_cents: Number(item.provider_cost_cents ?? item.cost_cents ?? 0),
+            billable_cost_cents: Number(item.billable_cost_cents ?? item.cost_cents ?? 0),
         }));
 
         for (const item of normalizedUsage) {
@@ -162,10 +176,10 @@ export async function GET(request: NextRequest) {
         }
 
         for (const item of usageEventsResult.data || []) {
-            const key = item.model_name || item.model_provider || "unknown";
+            const key = item.public_model_slug || item.model_name || item.model_provider || "unknown";
             const current = usageByModel.get(key) || {
                 model: key,
-                upstreamModel: item.model_provider || null,
+                upstreamModel: item.upstream_model || item.model_provider || null,
                 actions: 0,
                 tokens: 0,
                 providerCostCents: 0,
@@ -174,9 +188,9 @@ export async function GET(request: NextRequest) {
             usageByModel.set(key, {
                 ...current,
                 actions: current.actions + 1,
-                tokens: current.tokens + (Number(item.billable_tokens || 0) || Number(item.input_tokens || 0) + Number(item.output_tokens || 0) + Number(item.cached_tokens || 0)),
-                providerCostCents: current.providerCostCents + Number(item.cost_cents || 0),
-                billableCostCents: current.billableCostCents + Number(item.cost_cents || 0),
+                tokens: current.tokens + (Number(item.exact_total_tokens || 0) || Number(item.billable_tokens || 0) || Number(item.input_tokens || 0) + Number(item.output_tokens || 0) + Number(item.cached_tokens || 0)),
+                providerCostCents: current.providerCostCents + Number(item.provider_cost_cents ?? item.cost_cents ?? 0),
+                billableCostCents: current.billableCostCents + Number(item.billable_cost_cents ?? item.cost_cents ?? 0),
             });
         }
 
@@ -237,6 +251,8 @@ export async function GET(request: NextRequest) {
             modelUsage: Array.from(usageByModel.values()).sort((a, b) => b.billableCostCents - a.billableCostCents),
             payments: paymentsResult.data || [],
             billingPeriods: billingResult.data || [],
+            manualInvoices: manualInvoicesResult.data || [],
+            manualPayments: manualPaymentsResult.data || [],
             invitations: invitationError ? [] : invitationsResult.data || [],
             invitationError,
         });
