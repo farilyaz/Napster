@@ -46,10 +46,12 @@ export function providerConfigStatus() {
         openai: {
             configured: Boolean(process.env.OPENAI_API_KEY?.trim()),
             responsesUrl: providerResponsesUrl("openai"),
+            compactUrl: providerCompactUrl("openai"),
         },
         minimax: {
             configured: Boolean(process.env.MINIMAX_API_KEY?.trim()),
             responsesUrl: providerResponsesUrl("minimax"),
+            compactUrl: providerCompactUrl("minimax"),
         },
     };
 }

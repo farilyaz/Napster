@@ -167,6 +167,8 @@ test("hosted proxy provider health status redacts secrets", () => {
 
     assert.equal(status.openai.configured, true);
     assert.equal(status.minimax.configured, true);
+    assert.equal(status.openai.compactUrl.endsWith("/responses/compact"), true);
+    assert.equal(status.minimax.compactUrl.endsWith("/responses/compact"), true);
     assert.equal(serialized.includes("openai-secret"), false);
     assert.equal(serialized.includes("minimax-secret"), false);
     if (previousOpenAi === undefined) {
