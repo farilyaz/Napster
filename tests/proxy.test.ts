@@ -8,6 +8,7 @@ import { calculateUsageCost, usageFromOpenAiResponse, type PricingRow } from "..
 import { providerCompactRequestConfig, providerConfigStatus, providerRequestConfig } from "../lib/proxy/providers";
 import { prepareResponsesBody, ProxyRequestError } from "../lib/proxy/responses";
 import { authorizeProxyUsageReservation, hasProxyQuota } from "../lib/proxy/usage";
+import { buildUsageStatusPayload } from "../lib/proxy/usage-status";
 
 function restoreEnv(name: string, value: string | undefined) {
     if (value === undefined) {
@@ -316,6 +317,49 @@ test("hosted proxy reserves retail usage before upstream calls", async () => {
     assert.equal(captured.payload?.estimated_billable_cost_cents, reservation.estimatedBillableCostCents);
     assert.equal(reservation.estimatedBillableCostCents > 0, true);
     assert.equal((captured.payload?.metadata as Record<string, unknown>).retail_multiplier, 1.25);
+});
+
+test("hosted usage status exposes plan usage without provider audit fields", () => {
+    const payload = buildUsageStatusPayload({
+        profileId: "profile-1",
+        cliSessionId: "session-1",
+        organizationId: "org-from-session",
+        email: "user@example.com",
+        scopes: [],
+    }, {
+        accountKind: "organization",
+        accessGrantId: "grant-1",
+        organizationId: "org-1",
+        organizationMemberId: "member-1",
+        seatLimit: 10,
+        budgetCents: 10_000,
+        usedCents: 2_500,
+        remainingCents: 7_500,
+        tokenLimitTokens: 1_000_000,
+        tokenUsedTokens: 125_000,
+        tokenRemainingTokens: 875_000,
+    });
+
+    assert.deepEqual(payload, {
+        status: "ok",
+        account: {
+            accountKind: "organization",
+            profileId: "profile-1",
+            organizationId: "org-1",
+            organizationMemberId: "member-1",
+            accessGrantId: "grant-1",
+            seatLimit: 10,
+        },
+        planUsage: {
+            budgetCents: 10_000,
+            usedCents: 2_500,
+            remainingCents: 7_500,
+            tokenLimitTokens: 1_000_000,
+            tokenUsedTokens: 125_000,
+            tokenRemainingTokens: 875_000,
+        },
+    });
+    assert.equal(JSON.stringify(payload).includes("provider"), false);
 });
 
 test("hosted proxy parses OpenAI usage token categories exactly", () => {
