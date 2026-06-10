@@ -6,7 +6,7 @@ import { configuredUpstream, proxyResponseHeaders, upstreamRequestHeaders, upstr
 import { hostedToolsConfigStatus } from "../lib/proxy/hosted-tools";
 import { assertAllowedPluginProxyPath } from "../lib/proxy/plugins";
 import { POST as mcpAppsPost } from "../app/v1/mcp/apps/route";
-import { GET as hostedToolsHealthGet } from "../app/v1/hosted-tools/health/route";
+import { GET as hostedToolsHealthGet, hostedReadinessDiagnostics } from "../app/v1/hosted-tools/health/route";
 import { GET as pluginListGet } from "../app/v1/ps/plugins/[...path]/route";
 import { GET as cliBootstrapGet } from "../app/cli/bootstrap/route";
 import { POST as razorpayCreateOrderPost } from "../app/api/razorpay/create-order/route";
@@ -168,6 +168,35 @@ test("hosted tools health rejects missing Nap CLI auth", async () => {
     assert.equal(body.error.code, "missing_authorization");
 });
 
+test("hosted tools readiness reports provider and pricing setup without secrets", async () => {
+    const previousOpenAiKey = process.env.OPENAI_API_KEY;
+    const previousMiniMaxKey = process.env.MINIMAX_API_KEY;
+    process.env.OPENAI_API_KEY = "openai-secret";
+    process.env.MINIMAX_API_KEY = "minimax-secret";
+
+    try {
+        const readiness = await hostedReadinessDiagnostics(fakePricingAdmin([
+            "gpt-5.5",
+            "gpt-5.4",
+            "gpt-5.4-mini",
+            "gpt-5.3-codex",
+            "MiniMax-M3",
+            "MiniMax-M2.7",
+        ]));
+        const serialized = JSON.stringify(readiness);
+
+        assert.equal(readiness.providers.openai.configured, true);
+        assert.equal(readiness.providers.minimax.configured, true);
+        assert.equal(readiness.pricing.configured, true);
+        assert.equal(readiness.pricing.rows.length, 6);
+        assert.equal(serialized.includes("openai-secret"), false);
+        assert.equal(serialized.includes("minimax-secret"), false);
+    } finally {
+        restoreEnv("OPENAI_API_KEY", previousOpenAiKey);
+        restoreEnv("MINIMAX_API_KEY", previousMiniMaxKey);
+    }
+});
+
 test("CLI bootstrap returns non-secret hosted tool metadata", async () => {
     const response = await cliBootstrapGet();
     const body = await response.json();
@@ -195,4 +224,51 @@ test("razorpay checkout routes are disabled", async () => {
 function restoreEnv(name: string, value: string | undefined) {
     if (value === undefined) delete process.env[name];
     else process.env[name] = value;
+}
+
+function fakePricingAdmin(configuredUpstreams: string[]) {
+    return {
+        from(table: string) {
+            assert.equal(table, "model_pricing");
+            const state = { upstreamModel: "" };
+            const builder = {
+                select() {
+                    return builder;
+                },
+                eq(column: string, value: unknown) {
+                    if (column === "upstream_model") {
+                        state.upstreamModel = String(value);
+                    }
+                    return builder;
+                },
+                in() {
+                    return builder;
+                },
+                order() {
+                    return builder;
+                },
+                limit() {
+                    const hasPricing = configuredUpstreams.includes(state.upstreamModel);
+                    return Promise.resolve({
+                        data: hasPricing
+                            ? [{
+                                id: `pricing-${state.upstreamModel}`,
+                                upstream_model: state.upstreamModel,
+                                service_tier: "standard",
+                                context_tier: "short",
+                                currency: "USD",
+                                input_cost_per_million_cents: 1,
+                                cached_input_cost_per_million_cents: 1,
+                                output_cost_per_million_cents: 1,
+                                reasoning_output_cost_per_million_cents: null,
+                                retail_multiplier: 1.25,
+                            }]
+                            : [],
+                        error: null,
+                    });
+                },
+            };
+            return builder;
+        },
+    } as never;
 }
