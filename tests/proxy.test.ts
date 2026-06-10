@@ -5,9 +5,17 @@ import { createTokenSet } from "../lib/auth/cli-oauth";
 import { authenticateProxyRequest, proxyAuthErrorResponse, ProxyAuthError, verifyCliJwt } from "../lib/proxy/auth";
 import { buildModelsResponse } from "../lib/proxy/models";
 import { calculateUsageCost, usageFromOpenAiResponse, type PricingRow } from "../lib/proxy/pricing";
-import { providerConfigStatus, providerRequestConfig } from "../lib/proxy/providers";
+import { providerCompactRequestConfig, providerConfigStatus, providerRequestConfig } from "../lib/proxy/providers";
 import { prepareResponsesBody, ProxyRequestError } from "../lib/proxy/responses";
 import { hasProxyQuota } from "../lib/proxy/usage";
+
+function restoreEnv(name: string, value: string | undefined) {
+    if (value === undefined) {
+        delete process.env[name];
+    } else {
+        process.env[name] = value;
+    }
+}
 
 test("hosted proxy exposes exactly the public Nap models", () => {
     const slugs = buildModelsResponse().models.map((model) => model.slug);
@@ -123,6 +131,29 @@ test("hosted proxy injects MiniMax API key only server side", () => {
     } else {
         process.env.MINIMAX_OPENAI_BASE_URL = previousUrl;
     }
+});
+
+test("hosted proxy builds provider compact URLs without exposing client keys", () => {
+    const previousOpenAiKey = process.env.OPENAI_API_KEY;
+    const previousOpenAiUrl = process.env.OPENAI_RESPONSES_COMPACT_URL;
+    const previousMiniMaxKey = process.env.MINIMAX_API_KEY;
+    const previousMiniMaxUrl = process.env.MINIMAX_OPENAI_BASE_URL;
+    process.env.OPENAI_API_KEY = "openai-secret";
+    process.env.OPENAI_RESPONSES_COMPACT_URL = "https://proxy.test/openai/compact";
+    process.env.MINIMAX_API_KEY = "minimax-secret";
+    process.env.MINIMAX_OPENAI_BASE_URL = "https://api.minimax.io/v1";
+
+    const openai = providerCompactRequestConfig("openai", new Request("https://api.nap-code.com/v1/responses/compact") as never);
+    const minimax = providerCompactRequestConfig("minimax", new Request("https://api.nap-code.com/v1/responses/compact") as never);
+
+    assert.equal(openai.url, "https://proxy.test/openai/compact");
+    assert.equal(openai.headers.get("authorization"), "Bearer openai-secret");
+    assert.equal(minimax.url, "https://api.minimax.io/v1/responses/compact");
+    assert.equal(minimax.headers.get("authorization"), "Bearer minimax-secret");
+    restoreEnv("OPENAI_API_KEY", previousOpenAiKey);
+    restoreEnv("OPENAI_RESPONSES_COMPACT_URL", previousOpenAiUrl);
+    restoreEnv("MINIMAX_API_KEY", previousMiniMaxKey);
+    restoreEnv("MINIMAX_OPENAI_BASE_URL", previousMiniMaxUrl);
 });
 
 test("hosted proxy provider health status redacts secrets", () => {

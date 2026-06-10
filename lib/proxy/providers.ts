@@ -19,6 +19,14 @@ export function providerRequestConfig(provider: NapProvider, request: NextReques
     };
 }
 
+export function providerCompactRequestConfig(provider: NapProvider, request: NextRequest): ProviderRequestConfig {
+    return {
+        provider,
+        url: providerCompactUrl(provider),
+        headers: providerHeaders(provider, request),
+    };
+}
+
 export function providerRequestId(headers: Headers) {
     return headers.get("x-request-id")
         || headers.get("x-oai-request-id")
@@ -55,6 +63,20 @@ function providerResponsesUrl(provider: NapProvider) {
     }
 
     return process.env.OPENAI_RESPONSES_URL?.trim() || "https://api.openai.com/v1/responses";
+}
+
+function providerCompactUrl(provider: NapProvider) {
+    if (provider === "minimax") {
+        const base = process.env.MINIMAX_RESPONSES_COMPACT_URL?.trim()
+            || process.env.MINIMAX_RESPONSES_URL?.trim()
+            || process.env.MINIMAX_OPENAI_BASE_URL?.trim()
+            || "https://api.minimax.io/v1";
+        return base.endsWith("/responses/compact")
+            ? base
+            : `${base.replace(/\/responses$/, "").replace(/\/$/, "")}/responses/compact`;
+    }
+
+    return process.env.OPENAI_RESPONSES_COMPACT_URL?.trim() || "https://api.openai.com/v1/responses/compact";
 }
 
 function providerHeaders(provider: NapProvider, request: NextRequest) {
