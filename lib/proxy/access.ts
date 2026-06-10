@@ -19,7 +19,12 @@ export function statusForProxyAccessReason(reason: string) {
     if (reason === "access_schema_missing" || reason.endsWith("_lookup_failed") || reason === "quota_lookup_failed") {
         return 500;
     }
-    return reason === "access_required" || reason === "quota_exhausted" || reason === "seat_limit_exceeded" ? 402 : 403;
+    return reason === "access_required"
+        || reason === "quota_exhausted"
+        || reason === "seat_limit_exceeded"
+        || reason === "pricing_not_configured"
+        ? 402
+        : 403;
 }
 
 export function messageForProxyAccessReason(reason: string) {
@@ -42,6 +47,8 @@ export function messageForProxyAccessReason(reason: string) {
             return "Your Nap organization has used all seats.";
         case "quota_exhausted":
             return "Your Nap usage balance is exhausted.";
+        case "pricing_not_configured":
+            return "Nap usage pricing is not configured for this model.";
         case "session_revoked":
             return "Nap CLI session was revoked.";
         default:

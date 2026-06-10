@@ -5,7 +5,7 @@
 ## Routes
 
 - `GET /v1/models` returns the static Nap-hosted model catalog and an `ETag`.
-- `POST /v1/responses` validates the Nap CLI bearer token, rewrites the public model slug to the configured upstream model, injects `OPENAI_API_KEY` server-side, and forwards the request to OpenAI Responses.
+- `POST /v1/responses` validates the Nap CLI bearer token, rewrites the public model slug to the configured upstream model, injects provider API keys server-side, and forwards the request through the configured provider adapter.
 - `GET|POST /cli/bootstrap` returns non-secret CLI auth metadata, hosted tool scopes, and proxy configuration booleans for doctor/login diagnostics.
 - `GET /v1/hosted-tools/health` validates the Nap CLI bearer token and reports auth, manual access grant, membership, balance, seat, and hosted-tool proxy readiness without exposing secrets.
 - `POST|GET|DELETE /v1/mcp/apps` forwards hosted Apps/MCP Streamable HTTP traffic with backend-only upstream credentials.
@@ -16,10 +16,13 @@
 The proxy exposes exactly these public slugs:
 
 - `gpt-5.5`
+- `gpt-5.4`
 - `gpt-5.4-mini`
 - `gpt-5.3-codex`
-- `claude-opus-4-7`, routed by default to `gpt-5.5`
+- `claude-opus-4-8`, routed by default to `gpt-5.5`
 - `claude-sonnet-4-6`, routed by default to `gpt-5.3-codex`
+- `minimax-m3`, routed by default to `MiniMax-M3`
+- `minimax-m2.7`, routed by default to `MiniMax-M2.7`
 
 ## Auth And Keys
 
@@ -33,19 +36,19 @@ CLI access tokens are issued for issuer `https://www.nap-code.com`, audience `na
 - `hosted-tools:plugins.read`
 - `hosted-tools:plugins.write`
 
-Provider API keys must stay on the server. Hosted Nap CLI mode should not require `OPENAI_API_KEY` or `ANTHROPIC_API_KEY` on the user machine.
+Provider API keys must stay on the server. Hosted Nap CLI mode should not require `OPENAI_API_KEY`, `MINIMAX_API_KEY`, or `ANTHROPIC_API_KEY` on the user machine.
 
 Expired access tokens return `401` with `error.code = "token_expired"` plus `X-Nap-Error-Code` and `X-OpenAI-Authorization-Error` headers so the CLI can refresh and retry without interrupting the session.
 
-Hosted usage is manually granted. A CLI session must resolve to an active individual or organization access grant with remaining budget before `/v1/responses` calls OpenAI. Organization grants also require active membership and must stay within the configured seat limit.
+Hosted usage is manually granted. A CLI session must resolve to an active individual or organization access grant with remaining budget before `/v1/responses` calls any provider. Organization grants also require active membership and must stay within the configured seat limit.
 
 ## Usage Metering
 
 Usage records keep raw provider token counts separate from Nap billable usage:
 
 - raw categories: uncached input, cached input, output, reasoning output, and total tokens.
-- provider cost: computed from `model_pricing` for the upstream OpenAI model.
-- billable cost: provider cost multiplied by `NAP_USAGE_RETAIL_MULTIPLIER`, default `2.0`.
+- provider cost: computed from `model_pricing` for the upstream provider model.
+- billable cost: provider cost multiplied by `NAP_USAGE_RETAIL_MULTIPLIER`, default `1.25`.
 - attribution: access grant, profile, organization, organization member, CLI session, public model slug, upstream model, request ID, and pricing snapshot.
 
 The proxy must fail closed with `pricing_not_configured` if an enabled upstream model does not have an active pricing row.

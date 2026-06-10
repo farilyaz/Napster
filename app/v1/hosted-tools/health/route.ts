@@ -1,6 +1,8 @@
 import { messageForProxyAccessReason, statusForProxyAccessReason } from "@/lib/proxy/access";
 import { authenticateProxyRequest, proxyAuthErrorResponse, ProxyAuthError, readBearerToken } from "@/lib/proxy/auth";
 import { hostedToolsConfigStatus } from "@/lib/proxy/hosted-tools";
+import { NAP_PROXY_MODELS } from "@/lib/proxy/models";
+import { lookupModelPricing } from "@/lib/proxy/pricing";
 import { providerConfigStatus } from "@/lib/proxy/providers";
 import { hasProxyQuota } from "@/lib/proxy/usage";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
@@ -17,6 +19,7 @@ export async function GET(request: NextRequest) {
 
         const admin = createSupabaseAdminClient();
         const context = await authenticateProxyRequest(request, admin);
+        const readiness = await hostedReadinessDiagnostics(admin);
         const quota = await hasProxyQuota(admin, context.profileId, context.cliSessionId);
         const diagnostics = hostedToolsDiagnostics(
             Boolean(quota.allowed),
@@ -31,6 +34,7 @@ export async function GET(request: NextRequest) {
                     message: messageForProxyAccessReason(reason),
                 },
                 diagnostics,
+                readiness,
             }, {
                 status: statusForProxyAccessReason(reason),
                 headers: {
@@ -64,6 +68,7 @@ export async function GET(request: NextRequest) {
             },
             proxy: hostedToolsConfigStatus(),
             providers: providerConfigStatus(),
+            readiness,
         }, {
             headers: {
                 "Cache-Control": "no-store",
@@ -73,6 +78,39 @@ export async function GET(request: NextRequest) {
     } catch (error) {
         return proxyAuthErrorResponse(error);
     }
+}
+
+export async function hostedReadinessDiagnostics(admin: ReturnType<typeof createSupabaseAdminClient>) {
+    return {
+        providers: providerConfigStatus(),
+        proxy: hostedToolsConfigStatus(),
+        pricing: await modelPricingDiagnostics(admin),
+    };
+}
+
+async function modelPricingDiagnostics(admin: ReturnType<typeof createSupabaseAdminClient>) {
+    const upstreams = Array.from(new Set(NAP_PROXY_MODELS.map((model) => model.defaultUpstreamModel)));
+    const rows = [];
+    for (const upstreamModel of upstreams) {
+        try {
+            const pricing = await lookupModelPricing(admin, upstreamModel, {
+                inputTokens: 0,
+                cachedInputTokens: 0,
+                uncachedInputTokens: 0,
+                outputTokens: 0,
+                reasoningOutputTokens: 0,
+                totalTokens: 0,
+            });
+            rows.push({ upstreamModel, configured: Boolean(pricing) });
+        } catch {
+            rows.push({ upstreamModel, configured: false });
+        }
+    }
+
+    return {
+        configured: rows.every((row) => row.configured),
+        rows,
+    };
 }
 
 function hostedToolsDiagnostics(
