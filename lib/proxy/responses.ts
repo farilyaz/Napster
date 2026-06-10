@@ -15,6 +15,7 @@ export type PreparedResponsesBody = {
     upstreamModel: string;
     provider: NapProvider;
     reasoningEffort: string | null;
+    maxOutputTokens: number;
     body: Record<string, unknown>;
 };
 
@@ -38,6 +39,7 @@ export function prepareResponsesBody(input: Record<string, unknown>): PreparedRe
     const body = {
         ...input,
         model: upstreamModel,
+        max_output_tokens: clampMaxOutputTokens(input.max_output_tokens, modelConfig?.maxOutputTokens),
         reasoning: {
             ...(isPlainRecord(input.reasoning) ? input.reasoning : {}),
             effort: upstreamReasoningEffort,
@@ -55,8 +57,15 @@ export function prepareResponsesBody(input: Record<string, unknown>): PreparedRe
         upstreamModel,
         provider: modelConfig?.provider || "openai",
         reasoningEffort: requestedReasoningEffort || modelConfig?.defaultReasoningLevel || null,
+        maxOutputTokens: modelConfig?.maxOutputTokens || 4096,
         body,
     };
+}
+
+function clampMaxOutputTokens(value: unknown, modelLimit: number | undefined) {
+    const limit = modelLimit || 4096;
+    const requested = typeof value === "number" && Number.isFinite(value) ? Math.floor(value) : limit;
+    return Math.max(1, Math.min(requested, limit));
 }
 
 function readReasoningEffort(value: unknown) {

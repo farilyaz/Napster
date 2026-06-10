@@ -76,6 +76,18 @@ test("hosted proxy rejects unsupported reasoning levels", () => {
     );
 });
 
+test("hosted proxy clamps max output tokens to model cap", () => {
+    const prepared = prepareResponsesBody({
+        model: "gpt-5.3-codex",
+        reasoning: { effort: "medium" },
+        max_output_tokens: 999_999,
+        input: "hello",
+    });
+
+    assert.equal(prepared.maxOutputTokens, 128_000);
+    assert.equal(prepared.body.max_output_tokens, 128_000);
+});
+
 test("hosted proxy prepares MiniMax models through MiniMax provider", () => {
     process.env.NAP_PROXY_UPSTREAM_MINIMAX_M3 = "MiniMax-M3";
     const prepared = prepareResponsesBody({
