@@ -5,6 +5,7 @@ import { createTokenSet } from "../lib/auth/cli-oauth";
 import { authenticateProxyRequest, proxyAuthErrorResponse, ProxyAuthError, verifyCliJwt } from "../lib/proxy/auth";
 import { buildModelsResponse } from "../lib/proxy/models";
 import { calculateUsageCost, usageFromOpenAiResponse, type PricingRow } from "../lib/proxy/pricing";
+import { providerRequestConfig } from "../lib/proxy/providers";
 import { prepareResponsesBody, ProxyRequestError } from "../lib/proxy/responses";
 import { hasProxyQuota } from "../lib/proxy/usage";
 
@@ -73,6 +74,43 @@ test("hosted proxy rejects unsupported reasoning levels", () => {
         () => prepareResponsesBody({ model: "gpt-5.4-mini", reasoning: { effort: "minimal" }, input: "hello" }),
         (error) => error instanceof ProxyRequestError && error.code === "unsupported_reasoning"
     );
+});
+
+test("hosted proxy prepares MiniMax models through MiniMax provider", () => {
+    process.env.NAP_PROXY_UPSTREAM_MINIMAX_M3 = "MiniMax-M3";
+    const prepared = prepareResponsesBody({
+        model: "minimax-m3",
+        reasoning: { effort: "high" },
+        input: "hello",
+    });
+
+    assert.equal(prepared.provider, "minimax");
+    assert.equal(prepared.publicModel, "minimax-m3");
+    assert.equal(prepared.upstreamModel, "MiniMax-M3");
+    assert.equal(prepared.body.model, "MiniMax-M3");
+    assert.deepEqual((prepared.body.reasoning as Record<string, unknown>), { effort: "high" });
+});
+
+test("hosted proxy injects MiniMax API key only server side", () => {
+    const previousKey = process.env.MINIMAX_API_KEY;
+    const previousUrl = process.env.MINIMAX_OPENAI_BASE_URL;
+    process.env.MINIMAX_API_KEY = "minimax-secret";
+    process.env.MINIMAX_OPENAI_BASE_URL = "https://api.minimax.io/v1";
+
+    const config = providerRequestConfig("minimax", new Request("https://api.nap-code.com/v1/responses") as never);
+
+    assert.equal(config.url, "https://api.minimax.io/v1/responses");
+    assert.equal(config.headers.get("authorization"), "Bearer minimax-secret");
+    if (previousKey === undefined) {
+        delete process.env.MINIMAX_API_KEY;
+    } else {
+        process.env.MINIMAX_API_KEY = previousKey;
+    }
+    if (previousUrl === undefined) {
+        delete process.env.MINIMAX_OPENAI_BASE_URL;
+    } else {
+        process.env.MINIMAX_OPENAI_BASE_URL = previousUrl;
+    }
 });
 
 test("hosted proxy verifies CLI access token and session row", async () => {

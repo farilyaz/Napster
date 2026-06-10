@@ -1,4 +1,5 @@
 import { canonicalModelSlug, isNapProxyModelSlug, resolveNapProxyModel, upstreamModelFor, upstreamReasoningFor } from "@/lib/proxy/models";
+import type { NapProvider } from "@/lib/proxy/models";
 
 export class ProxyRequestError extends Error {
     code: string;
@@ -12,6 +13,7 @@ export class ProxyRequestError extends Error {
 export type PreparedResponsesBody = {
     publicModel: string;
     upstreamModel: string;
+    provider: NapProvider;
     reasoningEffort: string | null;
     body: Record<string, unknown>;
 };
@@ -51,6 +53,7 @@ export function prepareResponsesBody(input: Record<string, unknown>): PreparedRe
     return {
         publicModel,
         upstreamModel,
+        provider: modelConfig?.provider || "openai",
         reasoningEffort: requestedReasoningEffort || modelConfig?.defaultReasoningLevel || null,
         body,
     };

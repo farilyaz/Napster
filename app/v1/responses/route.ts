@@ -1,15 +1,14 @@
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { messageForProxyAccessReason, statusForProxyAccessReason } from "@/lib/proxy/access";
 import { authenticateProxyRequest, proxyAuthErrorResponse, ProxyAuthError } from "@/lib/proxy/auth";
+import { isProviderStream, providerRequestConfig, providerRequestId, providerUsageFromResponse } from "@/lib/proxy/providers";
 import { prepareResponsesBody, ProxyRequestError } from "@/lib/proxy/responses";
 import { assertModelPricingConfigured, hasProxyQuota, recordProxyUsage, usageFromOpenAiResponse } from "@/lib/proxy/usage";
+import type { NapProvider } from "@/lib/proxy/models";
 import { NextRequest } from "next/server";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
-
-const OPENAI_RESPONSES_URL = "https://api.openai.com/v1/responses";
-const STREAM_CONTENT_TYPES = ["text/event-stream", "application/x-ndjson"];
 
 export async function POST(request: NextRequest) {
     const startedAt = Date.now();
@@ -17,6 +16,7 @@ export async function POST(request: NextRequest) {
     let context: Awaited<ReturnType<typeof authenticateProxyRequest>> | null = null;
     let publicModel = "";
     let upstreamModel = "";
+    let provider: NapProvider = "openai";
     let reasoningEffort: string | null = null;
     let upstreamAttempted = false;
 
@@ -26,6 +26,7 @@ export async function POST(request: NextRequest) {
         const prepared = prepareResponsesBody(body);
         publicModel = prepared.publicModel;
         upstreamModel = prepared.upstreamModel;
+        provider = prepared.provider;
         reasoningEffort = prepared.reasoningEffort;
 
         const quota = await hasProxyQuota(admin, context.profileId, context.cliSessionId);
@@ -40,16 +41,17 @@ export async function POST(request: NextRequest) {
         }
 
         upstreamAttempted = true;
-        const upstream = await fetch(OPENAI_RESPONSES_URL, {
+        const providerConfig = providerRequestConfig(provider, request);
+        const upstream = await fetch(providerConfig.url, {
             method: "POST",
-            headers: upstreamHeaders(request),
+            headers: providerConfig.headers,
             body: JSON.stringify(prepared.body),
         });
 
-        const requestId = upstream.headers.get("x-request-id") || upstream.headers.get("x-oai-request-id");
+        const requestId = providerRequestId(upstream.headers);
         const contentType = upstream.headers.get("content-type") || "";
-        if (upstream.body && STREAM_CONTENT_TYPES.some((type) => contentType.includes(type))) {
-            const { stream, usagePromise } = meterStreamingBody(upstream.body);
+        if (upstream.body && isProviderStream(contentType)) {
+            const { stream, usagePromise } = meterStreamingBody(upstream.body, provider);
             usagePromise.then((usage) => {
                 if (!context) return;
                 recordProxyUsage(admin, {
@@ -74,7 +76,7 @@ export async function POST(request: NextRequest) {
 
         const text = await upstream.text();
         const json = tryParseJson(text);
-        const usage = usageFromOpenAiResponse(json);
+        const usage = providerUsageFromResponse(provider, json);
         await recordProxyUsage(admin, {
             profileId: context.profileId,
             cliSessionId: context.cliSessionId,
@@ -124,22 +126,6 @@ function proxyUsageError(error: unknown) {
     return error;
 }
 
-function upstreamHeaders(request: NextRequest) {
-    const apiKey = process.env.OPENAI_API_KEY?.trim();
-    if (!apiKey) {
-        throw new ProxyAuthError(500, "server_error", "Nap proxy is not configured.");
-    }
-
-    const headers = new Headers();
-    headers.set("Authorization", `Bearer ${apiKey}`);
-    headers.set("Content-Type", "application/json");
-    for (const name of ["openai-beta", "x-stainless-timeout", "x-stainless-retry-count"]) {
-        const value = request.headers.get(name);
-        if (value) headers.set(name, value);
-    }
-    return headers;
-}
-
 function responseHeaders(upstreamHeaders: Headers) {
     const headers = new Headers();
     for (const [name, value] of upstreamHeaders.entries()) {
@@ -153,7 +139,7 @@ function responseHeaders(upstreamHeaders: Headers) {
     return headers;
 }
 
-function meterStreamingBody(body: ReadableStream<Uint8Array>) {
+function meterStreamingBody(body: ReadableStream<Uint8Array>, provider: NapProvider) {
     const decoder = new TextDecoder();
     const encoder = new TextEncoder();
     let buffered = "";
@@ -167,14 +153,14 @@ function meterStreamingBody(body: ReadableStream<Uint8Array>) {
         transform(chunk, controller) {
             const text = decoder.decode(chunk, { stream: true });
             buffered += text;
-            usage = usageFromStreamBuffer(buffered, usage);
+            usage = usageFromStreamBuffer(buffered, usage, provider);
             controller.enqueue(encoder.encode(text));
         },
         flush(controller) {
             const text = decoder.decode();
             if (text) {
                 buffered += text;
-                usage = usageFromStreamBuffer(buffered, usage);
+                usage = usageFromStreamBuffer(buffered, usage, provider);
                 controller.enqueue(encoder.encode(text));
             }
             resolveUsage(usage);
@@ -184,7 +170,7 @@ function meterStreamingBody(body: ReadableStream<Uint8Array>) {
     return { stream, usagePromise };
 }
 
-function usageFromStreamBuffer(buffer: string, fallback: ReturnType<typeof usageFromOpenAiResponse>) {
+function usageFromStreamBuffer(buffer: string, fallback: ReturnType<typeof usageFromOpenAiResponse>, provider: NapProvider) {
     let current = fallback;
     for (const line of buffer.split("\n")) {
         if (!line.startsWith("data:")) continue;
@@ -193,9 +179,9 @@ function usageFromStreamBuffer(buffer: string, fallback: ReturnType<typeof usage
         const parsed = tryParseJson(data);
         if (!isPlainRecord(parsed)) continue;
         if (parsed.type === "response.completed" && isPlainRecord(parsed.response)) {
-            current = usageFromOpenAiResponse(parsed.response);
+            current = providerUsageFromResponse(provider, parsed.response);
         } else if (isPlainRecord(parsed.usage)) {
-            current = usageFromOpenAiResponse(parsed);
+            current = providerUsageFromResponse(provider, parsed);
         }
     }
     return current;
