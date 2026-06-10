@@ -39,6 +39,8 @@ Apply migrations in timestamp order. The sync branch adds:
 
 After applying migrations, run `supabase/manual_access_health_check.sql` for the target user/session. The health check should show the access resolver, pricing rows, manual grant, and current CLI session.
 
+Run `supabase/expire_proxy_usage_reservations.sql` from a service-role maintenance job or the Supabase SQL editor to reclaim expired reservations after disconnects, failed streams, or abandoned retries.
+
 ## Usage Accounting Contract
 
 Provider usage remains exact internally:
