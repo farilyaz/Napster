@@ -217,7 +217,7 @@ test("hosted proxy applies default Nap retail multiplier to provider cost", () =
         cached_input_cost_per_million_cents: 50,
         output_cost_per_million_cents: 3000,
         reasoning_output_cost_per_million_cents: null,
-        retail_multiplier: 2,
+        retail_multiplier: 1.25,
     };
 
     const cost = calculateUsageCost({
@@ -230,8 +230,8 @@ test("hosted proxy applies default Nap retail multiplier to provider cost", () =
     }, pricing);
 
     assert.equal(cost.providerCostCents, 1.41);
-    assert.equal(cost.billableCostCents, 2.82);
-    assert.equal(cost.retailMultiplier, 2);
+    assert.equal(cost.billableCostCents, 1.7625);
+    assert.equal(cost.retailMultiplier, 1.25);
     if (previousMultiplier === undefined) {
         delete process.env.NAP_USAGE_RETAIL_MULTIPLIER;
     } else {
@@ -252,7 +252,7 @@ test("hosted proxy allows server-side retail multiplier override", () => {
         cached_input_cost_per_million_cents: 50,
         output_cost_per_million_cents: 3000,
         reasoning_output_cost_per_million_cents: null,
-        retail_multiplier: 2,
+        retail_multiplier: 1.25,
     };
 
     const cost = calculateUsageCost({
@@ -287,7 +287,7 @@ test("hosted proxy can price reasoning output separately", () => {
         cached_input_cost_per_million_cents: 50,
         output_cost_per_million_cents: 3000,
         reasoning_output_cost_per_million_cents: 4000,
-        retail_multiplier: 2,
+        retail_multiplier: 1.25,
     };
 
     const cost = calculateUsageCost({
@@ -300,7 +300,7 @@ test("hosted proxy can price reasoning output separately", () => {
     }, pricing);
 
     assert.equal(cost.providerCostCents, 3.25);
-    assert.equal(cost.billableCostCents, 6.5);
+    assert.equal(cost.billableCostCents, 4.0625);
     if (previousMultiplier === undefined) {
         delete process.env.NAP_USAGE_RETAIL_MULTIPLIER;
     } else {
@@ -338,6 +338,31 @@ function fakeAccessResolver(row: Record<string, unknown> | null, error: Record<s
             return {
                 async single() {
                     return { data: row, error };
+                },
+            };
+        },
+        from(table: string) {
+            assert.equal(table, "individual_accounts");
+            return {
+                select(columns: string) {
+                    assert.equal(columns, "included_tokens, purchased_tokens, used_tokens, remaining_tokens");
+                    return this;
+                },
+                eq(column: string, value: string) {
+                    assert.equal(column, "profile_id");
+                    assert.equal(value, "profile-1");
+                    return this;
+                },
+                async maybeSingle() {
+                    return {
+                        data: {
+                            included_tokens: 1000,
+                            purchased_tokens: 0,
+                            used_tokens: 100,
+                            remaining_tokens: 900,
+                        },
+                        error: null,
+                    };
                 },
             };
         },
