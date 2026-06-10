@@ -37,8 +37,47 @@ export function isProviderStream(contentType: string) {
     return STREAM_CONTENT_TYPES.some((type) => contentType.includes(type));
 }
 
-export function providerUsageFromResponse(_provider: NapProvider, value: unknown): OpenAiUsageBreakdown {
+export function providerUsageFromResponse(provider: NapProvider, value: unknown): OpenAiUsageBreakdown {
+    if (provider === "minimax") {
+        const minimaxUsage = usageFromMiniMaxResponse(value);
+        if (minimaxUsage) return minimaxUsage;
+    }
     return usageFromOpenAiResponse(value);
+}
+
+function usageFromMiniMaxResponse(value: unknown): OpenAiUsageBreakdown | null {
+    if (!value || typeof value !== "object") return null;
+    const response = value as { usage?: Record<string, unknown> };
+    const usage = response.usage;
+    if (!usage || typeof usage !== "object") return null;
+
+    const directCacheRead = readNumber(usage.cache_read_input_tokens);
+    const cacheCreation = readNumber(usage.cache_creation_input_tokens) ?? 0;
+    if (directCacheRead === null && cacheCreation === 0) {
+        return null;
+    }
+
+    const newInputTokens = readNumber(usage.input_tokens) ?? readNumber(usage.prompt_tokens) ?? 0;
+    const cachedInputTokens = directCacheRead ?? 0;
+    const outputTokens = readNumber(usage.output_tokens) ?? readNumber(usage.completion_tokens) ?? 0;
+    const outputDetails = readRecord(usage.output_tokens_details) || readRecord(usage.completion_tokens_details);
+    const reasoningOutputTokens = readNumber(outputDetails?.reasoning_tokens)
+        ?? readNumber(outputDetails?.reasoning_output_tokens)
+        ?? readNumber(usage.reasoning_tokens)
+        ?? readNumber(usage.reasoning_output_tokens)
+        ?? 0;
+    const uncachedInputTokens = newInputTokens + cacheCreation;
+    const inputTokens = uncachedInputTokens + cachedInputTokens;
+    const totalTokens = readNumber(usage.total_tokens) ?? inputTokens + outputTokens;
+
+    return {
+        inputTokens,
+        cachedInputTokens,
+        uncachedInputTokens,
+        outputTokens,
+        reasoningOutputTokens,
+        totalTokens,
+    };
 }
 
 export function providerConfigStatus() {
@@ -116,4 +155,12 @@ function forwardedProviderHeaders(provider: NapProvider) {
         return ["x-stainless-timeout", "x-stainless-retry-count"];
     }
     return ["openai-beta", "x-stainless-timeout", "x-stainless-retry-count"];
+}
+
+function readNumber(value: unknown) {
+    return typeof value === "number" && Number.isFinite(value) ? value : null;
+}
+
+function readRecord(value: unknown) {
+    return value && typeof value === "object" && !Array.isArray(value) ? value as Record<string, unknown> : null;
 }

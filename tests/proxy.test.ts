@@ -5,7 +5,7 @@ import { createTokenSet } from "../lib/auth/cli-oauth";
 import { authenticateProxyRequest, proxyAuthErrorResponse, ProxyAuthError, verifyCliJwt } from "../lib/proxy/auth";
 import { buildModelsResponse } from "../lib/proxy/models";
 import { calculateUsageCost, usageFromOpenAiResponse, type PricingRow } from "../lib/proxy/pricing";
-import { providerCompactRequestConfig, providerConfigStatus, providerRequestConfig } from "../lib/proxy/providers";
+import { providerCompactRequestConfig, providerConfigStatus, providerRequestConfig, providerUsageFromResponse } from "../lib/proxy/providers";
 import { prepareResponsesBody, ProxyRequestError } from "../lib/proxy/responses";
 import { authorizeProxyUsageReservation, hasProxyQuota } from "../lib/proxy/usage";
 import { buildUsageStatusPayload } from "../lib/proxy/usage-status";
@@ -182,6 +182,47 @@ test("hosted proxy provider health status redacts secrets", () => {
     } else {
         process.env.MINIMAX_API_KEY = previousMiniMax;
     }
+});
+
+test("hosted proxy parses MiniMax native cache usage", () => {
+    const usage = providerUsageFromResponse("minimax", {
+        usage: {
+            input_tokens: 108,
+            cache_read_input_tokens: 14813,
+            output_tokens: 91,
+            reasoning_tokens: 12,
+        },
+    });
+
+    assert.deepEqual(usage, {
+        inputTokens: 14921,
+        cachedInputTokens: 14813,
+        uncachedInputTokens: 108,
+        outputTokens: 91,
+        reasoningOutputTokens: 12,
+        totalTokens: 15012,
+    });
+});
+
+test("hosted proxy parses MiniMax OpenAI-compatible cache usage", () => {
+    const usage = providerUsageFromResponse("minimax", {
+        usage: {
+            prompt_tokens: 2000,
+            prompt_tokens_details: { cached_tokens: 1500 },
+            completion_tokens: 400,
+            completion_tokens_details: { reasoning_tokens: 100 },
+            total_tokens: 2400,
+        },
+    });
+
+    assert.deepEqual(usage, {
+        inputTokens: 2000,
+        cachedInputTokens: 1500,
+        uncachedInputTokens: 500,
+        outputTokens: 400,
+        reasoningOutputTokens: 100,
+        totalTokens: 2400,
+    });
 });
 
 test("hosted proxy verifies CLI access token and session row", async () => {
