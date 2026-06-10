@@ -1,4 +1,4 @@
-import { isNapProxyModelSlug, resolveNapProxyModel, upstreamModelFor } from "@/lib/proxy/models";
+import { canonicalModelSlug, isNapProxyModelSlug, resolveNapProxyModel, upstreamModelFor, upstreamReasoningFor } from "@/lib/proxy/models";
 
 export class ProxyRequestError extends Error {
     code: string;
@@ -17,26 +17,42 @@ export type PreparedResponsesBody = {
 };
 
 export function prepareResponsesBody(input: Record<string, unknown>): PreparedResponsesBody {
-    const publicModel = typeof input.model === "string" ? input.model : "";
-    if (!isNapProxyModelSlug(publicModel)) {
+    const requestedModel = typeof input.model === "string" ? input.model : "";
+    if (!isNapProxyModelSlug(requestedModel)) {
         throw new ProxyRequestError("unsupported_model", "Requested model is not available on Nap.");
     }
 
-    const upstreamModel = upstreamModelFor(publicModel) || publicModel;
-    const modelConfig = resolveNapProxyModel(publicModel);
+    const publicModel = canonicalModelSlug(requestedModel) || requestedModel;
+    const upstreamModel = upstreamModelFor(requestedModel) || publicModel;
+    const modelConfig = resolveNapProxyModel(requestedModel);
+    const requestedReasoningEffort = readReasoningEffort(input.reasoning);
+    const upstreamReasoningEffort = modelConfig
+        ? upstreamReasoningFor(modelConfig, requestedReasoningEffort)
+        : requestedReasoningEffort;
+    if (!upstreamReasoningEffort) {
+        throw new ProxyRequestError("unsupported_reasoning", "Requested reasoning level is not available on this model.");
+    }
+
+    const body = {
+        ...input,
+        model: upstreamModel,
+        reasoning: {
+            ...(isPlainRecord(input.reasoning) ? input.reasoning : {}),
+            effort: upstreamReasoningEffort,
+        },
+        metadata: {
+            ...(isPlainRecord(input.metadata) ? input.metadata : {}),
+            nap_public_model: publicModel,
+            nap_requested_model: requestedModel,
+            nap_model_profile: modelConfig?.displayName || publicModel,
+        },
+    };
+
     return {
         publicModel,
         upstreamModel,
-        reasoningEffort: readReasoningEffort(input.reasoning),
-        body: {
-            ...input,
-            model: upstreamModel,
-            metadata: {
-                ...(isPlainRecord(input.metadata) ? input.metadata : {}),
-                nap_public_model: publicModel,
-                nap_model_profile: modelConfig?.displayName || publicModel,
-            },
-        },
+        reasoningEffort: requestedReasoningEffort || modelConfig?.defaultReasoningLevel || null,
+        body,
     };
 }
 

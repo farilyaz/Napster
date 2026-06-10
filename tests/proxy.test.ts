@@ -12,30 +12,52 @@ test("hosted proxy exposes exactly the public Nap models", () => {
     const slugs = buildModelsResponse().models.map((model) => model.slug);
     assert.deepEqual(slugs, [
         "gpt-5.5",
+        "gpt-5.4",
         "gpt-5.4-mini",
         "gpt-5.3-codex",
-        "claude-opus-4-7",
+        "claude-opus-4-8",
         "claude-sonnet-4-6",
+        "minimax-m3",
+        "minimax-m2.7",
     ]);
 });
 
 test("hosted proxy rewrites Claude profile slugs to configured OpenAI upstreams", () => {
-    process.env.NAP_PROXY_UPSTREAM_CLAUDE_OPUS_4_7 = "gpt-5.5";
+    process.env.NAP_PROXY_UPSTREAM_CLAUDE_OPUS_4_8 = "gpt-5.5";
     const prepared = prepareResponsesBody({
-        model: "claude-opus-4-7",
-        reasoning: { effort: "high" },
+        model: "claude-opus-4-8",
+        reasoning: { effort: "max" },
         metadata: { caller: "test" },
         input: "hello",
     });
 
-    assert.equal(prepared.publicModel, "claude-opus-4-7");
+    assert.equal(prepared.publicModel, "claude-opus-4-8");
     assert.equal(prepared.upstreamModel, "gpt-5.5");
-    assert.equal(prepared.reasoningEffort, "high");
+    assert.equal(prepared.reasoningEffort, "max");
     assert.equal(prepared.body.model, "gpt-5.5");
+    assert.deepEqual((prepared.body.reasoning as Record<string, unknown>), { effort: "xhigh" });
     assert.deepEqual(prepared.body.metadata, {
         caller: "test",
-        nap_public_model: "claude-opus-4-7",
-        nap_model_profile: "Claude Opus 4.7",
+        nap_public_model: "claude-opus-4-8",
+        nap_requested_model: "claude-opus-4-8",
+        nap_model_profile: "Claude Opus 4.8",
+    });
+});
+
+test("hosted proxy accepts legacy Claude Opus 4.7 slug as Opus 4.8", () => {
+    const prepared = prepareResponsesBody({
+        model: "claude-opus-4-7",
+        reasoning: { effort: "xhigh" },
+        input: "hello",
+    });
+
+    assert.equal(prepared.publicModel, "claude-opus-4-8");
+    assert.equal(prepared.upstreamModel, "gpt-5.5");
+    assert.deepEqual((prepared.body.reasoning as Record<string, unknown>), { effort: "high" });
+    assert.deepEqual(prepared.body.metadata, {
+        nap_public_model: "claude-opus-4-8",
+        nap_requested_model: "claude-opus-4-7",
+        nap_model_profile: "Claude Opus 4.8",
     });
 });
 
@@ -43,6 +65,13 @@ test("hosted proxy rejects removed model slugs", () => {
     assert.throws(
         () => prepareResponsesBody({ model: "gpt-5.3-nap", input: "hello" }),
         (error) => error instanceof ProxyRequestError && error.code === "unsupported_model"
+    );
+});
+
+test("hosted proxy rejects unsupported reasoning levels", () => {
+    assert.throws(
+        () => prepareResponsesBody({ model: "gpt-5.4-mini", reasoning: { effort: "minimal" }, input: "hello" }),
+        (error) => error instanceof ProxyRequestError && error.code === "unsupported_reasoning"
     );
 });
 
