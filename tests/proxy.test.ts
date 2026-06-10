@@ -397,6 +397,26 @@ test("hosted proxy reserves retail usage before upstream calls", async () => {
     assert.equal((captured.payload?.metadata as Record<string, unknown>).retail_multiplier, 1.25);
 });
 
+test("hosted proxy reservation fails closed when pricing is missing", async () => {
+    const reservation = await authorizeProxyUsageReservation(fakeMissingPricingAdmin(), {
+        profileId: "profile-1",
+        cliSessionId: "session-1",
+        modelSlug: "gpt-5.3-codex",
+        upstreamModel: "missing-model",
+        body: { input: "hello" },
+        maxOutputTokens: 128_000,
+        requestId: "request-1",
+    });
+
+    assert.deepEqual(reservation, {
+        allowed: false,
+        reason: "pricing_not_configured",
+        reservationId: null,
+        accessGrantId: null,
+        estimatedBillableCostCents: 0,
+    });
+});
+
 test("hosted usage status exposes plan usage without provider audit fields", () => {
     const payload = buildUsageStatusPayload({
         profileId: "profile-1",
@@ -620,6 +640,31 @@ function fakeAccessResolver(row: Record<string, unknown> | null, error: Record<s
                         },
                         error: null,
                     };
+                },
+            };
+        },
+    } as never;
+}
+
+function fakeMissingPricingAdmin() {
+    return {
+        from(table: string) {
+            assert.equal(table, "model_pricing");
+            return {
+                select() {
+                    return this;
+                },
+                eq() {
+                    return this;
+                },
+                in() {
+                    return this;
+                },
+                order() {
+                    return this;
+                },
+                async limit() {
+                    return { data: [], error: null };
                 },
             };
         },

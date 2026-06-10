@@ -46,6 +46,7 @@ export type ProxyQuotaReason =
     | "access_lookup_failed"
     | "seat_limit_exceeded"
     | "quota_exhausted"
+    | "pricing_not_configured"
     | "quota_lookup_failed";
 
 type ProxyAccessResolution = {
@@ -169,7 +170,7 @@ export async function authorizeProxyUsageReservation(
     if (!pricing) {
         return {
             allowed: false,
-            reason: "quota_lookup_failed",
+            reason: "pricing_not_configured",
             reservationId: null,
             accessGrantId: null,
             estimatedBillableCostCents: 0,
