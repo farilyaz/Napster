@@ -5,7 +5,7 @@ import { createTokenSet } from "../lib/auth/cli-oauth";
 import { authenticateProxyRequest, proxyAuthErrorResponse, ProxyAuthError, verifyCliJwt } from "../lib/proxy/auth";
 import { buildModelsResponse } from "../lib/proxy/models";
 import { calculateUsageCost, usageFromOpenAiResponse, type PricingRow } from "../lib/proxy/pricing";
-import { providerRequestConfig } from "../lib/proxy/providers";
+import { providerConfigStatus, providerRequestConfig } from "../lib/proxy/providers";
 import { prepareResponsesBody, ProxyRequestError } from "../lib/proxy/responses";
 import { hasProxyQuota } from "../lib/proxy/usage";
 
@@ -110,6 +110,31 @@ test("hosted proxy injects MiniMax API key only server side", () => {
         delete process.env.MINIMAX_OPENAI_BASE_URL;
     } else {
         process.env.MINIMAX_OPENAI_BASE_URL = previousUrl;
+    }
+});
+
+test("hosted proxy provider health status redacts secrets", () => {
+    const previousOpenAi = process.env.OPENAI_API_KEY;
+    const previousMiniMax = process.env.MINIMAX_API_KEY;
+    process.env.OPENAI_API_KEY = "openai-secret";
+    process.env.MINIMAX_API_KEY = "minimax-secret";
+
+    const status = providerConfigStatus();
+    const serialized = JSON.stringify(status);
+
+    assert.equal(status.openai.configured, true);
+    assert.equal(status.minimax.configured, true);
+    assert.equal(serialized.includes("openai-secret"), false);
+    assert.equal(serialized.includes("minimax-secret"), false);
+    if (previousOpenAi === undefined) {
+        delete process.env.OPENAI_API_KEY;
+    } else {
+        process.env.OPENAI_API_KEY = previousOpenAi;
+    }
+    if (previousMiniMax === undefined) {
+        delete process.env.MINIMAX_API_KEY;
+    } else {
+        process.env.MINIMAX_API_KEY = previousMiniMax;
     }
 });
 

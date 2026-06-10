@@ -33,6 +33,19 @@ export function providerUsageFromResponse(_provider: NapProvider, value: unknown
     return usageFromOpenAiResponse(value);
 }
 
+export function providerConfigStatus() {
+    return {
+        openai: {
+            configured: Boolean(process.env.OPENAI_API_KEY?.trim()),
+            responsesUrl: providerResponsesUrl("openai"),
+        },
+        minimax: {
+            configured: Boolean(process.env.MINIMAX_API_KEY?.trim()),
+            responsesUrl: providerResponsesUrl("minimax"),
+        },
+    };
+}
+
 function providerResponsesUrl(provider: NapProvider) {
     if (provider === "minimax") {
         const base = process.env.MINIMAX_RESPONSES_URL?.trim()
