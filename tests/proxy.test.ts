@@ -7,7 +7,7 @@ import { buildModelsResponse } from "../lib/proxy/models";
 import { calculateUsageCost, usageFromOpenAiResponse, type PricingRow } from "../lib/proxy/pricing";
 import { providerCompactRequestConfig, providerConfigStatus, providerRequestConfig } from "../lib/proxy/providers";
 import { prepareResponsesBody, ProxyRequestError } from "../lib/proxy/responses";
-import { hasProxyQuota } from "../lib/proxy/usage";
+import { authorizeProxyUsageReservation, hasProxyQuota } from "../lib/proxy/usage";
 
 function restoreEnv(name: string, value: string | undefined) {
     if (value === undefined) {
@@ -291,6 +291,33 @@ test("hosted proxy reports missing access resolver migration", async () => {
     assert.equal(quota.reason, "access_schema_missing");
 });
 
+test("hosted proxy reserves retail usage before upstream calls", async () => {
+    const captured: { payload?: Record<string, unknown> } = {};
+    const admin = fakeReservationAdmin(captured);
+
+    const reservation = await authorizeProxyUsageReservation(admin, {
+        profileId: "profile-1",
+        cliSessionId: "session-1",
+        modelSlug: "gpt-5.3-codex",
+        upstreamModel: "gpt-5.3-codex",
+        body: { input: "hello world" },
+        maxOutputTokens: 1000,
+        requestId: "request-1",
+    });
+
+    assert.equal(reservation.allowed, true);
+    assert.equal(reservation.reservationId, "reservation-1");
+    assert.equal(reservation.accessGrantId, "grant-1");
+    assert.equal(captured.payload?.profile_id, "profile-1");
+    assert.equal(captured.payload?.cli_session_id, "session-1");
+    assert.equal(captured.payload?.idempotency_key, "session-1:reserve:request-1");
+    assert.equal(captured.payload?.public_model_slug, "gpt-5.3-codex");
+    assert.equal(captured.payload?.upstream_model, "gpt-5.3-codex");
+    assert.equal(captured.payload?.estimated_billable_cost_cents, reservation.estimatedBillableCostCents);
+    assert.equal(reservation.estimatedBillableCostCents > 0, true);
+    assert.equal((captured.payload?.metadata as Record<string, unknown>).retail_multiplier, 1.25);
+});
+
 test("hosted proxy parses OpenAI usage token categories exactly", () => {
     const usage = usageFromOpenAiResponse({
         usage: {
@@ -468,6 +495,61 @@ function fakeAccessResolver(row: Record<string, unknown> | null, error: Record<s
                             purchased_tokens: 0,
                             used_tokens: 100,
                             remaining_tokens: 900,
+                        },
+                        error: null,
+                    };
+                },
+            };
+        },
+    } as never;
+}
+
+function fakeReservationAdmin(captured: { payload?: Record<string, unknown> }) {
+    const pricing: PricingRow = {
+        id: "pricing-1",
+        upstream_model: "gpt-5.3-codex",
+        service_tier: "standard",
+        context_tier: "short",
+        currency: "USD",
+        input_cost_per_million_cents: 500,
+        cached_input_cost_per_million_cents: 50,
+        output_cost_per_million_cents: 3000,
+        reasoning_output_cost_per_million_cents: null,
+        retail_multiplier: 1.25,
+    };
+
+    return {
+        from(table: string) {
+            assert.equal(table, "model_pricing");
+            return {
+                select() {
+                    return this;
+                },
+                eq() {
+                    return this;
+                },
+                in() {
+                    return this;
+                },
+                order() {
+                    return this;
+                },
+                async limit() {
+                    return { data: [pricing], error: null };
+                },
+            };
+        },
+        rpc(name: string, args: Record<string, unknown>) {
+            assert.equal(name, "authorize_proxy_usage");
+            captured.payload = args.payload as Record<string, unknown>;
+            return {
+                async single() {
+                    return {
+                        data: {
+                            allowed: true,
+                            reservation_id: "reservation-1",
+                            access_grant_id: "grant-1",
+                            estimated_billable_cost_cents: captured.payload?.estimated_billable_cost_cents,
                         },
                         error: null,
                     };
