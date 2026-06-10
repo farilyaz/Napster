@@ -24,6 +24,7 @@ declare
   required_name text;
   pricing_model text;
   session_order_column text;
+  required_column text;
 begin
   foreach required_name in array array[
     'public.access_grants',
@@ -34,6 +35,35 @@ begin
   ] loop
     insert into nap_manual_access_health_check
     select 'required_table', required_name, to_regclass(required_name) is not null, null;
+  end loop;
+
+  foreach required_column in array array[
+    'access_grants.usage_budget_cents',
+    'access_grants.usage_used_cents',
+    'access_grants.usage_reserved_cents',
+    'access_grants.account_kind',
+    'access_grants.organization_id',
+    'access_grants.profile_id',
+    'cli_sessions.profile_id',
+    'cli_sessions.organization_id',
+    'model_pricing.upstream_model',
+    'model_pricing.retail_multiplier',
+    'usage_events.provider_cost_cents',
+    'usage_events.billable_cost_cents',
+    'usage_events.access_grant_id'
+  ] loop
+    insert into nap_manual_access_health_check
+    select
+      'required_column',
+      'public.' || required_column,
+      exists (
+        select 1
+        from information_schema.columns
+        where table_schema = 'public'
+          and table_name = split_part(required_column, '.', 1)
+          and column_name = split_part(required_column, '.', 2)
+      ),
+      null;
   end loop;
 
   insert into nap_manual_access_health_check
