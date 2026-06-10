@@ -28,7 +28,7 @@ export async function GET(request: NextRequest) {
         usageStart.setDate(today.getDate() - 90);
         const usageStartKey = usageStart.toISOString().slice(0, 10);
 
-        const [organizationResult, accessGrantResult, membersResult, usageResult, usageEventsResult, paymentsResult, billingResult, invitationsResult] = await Promise.all([
+        const [organizationResult, accessGrantResult, membersResult, usageResult, usageEventsResult, paymentsResult, billingResult, manualInvoicesResult, manualPaymentsResult, invitationsResult] = await Promise.all([
             admin
                 .from("organizations")
                 .select("id, name, slug, billing_email, money_per_seat_cents, seat_count, seat_limit, plan_slug, subscription_status, current_period_start, current_period_end, next_billing_at, included_tokens, purchased_tokens, used_tokens, remaining_tokens, monthly_action_limit, metadata, created_at")
@@ -74,6 +74,18 @@ export async function GET(request: NextRequest) {
                 .order("period_start", { ascending: false })
                 .limit(12),
             admin
+                .from("billing_invoices")
+                .select("id, invoice_number, status, currency, amount_cents, seats, period_start, period_end, issued_at, due_at, paid_at, hosted_invoice_url, pdf_url, notes")
+                .eq("organization_id", organizationId)
+                .order("issued_at", { ascending: false })
+                .limit(24),
+            admin
+                .from("manual_payments")
+                .select("id, invoice_id, status, currency, amount_cents, provider, reference, paid_at, notes")
+                .eq("organization_id", organizationId)
+                .order("paid_at", { ascending: false })
+                .limit(24),
+            admin
                 .from("organization_invitations")
                 .select("id, email, role, status, expires_at, created_at")
                 .eq("organization_id", organizationId)
@@ -85,8 +97,8 @@ export async function GET(request: NextRequest) {
             return NextResponse.json({ error: organizationResult.error?.message || "Organisation not found." }, { status: 404 });
         }
 
-        if (accessGrantResult.error || membersResult.error || usageResult.error || usageEventsResult.error || paymentsResult.error || billingResult.error) {
-            return NextResponse.json({ error: accessGrantResult.error?.message || membersResult.error?.message || usageResult.error?.message || usageEventsResult.error?.message || paymentsResult.error?.message || billingResult.error?.message || "Could not load organisation." }, { status: 500 });
+        if (accessGrantResult.error || membersResult.error || usageResult.error || usageEventsResult.error || paymentsResult.error || billingResult.error || manualInvoicesResult.error || manualPaymentsResult.error) {
+            return NextResponse.json({ error: accessGrantResult.error?.message || membersResult.error?.message || usageResult.error?.message || usageEventsResult.error?.message || paymentsResult.error?.message || billingResult.error?.message || manualInvoicesResult.error?.message || manualPaymentsResult.error?.message || "Could not load organisation." }, { status: 500 });
         }
 
         const members = membersResult.data || [];
@@ -239,6 +251,8 @@ export async function GET(request: NextRequest) {
             modelUsage: Array.from(usageByModel.values()).sort((a, b) => b.billableCostCents - a.billableCostCents),
             payments: paymentsResult.data || [],
             billingPeriods: billingResult.data || [],
+            manualInvoices: manualInvoicesResult.data || [],
+            manualPayments: manualPaymentsResult.data || [],
             invitations: invitationError ? [] : invitationsResult.data || [],
             invitationError,
         });
