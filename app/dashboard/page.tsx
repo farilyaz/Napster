@@ -1463,7 +1463,7 @@ export default function DashboardPage() {
                                     const active = item.tab ? activeTab === item.tab : false;
                                     const className = `flex w-full items-center gap-2.5 rounded-lg px-3 py-1.5 text-left transition ${
                                         active
-                                            ? "bg-[#1E1E1E] text-white"
+                                            ? "bg-[#151515] text-white"
                                             : "text-[#9a9a9a] hover:bg-white/[0.06] hover:text-white"
                                     }`;
 
