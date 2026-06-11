@@ -6,8 +6,8 @@ body {
 }
 
 .site-x-padding {
-  padding-left: clamp(1.25rem, 5vw, 5rem);
-  padding-right: clamp(1.25rem, 5vw, 5rem);
+  padding-left: clamp(1.25rem, 6.25vw, 5rem);
+  padding-right: clamp(1.25rem, 6.25vw, 5rem);
 }
 
 img {
