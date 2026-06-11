@@ -1,3 +1,5 @@
-// Temporary dashboard-only bypass while the auth flow is hidden.
-// Flip this to false when real login should be restored.
-export const demoAuthBypassEnabled = false;
+// Demo dashboard data is a local development aid only. Production must always
+// render authenticated setup states backed by real account data.
+export const demoAuthBypassEnabled =
+    process.env.NODE_ENV !== "production" &&
+    process.env.NEXT_PUBLIC_NAP_DASHBOARD_DEMO === "1";

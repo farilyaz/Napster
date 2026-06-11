@@ -59,6 +59,48 @@ test("hosted proxy pricing migration covers every configured upstream", () => {
     );
 });
 
+test("hosted usage RPC migrations default to 1.25 retail multiplier", () => {
+    const usageRpcMigrations = [
+        "supabase/migrations/202605280003_record_proxy_usage_rpc.sql",
+        "supabase/migrations/202605300002_manual_grant_usage_rpc.sql",
+    ];
+
+    for (const path of usageRpcMigrations) {
+        const migration = readFileSync(path, "utf8");
+        assert.equal(
+            migration.includes("coalesce((payload->>'retail_multiplier')::numeric, 2.0)"),
+            false,
+            `${path} must not default usage retail multiplier to 2.0`
+        );
+        assert.ok(
+            migration.includes("coalesce((payload->>'retail_multiplier')::numeric, 1.25)"),
+            `${path} must default usage retail multiplier to 1.25`
+        );
+    }
+});
+
+test("hosted usage schema defaults retail multiplier to 1.25", () => {
+    const schemaMigrations = [
+        "supabase/migrations/202605280001_usage_pricing.sql",
+        "supabase/migrations/202605280002_usage_precision.sql",
+        "supabase/migrations/202606110001_retail_multiplier_defaults.sql",
+    ];
+
+    for (const path of schemaMigrations) {
+        const migration = readFileSync(path, "utf8");
+        assert.ok(migration.includes("1.25"), `${path} must pin 1.25 retail metering`);
+    }
+
+    assert.equal(
+        readFileSync("supabase/migrations/202605280001_usage_pricing.sql", "utf8").includes("default 2.0"),
+        false
+    );
+    assert.equal(
+        readFileSync("supabase/migrations/202605280002_usage_precision.sql", "utf8").includes("default 2.0"),
+        false
+    );
+});
+
 test("hosted backend docs stay aligned with sync catalog", () => {
     const docs = readFileSync("docs/api-backend.md", "utf8");
 
@@ -69,7 +111,20 @@ test("hosted backend docs stay aligned with sync catalog", () => {
     assert.equal(docs.includes("default `2.0`"), false);
 });
 
+test("hosted Claude profiles hide upstream provider details in identity instructions", () => {
+    const models = buildModelsResponse().models.filter((model) => model.slug.startsWith("claude-"));
+
+    assert.ok(models.length >= 2);
+    for (const model of models) {
+        assert.ok(model.base_instructions.includes(model.slug === "claude-opus-4-8" ? "Claude Opus 4.8" : "Claude Sonnet 4.6"));
+        assert.equal(model.base_instructions.includes("OpenAI"), false);
+        assert.equal(model.base_instructions.includes("gpt-"), false);
+        assert.equal(model.base_instructions.includes("upstream"), true);
+    }
+});
+
 test("hosted proxy rewrites Claude profile slugs to configured OpenAI upstreams", () => {
+    const previousOpus48 = process.env.NAP_PROXY_UPSTREAM_CLAUDE_OPUS_4_8;
     process.env.NAP_PROXY_UPSTREAM_CLAUDE_OPUS_4_8 = "gpt-5.5";
     const prepared = prepareResponsesBody({
         model: "claude-opus-4-8",
@@ -89,6 +144,26 @@ test("hosted proxy rewrites Claude profile slugs to configured OpenAI upstreams"
         nap_requested_model: "claude-opus-4-8",
         nap_model_profile: "Claude Opus 4.8",
     });
+    restoreEnv("NAP_PROXY_UPSTREAM_CLAUDE_OPUS_4_8", previousOpus48);
+});
+
+test("hosted proxy accepts legacy Claude Opus upstream env name", () => {
+    const previousOpus48 = process.env.NAP_PROXY_UPSTREAM_CLAUDE_OPUS_4_8;
+    const previousOpus47 = process.env.NAP_PROXY_UPSTREAM_CLAUDE_OPUS_4_7;
+    delete process.env.NAP_PROXY_UPSTREAM_CLAUDE_OPUS_4_8;
+    process.env.NAP_PROXY_UPSTREAM_CLAUDE_OPUS_4_7 = "gpt-5.5-legacy-env";
+
+    const prepared = prepareResponsesBody({
+        model: "claude-opus-4-8",
+        reasoning: { effort: "medium" },
+        input: "hello",
+    });
+
+    assert.equal(prepared.publicModel, "claude-opus-4-8");
+    assert.equal(prepared.upstreamModel, "gpt-5.5-legacy-env");
+    assert.equal(prepared.body.model, "gpt-5.5-legacy-env");
+    restoreEnv("NAP_PROXY_UPSTREAM_CLAUDE_OPUS_4_8", previousOpus48);
+    restoreEnv("NAP_PROXY_UPSTREAM_CLAUDE_OPUS_4_7", previousOpus47);
 });
 
 test("hosted proxy accepts legacy Claude Opus 4.7 slug as Opus 4.8", () => {
@@ -105,6 +180,25 @@ test("hosted proxy accepts legacy Claude Opus 4.7 slug as Opus 4.8", () => {
         nap_public_model: "claude-opus-4-8",
         nap_requested_model: "claude-opus-4-7",
         nap_model_profile: "Claude Opus 4.8",
+    });
+});
+
+test("hosted proxy maps Claude Sonnet max effort to xhigh upstream reasoning", () => {
+    const prepared = prepareResponsesBody({
+        model: "claude-sonnet-4-6",
+        reasoning: { effort: "max" },
+        input: "hello",
+    });
+
+    assert.equal(prepared.publicModel, "claude-sonnet-4-6");
+    assert.equal(prepared.upstreamModel, "gpt-5.3-codex");
+    assert.equal(prepared.reasoningEffort, "max");
+    assert.equal(prepared.body.model, "gpt-5.3-codex");
+    assert.deepEqual((prepared.body.reasoning as Record<string, unknown>), { effort: "xhigh" });
+    assert.deepEqual(prepared.body.metadata, {
+        nap_public_model: "claude-sonnet-4-6",
+        nap_requested_model: "claude-sonnet-4-6",
+        nap_model_profile: "Claude Sonnet 4.6",
     });
 });
 
@@ -169,6 +263,18 @@ test("hosted proxy injects MiniMax API key only server side", () => {
     } else {
         process.env.MINIMAX_OPENAI_BASE_URL = previousUrl;
     }
+});
+
+test("hosted proxy reports missing OpenAI key with stable code", () => {
+    const previousKey = process.env.OPENAI_API_KEY;
+    delete process.env.OPENAI_API_KEY;
+
+    assert.throws(
+        () => providerRequestConfig("openai", new Request("https://api.nap-code.com/v1/responses") as never),
+        (error) => error instanceof ProxyAuthError && error.code === "openai_key_missing"
+    );
+
+    restoreEnv("OPENAI_API_KEY", previousKey);
 });
 
 test("hosted proxy builds provider compact URLs without exposing client keys", () => {

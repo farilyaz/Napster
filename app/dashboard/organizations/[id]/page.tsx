@@ -95,6 +95,35 @@ type BillingPeriod = {
     status: string;
 };
 
+type ManualInvoice = {
+    id: string;
+    invoice_number: string | null;
+    status: string;
+    currency: string;
+    amount_cents: number;
+    seats: number | null;
+    period_start: string | null;
+    period_end: string | null;
+    issued_at: string | null;
+    due_at: string | null;
+    paid_at: string | null;
+    hosted_invoice_url: string | null;
+    pdf_url: string | null;
+    notes: string | null;
+};
+
+type ManualPayment = {
+    id: string;
+    invoice_id: string | null;
+    status: string;
+    currency: string;
+    amount_cents: number;
+    provider: string;
+    reference: string | null;
+    paid_at: string | null;
+    notes: string | null;
+};
+
 type UsageItem = {
     usage_date: string;
     profile_id: string | null;
@@ -136,6 +165,8 @@ type OrgDetail = {
     modelUsage: ModelUsage[];
     payments: Payment[];
     billingPeriods: BillingPeriod[];
+    manualInvoices: ManualInvoice[];
+    manualPayments: ManualPayment[];
     invitations: Invitation[];
     invitationError: string | null;
 };
@@ -174,6 +205,24 @@ function formatLongDate(value?: string | null) {
 function formatStatus(status?: string | null) {
     if (!status) return "Not active";
     return status.split("_").map((part) => part.slice(0, 1).toUpperCase() + part.slice(1)).join(" ");
+}
+
+function formatModelDisplayName(model: string) {
+    const labels: Record<string, string> = {
+        "gpt-5.5": "GPT 5.5",
+        "gpt-5.4": "GPT 5.4",
+        "gpt-5.4-mini": "GPT 5.4 Mini",
+        "gpt-5.3-codex": "GPT 5.3 Codex",
+        "claude-opus-4-8": "Claude Opus 4.8",
+        "claude-opus-4-7": "Claude Opus 4.8",
+        "claude-sonnet-4-6": "Claude Sonnet 4.6",
+        "minimax-m3": "MiniMax M3",
+        "minimax-m2.7": "MiniMax M2.7",
+        "MiniMax-M3": "MiniMax M3",
+        "MiniMax-M2.7": "MiniMax M2.7",
+    };
+    if (labels[model]) return labels[model];
+    return model.replace(/-/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase());
 }
 
 function Icon({ name }: { name: OrganizationIconName }) {
@@ -322,6 +371,8 @@ function createDemoOrgDetail(organizationId: string): OrgDetail {
         billingPeriods: [
             { id: "demo-org-billing", period_start: periodStart.toISOString(), period_end: periodEnd.toISOString(), amount_due_cents: 0, amount_paid_cents: 60_000, tokens_included: 1_500_000, tokens_used: totalTokens, action_count: usage.reduce((sum, item) => sum + item.action_count, 0), status: "active" },
         ],
+        manualInvoices: [],
+        manualPayments: [],
         invitations: [],
         invitationError: null,
     };
@@ -343,6 +394,7 @@ export default function OrganizationDetailPage() {
     const [selectedRole, setSelectedRole] = useState("member");
     const [searching, setSearching] = useState(false);
     const [inviting, setInviting] = useState(false);
+    const [revokingProfileId, setRevokingProfileId] = useState<string | null>(null);
     const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
     const [deleteConfirmName, setDeleteConfirmName] = useState("");
     const [deleting, setDeleting] = useState(false);
@@ -506,6 +558,50 @@ export default function OrganizationDetailPage() {
     const submitManualInvite = (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
         invitePerson({ email: manualEmail });
+    };
+
+    const revokeMember = async (member: OrgMember) => {
+        if (!organizationId || revokingProfileId) return;
+
+        if (demoAuthBypassEnabled) {
+            setDetail((current) => current ? {
+                ...current,
+                members: current.members.filter((item) => item.profileId !== member.profileId),
+                organization: {
+                    ...current.organization,
+                    seat_count: Math.max(current.organization.seat_count - 1, 0),
+                },
+            } : current);
+            setMessage("Member access revoked.");
+            return;
+        }
+
+        const accessToken = await getAccessToken();
+        if (!accessToken) {
+            setMessage("Your login expired. Please log in again.");
+            return;
+        }
+
+        setRevokingProfileId(member.profileId);
+        setMessage("");
+        const response = await fetch("/api/organizations/revoke-member", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${accessToken}`,
+            },
+            body: JSON.stringify({ organizationId, profileId: member.profileId }),
+        });
+        const result = await response.json();
+        setRevokingProfileId(null);
+
+        if (!response.ok) {
+            setMessage(result.error || "Could not revoke member access.");
+            return;
+        }
+
+        setMessage("Member access revoked.");
+        await loadDetail();
     };
 
     const deleteOrganisation = async (event: FormEvent<HTMLFormElement>) => {
@@ -720,14 +816,22 @@ export default function OrganizationDetailPage() {
                                     <section className="xl:col-span-2 rounded-xl bg-[#0b0b0b] p-5">
                                         <h2 className="text-lg font-medium text-white">Active members</h2>
                                         <div className="mt-4 overflow-x-auto">
-                                            <div className="min-w-[760px] divide-y divide-white/10">
+                                            <div className="min-w-[860px] divide-y divide-white/10">
                                                 {detail?.members.map((member) => (
-                                                    <div key={member.id} className="grid grid-cols-[1.5fr_120px_120px_120px_100px] gap-4 py-4 text-sm">
+                                                    <div key={member.id} className="grid grid-cols-[1.5fr_120px_120px_120px_100px_100px] gap-4 py-4 text-sm">
                                                         <div className="min-w-0"><p className="truncate text-white">{member.name}</p><p className="truncate text-xs text-[#8a8a8a]">{member.email}</p></div>
                                                         <span className="text-[#8a8a8a]">{formatNumber(member.organizationActions)} actions</span>
                                                         <span className="text-[#8a8a8a]">{formatCompactNumber(member.organizationTokens)} tokens</span>
                                                         <span className="text-[#8a8a8a]">{formatMoney(member.organizationCostCents)} used</span>
                                                         <span className="capitalize text-[#d7d7d7]">{member.role}</span>
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => revokeMember(member)}
+                                                            disabled={revokingProfileId === member.profileId}
+                                                            className="rounded-lg bg-[#171717] px-3 py-2 text-xs font-medium text-[#ffb4b4] transition hover:bg-[#2a0f0f] hover:text-white disabled:cursor-not-allowed disabled:opacity-60"
+                                                        >
+                                                            {revokingProfileId === member.profileId ? "Revoking..." : "Revoke"}
+                                                        </button>
                                                     </div>
                                                 ))}
                                             </div>
@@ -768,7 +872,7 @@ export default function OrganizationDetailPage() {
                                         <div className="mt-4 divide-y divide-white/10">
                                             {detail?.modelUsage.length ? detail.modelUsage.map((item) => (
                                                 <div key={item.model} className="grid gap-2 py-3 text-sm md:grid-cols-[1fr_auto_auto_auto]">
-                                                    <span className="text-white">{item.model}</span>
+                                                    <span className="text-white">{formatModelDisplayName(item.model)}</span>
                                                     <span className="text-[#8a8a8a]">{formatNumber(item.actions)} actions</span>
                                                     <span className="text-[#8a8a8a]">{formatCompactNumber(item.tokens)} tokens</span>
                                                     <span className="text-[#d7d7d7]">{formatMoney(item.billableCostCents)}</span>
@@ -811,6 +915,23 @@ export default function OrganizationDetailPage() {
                                         <h2 className="text-lg font-medium text-white">Recent payments</h2>
                                         <div className="mt-4 divide-y divide-white/10">
                                             {detail?.payments.length ? detail.payments.map((payment) => <div key={payment.id} className="grid gap-2 py-3 text-sm sm:grid-cols-[1fr_auto]"><span className="text-[#d7d7d7]">{payment.provider} · {formatStatus(payment.status)}</span><span className="text-[#8a8a8a]">{formatMoney(payment.amount_cents, payment.currency)}</span></div>) : <p className="text-sm text-[#8a8a8a]">No organisation payments yet.</p>}
+                                        </div>
+                                    </section>
+                                    <section className="xl:col-span-2 rounded-xl bg-[#0b0b0b] p-5">
+                                        <h2 className="text-lg font-medium text-white">Manual invoices</h2>
+                                        <div className="mt-4 divide-y divide-white/10">
+                                            {detail?.manualInvoices.length ? detail.manualInvoices.map((invoice) => {
+                                                const invoiceUrl = invoice.hosted_invoice_url || invoice.pdf_url;
+                                                return (
+                                                    <div key={invoice.id} className="grid gap-2 py-3 text-sm md:grid-cols-[1fr_auto_auto_auto_auto]">
+                                                        <span className="text-[#d7d7d7]">{invoice.invoice_number || invoice.id}</span>
+                                                        <span className="text-[#8a8a8a]">{formatStatus(invoice.status)}</span>
+                                                        <span className="text-[#8a8a8a]">{invoice.seats ? `${invoice.seats} seats` : "Seats not set"}</span>
+                                                        <span className="text-[#8a8a8a]">{formatMoney(invoice.amount_cents, invoice.currency)}</span>
+                                                        {invoiceUrl ? <Link href={invoiceUrl} className="text-white underline-offset-4 hover:underline">View</Link> : <span className="text-[#5f5f5f]">No file</span>}
+                                                    </div>
+                                                );
+                                            }) : <p className="text-sm text-[#8a8a8a]">No manual invoices yet.</p>}
                                         </div>
                                     </section>
                                     <section className="xl:col-span-2 rounded-xl bg-[#0b0b0b] p-5">

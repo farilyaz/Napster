@@ -12,7 +12,7 @@ create table if not exists public.model_pricing (
   cached_input_cost_per_million_cents numeric(14,6) not null,
   output_cost_per_million_cents numeric(14,6) not null,
   reasoning_output_cost_per_million_cents numeric(14,6),
-  retail_multiplier numeric(8,4) not null default 2.0,
+  retail_multiplier numeric(8,4) not null default 1.25,
   effective_from timestamptz not null default now(),
   effective_to timestamptz,
   active boolean not null default true,

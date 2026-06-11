@@ -66,6 +66,22 @@ type UsageRollup = {
     security_review_count: number;
 };
 
+type UsageEvent = {
+    id: string;
+    public_model_slug: string | null;
+    model_name: string | null;
+    upstream_model: string | null;
+    input_tokens: number | null;
+    output_tokens: number | null;
+    cached_tokens: number | null;
+    billable_tokens: number | null;
+    exact_total_tokens: number | null;
+    cost_cents: number | null;
+    billable_cost_cents: number | null;
+    status: string | null;
+    created_at: string;
+};
+
 type Payment = {
     id: string;
     amount_cents: number;
@@ -145,6 +161,7 @@ type DashboardData = {
     subscription: SubscriptionSummary | null;
     plans: Plan[];
     usage: UsageRollup[];
+    usageEvents: UsageEvent[];
     payments: Payment[];
     billingPeriods: BillingPeriod[];
     organizations: Organization[];
@@ -258,6 +275,28 @@ function formatPlanPrice(plan: Plan) {
     }
 
     return formatMoney(plan.price_cents, plan.currency);
+}
+
+function formatModelDisplayName(model: string) {
+    const labels: Record<string, string> = {
+        "gpt-5.5": "GPT 5.5",
+        "gpt-5.4": "GPT 5.4",
+        "gpt-5.4-mini": "GPT 5.4 Mini",
+        "gpt-5.3-codex": "GPT 5.3 Codex",
+        "claude-opus-4-8": "Claude Opus 4.8",
+        "claude-opus-4.8": "Claude Opus 4.8",
+        "claude-opus-4-7": "Claude Opus 4.8",
+        "claude-sonnet-4-6": "Claude Sonnet 4.6",
+        "claude-sonnet-4.6": "Claude Sonnet 4.6",
+        "minimax-m3": "MiniMax M3",
+        "minimax-m2.7": "MiniMax M2.7",
+        "MiniMax-M3": "MiniMax M3",
+        "MiniMax-M2.7": "MiniMax M2.7",
+    };
+    if (labels[model]) return labels[model];
+    return model
+        .replace(/-/g, " ")
+        .replace(/\b\w/g, (letter) => letter.toUpperCase());
 }
 
 function formatStatus(status?: string | null) {
@@ -560,6 +599,36 @@ function getRecentDailyUsage(usage: UsageRollup[], days = 7) {
     });
 }
 
+function getDashboardUsageSummary(data: DashboardData) {
+    const rollupTokens = data.usage.reduce((sum, item) => sum + Number(item.billable_tokens || 0), 0);
+    const rollupCostCents = data.usage.reduce((sum, item) => sum + Number(item.cost_cents || 0), 0);
+    const rollupRequests = data.usage.reduce((sum, item) => sum + Number(item.action_count || 0), 0);
+    const billingPeriod = data.billingPeriods[0] || null;
+    const currency = data.subscription?.currency || data.payments[0]?.currency || "USD";
+    const budgetCents = Number(
+        billingPeriod?.amount_paid_cents
+        || billingPeriod?.amount_due_cents
+        || data.subscription?.amount_cents
+        || 0
+    );
+    const usedCostCents = rollupCostCents;
+    const tokensUsed = Number(data.account?.used_tokens ?? rollupTokens);
+    const requestsMade = rollupRequests || Number(billingPeriod?.action_count || 0);
+    const progressPercent = budgetCents > 0 ? Math.min(100, Math.max(0, (usedCostCents / budgetCents) * 100)) : 0;
+    const planName = data.account?.plan_slug ? data.account.plan_slug.replace(/(^|-)([a-z])/g, (_, prefix: string, letter: string) => `${prefix ? " " : ""}${letter.toUpperCase()}`) : "Manual";
+
+    return {
+        tokensUsed,
+        requestsMade,
+        usedCostCents,
+        budgetCents,
+        currency,
+        progressPercent,
+        planName,
+        periodEnd: data.account?.current_period_end || data.subscription?.current_period_end || billingPeriod?.period_end || null,
+    };
+}
+
 const demoUser: DashboardUser = {
     id: "demo-profile",
     email: "demo@nap-code.com",
@@ -653,6 +722,7 @@ function createDemoDashboardData(): DashboardData {
             },
         ],
         usage,
+        usageEvents: [],
         payments: [
             {
                 id: "demo-payment-pro",
@@ -700,6 +770,7 @@ export default function DashboardPage() {
         subscription: null,
         plans: [],
         usage: [],
+        usageEvents: [],
         payments: [],
         billingPeriods: [],
         organizations: [],
@@ -722,8 +793,10 @@ export default function DashboardPage() {
 
     useEffect(() => {
         if (accountMenuOpen) {
-            setProfileNameDraft(user?.name || "");
-            setProfileMessage("");
+            queueMicrotask(() => {
+                setProfileNameDraft(user?.name || "");
+                setProfileMessage("");
+            });
         }
     }, [accountMenuOpen, user?.name]);
 
@@ -769,7 +842,7 @@ export default function DashboardPage() {
             const usageStart = new Date(today);
             usageStart.setDate(today.getDate() - 180);
 
-            const [profileResult, accountResult, subscriptionResult, plansResult, usageResult, paymentsResult, billingResult, organizationsResult] = await Promise.all([
+            const [profileResult, accountResult, subscriptionResult, plansResult, usageResult, usageEventsResult, paymentsResult, billingResult, organizationsResult] = await Promise.all([
                 supabase
                     .from("profiles")
                     .select("full_name, avatar_url")
@@ -800,6 +873,13 @@ export default function DashboardPage() {
                     .gte("usage_date", formatDateKey(usageStart))
                     .order("usage_date", { ascending: true }),
                 supabase
+                    .from("usage_events")
+                    .select("id, public_model_slug, model_name, upstream_model, input_tokens, output_tokens, cached_tokens, billable_tokens, exact_total_tokens, cost_cents, billable_cost_cents, status, created_at")
+                    .eq("profile_id", profileId)
+                    .gte("created_at", usageStart.toISOString())
+                    .order("created_at", { ascending: false })
+                    .limit(200),
+                supabase
                     .from("payments")
                     .select("id, amount_cents, currency, status, provider, paid_at, created_at")
                     .eq("profile_id", profileId)
@@ -823,6 +903,7 @@ export default function DashboardPage() {
                 subscriptionResult.error,
                 plansResult.error,
                 usageResult.error,
+                usageEventsResult.error,
                 paymentsResult.error,
                 billingResult.error,
                 organizationsResult.error,
@@ -848,6 +929,7 @@ export default function DashboardPage() {
                 subscription: subscriptionResult.data as SubscriptionSummary | null,
                 plans: (plansResult.data || []) as Plan[],
                 usage: (usageResult.data || []) as UsageRollup[],
+                usageEvents: (usageEventsResult.data || []) as UsageEvent[],
                 payments: (paymentsResult.data || []) as Payment[],
                 billingPeriods: (billingResult.data || []) as BillingPeriod[],
                 organizations: (organizationsResult.data || []) as Organization[],
@@ -1561,9 +1643,9 @@ export default function DashboardPage() {
                     {activeTab === "members" ? (
                         <OrganisationTab onInviteMembers={() => setActiveTab("members")} />
                     ) : null}
-                    {activeTab === "usage" ? <UsageTab /> : null}
+                    {activeTab === "usage" ? <UsageTab data={dashboardData} user={user} /> : null}
                     {activeTab === "spending" ? <SpendingTab account={dashboardData.account} payments={dashboardData.payments} usage={dashboardData.usage} /> : null}
-                    {activeTab === "billing" ? <BillingOverviewTab /> : null}
+                    {activeTab === "billing" ? <BillingOverviewTab data={dashboardData} /> : null}
                 </section>
                 </div>
             </div>
@@ -1574,7 +1656,7 @@ export default function DashboardPage() {
 function OverviewTab({ data, onInviteMembers }: { data: DashboardData; onInviteMembers: () => void }) {
     return (
         <div className="mt-6 space-y-6">
-            <OverviewStatsCard />
+            <OverviewStatsCard data={data} />
 
             <UsageOverviewGraph usage={data.usage} />
 
@@ -1583,26 +1665,29 @@ function OverviewTab({ data, onInviteMembers }: { data: DashboardData; onInviteM
     );
 }
 
-function OverviewStatsCard() {
+function OverviewStatsCard({ data }: { data: DashboardData }) {
+    const summary = getDashboardUsageSummary(data);
+    const progressStyle = { width: `${summary.progressPercent}%` };
+
     return (
         <section className="rounded-xl bg-[#151515] p-7 sm:p-8">
             <div className="grid gap-8 lg:grid-cols-3">
                 <div>
-                    <p className="text-2xl font-bold tracking-[-0.04em] text-white sm:text-3xl">28.2M</p>
+                    <p className="text-2xl font-bold tracking-[-0.04em] text-white sm:text-3xl">{formatCompactNumber(summary.tokensUsed)}</p>
                     <p className="mt-2 text-sm font-medium text-[#525252]">Tokens used</p>
                     <p className="mt-2 text-sm leading-6 text-[#C8C8C8]">Included Input and Output tokens</p>
                 </div>
                 <div>
-                    <p className="text-2xl font-bold tracking-[-0.04em] text-white sm:text-3xl">88</p>
+                    <p className="text-2xl font-bold tracking-[-0.04em] text-white sm:text-3xl">{formatNumber(summary.requestsMade)}</p>
                     <p className="mt-2 text-sm font-medium text-[#525252]">Requests made</p>
                     <p className="mt-2 text-sm leading-6 text-[#CCCCCC]">Including API &amp; tool calls</p>
                 </div>
                 <div>
                     <p className="text-2xl font-bold tracking-[-0.04em] text-white sm:text-3xl">
-                        $54.28 <span className="text-lg text-[#555555] sm:text-xl">/ $2500</span>
+                        {formatMoney(summary.usedCostCents, summary.currency)} <span className="text-lg text-[#555555] sm:text-xl">/ {formatMoney(summary.budgetCents, summary.currency)}</span>
                     </p>
                     <div className="mt-3 h-2 overflow-hidden rounded-full bg-[#232323]">
-                        <div className="h-full w-[2.17%] rounded-full bg-white" />
+                        <div className="h-full rounded-full bg-white" style={progressStyle} />
                     </div>
                     <p className="mt-4 text-sm leading-6 text-[#C8C8C8]">Total spending for the included plan</p>
                 </div>
@@ -1640,25 +1725,22 @@ function UsageOverviewGraph({ usage }: { usage: UsageRollup[] }) {
     const paddingTop = 34;
     const paddingBottom = 44;
     const innerHeight = height - paddingTop - paddingBottom;
-    const temporaryTokenValues = [14800000, 22100000, 17600000, 28200000, 24400000, 31500000, 26800000];
-    const temporaryLineValues = [4200, 7800, 6100, 9400, 5200, 11800, 8600];
-    const days = getRecentDailyUsage(usage, 7).reverse().map((item, index) => ({
+    const days = getRecentDailyUsage(usage, 7).reverse().map((item) => ({
         ...item,
-        tokens: temporaryTokenValues[index] ?? item.tokens,
-        lines: temporaryLineValues[index] ?? Math.round(Number(item.tokens || 0) / 120),
+        requests: item.actions,
         date: item.label,
     }));
     const maxTokens = Math.max(1, ...days.map((item) => item.tokens));
-    const maxLines = Math.max(1, ...days.map((item) => item.lines));
+    const maxRequests = Math.max(1, ...days.map((item) => item.requests));
     const points = days.map((item, index) => {
         const x = paddingX + (index * (width - paddingX * 2)) / Math.max(days.length - 1, 1);
         const tokenY = paddingTop + (1 - item.tokens / maxTokens) * innerHeight;
-        const lineY = paddingTop + (1 - item.lines / maxLines) * innerHeight;
+        const requestY = paddingTop + (1 - item.requests / maxRequests) * innerHeight;
 
-        return { ...item, x, tokenY, lineY };
+        return { ...item, x, tokenY, requestY };
     });
     const tokenPolyline = points.map((point) => `${point.x},${point.tokenY}`).join(" ");
-    const linePolyline = points.map((point) => `${point.x},${point.lineY}`).join(" ");
+    const requestPolyline = points.map((point) => `${point.x},${point.requestY}`).join(" ");
     const hoveredPoint = hoveredIndex === null ? null : points[hoveredIndex];
 
     return (
@@ -1666,7 +1748,7 @@ function UsageOverviewGraph({ usage }: { usage: UsageRollup[] }) {
             <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
                 <div>
                     <h2 className="text-xl font-bold tracking-[-0.035em] text-white">Usage</h2>
-                    <p className="mt-2 max-w-xl text-sm leading-6 text-[#C8C8C8]">Track of tokens consumed and Lines of code generated</p>
+                    <p className="mt-2 max-w-xl text-sm leading-6 text-[#C8C8C8]">Track of tokens consumed and requests made</p>
                 </div>
                 <div className="flex flex-wrap items-center gap-5 text-sm">
                     <span className="inline-flex items-center gap-2 text-white">
@@ -1675,7 +1757,7 @@ function UsageOverviewGraph({ usage }: { usage: UsageRollup[] }) {
                     </span>
                     <span className="inline-flex items-center gap-2 text-[#C8C8C8]">
                         <span className="h-2.5 w-2.5 rounded-full bg-[#474747]" />
-                        lines of code
+                        requests made
                     </span>
                 </div>
             </div>
@@ -1686,13 +1768,13 @@ function UsageOverviewGraph({ usage }: { usage: UsageRollup[] }) {
                         className="pointer-events-none absolute z-20 min-w-44 rounded-lg bg-black px-3 py-2 text-xs text-white shadow-[0_18px_60px_rgba(0,0,0,0.55)]"
                         style={{
                             left: `${(hoveredPoint.x / width) * 100}%`,
-                            top: `${Math.min(hoveredPoint.tokenY, hoveredPoint.lineY) - 64}px`,
+                            top: `${Math.min(hoveredPoint.tokenY, hoveredPoint.requestY) - 64}px`,
                             transform: "translateX(-50%)",
                         }}
                     >
                         <p className="font-medium">{hoveredPoint.date}</p>
                         <p className="mt-1 text-[#C7C7C7]">{formatCompactNumber(hoveredPoint.tokens)} tokens used</p>
-                        <p className="mt-0.5 text-[#CCCCCC]">{formatNumber(hoveredPoint.lines)} lines of code</p>
+                        <p className="mt-0.5 text-[#CCCCCC]">{formatNumber(hoveredPoint.requests)} requests made</p>
                     </div>
                 ) : null}
 
@@ -1700,16 +1782,16 @@ function UsageOverviewGraph({ usage }: { usage: UsageRollup[] }) {
                     viewBox={`0 0 ${width} ${height}`}
                     className="h-[260px] w-full overflow-visible"
                     role="img"
-                    aria-label="Seven day usage graph for tokens used and lines of code generated"
+                    aria-label="Seven day usage graph for tokens used and requests made"
                     onMouseLeave={() => setHoveredIndex(null)}
                 >
                     <polyline points={tokenPolyline} fill="none" stroke="#FFFFFF" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
-                    <polyline points={linePolyline} fill="none" stroke="#474747" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
+                    <polyline points={requestPolyline} fill="none" stroke="#474747" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
                     {points.map((point, index) => (
                         <g key={point.key}>
                             <line x1={point.x} x2={point.x} y1={paddingTop} y2={height - paddingBottom + 8} stroke="transparent" strokeWidth="34" onMouseEnter={() => setHoveredIndex(index)} />
                             <circle cx={point.x} cy={point.tokenY} r={hoveredIndex === index ? 6.5 : 5} fill="#FFFFFF" stroke="#151515" strokeWidth="2" />
-                            <circle cx={point.x} cy={point.lineY} r={hoveredIndex === index ? 5.5 : 4} fill="#474747" stroke="#151515" strokeWidth="2" />
+                            <circle cx={point.x} cy={point.requestY} r={hoveredIndex === index ? 5.5 : 4} fill="#474747" stroke="#151515" strokeWidth="2" />
                             <text x={point.x} y={height - 12} textAnchor="middle" fill="#727272" fontSize="11">
                                 {point.date}
                             </text>
@@ -1783,31 +1865,38 @@ function UsageCalendar({ usage }: { usage: UsageRollup[] }) {
     );
 }
 
-function UsageTab() {
+function UsageTab({ data, user }: { data: DashboardData; user: DashboardUser | null }) {
     return (
         <div className="mt-6 space-y-6">
-            <OverviewStatsCard />
-            <UsageDetailsTable />
+            <OverviewStatsCard data={data} />
+            <UsageDetailsTable events={data.usageEvents} user={user} />
         </div>
     );
 }
 
-const usageTableRows = [
-    { date: "Jun 07, 2026", model: "GPT-5 Code", user: "Prathmesh", tokens: "4.8M", requests: "148", cost: "$18.42" },
-    { date: "Jun 06, 2026", model: "Claude Sonnet 4.5", user: "Farzeen", tokens: "3.2M", requests: "96", cost: "$11.86" },
-    { date: "Jun 05, 2026", model: "GPT-5 Mini", user: "Team API", tokens: "2.6M", requests: "73", cost: "$7.20" },
-    { date: "Jun 04, 2026", model: "Grok Code", user: "Security Agent", tokens: "5.1M", requests: "184", cost: "$21.04" },
-    { date: "Jun 03, 2026", model: "Moonshot K2", user: "Prathmesh", tokens: "1.9M", requests: "52", cost: "$5.88" },
-    { date: "Jun 02, 2026", model: "GPT-5 Code", user: "Farzeen", tokens: "3.7M", requests: "121", cost: "$13.64" },
-];
+function UsageDetailsTable({ events, user }: { events: UsageEvent[]; user: DashboardUser | null }) {
+    const rows = events.map((event) => ({
+        id: event.id,
+        date: new Intl.DateTimeFormat("en", {
+            month: "short",
+            day: "numeric",
+            year: "numeric",
+            hour: "numeric",
+            minute: "2-digit",
+        }).format(new Date(event.created_at)),
+        model: formatModelDisplayName(event.public_model_slug || event.model_name || event.upstream_model || "Nap hosted model"),
+        user: user?.name || user?.email || "You",
+        tokens: Number(event.exact_total_tokens || event.billable_tokens || 0),
+        requests: 1,
+        costCents: Number(event.billable_cost_cents ?? event.cost_cents ?? 0),
+    }));
 
-function UsageDetailsTable() {
     return (
         <section className="rounded-xl bg-[#151515] p-6">
             <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
                 <div>
                     <h2 className="text-xl font-bold tracking-[-0.035em] text-white">Usage</h2>
-                    <p className="mt-2 text-sm leading-6 text-[#525252]">Track of tokens consumed and Lines of code generated</p>
+                    <p className="mt-2 text-sm leading-6 text-[#525252]">Track tokens, requests, model usage, and plan cost.</p>
                 </div>
                 <button
                     type="button"
@@ -1849,24 +1938,41 @@ function UsageDetailsTable() {
                         </tr>
                     </thead>
                     <tbody>
-                        {usageTableRows.map((row) => (
-                            <tr key={`${row.date}-${row.model}-${row.user}`} className="border-t border-white/[0.06] text-[#C8C8C8]">
+                        {rows.map((row) => (
+                            <tr key={row.id} className="border-t border-white/[0.06] text-[#C8C8C8]">
                                 <td className="py-4 pr-5 text-[#919191]">{row.date}</td>
                                 <td className="py-4 pr-5 text-white">{row.model}</td>
                                 <td className="py-4 pr-5">{row.user}</td>
-                                <td className="py-4 pr-5">{row.tokens}</td>
-                                <td className="py-4 pr-5">{row.requests}</td>
-                                <td className="py-4 pr-5 text-white">{row.cost}</td>
+                                <td className="py-4 pr-5">{formatCompactNumber(row.tokens)}</td>
+                                <td className="py-4 pr-5">{formatNumber(row.requests)}</td>
+                                <td className="py-4 pr-5 text-white">{formatMoney(row.costCents)}</td>
                             </tr>
                         ))}
                     </tbody>
                 </table>
+                {rows.length === 0 ? (
+                    <p className="border-t border-white/[0.06] py-6 text-sm text-[#8a8a8a]">
+                        No hosted Nap usage has been recorded for this account yet.
+                    </p>
+                ) : null}
             </div>
         </section>
     );
 }
 
-function BillingOverviewTab() {
+function BillingOverviewTab({ data }: { data: DashboardData }) {
+    const summary = getDashboardUsageSummary(data);
+    const planSeats = Math.max(1, data.organizations[0]?.seat_count || 1);
+    const periodRows = data.billingPeriods.map((period) => ({
+        id: period.id,
+        date: formatLongDate(period.period_start),
+        plan: summary.planName,
+        status: period.status,
+        seats: planSeats,
+        pricing: data.subscription ? formatMoney(data.subscription.amount_cents, data.subscription.currency) : "Manual",
+        amount: formatMoney(period.amount_paid_cents || period.amount_due_cents, data.subscription?.currency || "USD"),
+        invoice: period.id,
+    }));
     const maxFeatures = [
         "High-reasoning coding sessions",
         "Security review workflows",
@@ -1881,24 +1987,24 @@ function BillingOverviewTab() {
                 <div className="mt-5">
                     <h2 className="text-2xl font-bold tracking-[-0.04em] text-[#525252]">Pro</h2>
                     <p className="mt-3 text-2xl font-bold tracking-[-0.04em] text-white">
-                        $250<span className="ml-1 text-sm tracking-normal text-[#555555]">/user/month</span>
+                        {data.subscription ? formatMoney(data.subscription.amount_cents, data.subscription.currency) : "Manual"}<span className="ml-1 text-sm tracking-normal text-[#555555]">/month</span>
                     </p>
-                    <p className="mt-2 text-sm text-[#525252]">10 users</p>
+                    <p className="mt-2 text-sm text-[#525252]">{formatNumber(planSeats)} {planSeats === 1 ? "seat" : "seats"}</p>
                 </div>
 
                 <div className="mt-8">
                     <p className="text-2xl font-bold tracking-[-0.04em] text-white">
-                        $54.28 <span className="text-lg text-[#555555]">/ $2500</span>
+                        {formatMoney(summary.usedCostCents, summary.currency)} <span className="text-lg text-[#555555]">/ {formatMoney(summary.budgetCents, summary.currency)}</span>
                     </p>
                     <div className="mt-3 h-2 overflow-hidden rounded-full bg-[#232323]">
-                        <div className="h-full w-[2.17%] rounded-full bg-white" />
+                        <div className="h-full rounded-full bg-white" style={{ width: `${summary.progressPercent}%` }} />
                     </div>
                     <p className="mt-4 text-sm leading-6 text-[#C8C8C8]">Total spending for the included plan</p>
                 </div>
 
                 <div className="mt-10">
                     <p className="text-sm font-medium text-[#525252]">Expires</p>
-                    <p className="mt-2 text-xl font-bold tracking-[-0.035em] text-white">July 18, 2026</p>
+                    <p className="mt-2 text-xl font-bold tracking-[-0.035em] text-white">{formatLongDate(summary.periodEnd)}</p>
                 </div>
             </section>
 
@@ -1913,7 +2019,7 @@ function BillingOverviewTab() {
                             For heavy usage, larger projects, and deeper manually approved coding sessions.
                         </p>
                     </div>
-                    <span className="w-fit rounded-full bg-[#1C1C1C] px-3 py-1 text-xs font-medium text-[#919191]">Upgrade</span>
+                    <span className="w-fit rounded-full bg-[#1C1C1C] px-3 py-1 text-xs font-medium text-[#919191]">Manual review</span>
                 </div>
 
                 <div className="mt-8 flex flex-col gap-3">
@@ -1928,12 +2034,12 @@ function BillingOverviewTab() {
                 </div>
 
                 <div className="mt-auto pt-10">
-                    <button
-                        type="button"
+                    <Link
+                        href="/enterprise?plan=ultra"
                         className="inline-flex w-fit items-center justify-center rounded-full bg-[#1C1C1C] px-5 py-2 text-sm font-medium text-[#919191] transition hover:bg-[#232323] hover:text-white"
                     >
-                        Upgrade to Max
-                    </button>
+                        Request Max access
+                    </Link>
                 </div>
             </section>
 
@@ -1968,26 +2074,21 @@ function BillingOverviewTab() {
                             </tr>
                         </thead>
                         <tbody>
-                            {[
-                                ["Jun 07, 2026", "Pro", "Paid", "10", "$250/user/month", "$54.28", "INV-2026-006"],
-                                ["May 18, 2026", "Pro", "Paid", "10", "$250/user/month", "$250.00", "INV-2026-005"],
-                                ["Apr 18, 2026", "Pro", "Paid", "8", "$250/user/month", "$2,000.00", "INV-2026-004"],
-                                ["Mar 18, 2026", "Pro", "Paid", "7", "$250/user/month", "$1,750.00", "INV-2026-003"],
-                            ].map(([date, plan, status, seats, pricing, amount, invoice]) => (
-                                <tr key={invoice} className="border-t border-white/[0.06] text-[#C8C8C8]">
-                                    <td className="py-4 pr-5 text-[#919191]">{date}</td>
-                                    <td className="py-4 pr-5 text-white">{plan}</td>
+                            {periodRows.map((row) => (
+                                <tr key={row.id} className="border-t border-white/[0.06] text-[#C8C8C8]">
+                                    <td className="py-4 pr-5 text-[#919191]">{row.date}</td>
+                                    <td className="py-4 pr-5 text-white">{row.plan}</td>
                                     <td className="py-4 pr-5">
-                                        <span className="rounded-full bg-[#1C1C1C] px-2.5 py-1 text-xs text-[#919191]">{status}</span>
+                                        <span className="rounded-full bg-[#1C1C1C] px-2.5 py-1 text-xs text-[#919191]">{row.status}</span>
                                     </td>
-                                    <td className="py-4 pr-5">{seats}</td>
-                                    <td className="py-4 pr-5">{pricing}</td>
-                                    <td className="py-4 pr-5 text-white">{amount}</td>
+                                    <td className="py-4 pr-5">{formatNumber(row.seats)}</td>
+                                    <td className="py-4 pr-5">{row.pricing}</td>
+                                    <td className="py-4 pr-5 text-white">{row.amount}</td>
                                     <td className="py-4 pr-5">
                                         <button
                                             type="button"
                                             className="grid h-8 w-8 place-items-center rounded-full bg-[#1C1C1C] text-[#919191] transition hover:bg-[#232323] hover:text-white"
-                                            aria-label={`Download ${invoice}`}
+                                            aria-label={`Download ${row.invoice}`}
                                         >
                                             <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
                                                 <path d="M10 3v9" />
@@ -2000,6 +2101,11 @@ function BillingOverviewTab() {
                             ))}
                         </tbody>
                     </table>
+                    {periodRows.length === 0 ? (
+                        <p className="border-t border-white/[0.06] py-6 text-sm text-[#8a8a8a]">
+                            No billing periods have been recorded for this account yet.
+                        </p>
+                    ) : null}
                 </div>
             </section>
         </div>
