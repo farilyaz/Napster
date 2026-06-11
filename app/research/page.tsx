@@ -47,18 +47,21 @@ export default function Research() {
 
                 <section className="flex w-full flex-col pt-8 text-left">
                     {researchPapers.map((article, index) => (
-                        <div key={article.href} className={`py-8 ${index > 0 ? "border-t border-[#343434]" : ""}`}>
-                            <div className="flex max-w-4xl flex-col gap-3">
+                        <div
+                            key={article.href}
+                            className={`flex flex-col gap-5 py-6 md:flex-row md:items-center md:justify-between ${index > 0 ? "border-t border-[#343434]" : ""}`}
+                        >
+                            <div className="flex max-w-3xl flex-col gap-2">
                                 <p className="text-sm text-[#B8B8B8]">{article.date}</p>
                                 <Link href={article.href} rel="noopener noreferrer" className="transition text-[#e0e0e0] hover:text-white">
-                                    <h2 className="text-2xl font-semibold sm:text-3xl">{article.title}</h2>
+                                    <h2 className="text-xl font-semibold sm:text-2xl">{article.title}</h2>
                                 </Link>
-                                <p className="text-sm leading-7 text-[#B8B8B8]">{article.summary}</p>
-                                <Link href={article.pdfHref || article.href} target={article.pdfHref ? "_blank" : undefined} rel="noopener noreferrer" className="group mt-4 flex items-center gap-2 text-sm text-[#B8B8B8] transition duration-300 hover:text-white">
-                                    Read research
-                                    <Image src={("/icons/arrow-right.png")} alt="Arrow Right" width={10} height={10} className="h-3 w-auto invert opacity-70 transition duration-300 ease-out group-hover:translate-x-1.5 group-hover:opacity-100" />
-                                </Link>
+                                <p className="text-sm leading-6 text-[#B8B8B8]">{article.summary}</p>
                             </div>
+                            <Link href={article.pdfHref || article.href} target={article.pdfHref ? "_blank" : undefined} rel="noopener noreferrer" className="group flex shrink-0 items-center gap-2 text-sm text-[#B8B8B8] transition duration-300 hover:text-white md:justify-end">
+                                Read research
+                                <Image src={("/icons/arrow-right.png")} alt="Arrow Right" width={10} height={10} className="h-3 w-auto invert opacity-70 transition duration-300 ease-out group-hover:translate-x-1.5 group-hover:opacity-100" />
+                            </Link>
                         </div>
                     ))}
                 </section>
