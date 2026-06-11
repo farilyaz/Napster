@@ -859,6 +859,35 @@ export default function DashboardPage() {
         return data.session?.access_token || null;
     };
 
+    const deleteAccount = async (confirmationName: string) => {
+        if (demoAuthBypassEnabled) {
+            return { ok: false, error: "Demo accounts cannot be deleted." };
+        }
+
+        const accessToken = await getAccessToken();
+        if (!accessToken) {
+            return { ok: false, error: "Login required." };
+        }
+
+        const response = await fetch("/api/account/delete", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${accessToken}`,
+            },
+            body: JSON.stringify({ confirmationName }),
+        });
+        const result = await response.json();
+
+        if (!response.ok) {
+            return { ok: false, error: result.error || "Could not delete account." };
+        }
+
+        await supabase?.auth.signOut();
+        router.replace("/");
+        return { ok: true };
+    };
+
     useEffect(() => {
         if (activeTab !== "usage" || usageEventsLoaded || usageEventsLoading) return;
         if (demoAuthBypassEnabled) {
@@ -1478,6 +1507,7 @@ export default function DashboardPage() {
                             onUpdateName={updateAccountName}
                             onUpdateProfilePicture={updateProfilePicture}
                             onSignOut={signOut}
+                            onDeleteAccount={deleteAccount}
                         />
                     ) : null}
                     {activeTab === "members" ? (
@@ -2067,6 +2097,7 @@ function SettingsTab({
     onUpdateName,
     onUpdateProfilePicture,
     onSignOut,
+    onDeleteAccount,
 }: {
     user: DashboardUser | null;
     account: IndividualAccount | null;
@@ -2077,6 +2108,7 @@ function SettingsTab({
     onUpdateName: (name: string) => Promise<{ ok: boolean; error?: string }>;
     onUpdateProfilePicture: (file: File) => Promise<{ ok: boolean; error?: string; avatarUrl?: string }>;
     onSignOut: () => Promise<void>;
+    onDeleteAccount: (confirmationName: string) => Promise<{ ok: boolean; error?: string }>;
 }) {
     const [dataSharingEnabled, setDataSharingEnabled] = useState(false);
     const [flexibleUsageEnabled, setFlexibleUsageEnabled] = useState(false);
@@ -2085,12 +2117,29 @@ function SettingsTab({
     const [deleteModalOpen, setDeleteModalOpen] = useState(false);
     const [deleteConfirmation, setDeleteConfirmation] = useState("");
     const [deleteMessage, setDeleteMessage] = useState("");
+    const [deletingAccount, setDeletingAccount] = useState(false);
     const verificationName = (user?.name?.trim() || user?.email?.split("@")[0] || "NAP").toUpperCase();
     const canConfirmDelete = deleteConfirmation.trim() === verificationName;
 
     const closeDeleteModal = () => {
+        if (deletingAccount) return;
         setDeleteModalOpen(false);
         setDeleteConfirmation("");
+    };
+
+    const confirmDeleteAccount = async () => {
+        if (!canConfirmDelete || deletingAccount) return;
+
+        setDeletingAccount(true);
+        setDeleteMessage("");
+
+        const result = await onDeleteAccount(deleteConfirmation.trim());
+
+        if (!result.ok) {
+            setDeletingAccount(false);
+            setDeleteMessage(result.error || "Could not delete account.");
+            return;
+        }
     };
 
     return (
@@ -2163,6 +2212,7 @@ function SettingsTab({
                             <button
                                 type="button"
                                 onClick={closeDeleteModal}
+                                disabled={deletingAccount}
                                 className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-[#777] transition hover:text-white"
                                 aria-label="Close delete account confirmation"
                             >
@@ -2193,20 +2243,18 @@ function SettingsTab({
                             <button
                                 type="button"
                                 onClick={closeDeleteModal}
+                                disabled={deletingAccount}
                                 className="inline-flex items-center justify-center rounded-full bg-[#1C1C1C] px-5 py-2 text-sm font-medium text-[#919191] transition hover:bg-[#232323] hover:text-white"
                             >
                                 Cancel
                             </button>
                             <button
                                 type="button"
-                                disabled={!canConfirmDelete}
-                                onClick={() => {
-                                    closeDeleteModal();
-                                    setDeleteMessage("Account deletion is not connected to the backend yet.");
-                                }}
+                                disabled={!canConfirmDelete || deletingAccount}
+                                onClick={confirmDeleteAccount}
                                 className="inline-flex items-center justify-center rounded-full border border-[#A24B4B] bg-[#5B2828]/30 px-5 py-2 text-sm font-medium text-[#ffb0b0] transition hover:bg-[#5B2828]/40 disabled:cursor-not-allowed disabled:opacity-40"
                             >
-                                Delete
+                                {deletingAccount ? "Deleting..." : "Delete"}
                             </button>
                         </div>
                     </div>
