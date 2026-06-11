@@ -2194,7 +2194,7 @@ function SettingsProfileSection({
     return (
         <section className="rounded-xl bg-[#151515] p-5">
             <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
-                <div className="flex min-w-0 items-center gap-4">
+                <div className="flex min-w-0 items-center gap-4 px-3">
                     <div className="relative h-14 w-14 shrink-0">
                         {user?.avatarUrl ? (
                             <img src={user.avatarUrl} alt="Profile" className="h-14 w-14 rounded-full object-cover" />
