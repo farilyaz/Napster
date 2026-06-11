@@ -2194,7 +2194,7 @@ function SettingsProfileSection({
     return (
         <section className="rounded-xl bg-[#151515] p-5">
             <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
-                <div className="flex min-w-0 items-center gap-4 px-3">
+                <div className="flex min-w-0 items-center gap-4 px-2 py-2">
                     <div className="relative h-14 w-14 shrink-0">
                         {user?.avatarUrl ? (
                             <img src={user.avatarUrl} alt="Profile" className="h-14 w-14 rounded-full object-cover" />
@@ -2232,7 +2232,7 @@ function SettingsProfileSection({
                                 setEditingName(true);
                                 setMessage("");
                             }}
-                            className="group/name flex max-w-full items-center gap-2 pb-0 pt-3 text-left"
+                            className="group/name flex max-w-full items-center gap-2 text-left"
                             aria-expanded={editingName}
                         >
                             <span className="min-w-0">
