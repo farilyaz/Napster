@@ -1445,7 +1445,7 @@ export default function DashboardPage() {
                         ) : null}
                     </header>
 
-                    {activeTab === "overview" ? <OverviewTab data={dashboardData} onInviteMembers={() => setActiveTab("members")} /> : null}
+                    {activeTab === "overview" ? <OverviewTab data={dashboardData} onInviteMembers={() => router.push("/enterprise")} /> : null}
                     {activeTab === "settings" ? (
                         <SettingsTab
                             key={user?.id || "settings"}
@@ -2176,24 +2176,15 @@ function OrganisationTab({
                 />
                 {hasDashboardAccess(data) ? (
                     <section className="mt-6 rounded-xl bg-[#151515] p-6">
-                        <label className="block text-sm font-medium text-[#919191]">
-                            Organisation name
-                            <input
-                                type="text"
-                                value={organizationName}
-                                onChange={(event) => setOrganizationName(event.target.value)}
-                                className="mt-2 w-full rounded-lg bg-[#181818] px-3 py-2 text-sm text-white outline-none transition placeholder:text-[#555] focus:bg-[#1E1E1E]"
-                                placeholder="Acme Inc."
-                            />
-                        </label>
-                        {message ? <p className="mt-3 text-sm text-[#d25c43]">{message}</p> : null}
-                        <button
-                            type="button"
-                            onClick={submitCreateOrganisation}
+                        <p className="max-w-xl text-sm leading-6 text-[#747474]">
+                            Organisation workspaces are handled through Enterprise while team access is being prepared.
+                        </p>
+                        <Link
+                            href="/enterprise"
                             className="mt-4 inline-flex w-fit items-center justify-center rounded-full bg-white px-5 py-2 text-sm font-semibold text-black transition hover:bg-white/90"
                         >
                             Create organisation
-                        </button>
+                        </Link>
                     </section>
                 ) : null}
             </div>
