@@ -176,7 +176,7 @@ export default function Navbar() {
                         </div>
 
                         {searchOpen ? (
-                            <div className="absolute right-0 top-10 w-full overflow-hidden rounded-xl bg-[#101010] p-2 shadow-[0_24px_80px_rgba(0,0,0,0.65)]">
+                            <div className="absolute right-0 top-10 w-full overflow-hidden bg-[#101010] shadow-[0_24px_80px_rgba(0,0,0,0.65)]">
                                 {searchResults.length > 0 ? (
                                     searchResults.map((result) => (
                                         <Link
@@ -188,14 +188,14 @@ export default function Navbar() {
                                                 setSearchOpen(false);
                                                 setSearchQuery("");
                                             }}
-                                            className="block rounded-lg px-3 py-2 transition hover:bg-white/[0.06]"
+                                            className="block px-3 py-2 transition hover:bg-white/[0.06]"
                                         >
                                             <p className="truncate text-sm text-white">{result.title}</p>
                                             <p className="mt-1 line-clamp-2 text-xs leading-5 text-[#979797]">{result.description}</p>
                                         </Link>
                                     ))
                                 ) : (
-                                    <p className="px-3 py-3 text-sm text-[#979797]">No matching articles, research, or blogs.</p>
+                                    <p className="px-3 py-3 text-sm text-[#979797]">No matching docs or research was found.</p>
                                 )}
                             </div>
                         ) : null}
