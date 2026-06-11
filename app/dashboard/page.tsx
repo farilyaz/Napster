@@ -1374,18 +1374,12 @@ export default function DashboardPage() {
 
                         {accountMenuOpen ? (
                             <div className="absolute left-0 top-[calc(100%+12px)] z-30 w-[min(372px,calc(100vw-2rem))] overflow-hidden rounded-2xl bg-[#0f0f0f] shadow-[0_28px_90px_rgba(0,0,0,0.78)] ring-1 ring-white/[0.08]">
-                                <div className="bg-[#151515] px-5 pb-12 pt-4">
-                                    <div className="flex items-start justify-between gap-5">
-                                        <div>
-                                            <p className="text-sm font-semibold text-white">Customize profile</p>
-                                            <p className="mt-1 max-w-[220px] text-xs leading-5 text-[#777]">Update the identity shown across your Nap workspace.</p>
-                                        </div>
-                                        <span className="rounded-full bg-black/30 px-3 py-1 text-[11px] font-medium text-[#b8b8b8]">{subscriptionTier}</span>
-                                    </div>
+                                <div className="flex justify-end bg-[#151515] px-5 pb-9 pt-4">
+                                    <span className="rounded-full bg-black/30 px-3 py-1 text-[11px] font-medium text-[#b8b8b8]">{subscriptionTier}</span>
                                 </div>
 
                                 <div className="px-5 pb-5">
-                                    <div className="-mt-9 flex items-end gap-3">
+                                    <div className="-mt-8 flex items-end gap-3">
                                         <label className="group/avatar relative block cursor-pointer" aria-label="Edit profile picture">
                                             <input
                                                 type="file"
