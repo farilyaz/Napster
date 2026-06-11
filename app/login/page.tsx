@@ -447,7 +447,7 @@ export default function Login() {
                                     onChange={(event) => setEmail(event.target.value)}
                                     placeholder="you@company.com"
                                     required
-                                    className="w-full rounded-full border border-white/10 bg-white/[0.04] px-3.5 py-2.5 text-sm text-white outline-none transition placeholder:text-white/25 focus:border-white/30"
+                                    className="w-full rounded-full border border-white/10 bg-white/[0.04] px-3.5 py-2.5 text-xs text-white outline-none transition placeholder:text-white/25 focus:border-white/30"
                                 />
                                 <button
                                     type="submit"
