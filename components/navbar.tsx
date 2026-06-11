@@ -176,7 +176,7 @@ export default function Navbar() {
                         </div>
 
                         {searchOpen ? (
-                            <div className="absolute right-0 top-10 w-full overflow-hidden bg-[#101010] shadow-[0_24px_80px_rgba(0,0,0,0.65)]">
+                            <div className="absolute right-0 top-10 w-full overflow-hidden bg-[#101010] p-2 shadow-[0_24px_80px_rgba(0,0,0,0.65)]">
                                 {searchResults.length > 0 ? (
                                     searchResults.map((result) => (
                                         <Link
