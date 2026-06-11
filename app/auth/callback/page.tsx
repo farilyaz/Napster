@@ -1,7 +1,7 @@
 "use client";
 
 import AppleSpinner from "@/components/appleSpinner";
-import { appendCliAuthParams, isCliAuthParams, markCliLoginCompleted } from "@/lib/auth/cli-browser";
+import { buildCliApprovalUrl, isCliAuthParams } from "@/lib/auth/cli-browser";
 import { createSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -31,10 +31,7 @@ function AuthCallbackContent() {
                 if (!isCliAuthParams(cliParams)) return false;
 
                 setMessage("Continuing Nap CLI sign in...");
-                const approvalUrl = new URL("/", window.location.origin);
-                appendCliAuthParams(approvalUrl, cliParams);
-                markCliLoginCompleted(approvalUrl);
-                window.location.href = approvalUrl.toString();
+                window.location.href = buildCliApprovalUrl(window.location.origin, cliParams).toString();
                 return true;
             };
             const syncProfile = async (accessToken: string) => {
@@ -121,7 +118,7 @@ function AuthCallbackContent() {
                 ) : (
                     <>
                         <p className="text-sm text-white/55">{message}</p>
-                        <Link href="/" className="mt-5 inline-flex text-sm text-white underline underline-offset-4 transition hover:text-white/70">
+                        <Link href="/login" className="mt-5 inline-flex text-sm text-white underline underline-offset-4 transition hover:text-white/70">
                             Back to login
                         </Link>
                     </>
