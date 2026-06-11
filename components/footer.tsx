@@ -18,7 +18,7 @@ export default function Footer() {
                 <p className="text-left">
                     For anything specific about Nap or any other issues, email us at{" "}
                     <a className="hover:text-[#555555]" href="mailto:issues@nap-code.com">issues@nap-code.com</a>
-                    {" "}. Or you can directly contact us at +91 8855885588 (Nap&apos;s Helpdesk). Check us out on social media on{" "}
+                    {" "}. Or you can directly contact us at +91 8855885588 | +91 9818960083 [Nap&apos;s Helpdesk]. Check us out on social media on{" "}
                     <Link className="hover:text-[#555555]" href="https://x.com/napverse" target="_blank" rel="noopener noreferrer">X</Link>
                     {" "} &amp;{" "}
                     <Link className="hover:text-[#555555]" href="https://www.youtube.com/@napHQ" target="_blank" rel="noopener noreferrer">YouTube</Link>.
