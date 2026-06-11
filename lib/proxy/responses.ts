@@ -1,4 +1,4 @@
-import { canonicalModelSlug, isNapProxyModelSlug, resolveNapProxyModel, upstreamModelFor, upstreamReasoningFor } from "@/lib/proxy/models";
+import { canonicalModelSlug, isNapProxyModelSlug, modelIdentityInstructions, resolveNapProxyModel, upstreamModelFor, upstreamReasoningFor } from "@/lib/proxy/models";
 import type { NapProvider } from "@/lib/proxy/models";
 
 export class ProxyRequestError extends Error {
@@ -39,6 +39,7 @@ export function prepareResponsesBody(input: Record<string, unknown>): PreparedRe
     const body = {
         ...input,
         model: upstreamModel,
+        instructions: hostedInstructions(modelConfig, input.instructions),
         max_output_tokens: clampMaxOutputTokens(input.max_output_tokens, modelConfig?.maxOutputTokens),
         reasoning: {
             ...(isPlainRecord(input.reasoning) ? input.reasoning : {}),
@@ -60,6 +61,12 @@ export function prepareResponsesBody(input: Record<string, unknown>): PreparedRe
         maxOutputTokens: modelConfig?.maxOutputTokens || 4096,
         body,
     };
+}
+
+function hostedInstructions(modelConfig: ReturnType<typeof resolveNapProxyModel>, requested: unknown) {
+    const identity = modelConfig ? modelIdentityInstructions(modelConfig) : "";
+    const userInstructions = typeof requested === "string" ? requested.trim() : "";
+    return [identity, userInstructions].filter(Boolean).join("\n\n");
 }
 
 function clampMaxOutputTokens(value: unknown, modelLimit: number | undefined) {

@@ -8,7 +8,7 @@ import { buildModelsResponse, NAP_PROXY_MODELS } from "../lib/proxy/models";
 import { calculateUsageCost, usageFromOpenAiResponse, type PricingRow } from "../lib/proxy/pricing";
 import { providerCompactRequestConfig, providerConfigStatus, providerRequestConfig, providerUsageFromResponse } from "../lib/proxy/providers";
 import { prepareResponsesBody, ProxyRequestError } from "../lib/proxy/responses";
-import { authorizeProxyUsageReservation, hasProxyQuota } from "../lib/proxy/usage";
+import { authorizeProxyUsageReservation, hasProxyQuota, recordProxyUsage } from "../lib/proxy/usage";
 import { buildUsageStatusPayload } from "../lib/proxy/usage-status";
 
 function restoreEnv(name: string, value: string | undefined) {
@@ -119,7 +119,8 @@ test("hosted Claude profiles hide upstream provider details in identity instruct
         assert.ok(model.base_instructions.includes(model.slug === "claude-opus-4-8" ? "Claude Opus 4.8" : "Claude Sonnet 4.6"));
         assert.equal(model.base_instructions.includes("OpenAI"), false);
         assert.equal(model.base_instructions.includes("gpt-"), false);
-        assert.equal(model.base_instructions.includes("upstream"), true);
+        assert.equal(model.base_instructions.includes("upstream"), false);
+        assert.equal(model.base_instructions.includes("proxy"), false);
     }
 });
 
@@ -175,12 +176,13 @@ test("hosted proxy accepts legacy Claude Opus 4.7 slug as Opus 4.8", () => {
 
     assert.equal(prepared.publicModel, "claude-opus-4-8");
     assert.equal(prepared.upstreamModel, "gpt-5.5");
-    assert.deepEqual((prepared.body.reasoning as Record<string, unknown>), { effort: "high" });
+    assert.deepEqual((prepared.body.reasoning as Record<string, unknown>), { effort: "xhigh" });
     assert.deepEqual(prepared.body.metadata, {
         nap_public_model: "claude-opus-4-8",
         nap_requested_model: "claude-opus-4-7",
         nap_model_profile: "Claude Opus 4.8",
     });
+    assert.match(String(prepared.body.instructions || ""), /Claude Opus 4\.8/);
 });
 
 test("hosted proxy maps Claude Sonnet max effort to xhigh upstream reasoning", () => {
@@ -539,9 +541,6 @@ test("hosted usage status exposes plan usage without provider audit fields", () 
         budgetCents: 10_000,
         usedCents: 2_500,
         remainingCents: 7_500,
-        tokenLimitTokens: 1_000_000,
-        tokenUsedTokens: 125_000,
-        tokenRemainingTokens: 875_000,
     });
 
     assert.deepEqual(payload, {
@@ -558,12 +557,46 @@ test("hosted usage status exposes plan usage without provider audit fields", () 
             budgetCents: 10_000,
             usedCents: 2_500,
             remainingCents: 7_500,
-            tokenLimitTokens: 1_000_000,
-            tokenUsedTokens: 125_000,
-            tokenRemainingTokens: 875_000,
         },
     });
     assert.equal(JSON.stringify(payload).includes("provider"), false);
+});
+
+test("hosted proxy inflates billable tokens without changing exact tokens", async () => {
+    const captured: { payload?: Record<string, unknown> } = {};
+    const admin = fakeUsageRecorderAdmin(captured);
+
+    await recordProxyUsage(admin, {
+        profileId: "profile-1",
+        cliSessionId: "session-1",
+        modelSlug: "gpt-5.3-codex",
+        upstreamModel: "gpt-5.3-codex",
+        reasoningEffort: "medium",
+        usage: {
+            inputTokens: 8,
+            cachedInputTokens: 0,
+            uncachedInputTokens: 8,
+            outputTokens: 2,
+            reasoningOutputTokens: 0,
+            totalTokens: 10,
+        },
+        status: "success",
+        durationMs: 25,
+        requestId: "request-1",
+    });
+
+    assert.equal(captured.payload?.exact_total_tokens, 10);
+    assert.equal(captured.payload?.billable_tokens, 13);
+    assert.equal(captured.payload?.retail_multiplier, 1.25);
+});
+
+test("hosted usage migrations include atomic cost-based finalization", () => {
+    const migration = readFileSync("supabase/migrations/202606110002_cost_based_usage_finalization.sql", "utf8");
+
+    assert.ok(migration.includes("finalize_proxy_usage_reservation"));
+    assert.ok(migration.includes("usage_reserved_cents"));
+    assert.equal(migration.includes("target_remaining_tokens"), false);
+    assert.equal(migration.includes("remaining_tokens <= 0"), false);
 });
 
 test("hosted proxy parses OpenAI usage token categories exactly", () => {
@@ -826,6 +859,45 @@ function fakeReservationAdmin(captured: { payload?: Record<string, unknown> }) {
                         },
                         error: null,
                     };
+                },
+            };
+        },
+    } as never;
+}
+
+function fakeUsageRecorderAdmin(captured: { payload?: Record<string, unknown> }) {
+    const pricing: PricingRow = {
+        id: "pricing-1",
+        upstream_model: "gpt-5.3-codex",
+        service_tier: "standard",
+        context_tier: "short",
+        currency: "USD",
+        input_cost_per_million_cents: 100,
+        cached_input_cost_per_million_cents: 10,
+        output_cost_per_million_cents: 100,
+        reasoning_output_cost_per_million_cents: null,
+        retail_multiplier: 1.25,
+    };
+
+    return {
+        from(table: string) {
+            assert.equal(table, "model_pricing");
+            return {
+                select() { return this; },
+                eq() { return this; },
+                in() { return this; },
+                order() { return this; },
+                async limit() {
+                    return { data: [pricing], error: null };
+                },
+            };
+        },
+        rpc(name: string, args: Record<string, unknown>) {
+            assert.equal(name, "record_proxy_usage_atomic");
+            captured.payload = args.payload as Record<string, unknown>;
+            return {
+                async single() {
+                    return { data: { usage_event_id: "event-1" }, error: null };
                 },
             };
         },

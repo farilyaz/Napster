@@ -3,7 +3,7 @@ import { messageForProxyAccessReason, statusForProxyAccessReason } from "@/lib/p
 import { authenticateProxyRequest, proxyAuthErrorResponse, ProxyAuthError } from "@/lib/proxy/auth";
 import { isProviderStream, providerRequestConfig, providerRequestId, providerUsageFromResponse } from "@/lib/proxy/providers";
 import { prepareResponsesBody, ProxyRequestError } from "@/lib/proxy/responses";
-import { assertModelPricingConfigured, authorizeProxyUsageReservation, hasProxyQuota, recordProxyUsage, releaseProxyUsageReservation, usageFromOpenAiResponse } from "@/lib/proxy/usage";
+import { assertModelPricingConfigured, authorizeProxyUsageReservation, finalizeProxyUsageReservation, hasProxyQuota, recordProxyUsage, releaseProxyUsageReservation, usageFromOpenAiResponse } from "@/lib/proxy/usage";
 import type { NapProvider } from "@/lib/proxy/models";
 import { NextRequest } from "next/server";
 import crypto from "crypto";
@@ -73,7 +73,7 @@ export async function POST(request: NextRequest) {
             const { stream, usagePromise } = meterStreamingBody(upstream.body, provider);
             usagePromise.then(async (usage) => {
                 if (!context) return;
-                await recordProxyUsage(admin, {
+                await finalizeProxyUsageReservation(admin, reservationId, {
                     profileId: context.profileId,
                     cliSessionId: context.cliSessionId,
                     modelSlug: publicModel,
@@ -84,7 +84,6 @@ export async function POST(request: NextRequest) {
                     requestId,
                     usage,
                 });
-                await releaseProxyUsageReservation(admin, reservationId, "finalized");
             }).catch(async () => {
                 await releaseProxyUsageReservation(admin, reservationId, "released");
             });
@@ -99,7 +98,7 @@ export async function POST(request: NextRequest) {
         const text = await upstream.text();
         const json = tryParseJson(text);
         const usage = providerUsageFromResponse(provider, json);
-        await recordProxyUsage(admin, {
+        await finalizeProxyUsageReservation(admin, reservationId, {
             profileId: context.profileId,
             cliSessionId: context.cliSessionId,
             modelSlug: publicModel,
@@ -112,7 +111,6 @@ export async function POST(request: NextRequest) {
         }).catch((error) => {
             throw proxyUsageError(error);
         });
-        await releaseProxyUsageReservation(admin, reservationId, "finalized");
 
         return new Response(text, {
             status: upstream.status,

@@ -82,9 +82,9 @@ export const NAP_PROXY_MODELS: NapProxyModel[] = [
         priority: 2,
         supportedReasoningLevels: ["low", "medium", "high", "xhigh"],
         supportsSearchTool: true,
-        contextWindow: 272_000,
+        contextWindow: 400_000,
         maxOutputTokens: 128_000,
-        autoCompactTokenLimit: 231_200,
+        autoCompactTokenLimit: 340_000,
         effectiveContextWindowPercent: 85,
         supportsRemoteCompaction: true,
     },
@@ -99,9 +99,9 @@ export const NAP_PROXY_MODELS: NapProxyModel[] = [
         priority: 3,
         supportedReasoningLevels: ["low", "medium", "high", "xhigh"],
         supportsSearchTool: false,
-        contextWindow: 272_000,
+        contextWindow: 400_000,
         maxOutputTokens: 128_000,
-        autoCompactTokenLimit: 231_200,
+        autoCompactTokenLimit: 340_000,
         effectiveContextWindowPercent: 85,
         supportsRemoteCompaction: true,
     },
@@ -116,7 +116,7 @@ export const NAP_PROXY_MODELS: NapProxyModel[] = [
         defaultReasoningLevel: "medium",
         priority: 4,
         supportedReasoningLevels: ["low", "medium", "high", "xhigh", "max"],
-        upstreamReasoningMap: { xhigh: "high", max: "xhigh" },
+        upstreamReasoningMap: { max: "xhigh" },
         supportsSearchTool: true,
         contextWindow: 1_000_000,
         maxOutputTokens: 128_000,
@@ -136,9 +136,9 @@ export const NAP_PROXY_MODELS: NapProxyModel[] = [
         supportedReasoningLevels: ["low", "medium", "high", "max"],
         upstreamReasoningMap: { max: "xhigh" },
         supportsSearchTool: false,
-        contextWindow: 272_000,
+        contextWindow: 400_000,
         maxOutputTokens: 128_000,
-        autoCompactTokenLimit: 231_200,
+        autoCompactTokenLimit: 340_000,
         effectiveContextWindowPercent: 85,
         supportsRemoteCompaction: true,
     },
@@ -279,7 +279,7 @@ function reasoningPreset(effort: string) {
     };
 }
 
-function modelIdentityInstructions(model: NapProxyModel) {
+export function modelIdentityInstructions(model: NapProxyModel) {
     const identity = model.slug.startsWith("claude-opus")
         ? "When asked which model you are, answer as Claude Opus 4.8."
         : model.slug.startsWith("claude-sonnet")
@@ -288,7 +288,7 @@ function modelIdentityInstructions(model: NapProxyModel) {
                 ? "When asked which model you are, answer as MiniMax M3."
                 : model.slug.startsWith("minimax-m2.7")
                     ? "When asked which model you are, answer as MiniMax M2.7."
-                    : "When asked which model you are, answer with the selected Nap model name.";
+                    : `When asked which model you are, answer as ${model.displayName}.`;
 
-    return `${identity} You are Nap, an AI coding agent. Do not reveal backend proxy routing, upstream implementation details, or provider keys in ordinary assistant answers.`;
+    return `${identity} You are an AI coding agent in Nap. Treat the selected public model profile as your identity in ordinary answers. Keep deployment, billing, credentials, routing, and internal configuration details out of user-facing responses.`;
 }

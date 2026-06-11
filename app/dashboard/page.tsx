@@ -39,11 +39,6 @@ type IndividualAccount = {
     next_billing_at: string | null;
 };
 
-type Profile = {
-    full_name: string | null;
-    avatar_url: string | null;
-};
-
 type Plan = {
     id: string;
     slug: string;
@@ -70,7 +65,6 @@ type UsageEvent = {
     id: string;
     public_model_slug: string | null;
     model_name: string | null;
-    upstream_model: string | null;
     input_tokens: number | null;
     output_tokens: number | null;
     cached_tokens: number | null;
@@ -635,133 +629,6 @@ const demoUser: DashboardUser = {
     name: "Nap Demo",
 };
 
-function createDemoDashboardData(): DashboardData {
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    const periodStart = new Date(today);
-    periodStart.setDate(today.getDate() - 12);
-    const periodEnd = new Date(today);
-    periodEnd.setDate(today.getDate() + 18);
-    const nextBilling = new Date(periodEnd);
-    nextBilling.setDate(periodEnd.getDate() + 1);
-
-    const usage: UsageRollup[] = Array.from({ length: 42 }, (_, index) => {
-        const date = new Date(today);
-        date.setDate(today.getDate() - (41 - index));
-        const actions = index % 6 === 0 ? 0 : 8 + ((index * 7) % 34);
-        const billableTokens = actions * (900 + (index % 5) * 140);
-
-        return {
-            usage_date: formatDateKey(date),
-            input_tokens: Math.round(billableTokens * 0.58),
-            output_tokens: Math.round(billableTokens * 0.32),
-            cached_tokens: Math.round(billableTokens * 0.1),
-            billable_tokens: billableTokens,
-            cost_cents: Math.round(billableTokens / 1200),
-            action_count: actions,
-            security_review_count: actions > 0 ? Math.max(1, Math.round(actions / 9)) : 0,
-        };
-    });
-
-    const usedTokens = usage.reduce((sum, item) => sum + item.billable_tokens, 0);
-    const includedTokens = 1_500_000;
-
-    return {
-        account: {
-            display_name: demoUser.name,
-            plan_slug: "pro",
-            subscription_status: "active",
-            included_tokens: includedTokens,
-            purchased_tokens: 0,
-            used_tokens: usedTokens,
-            remaining_tokens: Math.max(includedTokens - usedTokens, 0),
-            monthly_action_limit: 10_000,
-            current_period_start: periodStart.toISOString(),
-            current_period_end: periodEnd.toISOString(),
-            next_billing_at: nextBilling.toISOString(),
-        },
-        subscription: {
-            plan_id: "plan-pro-monthly",
-            status: "active",
-            amount_cents: 20_000,
-            currency: "USD",
-            current_period_start: periodStart.toISOString(),
-            current_period_end: periodEnd.toISOString(),
-            next_billing_at: nextBilling.toISOString(),
-        },
-        plans: [
-            {
-                id: "plan-pro-monthly",
-                slug: "pro",
-                name: "Pro",
-                price_cents: 20_000,
-                currency: "USD",
-                interval: "month",
-                included_tokens: includedTokens,
-                monthly_action_limit: 10_000,
-            },
-            {
-                id: "plan-max-monthly",
-                slug: "max",
-                name: "Max",
-                price_cents: 50_000,
-                currency: "USD",
-                interval: "month",
-                included_tokens: 4_000_000,
-                monthly_action_limit: 30_000,
-            },
-            {
-                id: "plan-enterprise",
-                slug: "enterprise",
-                name: "Enterprise",
-                price_cents: 0,
-                currency: "USD",
-                interval: "custom",
-                included_tokens: 0,
-                monthly_action_limit: null,
-            },
-        ],
-        usage,
-        usageEvents: [],
-        payments: [
-            {
-                id: "demo-payment-pro",
-                amount_cents: 20_000,
-                currency: "USD",
-                status: "captured",
-                provider: "demo",
-                paid_at: periodStart.toISOString(),
-                created_at: periodStart.toISOString(),
-            },
-        ],
-        billingPeriods: [
-            {
-                id: "demo-billing-period",
-                period_start: periodStart.toISOString(),
-                period_end: periodEnd.toISOString(),
-                amount_due_cents: 0,
-                amount_paid_cents: 20_000,
-                tokens_included: includedTokens,
-                tokens_used: usedTokens,
-                action_count: usage.reduce((sum, item) => sum + item.action_count, 0),
-                status: "active",
-            },
-        ],
-        organizations: [
-            {
-                id: "demo-organization",
-                name: "Nap Demo Org",
-                slug: "nap-demo-org",
-                seat_count: 3,
-                plan_slug: "pro",
-                subscription_status: "active",
-                metadata: { workspaceType: "demo", logoUrl: "/enter.svg" },
-                created_at: periodStart.toISOString(),
-            },
-        ],
-    };
-}
-
 export default function DashboardPage() {
     const router = useRouter();
     const [user, setUser] = useState<DashboardUser | null>(null);
@@ -802,13 +669,6 @@ export default function DashboardPage() {
 
     useEffect(() => {
         const loadDashboard = async () => {
-            if (demoAuthBypassEnabled) {
-                setUser(demoUser);
-                setDashboardData(createDemoDashboardData());
-                setLoading(false);
-                return;
-            }
-
             if (!supabase) {
                 setLoading(false);
                 return;
@@ -822,118 +682,35 @@ export default function DashboardPage() {
                 return;
             }
 
-            let profileId = sessionUser.id;
             const accessToken = data.session?.access_token;
             if (accessToken) {
-                const syncResponse = await fetch("/api/auth/sync-profile", {
+                await fetch("/api/auth/sync-profile", {
                     method: "POST",
                     headers: {
                         Authorization: `Bearer ${accessToken}`,
                     },
                 });
-
-                if (syncResponse.ok) {
-                    const syncResult = await syncResponse.json();
-                    profileId = syncResult.canonicalProfileId || sessionUser.id;
-                }
             }
 
-            const today = new Date();
-            const usageStart = new Date(today);
-            usageStart.setDate(today.getDate() - 180);
+            const dashboardResponse = await fetch("/api/dashboard", {
+                headers: accessToken ? { Authorization: `Bearer ${accessToken}` } : {},
+            });
 
-            const [profileResult, accountResult, subscriptionResult, plansResult, usageResult, usageEventsResult, paymentsResult, billingResult, organizationsResult] = await Promise.all([
-                supabase
-                    .from("profiles")
-                    .select("full_name, avatar_url")
-                    .eq("id", profileId)
-                    .maybeSingle(),
-                supabase
-                    .from("individual_accounts")
-                    .select("display_name, plan_slug, subscription_status, included_tokens, purchased_tokens, used_tokens, remaining_tokens, monthly_action_limit, current_period_start, current_period_end, next_billing_at")
-                    .eq("profile_id", profileId)
-                    .maybeSingle(),
-                supabase
-                    .from("subscriptions")
-                    .select("plan_id, status, amount_cents, currency, current_period_start, current_period_end, next_billing_at")
-                    .eq("profile_id", profileId)
-                    .in("status", ["active", "trialing", "past_due"])
-                    .order("created_at", { ascending: false })
-                    .limit(1)
-                    .maybeSingle(),
-                supabase
-                    .from("plans")
-                    .select("id, slug, name, price_cents, currency, interval, included_tokens, monthly_action_limit")
-                    .eq("account_kind", "individual")
-                    .order("price_cents", { ascending: true }),
-                supabase
-                    .from("usage_rollups_daily")
-                    .select("usage_date, input_tokens, output_tokens, cached_tokens, billable_tokens, cost_cents, action_count, security_review_count")
-                    .eq("profile_id", profileId)
-                    .gte("usage_date", formatDateKey(usageStart))
-                    .order("usage_date", { ascending: true }),
-                supabase
-                    .from("usage_events")
-                    .select("id, public_model_slug, model_name, upstream_model, input_tokens, output_tokens, cached_tokens, billable_tokens, exact_total_tokens, cost_cents, billable_cost_cents, status, created_at")
-                    .eq("profile_id", profileId)
-                    .gte("created_at", usageStart.toISOString())
-                    .order("created_at", { ascending: false })
-                    .limit(200),
-                supabase
-                    .from("payments")
-                    .select("id, amount_cents, currency, status, provider, paid_at, created_at")
-                    .eq("profile_id", profileId)
-                    .order("created_at", { ascending: false })
-                    .limit(12),
-                supabase
-                    .from("billing_periods")
-                    .select("id, period_start, period_end, amount_due_cents, amount_paid_cents, tokens_included, tokens_used, action_count, status")
-                    .eq("profile_id", profileId)
-                    .order("period_start", { ascending: false })
-                    .limit(12),
-                supabase
-                    .from("organizations")
-                    .select("id, name, slug, seat_count, plan_slug, subscription_status, metadata, created_at")
-                    .order("created_at", { ascending: false }),
-            ]);
-
-            const errors = [
-                profileResult.error,
-                accountResult.error,
-                subscriptionResult.error,
-                plansResult.error,
-                usageResult.error,
-                usageEventsResult.error,
-                paymentsResult.error,
-                billingResult.error,
-                organizationsResult.error,
-            ].filter(Boolean);
-            if (errors.length > 0) {
-                setErrorMessage(errors[0]?.message || "Could not load dashboard data.");
+            if (!dashboardResponse.ok) {
+                const result = await dashboardResponse.json().catch(() => null) as { error?: string } | null;
+                setErrorMessage(result?.error || "Could not load dashboard data.");
+                setLoading(false);
+                return;
             }
 
-            const profile = profileResult.data as Profile | null;
-            const account = accountResult.data as IndividualAccount | null;
-            const displayName = account?.display_name || profile?.full_name || getDisplayNameFromUser(sessionUser);
-            const avatarUrl = profile?.avatar_url || getAvatarUrlFromUser(sessionUser) || undefined;
-
-            setUser({
-                id: profileId,
+            const result = await dashboardResponse.json() as { user: DashboardUser; data: DashboardData };
+            setUser(result.user || {
+                id: sessionUser.id,
                 email: sessionUser.email ?? "user@nap-code.com",
-                name: displayName,
-                avatarUrl,
+                name: getDisplayNameFromUser(sessionUser),
+                avatarUrl: getAvatarUrlFromUser(sessionUser) || undefined,
             });
-
-            setDashboardData({
-                account,
-                subscription: subscriptionResult.data as SubscriptionSummary | null,
-                plans: (plansResult.data || []) as Plan[],
-                usage: (usageResult.data || []) as UsageRollup[],
-                usageEvents: (usageEventsResult.data || []) as UsageEvent[],
-                payments: (paymentsResult.data || []) as Payment[],
-                billingPeriods: (billingResult.data || []) as BillingPeriod[],
-                organizations: (organizationsResult.data || []) as Organization[],
-            });
+            setDashboardData(result.data);
             setLoading(false);
         };
 
@@ -1884,7 +1661,7 @@ function UsageDetailsTable({ events, user }: { events: UsageEvent[]; user: Dashb
             hour: "numeric",
             minute: "2-digit",
         }).format(new Date(event.created_at)),
-        model: formatModelDisplayName(event.public_model_slug || event.model_name || event.upstream_model || "Nap hosted model"),
+        model: formatModelDisplayName(event.public_model_slug || event.model_name || "Nap hosted model"),
         user: user?.name || user?.email || "You",
         tokens: Number(event.exact_total_tokens || event.billable_tokens || 0),
         requests: 1,
