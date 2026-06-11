@@ -39,7 +39,7 @@ const featureCallouts = [
     {
         afterIndex: 1,
         title: "The best frontier models",
-        description: "/security scans and identifies all the potential vulnerabilities and fix it",
+        description: "Nap provides frontier models of OpenAI, Anthropic, XAI and Moonshot with some fine tuned.",
         logos: Array.from({ length: 8 }, (_, index) => `/ai-logos/${index + 1}.svg`),
         boxLayout: "grid grid-cols-4 sm:grid-cols-8",
         containerLayout: "lg:grid-cols-[minmax(0,0.9fr)_minmax(380px,1.1fr)]",
@@ -47,7 +47,7 @@ const featureCallouts = [
     {
         afterIndex: 3,
         title: "Run anywhere you want",
-        description: "Nap provides frontier models of OpenAI, Anthropic, XAI and Moonshot with some fine tuned.",
+        description: "/security scans and identifies all the potential vulnerabilities and fix it",
         logos: Array.from({ length: 7 }, (_, index) => `/terminal-logos/${index + 1}.svg`),
         boxLayout: "grid grid-cols-4 sm:grid-cols-7",
         containerLayout: "lg:grid-cols-[minmax(0,1fr)_minmax(320px,0.8fr)]",
