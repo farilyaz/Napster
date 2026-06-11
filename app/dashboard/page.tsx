@@ -2212,12 +2212,11 @@ function SettingsProfileSection({
                                 setEditingName(true);
                                 setMessage("");
                             }}
-                            className="group/name flex max-w-full items-center gap-2 text-left"
+                            className="group/name flex max-w-full items-center gap-2 py-3 text-left"
                             aria-expanded={editingName}
                         >
                             <span className="min-w-0">
-                                <span className="block text-base font-bold tracking-[-0.02em] text-white">Profile Name</span>
-                                <span className="mt-1 block truncate text-sm text-[#d7d7d7]">{user?.name || "No name set"}</span>
+                                <span className="block truncate text-sm text-[#d7d7d7]">{user?.name || "No name set"}</span>
                             </span>
                             <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#1C1C1C] text-[#919191] transition group-hover/name:bg-white group-hover/name:text-black">
                                 <svg viewBox="0 0 20 20" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
