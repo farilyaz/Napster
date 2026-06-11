@@ -2205,22 +2205,6 @@ function SettingsProfileSection({
                         </label>
                     </div>
                     <div className="min-w-0">
-                        <h2 className="text-base font-bold tracking-[-0.02em] text-white">Profile</h2>
-                        <p className="mt-1 truncate text-sm text-[#919191]">{user?.email || "No email connected"}</p>
-                        <p className="mt-1 text-xs text-[#525252]">{planLabel} plan</p>
-                    </div>
-                </div>
-            </div>
-
-            <div className="mt-5 rounded-xl bg-[#181818] p-4">
-                <div className="flex items-center justify-between gap-4">
-                    <div className="min-w-0">
-                        <p className="text-sm font-medium text-[#919191]">Display name</p>
-                        {!editingName ? (
-                            <p className="mt-1 truncate text-sm text-white">{user?.name || "No name set"}</p>
-                        ) : null}
-                    </div>
-                    {!editingName ? (
                         <button
                             type="button"
                             onClick={() => {
@@ -2228,18 +2212,29 @@ function SettingsProfileSection({
                                 setEditingName(true);
                                 setMessage("");
                             }}
-                            className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[#1C1C1C] text-[#919191] transition hover:bg-white hover:text-black"
-                            aria-label="Edit display name"
+                            className="group/name flex max-w-full items-center gap-2 text-left"
+                            aria-expanded={editingName}
                         >
-                            <svg viewBox="0 0 20 20" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                                <path d="m12.8 4.2 3 3L7.6 15.4H4.6v-3Z" />
-                                <path d="m11.6 5.4 3 3" />
-                            </svg>
+                            <span className="min-w-0">
+                                <span className="block text-base font-bold tracking-[-0.02em] text-white">Profile Name</span>
+                                <span className="mt-1 block truncate text-sm text-[#d7d7d7]">{user?.name || "No name set"}</span>
+                            </span>
+                            <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#1C1C1C] text-[#919191] transition group-hover/name:bg-white group-hover/name:text-black">
+                                <svg viewBox="0 0 20 20" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                    <path d="m12.8 4.2 3 3L7.6 15.4H4.6v-3Z" />
+                                    <path d="m11.6 5.4 3 3" />
+                                </svg>
+                            </span>
                         </button>
-                    ) : null}
+                        <p className="mt-1 truncate text-sm text-[#919191]">{user?.email || "No email connected"}</p>
+                        <p className="mt-1 text-xs text-[#525252]">{planLabel} plan</p>
+                    </div>
                 </div>
+            </div>
 
-                {editingName ? (
+            {editingName ? (
+                <div className="mt-5 rounded-xl bg-[#181818] p-4">
+                    <p className="text-sm font-medium text-[#919191]">Editing Profile Name</p>
                     <div className="mt-3 grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto_auto] sm:items-center">
                         <input
                             type="text"
@@ -2268,8 +2263,8 @@ function SettingsProfileSection({
                             {saving ? "Saving..." : "Save"}
                         </button>
                     </div>
-                ) : null}
-            </div>
+                </div>
+            ) : null}
 
             {message ? (
                 <p className="mt-3 rounded-lg bg-[#1C1C1C] px-3 py-2 text-sm text-[#b8b8b8]">{message}</p>
