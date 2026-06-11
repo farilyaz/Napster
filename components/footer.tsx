@@ -17,11 +17,11 @@ export default function Footer() {
             <div className="w-full  hidden flex-col overflow-hidden  whitespace-nowrap justify-center gap-2 text-xs text-[#555555] py-2 text-left tracking-[-0.015em] sm:flex">
                 <p className="text-left">
                     For anything specific about Nap or any other issues, email us at{" "}
-                    <a className="hover:text-[#555555]" href="mailto:issues@nap-code.com">issues@nap-code.com</a>
-                    {" "}. Or you can directly contact us at +91 8855885588 | +91 9818960083 [Nap&apos;s Helpdesk]. Check us out on social media on{" "}
-                    <Link className="hover:text-[#555555]" href="https://x.com/napverse" target="_blank" rel="noopener noreferrer">X</Link>
+                    <a className="text-white hover:text-white" href="mailto:issues@nap-code.com">issues@nap-code.com</a>
+                    {" "}. Or you can directly contact us at +91 8855885588 | +91 9818960083 (Nap&apos;s Helpdesk). Check us out on social media on{" "}
+                    <Link className="text-white hover:text-white" href="https://x.com/napverse" target="_blank" rel="noopener noreferrer">X</Link>
                     {" "} &amp;{" "}
-                    <Link className="hover:text-[#555555]" href="https://www.youtube.com/@napHQ" target="_blank" rel="noopener noreferrer">YouTube</Link>.
+                    <Link className="text-white hover:text-white" href="https://www.youtube.com/@napHQ" target="_blank" rel="noopener noreferrer">YouTube</Link>.
                     Creare est vivere, Nap Inc.
                     
                 </p>
