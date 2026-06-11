@@ -26,7 +26,7 @@ export async function GET(request: NextRequest) {
             subscriptionResult,
             plansResult,
             usageResult,
-            usageEventsResult,
+            usageEventsCountResult,
             paymentsResult,
             billingResult,
             membershipsResult,
@@ -63,11 +63,9 @@ export async function GET(request: NextRequest) {
                 .order("usage_date", { ascending: true }),
             admin
                 .from("usage_events")
-                .select("id, public_model_slug, model_name, input_tokens, output_tokens, cached_tokens, billable_tokens, exact_total_tokens, cost_cents, billable_cost_cents, status, created_at")
+                .select("id", { count: "exact", head: true })
                 .eq("profile_id", profileId)
-                .gte("created_at", usageStart.toISOString())
-                .order("created_at", { ascending: false })
-                .limit(200),
+                .gte("created_at", usageStart.toISOString()),
             admin
                 .from("payments")
                 .select("id, amount_cents, currency, status, provider, paid_at, created_at")
@@ -97,7 +95,7 @@ export async function GET(request: NextRequest) {
             subscriptionResult.error,
             plansResult.error,
             usageResult.error,
-            usageEventsResult.error,
+            usageEventsCountResult.error,
             paymentsResult.error,
             billingResult.error,
             membershipsResult.error,
@@ -167,7 +165,7 @@ export async function GET(request: NextRequest) {
         const hasLegacySubscription = activeSubscriptionStatuses.has(subscriptionResult.data?.status || "") || activeSubscriptionStatuses.has(account?.subscription_status || "");
         const rollupBillableTokens = (usageResult.data || []).reduce((sum, item) => sum + Number(item.billable_tokens || 0), 0);
         const rollupRequests = (usageResult.data || []).reduce((sum, item) => sum + Number(item.action_count || 0), 0);
-        const eventCount = (usageEventsResult.data || []).length;
+        const eventCount = usageEventsCountResult.count || 0;
         const grantUsedCents = Number(accessGrant?.usage_used_cents || 0);
         const hasAccess = Boolean(accessGrant || hasLegacySubscription);
         const hasUsage = rollupBillableTokens > 0 || rollupRequests > 0 || eventCount > 0 || grantUsedCents > 0;
@@ -193,7 +191,7 @@ export async function GET(request: NextRequest) {
                 subscription: subscriptionResult.data || null,
                 plans: plansResult.data || [],
                 usage: usageResult.data || [],
-                usageEvents: usageEventsResult.data || [],
+                usageEvents: [],
                 payments: paymentsResult.data || [],
                 billingPeriods: billingResult.data || [],
                 organizations: organizationsResult.data || [],

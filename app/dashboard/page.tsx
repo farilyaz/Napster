@@ -685,6 +685,8 @@ export default function DashboardPage() {
     const [profileSaving, setProfileSaving] = useState(false);
     const [profileUploading, setProfileUploading] = useState(false);
     const [inviteLinkHandled, setInviteLinkHandled] = useState(false);
+    const [usageEventsLoaded, setUsageEventsLoaded] = useState(false);
+    const [usageEventsLoading, setUsageEventsLoading] = useState(false);
     const configured = isSupabaseConfigured();
 
     const supabase = useMemo(() => {
@@ -703,49 +705,55 @@ export default function DashboardPage() {
 
     useEffect(() => {
         const loadDashboard = async () => {
-            if (!supabase) {
-                setLoading(false);
-                return;
-            }
+            try {
+                if (!supabase) {
+                    setLoading(false);
+                    return;
+                }
 
-            const { data } = await supabase.auth.getSession();
-            const sessionUser = data.session?.user;
+                const { data } = await supabase.auth.getSession();
+                const sessionUser = data.session?.user;
 
-            if (!sessionUser) {
-                router.replace("/login");
-                return;
-            }
+                if (!sessionUser) {
+                    router.replace("/login");
+                    return;
+                }
 
-            const accessToken = data.session?.access_token;
-            if (accessToken) {
-                await fetch("/api/auth/sync-profile", {
-                    method: "POST",
-                    headers: {
-                        Authorization: `Bearer ${accessToken}`,
-                    },
+                const accessToken = data.session?.access_token;
+                if (accessToken) {
+                    fetch("/api/auth/sync-profile", {
+                        method: "POST",
+                        headers: {
+                            Authorization: `Bearer ${accessToken}`,
+                        },
+                    }).catch(() => undefined);
+                }
+
+                const dashboardResponse = await fetch("/api/dashboard", {
+                    headers: accessToken ? { Authorization: `Bearer ${accessToken}` } : {},
                 });
-            }
 
-            const dashboardResponse = await fetch("/api/dashboard", {
-                headers: accessToken ? { Authorization: `Bearer ${accessToken}` } : {},
-            });
+                if (!dashboardResponse.ok) {
+                    const result = await dashboardResponse.json().catch(() => null) as { error?: string } | null;
+                    setErrorMessage(result?.error || "Could not load dashboard data.");
+                    setLoading(false);
+                    return;
+                }
 
-            if (!dashboardResponse.ok) {
-                const result = await dashboardResponse.json().catch(() => null) as { error?: string } | null;
-                setErrorMessage(result?.error || "Could not load dashboard data.");
+                const result = await dashboardResponse.json() as { user: DashboardUser; data: DashboardData };
+                setUser(result.user || {
+                    id: sessionUser.id,
+                    email: sessionUser.email ?? "user@nap-code.com",
+                    name: getDisplayNameFromUser(sessionUser),
+                    avatarUrl: getAvatarUrlFromUser(sessionUser) || undefined,
+                });
+                setDashboardData(result.data);
+                setUsageEventsLoaded(false);
                 setLoading(false);
-                return;
+            } catch {
+                setErrorMessage("Could not load dashboard data.");
+                setLoading(false);
             }
-
-            const result = await dashboardResponse.json() as { user: DashboardUser; data: DashboardData };
-            setUser(result.user || {
-                id: sessionUser.id,
-                email: sessionUser.email ?? "user@nap-code.com",
-                name: getDisplayNameFromUser(sessionUser),
-                avatarUrl: getAvatarUrlFromUser(sessionUser) || undefined,
-            });
-            setDashboardData(result.data);
-            setLoading(false);
         };
 
         loadDashboard();
@@ -813,6 +821,62 @@ export default function DashboardPage() {
         const { data } = await supabase.auth.getSession();
         return data.session?.access_token || null;
     };
+
+    useEffect(() => {
+        if (activeTab !== "usage" || usageEventsLoaded || usageEventsLoading) return;
+        if (demoAuthBypassEnabled) {
+            setUsageEventsLoaded(true);
+            return;
+        }
+        if (!supabase) return;
+
+        let cancelled = false;
+
+        const loadUsageEvents = async () => {
+            setUsageEventsLoading(true);
+            try {
+                const accessToken = await getAccessToken();
+
+                if (!accessToken) {
+                    if (!cancelled) {
+                        setUsageEventsLoading(false);
+                        router.replace("/login");
+                    }
+                    return;
+                }
+
+                const response = await fetch("/api/dashboard/usage-events", {
+                    headers: { Authorization: `Bearer ${accessToken}` },
+                });
+
+                if (!cancelled) {
+                    if (response.ok) {
+                        const result = await response.json() as { usageEvents?: UsageEvent[] };
+                        setDashboardData((current) => ({
+                            ...current,
+                            usageEvents: result.usageEvents || [],
+                        }));
+                        setUsageEventsLoaded(true);
+                    } else {
+                        setErrorMessage("Could not load detailed usage events.");
+                    }
+
+                    setUsageEventsLoading(false);
+                }
+            } catch {
+                if (!cancelled) {
+                    setErrorMessage("Could not load detailed usage events.");
+                    setUsageEventsLoading(false);
+                }
+            }
+        };
+
+        loadUsageEvents();
+
+        return () => {
+            cancelled = true;
+        };
+    }, [activeTab, router, supabase, usageEventsLoaded, usageEventsLoading]);
 
     const createOrganisation = async (name: string) => {
         if (demoAuthBypassEnabled) {
@@ -1458,7 +1522,7 @@ export default function DashboardPage() {
                             onLoadMembers={loadOrganisationMembers}
                         />
                     ) : null}
-                    {activeTab === "usage" ? <UsageTab data={dashboardData} user={user} /> : null}
+                    {activeTab === "usage" ? <UsageTab data={dashboardData} user={user} usageEventsLoading={usageEventsLoading} /> : null}
                     {activeTab === "spending" ? <SpendingTab account={dashboardData.account} payments={dashboardData.payments} usage={dashboardData.usage} /> : null}
                     {activeTab === "billing" ? <BillingOverviewTab data={dashboardData} /> : null}
                 </section>
@@ -1757,7 +1821,7 @@ function UsageCalendar({ usage }: { usage: UsageRollup[] }) {
     );
 }
 
-function UsageTab({ data, user }: { data: DashboardData; user: DashboardUser | null }) {
+function UsageTab({ data, user, usageEventsLoading }: { data: DashboardData; user: DashboardUser | null; usageEventsLoading: boolean }) {
     if (!hasDashboardAccess(data)) {
         return (
             <div className="mt-6">
@@ -1772,12 +1836,12 @@ function UsageTab({ data, user }: { data: DashboardData; user: DashboardUser | n
     return (
         <div className="mt-6 space-y-6">
             <OverviewStatsCard data={data} />
-            <UsageDetailsTable events={data.usageEvents} user={user} />
+            <UsageDetailsTable events={data.usageEvents} user={user} loading={usageEventsLoading} />
         </div>
     );
 }
 
-function UsageDetailsTable({ events, user }: { events: UsageEvent[]; user: DashboardUser | null }) {
+function UsageDetailsTable({ events, user, loading }: { events: UsageEvent[]; user: DashboardUser | null; loading: boolean }) {
     const rows = events.map((event) => ({
         id: event.id,
         date: new Intl.DateTimeFormat("en", {
@@ -1853,7 +1917,11 @@ function UsageDetailsTable({ events, user }: { events: UsageEvent[]; user: Dashb
                         ))}
                     </tbody>
                 </table>
-                {rows.length === 0 ? (
+                {loading ? (
+                    <p className="border-t border-white/[0.06] py-6 text-sm text-[#8a8a8a]">
+                        Loading detailed usage events...
+                    </p>
+                ) : rows.length === 0 ? (
                     <p className="border-t border-white/[0.06] py-6 text-sm text-[#8a8a8a]">
                         No hosted Nap usage has been recorded for this account yet.
                     </p>
