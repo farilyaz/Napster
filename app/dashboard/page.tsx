@@ -2210,13 +2210,13 @@ function SettingsTab({
                                 <h2 className="text-2xl font-bold tracking-[-0.04em] text-white">
                                     {deleteStep === "intent" ? "Delete Account?" : deleteStep === "warning" ? "This will permanently delete your data" : "Type your profile name"}
                                 </h2>
-                                <p className="mt-3 text-sm leading-6 text-[#919191]">
-                                    {deleteStep === "intent"
-                                        ? "Are you sure to delete?"
-                                        : deleteStep === "warning"
-                                        ? "Your profile, CLI sessions, usage, and owned organisations will be removed."
-                                        : "Enter the name below to confirm."}
-                                </p>
+                                {deleteStep !== "verify" ? (
+                                    <p className="mt-3 text-sm leading-6 text-[#919191]">
+                                        {deleteStep === "intent"
+                                            ? "Are you sure to delete?"
+                                            : "Your profile, CLI sessions, usage, and owned organisations will be removed."}
+                                    </p>
+                                ) : null}
                             </div>
                             <button
                                 type="button"
