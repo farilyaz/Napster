@@ -1,6 +1,7 @@
 "use client";
 
 import AppleSpinner from "@/components/appleSpinner";
+import { assetPath } from "@/lib/assets";
 import { demoAuthBypassEnabled } from "@/lib/demo-auth";
 import { getAvatarUrlFromUser, getDisplayNameFromUser } from "@/lib/profile";
 import { getPublicPlanPricing } from "@/lib/pricing";
@@ -400,6 +401,16 @@ function TabIcon({ id }: { id: DashboardTab }) {
 
 type IconName = "activity" | "tokens" | "spend" | "calendar" | "plans" | "settings" | "team" | "billing" | "invoice" | "plus" | "help" | "docs" | "contact" | "logout";
 
+const dashboardSidebarIconPaths: Partial<Record<IconName, string>> = {
+    activity: "/icons/dashboard/overview.svg",
+    team: "/icons/dashboard/organisation.svg",
+    settings: "/icons/dashboard/settings.svg",
+    tokens: "/icons/dashboard/usage.svg",
+    billing: "/icons/dashboard/billings.svg",
+    docs: "/icons/dashboard/docs.svg",
+    contact: "/icons/dashboard/contact.svg",
+};
+
 function UiIcon({ name, className = "h-4 w-4" }: { name: IconName; className?: string }) {
     const iconClass = `${className} shrink-0`;
 
@@ -513,6 +524,20 @@ function UiIcon({ name, className = "h-4 w-4" }: { name: IconName; className?: s
             <path d="M12 5v14" />
             <path d="M5 12h14" />
         </svg>
+    );
+}
+
+function DashboardSidebarIcon({ name, className = "h-4 w-4" }: { name: IconName; className?: string }) {
+    const src = dashboardSidebarIconPaths[name];
+
+    if (!src) {
+        return <UiIcon name={name} className={className} />;
+    }
+
+    return (
+        <span className={`${className} grid shrink-0 place-items-center`}>
+            <img src={assetPath(src)} alt="" aria-hidden="true" className="h-full w-full object-contain" />
+        </span>
     );
 }
 
@@ -1331,17 +1356,7 @@ export default function DashboardPage() {
                                 aria-label="Customize profile"
                                 aria-expanded={accountMenuOpen}
                             >
-                                <svg viewBox="0 0 24 24" className="h-4.5 w-4.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                                    <path d="M5 7h8" />
-                                    <path d="M17 7h2" />
-                                    <path d="M15 5v4" />
-                                    <path d="M5 12h3" />
-                                    <path d="M12 12h7" />
-                                    <path d="M10 10v4" />
-                                    <path d="M5 17h10" />
-                                    <path d="M19 17h0" />
-                                    <path d="M17 15v4" />
-                                </svg>
+                                <img src={assetPath("/icons/dashboard/customize.svg")} alt="" aria-hidden="true" className="h-[18px] w-[18px] object-contain" />
                             </button>
                         </div>
 
@@ -1455,7 +1470,7 @@ export default function DashboardPage() {
                                     if (item.href) {
                                         return (
                                             <Link key={item.label} href={item.href} className={className}>
-                                                <UiIcon name={item.icon} />
+                                                <DashboardSidebarIcon name={item.icon} />
                                                 {item.label}
                                             </Link>
                                         );
@@ -1468,7 +1483,7 @@ export default function DashboardPage() {
                                             onClick={() => item.tab && setActiveTab(item.tab)}
                                             className={className}
                                         >
-                                            <UiIcon name={item.icon} />
+                                            <DashboardSidebarIcon name={item.icon} />
                                             {item.label}
                                         </button>
                                     );
