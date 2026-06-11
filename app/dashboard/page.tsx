@@ -2019,7 +2019,7 @@ function BillingOverviewTab({ data }: { data: DashboardData }) {
                             For heavy usage, larger projects, and deeper manually approved coding sessions.
                         </p>
                     </div>
-                    <span className="w-fit rounded-full bg-[#1C1C1C] px-3 py-1 text-xs font-medium text-[#919191]">Upgrade</span>
+                    <span className="w-fit rounded-full bg-[#1C1C1C] px-3 py-1 text-xs font-medium text-[#919191]">Manual review</span>
                 </div>
 
                 <div className="mt-8 flex flex-col gap-3">
@@ -2034,12 +2034,12 @@ function BillingOverviewTab({ data }: { data: DashboardData }) {
                 </div>
 
                 <div className="mt-auto pt-10">
-                    <button
-                        type="button"
+                    <Link
+                        href="/enterprise?plan=ultra"
                         className="inline-flex w-fit items-center justify-center rounded-full bg-[#1C1C1C] px-5 py-2 text-sm font-medium text-[#919191] transition hover:bg-[#232323] hover:text-white"
                     >
-                        Upgrade to Max
-                    </button>
+                        Request Max access
+                    </Link>
                 </div>
             </section>
 
