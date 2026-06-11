@@ -23,9 +23,7 @@ function hostFromUrl(url: string) {
 }
 
 const authHost = hostFromUrl(authSiteUrl);
-const siteHost = hostFromUrl(siteUrl);
-const mainSiteHosts = new Set([siteHost, "www.nap-code.com", "nap-code.com"].filter(Boolean));
-const loginPath = mainSiteHosts.has(authHost) ? "/login" : "/";
+const loginPath = "/login";
 
 export function authAbsoluteUrl(path = "/") {
     if (/^https?:\/\//.test(path)) return path;

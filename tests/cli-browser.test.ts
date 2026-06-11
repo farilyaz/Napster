@@ -10,6 +10,7 @@ import {
     markCliLoginStarted,
     shouldAutoAuthorizeCliLogin,
 } from "../lib/auth/cli-browser";
+import { authLoginUrl } from "../lib/auth-domain";
 
 test("initial CLI status checks session only for configured CLI login", () => {
     assert.equal(initialCliLoginStatus(true, true), "checking");
@@ -64,4 +65,16 @@ test("marks fresh CLI login start and completion", () => {
     assert.equal(isFreshCliLogin(target.searchParams), true);
     assert.equal(shouldAutoAuthorizeCliLogin(true, target.searchParams), true);
     assert.equal(shouldAutoAuthorizeCliLogin(false, target.searchParams), false);
+});
+
+test("CLI auth login URL uses login page on auth domain", () => {
+    const url = new URL(authLoginUrl(new URLSearchParams({
+        mode: "cli",
+        redirect_uri: "http://localhost:1455/auth/callback",
+    })));
+
+    assert.equal(url.origin, "https://auth.nap-code.com");
+    assert.equal(url.pathname, "/login");
+    assert.equal(url.searchParams.get("mode"), "cli");
+    assert.equal(url.searchParams.get("redirect_uri"), "http://localhost:1455/auth/callback");
 });
