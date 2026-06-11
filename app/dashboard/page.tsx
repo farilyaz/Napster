@@ -2271,20 +2271,12 @@ function SettingsTab({
                             <p className="mt-4 rounded-xl bg-[#151515] px-4 py-3 text-sm text-[#ffb0b0]">{deleteMessage}</p>
                         ) : null}
 
-                        <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-                            <button
-                                type="button"
-                                onClick={closeDeleteModal}
-                                disabled={deletingAccount}
-                                className="inline-flex items-center justify-center rounded-full bg-[#1C1C1C] px-5 py-2 text-sm font-medium text-[#919191] transition hover:bg-[#232323] hover:text-white"
-                            >
-                                Cancel
-                            </button>
+                        <div className="mt-6 flex justify-center">
                             {deleteStep === "intent" ? (
                                 <button
                                     type="button"
                                     onClick={() => setDeleteStep("warning")}
-                                    className="inline-flex items-center justify-center rounded-full border border-[#A24B4B] bg-[#5B2828]/30 px-5 py-2 text-sm font-medium text-[#ffb0b0] transition hover:bg-[#5B2828]/40"
+                                    className="inline-flex w-full max-w-sm items-center justify-center rounded-full border border-[#A24B4B] bg-[#5B2828]/30 px-6 py-3 text-sm font-medium text-[#ffb0b0] transition hover:bg-[#5B2828]/40"
                                 >
                                     I want to delete this account
                                 </button>
@@ -2296,7 +2288,7 @@ function SettingsTab({
                                         setDeleteMessage("");
                                         setDeleteStep("verify");
                                     }}
-                                    className="inline-flex items-center justify-center rounded-full border border-[#A24B4B] bg-[#5B2828]/30 px-5 py-2 text-sm font-medium text-[#ffb0b0] transition hover:bg-[#5B2828]/40"
+                                    className="inline-flex w-full max-w-sm items-center justify-center rounded-full border border-[#A24B4B] bg-[#5B2828]/30 px-6 py-3 text-sm font-medium text-[#ffb0b0] transition hover:bg-[#5B2828]/40"
                                 >
                                     I have read and wish to continue
                                 </button>
@@ -2306,7 +2298,7 @@ function SettingsTab({
                                     type="button"
                                     disabled={!canConfirmDelete || deletingAccount}
                                     onClick={confirmDeleteAccount}
-                                    className="inline-flex items-center justify-center rounded-full border border-[#A24B4B] bg-[#5B2828]/30 px-5 py-2 text-sm font-medium text-[#ffb0b0] transition hover:bg-[#5B2828]/40 disabled:cursor-not-allowed disabled:opacity-40"
+                                    className="inline-flex w-full max-w-sm items-center justify-center rounded-full border border-[#A24B4B] bg-[#5B2828]/30 px-6 py-3 text-sm font-medium text-[#ffb0b0] transition hover:bg-[#5B2828]/40 disabled:cursor-not-allowed disabled:opacity-40"
                                 >
                                     {deletingAccount ? "Deleting..." : "Delete"}
                                 </button>
