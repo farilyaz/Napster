@@ -50,13 +50,13 @@ export async function GET(request: NextRequest) {
                 .order("joined_at", { ascending: true }),
             admin
                 .from("usage_rollups_daily")
-                .select("usage_date, profile_id, input_tokens, output_tokens, cached_tokens, billable_tokens, cost_cents, action_count, security_review_count, uncached_input_tokens, cached_input_tokens, reasoning_output_tokens, exact_total_tokens, provider_cost_cents, billable_cost_cents")
+                .select("usage_date, profile_id, input_tokens, output_tokens, cached_tokens, billable_tokens, cost_cents, action_count, security_review_count, uncached_input_tokens, cached_input_tokens, reasoning_output_tokens, exact_total_tokens, billable_cost_cents")
                 .eq("organization_id", organizationId)
                 .gte("usage_date", usageStartKey)
                 .order("usage_date", { ascending: true }),
             admin
                 .from("usage_events")
-                .select("profile_id, model_provider, model_name, public_model_slug, upstream_model, input_tokens, output_tokens, cached_tokens, billable_tokens, cost_cents, uncached_input_tokens, cached_input_tokens, reasoning_output_tokens, exact_total_tokens, provider_cost_cents, billable_cost_cents, created_at")
+                .select("profile_id, model_name, public_model_slug, input_tokens, output_tokens, cached_tokens, billable_tokens, cost_cents, uncached_input_tokens, cached_input_tokens, reasoning_output_tokens, exact_total_tokens, billable_cost_cents, created_at")
                 .eq("organization_id", organizationId)
                 .gte("created_at", usageStart.toISOString())
                 .order("created_at", { ascending: false })
@@ -126,7 +126,6 @@ export async function GET(request: NextRequest) {
             actions: number;
             tokens: number;
             costCents: number;
-            providerCostCents: number;
             inputTokens: number;
             cachedInputTokens: number;
             outputTokens: number;
@@ -134,10 +133,8 @@ export async function GET(request: NextRequest) {
         }>();
         const usageByModel = new Map<string, {
             model: string;
-            upstreamModel: string | null;
             actions: number;
             tokens: number;
-            providerCostCents: number;
             billableCostCents: number;
         }>();
 
@@ -147,7 +144,6 @@ export async function GET(request: NextRequest) {
             uncached_input_tokens: Number(item.uncached_input_tokens ?? Math.max(Number(item.input_tokens || 0) - Number(item.cached_tokens || 0), 0)),
             reasoning_output_tokens: Number(item.reasoning_output_tokens || 0),
             exact_total_tokens: Number(item.exact_total_tokens || item.billable_tokens || 0),
-            provider_cost_cents: Number(item.provider_cost_cents ?? item.cost_cents ?? 0),
             billable_cost_cents: Number(item.billable_cost_cents ?? item.cost_cents ?? 0),
         }));
 
@@ -157,7 +153,6 @@ export async function GET(request: NextRequest) {
                 actions: 0,
                 tokens: 0,
                 costCents: 0,
-                providerCostCents: 0,
                 inputTokens: 0,
                 cachedInputTokens: 0,
                 outputTokens: 0,
@@ -167,7 +162,6 @@ export async function GET(request: NextRequest) {
                 actions: current.actions + Number(item.action_count || 0),
                 tokens: current.tokens + Number(item.billable_tokens || 0),
                 costCents: current.costCents + Number(item.billable_cost_cents || item.cost_cents || 0),
-                providerCostCents: current.providerCostCents + Number(item.provider_cost_cents || 0),
                 inputTokens: current.inputTokens + Number(item.input_tokens || 0),
                 cachedInputTokens: current.cachedInputTokens + Number(item.cached_input_tokens || item.cached_tokens || 0),
                 outputTokens: current.outputTokens + Number(item.output_tokens || 0),
@@ -176,20 +170,17 @@ export async function GET(request: NextRequest) {
         }
 
         for (const item of usageEventsResult.data || []) {
-            const key = item.public_model_slug || item.model_name || item.model_provider || "unknown";
+            const key = item.public_model_slug || item.model_name || "unknown";
             const current = usageByModel.get(key) || {
                 model: key,
-                upstreamModel: item.upstream_model || item.model_provider || null,
                 actions: 0,
                 tokens: 0,
-                providerCostCents: 0,
                 billableCostCents: 0,
             };
             usageByModel.set(key, {
                 ...current,
                 actions: current.actions + 1,
-                tokens: current.tokens + (Number(item.exact_total_tokens || 0) || Number(item.billable_tokens || 0) || Number(item.input_tokens || 0) + Number(item.output_tokens || 0) + Number(item.cached_tokens || 0)),
-                providerCostCents: current.providerCostCents + Number(item.provider_cost_cents ?? item.cost_cents ?? 0),
+                tokens: current.tokens + (Number(item.billable_tokens || 0) || Number(item.exact_total_tokens || 0) || Number(item.input_tokens || 0) + Number(item.output_tokens || 0) + Number(item.cached_tokens || 0)),
                 billableCostCents: current.billableCostCents + Number(item.billable_cost_cents ?? item.cost_cents ?? 0),
             });
         }
@@ -217,7 +208,6 @@ export async function GET(request: NextRequest) {
                     actions: 0,
                     tokens: 0,
                     costCents: 0,
-                    providerCostCents: 0,
                     inputTokens: 0,
                     cachedInputTokens: 0,
                     outputTokens: 0,
@@ -240,7 +230,6 @@ export async function GET(request: NextRequest) {
                     organizationActions: memberUsage.actions,
                     organizationTokens: memberUsage.tokens,
                     organizationCostCents: memberUsage.costCents,
-                    organizationProviderCostCents: memberUsage.providerCostCents,
                     organizationInputTokens: memberUsage.inputTokens,
                     organizationCachedInputTokens: memberUsage.cachedInputTokens,
                     organizationOutputTokens: memberUsage.outputTokens,

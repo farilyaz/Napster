@@ -49,7 +49,6 @@ type OrgMember = {
     organizationActions: number;
     organizationTokens: number;
     organizationCostCents: number;
-    organizationProviderCostCents: number;
     organizationInputTokens: number;
     organizationCachedInputTokens: number;
     organizationOutputTokens: number;
@@ -131,7 +130,6 @@ type UsageItem = {
     output_tokens: number;
     cached_input_tokens: number;
     reasoning_output_tokens: number;
-    provider_cost_cents: number;
     billable_cost_cents: number;
     billable_tokens: number;
     cost_cents: number;
@@ -141,10 +139,8 @@ type UsageItem = {
 
 type ModelUsage = {
     model: string;
-    upstreamModel: string | null;
     actions: number;
     tokens: number;
-    providerCostCents: number;
     billableCostCents: number;
 };
 
@@ -269,7 +265,6 @@ function createDemoOrgDetail(organizationId: string): OrgDetail {
             output_tokens: Math.round(billableTokens * 0.32),
             cached_input_tokens: Math.round(billableTokens * 0.09),
             reasoning_output_tokens: Math.round(billableTokens * 0.04),
-            provider_cost_cents: Math.round(billableTokens / 1800),
             billable_cost_cents: Math.round(billableTokens / 1200),
             billable_tokens: billableTokens,
             cost_cents: Math.round(billableTokens / 1200),
@@ -332,7 +327,6 @@ function createDemoOrgDetail(organizationId: string): OrgDetail {
                 organizationActions: 286,
                 organizationTokens: Math.round(totalTokens * 0.55),
                 organizationCostCents: Math.round(totalCost * 0.55),
-                organizationProviderCostCents: Math.round(totalCost * 0.38),
                 organizationInputTokens: Math.round(totalTokens * 0.31),
                 organizationCachedInputTokens: Math.round(totalTokens * 0.08),
                 organizationOutputTokens: Math.round(totalTokens * 0.13),
@@ -353,7 +347,6 @@ function createDemoOrgDetail(organizationId: string): OrgDetail {
                 organizationActions: 218,
                 organizationTokens: Math.round(totalTokens * 0.45),
                 organizationCostCents: Math.round(totalCost * 0.45),
-                organizationProviderCostCents: Math.round(totalCost * 0.31),
                 organizationInputTokens: Math.round(totalTokens * 0.24),
                 organizationCachedInputTokens: Math.round(totalTokens * 0.06),
                 organizationOutputTokens: Math.round(totalTokens * 0.12),
@@ -362,8 +355,8 @@ function createDemoOrgDetail(organizationId: string): OrgDetail {
         ],
         usage,
         modelUsage: [
-            { model: "nap-pro", upstreamModel: "frontier", actions: 312, tokens: Math.round(totalTokens * 0.64), providerCostCents: Math.round(totalCost * 0.44), billableCostCents: Math.round(totalCost * 0.64) },
-            { model: "nap-security", upstreamModel: "security", actions: 192, tokens: Math.round(totalTokens * 0.36), providerCostCents: Math.round(totalCost * 0.25), billableCostCents: Math.round(totalCost * 0.36) },
+            { model: "nap-pro", actions: 312, tokens: Math.round(totalTokens * 0.64), billableCostCents: Math.round(totalCost * 0.64) },
+            { model: "nap-security", actions: 192, tokens: Math.round(totalTokens * 0.36), billableCostCents: Math.round(totalCost * 0.36) },
         ],
         payments: [
             { id: "demo-org-payment", amount_cents: 60_000, currency: "USD", status: "captured", provider: "demo", paid_at: periodStart.toISOString(), created_at: periodStart.toISOString() },
@@ -657,7 +650,6 @@ export default function OrganizationDetailPage() {
     const organization = detail?.organization;
     const totalActions = detail?.usage.reduce((sum, item) => sum + Number(item.action_count || 0), 0) || 0;
     const totalTokens = detail?.usage.reduce((sum, item) => sum + Number(item.billable_tokens || 0), 0) || 0;
-    const totalProviderCost = detail?.usage.reduce((sum, item) => sum + Number(item.provider_cost_cents || 0), 0) || 0;
     const totalBillableCost = detail?.usage.reduce((sum, item) => sum + Number(item.billable_cost_cents || item.cost_cents || 0), 0) || 0;
     const totalSpend = detail?.payments.filter((payment) => payment.status === "captured").reduce((sum, payment) => sum + Number(payment.amount_cents || 0), 0) || 0;
     const budgetCents = Number(organization?.usage_budget_cents || 0) || Number(organization?.money_per_seat_cents || 0) * Number(organization?.seat_count || 0);
@@ -843,9 +835,9 @@ export default function OrganizationDetailPage() {
                             {activeTab === "Usage" ? (
                                 <div className="mt-5 space-y-5">
                                     <div className="grid gap-3 md:grid-cols-4">
-                                        <MetricCard icon="usage" label="Raw tokens" value={formatCompactNumber(totalTokens)} />
-                                        <MetricCard icon="billing" label="Provider cost" value={formatMoney(totalProviderCost)} />
-                                        <MetricCard icon="billing" label="Billable usage" value={formatMoney(totalBillableCost)} />
+                                        <MetricCard icon="usage" label="Plan tokens" value={formatCompactNumber(totalTokens)} />
+                                        <MetricCard icon="usage" label="Requests" value={formatNumber(totalActions)} />
+                                        <MetricCard icon="billing" label="Plan usage" value={formatMoney(totalBillableCost)} />
                                         <MetricCard icon="credits" label="Usage remaining" value={formatMoney(remainingCents)} />
                                     </div>
                                     <section className="rounded-xl bg-[#0b0b0b] p-5">
@@ -853,14 +845,13 @@ export default function OrganizationDetailPage() {
                                         <div className="mt-4 overflow-x-auto">
                                             <div className="min-w-[920px] divide-y divide-white/10">
                                                 {detail?.members.map((member) => (
-                                                    <div key={member.id} className="grid grid-cols-[1.2fr_90px_110px_110px_110px_110px_110px_110px] gap-4 py-4 text-sm">
+                                                    <div key={member.id} className="grid grid-cols-[1.2fr_90px_110px_110px_110px_110px_110px] gap-4 py-4 text-sm">
                                                         <span className="truncate text-white">{member.name}</span>
                                                         <span className="text-[#8a8a8a]">{formatNumber(member.organizationActions)}</span>
                                                         <span className="text-[#8a8a8a]">{formatCompactNumber(member.organizationInputTokens)}</span>
                                                         <span className="text-[#8a8a8a]">{formatCompactNumber(member.organizationCachedInputTokens)}</span>
                                                         <span className="text-[#8a8a8a]">{formatCompactNumber(member.organizationOutputTokens)}</span>
                                                         <span className="text-[#8a8a8a]">{formatCompactNumber(member.organizationReasoningOutputTokens)}</span>
-                                                        <span className="text-[#8a8a8a]">{formatMoney(member.organizationProviderCostCents)}</span>
                                                         <span className="text-[#d7d7d7]">{formatMoney(member.organizationCostCents)}</span>
                                                     </div>
                                                 ))}
