@@ -5,6 +5,8 @@ import { NextRequest, NextResponse } from "next/server";
 
 export const dynamic = "force-dynamic";
 
+type DashboardState = "no_access" | "access_active_no_usage" | "access_active_with_usage" | "organization_setup_needed";
+
 export async function GET(request: NextRequest) {
     try {
         const { user, profileId, error: authError } = await getAuthenticatedProfile(request);
@@ -123,10 +125,61 @@ export async function GET(request: NextRequest) {
             return NextResponse.json({ error: organizationsResult.error.message || "Could not load organisations." }, { status: 500 });
         }
 
+        const nowIso = new Date().toISOString();
+        const accessGrantColumns = "id, account_kind, profile_id, organization_id, status, seat_limit, usage_budget_cents, usage_used_cents, period_start, period_end, metadata, created_at";
+        const individualGrantResult = await admin
+            .from("access_grants")
+            .select(accessGrantColumns)
+            .eq("account_kind", "individual")
+            .eq("profile_id", profileId)
+            .eq("status", "active")
+            .or(`period_start.is.null,period_start.lte.${nowIso}`)
+            .or(`period_end.is.null,period_end.gt.${nowIso}`)
+            .order("period_end", { ascending: false, nullsFirst: false })
+            .order("created_at", { ascending: false })
+            .limit(1)
+            .maybeSingle();
+        const organizationGrantResult = organizationIds.length > 0
+            ? await admin
+                .from("access_grants")
+                .select(accessGrantColumns)
+                .eq("account_kind", "organization")
+                .in("organization_id", organizationIds)
+                .eq("status", "active")
+                .or(`period_start.is.null,period_start.lte.${nowIso}`)
+                .or(`period_end.is.null,period_end.gt.${nowIso}`)
+                .order("period_end", { ascending: false, nullsFirst: false })
+                .order("created_at", { ascending: false })
+                .limit(1)
+                .maybeSingle()
+            : { data: null, error: null };
+
+        if (individualGrantResult.error || organizationGrantResult.error) {
+            return NextResponse.json({ error: individualGrantResult.error?.message || organizationGrantResult.error?.message || "Could not load dashboard access." }, { status: 500 });
+        }
+
         const profile = profileResult.data;
         const account = accountResult.data;
         const displayName = account?.display_name || profile?.full_name || getDisplayNameFromUser(user);
         const avatarUrl = profile?.avatar_url || getAvatarUrlFromUser(user) || undefined;
+        const accessGrant = organizationGrantResult.data || individualGrantResult.data || null;
+        const activeSubscriptionStatuses = new Set(["active", "trialing", "past_due"]);
+        const hasLegacySubscription = activeSubscriptionStatuses.has(subscriptionResult.data?.status || "") || activeSubscriptionStatuses.has(account?.subscription_status || "");
+        const rollupBillableTokens = (usageResult.data || []).reduce((sum, item) => sum + Number(item.billable_tokens || 0), 0);
+        const rollupRequests = (usageResult.data || []).reduce((sum, item) => sum + Number(item.action_count || 0), 0);
+        const eventCount = (usageEventsResult.data || []).length;
+        const grantUsedCents = Number(accessGrant?.usage_used_cents || 0);
+        const hasAccess = Boolean(accessGrant || hasLegacySubscription);
+        const hasUsage = rollupBillableTokens > 0 || rollupRequests > 0 || eventCount > 0 || grantUsedCents > 0;
+        let dashboardState: DashboardState = "no_access";
+
+        if (hasAccess) {
+            dashboardState = hasUsage ? "access_active_with_usage" : "access_active_no_usage";
+        }
+
+        if (hasAccess && !individualGrantResult.data && organizationIds.length === 0 && !hasLegacySubscription) {
+            dashboardState = "organization_setup_needed";
+        }
 
         return NextResponse.json({
             user: {
@@ -144,6 +197,8 @@ export async function GET(request: NextRequest) {
                 payments: paymentsResult.data || [],
                 billingPeriods: billingResult.data || [],
                 organizations: organizationsResult.data || [],
+                accessGrant,
+                dashboardState,
             },
         });
     } catch (error) {
