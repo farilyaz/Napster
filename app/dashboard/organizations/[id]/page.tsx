@@ -95,6 +95,35 @@ type BillingPeriod = {
     status: string;
 };
 
+type ManualInvoice = {
+    id: string;
+    invoice_number: string | null;
+    status: string;
+    currency: string;
+    amount_cents: number;
+    seats: number | null;
+    period_start: string | null;
+    period_end: string | null;
+    issued_at: string | null;
+    due_at: string | null;
+    paid_at: string | null;
+    hosted_invoice_url: string | null;
+    pdf_url: string | null;
+    notes: string | null;
+};
+
+type ManualPayment = {
+    id: string;
+    invoice_id: string | null;
+    status: string;
+    currency: string;
+    amount_cents: number;
+    provider: string;
+    reference: string | null;
+    paid_at: string | null;
+    notes: string | null;
+};
+
 type UsageItem = {
     usage_date: string;
     profile_id: string | null;
@@ -136,6 +165,8 @@ type OrgDetail = {
     modelUsage: ModelUsage[];
     payments: Payment[];
     billingPeriods: BillingPeriod[];
+    manualInvoices: ManualInvoice[];
+    manualPayments: ManualPayment[];
     invitations: Invitation[];
     invitationError: string | null;
 };
@@ -174,6 +205,24 @@ function formatLongDate(value?: string | null) {
 function formatStatus(status?: string | null) {
     if (!status) return "Not active";
     return status.split("_").map((part) => part.slice(0, 1).toUpperCase() + part.slice(1)).join(" ");
+}
+
+function formatModelDisplayName(model: string) {
+    const labels: Record<string, string> = {
+        "gpt-5.5": "GPT 5.5",
+        "gpt-5.4": "GPT 5.4",
+        "gpt-5.4-mini": "GPT 5.4 Mini",
+        "gpt-5.3-codex": "GPT 5.3 Codex",
+        "claude-opus-4-8": "Claude Opus 4.8",
+        "claude-opus-4-7": "Claude Opus 4.8",
+        "claude-sonnet-4-6": "Claude Sonnet 4.6",
+        "minimax-m3": "MiniMax M3",
+        "minimax-m2.7": "MiniMax M2.7",
+        "MiniMax-M3": "MiniMax M3",
+        "MiniMax-M2.7": "MiniMax M2.7",
+    };
+    if (labels[model]) return labels[model];
+    return model.replace(/-/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase());
 }
 
 function Icon({ name }: { name: OrganizationIconName }) {
@@ -322,6 +371,8 @@ function createDemoOrgDetail(organizationId: string): OrgDetail {
         billingPeriods: [
             { id: "demo-org-billing", period_start: periodStart.toISOString(), period_end: periodEnd.toISOString(), amount_due_cents: 0, amount_paid_cents: 60_000, tokens_included: 1_500_000, tokens_used: totalTokens, action_count: usage.reduce((sum, item) => sum + item.action_count, 0), status: "active" },
         ],
+        manualInvoices: [],
+        manualPayments: [],
         invitations: [],
         invitationError: null,
     };
@@ -768,7 +819,7 @@ export default function OrganizationDetailPage() {
                                         <div className="mt-4 divide-y divide-white/10">
                                             {detail?.modelUsage.length ? detail.modelUsage.map((item) => (
                                                 <div key={item.model} className="grid gap-2 py-3 text-sm md:grid-cols-[1fr_auto_auto_auto]">
-                                                    <span className="text-white">{item.model}</span>
+                                                    <span className="text-white">{formatModelDisplayName(item.model)}</span>
                                                     <span className="text-[#8a8a8a]">{formatNumber(item.actions)} actions</span>
                                                     <span className="text-[#8a8a8a]">{formatCompactNumber(item.tokens)} tokens</span>
                                                     <span className="text-[#d7d7d7]">{formatMoney(item.billableCostCents)}</span>
@@ -811,6 +862,23 @@ export default function OrganizationDetailPage() {
                                         <h2 className="text-lg font-medium text-white">Recent payments</h2>
                                         <div className="mt-4 divide-y divide-white/10">
                                             {detail?.payments.length ? detail.payments.map((payment) => <div key={payment.id} className="grid gap-2 py-3 text-sm sm:grid-cols-[1fr_auto]"><span className="text-[#d7d7d7]">{payment.provider} · {formatStatus(payment.status)}</span><span className="text-[#8a8a8a]">{formatMoney(payment.amount_cents, payment.currency)}</span></div>) : <p className="text-sm text-[#8a8a8a]">No organisation payments yet.</p>}
+                                        </div>
+                                    </section>
+                                    <section className="xl:col-span-2 rounded-xl bg-[#0b0b0b] p-5">
+                                        <h2 className="text-lg font-medium text-white">Manual invoices</h2>
+                                        <div className="mt-4 divide-y divide-white/10">
+                                            {detail?.manualInvoices.length ? detail.manualInvoices.map((invoice) => {
+                                                const invoiceUrl = invoice.hosted_invoice_url || invoice.pdf_url;
+                                                return (
+                                                    <div key={invoice.id} className="grid gap-2 py-3 text-sm md:grid-cols-[1fr_auto_auto_auto_auto]">
+                                                        <span className="text-[#d7d7d7]">{invoice.invoice_number || invoice.id}</span>
+                                                        <span className="text-[#8a8a8a]">{formatStatus(invoice.status)}</span>
+                                                        <span className="text-[#8a8a8a]">{invoice.seats ? `${invoice.seats} seats` : "Seats not set"}</span>
+                                                        <span className="text-[#8a8a8a]">{formatMoney(invoice.amount_cents, invoice.currency)}</span>
+                                                        {invoiceUrl ? <Link href={invoiceUrl} className="text-white underline-offset-4 hover:underline">View</Link> : <span className="text-[#5f5f5f]">No file</span>}
+                                                    </div>
+                                                );
+                                            }) : <p className="text-sm text-[#8a8a8a]">No manual invoices yet.</p>}
                                         </div>
                                     </section>
                                     <section className="xl:col-span-2 rounded-xl bg-[#0b0b0b] p-5">
