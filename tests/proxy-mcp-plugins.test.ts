@@ -203,7 +203,7 @@ test("CLI bootstrap returns non-secret hosted tool metadata", async () => {
 
     assert.equal(response.status, 200);
     assert.equal(body.issuer, "https://www.nap-code.com");
-    assert.deepEqual(body.legacyIssuers, ["https://auth.nap-code.com"]);
+    assert.deepEqual(body.legacyIssuers, []);
     assert.equal(body.audience, "nap-cli");
     assert.equal(body.hostedToolsHealthEndpoint, "/v1/hosted-tools/health");
     assert.equal(body.hostedToolsScopes.includes("hosted-tools:mcp.apps"), true);

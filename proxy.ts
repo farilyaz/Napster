@@ -1,41 +1,32 @@
 import { demoAuthBypassEnabled } from "@/lib/demo-auth";
 import { NextRequest, NextResponse } from "next/server";
 
-function hostFromUrl(url: string) {
-    try {
-        return new URL(url).host.toLowerCase();
-    } catch {
-        return "";
-    }
+const canonicalHost = "www.nap-code.com";
+const productionSiteHosts = new Set([canonicalHost, "nap-code.com"]);
+
+function requestHost(request: NextRequest) {
+    return request.headers.get("host")?.split(":")[0]?.toLowerCase() || "";
 }
 
-const authUrl = (process.env.NEXT_PUBLIC_AUTH_URL || "https://auth.nap-code.com").trim().replace(/\/$/, "");
-const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://www.nap-code.com").trim().replace(/\/$/, "");
-const authHost = hostFromUrl(authUrl);
-const primaryHost = hostFromUrl(siteUrl);
-const productionSiteHosts = new Set([primaryHost, "www.nap-code.com", "nap-code.com"].filter(Boolean));
+function isStaleAuthHost(host: string) {
+    return host.startsWith("auth.") && host.endsWith(".nap-code.com");
+}
 
 export function proxy(request: NextRequest) {
-    const host = request.headers.get("host")?.toLowerCase() || "";
+    const host = requestHost(request);
     const pathname = request.nextUrl.pathname;
-    const isDedicatedAuthHost = host === authHost && host.startsWith("auth.") && !productionSiteHosts.has(host);
 
-    if (isDedicatedAuthHost && (pathname === "/" || pathname === "/login")) {
-        if (!demoAuthBypassEnabled) {
-            const rewriteUrl = request.nextUrl.clone();
-            rewriteUrl.pathname = "/login";
-            return NextResponse.rewrite(rewriteUrl);
-        }
+    if (isStaleAuthHost(host)) {
+        const redirectUrl = request.nextUrl.clone();
+        redirectUrl.protocol = "https:";
+        redirectUrl.host = canonicalHost;
+        return NextResponse.redirect(redirectUrl, 308);
+    }
 
+    if (demoAuthBypassEnabled && productionSiteHosts.has(host) && pathname === "/login") {
         const redirectUrl = request.nextUrl.clone();
         redirectUrl.pathname = "/dashboard";
         redirectUrl.search = "";
-        return NextResponse.redirect(redirectUrl);
-    }
-
-    if (productionSiteHosts.has(host) && pathname === "/login" && authHost && !productionSiteHosts.has(authHost)) {
-        const redirectUrl = new URL(authUrl);
-        request.nextUrl.searchParams.forEach((value, key) => redirectUrl.searchParams.set(key, value));
         return NextResponse.redirect(redirectUrl);
     }
 
@@ -43,5 +34,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-    matcher: ["/", "/login"],
+    matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"],
 };

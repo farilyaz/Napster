@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { NextRequest } from "next/server";
 import {
     appendCliAuthParams,
     buildCliApprovalUrl,
@@ -11,7 +12,8 @@ import {
     markCliLoginStarted,
     shouldAutoAuthorizeCliLogin,
 } from "../lib/auth/cli-browser";
-import { authLoginUrl } from "../lib/auth-domain";
+import { authLoginUrl, sameOriginAuthLoginUrl } from "../lib/auth-domain";
+import { proxy } from "../proxy";
 
 test("initial CLI status checks session only for configured CLI login", () => {
     assert.equal(initialCliLoginStatus(true, true), "checking");
@@ -39,12 +41,12 @@ test("detects and preserves CLI callback params", () => {
         code: "supabase-code",
         next: "/dashboard",
     });
-    const target = new URL("https://auth.nap-code.com");
+    const target = new URL("https://www.nap-code.com");
 
     appendCliAuthParams(target, source);
 
     assert.equal(isCliAuthParams(target.searchParams), true);
-    assert.equal(target.origin, "https://auth.nap-code.com");
+    assert.equal(target.origin, "https://www.nap-code.com");
     assert.equal(target.searchParams.get("state"), "state");
     assert.equal(target.searchParams.get("redirect_uri"), "http://localhost:1455/auth/callback");
     assert.equal(target.searchParams.get("cli_login_started"), "1");
@@ -80,6 +82,29 @@ test("CLI auth login URL uses website login page", () => {
     assert.equal(url.searchParams.get("redirect_uri"), "http://localhost:1455/auth/callback");
 });
 
+test("CLI auth login URL canonicalizes stale subdomain origins", () => {
+    const staleOrigin = `https://${["auth", "nap-code", "com"].join(".")}`;
+    const url = new URL(sameOriginAuthLoginUrl(staleOrigin, new URLSearchParams({
+        mode: "cli",
+        redirect_uri: "http://localhost:1455/auth/callback",
+    })));
+
+    assert.equal(url.origin, "https://www.nap-code.com");
+    assert.equal(url.pathname, "/login");
+    assert.equal(url.searchParams.get("mode"), "cli");
+    assert.equal(url.searchParams.get("redirect_uri"), "http://localhost:1455/auth/callback");
+});
+
+test("stale auth host permanently redirects to website origin", () => {
+    const staleHost = ["auth", "nap-code", "com"].join(".");
+    const response = proxy(new NextRequest(`https://${staleHost}/login?mode=cli`, {
+        headers: { host: staleHost },
+    }));
+
+    assert.equal(response.status, 308);
+    assert.equal(response.headers.get("location"), "https://www.nap-code.com/login?mode=cli");
+});
+
 test("Supabase callback returns CLI users to login approval page", () => {
     const source = new URLSearchParams({
         mode: "cli",
@@ -95,9 +120,9 @@ test("Supabase callback returns CLI users to login approval page", () => {
         next: "/dashboard",
     });
 
-    const url = buildCliApprovalUrl("https://auth.nap-code.com", source);
+    const url = buildCliApprovalUrl("https://www.nap-code.com", source);
 
-    assert.equal(url.origin, "https://auth.nap-code.com");
+    assert.equal(url.origin, "https://www.nap-code.com");
     assert.equal(url.pathname, "/login");
     assert.equal(url.searchParams.get("mode"), "cli");
     assert.equal(url.searchParams.get("redirect_uri"), "http://localhost:1455/auth/callback");
