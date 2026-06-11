@@ -351,7 +351,7 @@ export default function Login() {
 
     return (
         <main className="flex min-h-screen items-center justify-center bg-black px-5 py-10 text-white">
-            <div className="w-full max-w-sm">
+            <div className="w-full max-w-sm -translate-y-8 sm:-translate-y-10">
 
                 <section className="rounded-xl p-5 shadow-2xl sm:p-7">
                     <div>
