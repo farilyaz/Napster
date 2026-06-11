@@ -93,6 +93,52 @@ export default function RootLayout({children}: Readonly<{children: React.ReactNo
     <html lang="en" className={`${fustat.className} h-full antialiased`} suppressHydrationWarning>
       <head>
         <script
+          dangerouslySetInnerHTML={{
+            __html: `(() => {
+  const root = document.documentElement;
+  const key = "nap-site-max-viewport-width";
+  const desktopMinWidth = 1280;
+  const minGutterTotal = 40;
+  const maxGutterTotal = 160;
+
+  const readStoredWidth = () => {
+    try {
+      return Number.parseFloat(window.sessionStorage.getItem(key) || "0") || 0;
+    } catch {
+      return 0;
+    }
+  };
+
+  const writeStoredWidth = (value) => {
+    try {
+      window.sessionStorage.setItem(key, String(value));
+    } catch {}
+  };
+
+  const updateContentWidth = () => {
+    const viewportWidth = window.innerWidth;
+    let largestDesktopWidth = readStoredWidth();
+
+    if (viewportWidth >= desktopMinWidth && viewportWidth > largestDesktopWidth) {
+      largestDesktopWidth = viewportWidth;
+      writeStoredWidth(largestDesktopWidth);
+    }
+
+    const contentWidth = largestDesktopWidth
+      ? largestDesktopWidth - maxGutterTotal
+      : viewportWidth >= desktopMinWidth
+        ? viewportWidth - maxGutterTotal
+        : viewportWidth - minGutterTotal;
+
+    root.style.setProperty("--site-content-width", Math.max(0, contentWidth) + "px");
+  };
+
+  updateContentWidth();
+  window.addEventListener("resize", updateContentWidth, { passive: true });
+})();`,
+          }}
+        />
+        <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(identityStructuredData) }}
         />

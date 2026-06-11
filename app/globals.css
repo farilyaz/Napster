@@ -5,9 +5,13 @@ body {
   @apply bg-[#000] text-white;
 }
 
+:root {
+  --site-content-width: calc(100vw - 40px);
+}
+
 .site-x-padding {
-  padding-left: clamp(20px, calc((100vw - 1280px) / 2), 80px);
-  padding-right: clamp(20px, calc((100vw - 1280px) / 2), 80px);
+  padding-left: clamp(20px, calc((100vw - var(--site-content-width)) / 2), 80px);
+  padding-right: clamp(20px, calc((100vw - var(--site-content-width)) / 2), 80px);
 }
 
 img {
