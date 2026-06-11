@@ -167,7 +167,8 @@ export async function GET(request: NextRequest) {
         const rollupRequests = (usageResult.data || []).reduce((sum, item) => sum + Number(item.action_count || 0), 0);
         const eventCount = usageEventsCountResult.count || 0;
         const grantUsedCents = Number(accessGrant?.usage_used_cents || 0);
-        const hasAccess = Boolean(accessGrant || hasLegacySubscription);
+        const hasDashboardShell = Boolean(profile || account);
+        const hasAccess = Boolean(accessGrant || hasLegacySubscription || hasDashboardShell);
         const hasUsage = rollupBillableTokens > 0 || rollupRequests > 0 || eventCount > 0 || grantUsedCents > 0;
         let dashboardState: DashboardState = "no_access";
 
@@ -175,7 +176,7 @@ export async function GET(request: NextRequest) {
             dashboardState = hasUsage ? "access_active_with_usage" : "access_active_no_usage";
         }
 
-        if (hasAccess && !individualGrantResult.data && organizationIds.length === 0 && !hasLegacySubscription) {
+        if ((accessGrant || hasLegacySubscription) && !individualGrantResult.data && organizationIds.length === 0 && !hasLegacySubscription) {
             dashboardState = "organization_setup_needed";
         }
 
