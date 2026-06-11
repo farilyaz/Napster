@@ -9,7 +9,7 @@ import { createSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabas
 import Link from "next/link";
 import { Work_Sans } from "next/font/google";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 type DashboardUser = {
     id: string;
@@ -713,12 +713,32 @@ export default function DashboardPage() {
     const [inviteLinkHandled, setInviteLinkHandled] = useState(false);
     const [usageEventsLoaded, setUsageEventsLoaded] = useState(false);
     const [usageEventsLoading, setUsageEventsLoading] = useState(false);
+    const accountMenuRef = useRef<HTMLDivElement | null>(null);
     const configured = isSupabaseConfigured();
 
     const supabase = useMemo(() => {
         if (!configured) return null;
         return createSupabaseBrowserClient();
     }, [configured]);
+
+    useEffect(() => {
+        if (!accountMenuOpen) return;
+
+        const closeOnOutsidePointer = (event: PointerEvent) => {
+            const target = event.target;
+
+            if (!(target instanceof Node)) return;
+            if (accountMenuRef.current?.contains(target)) return;
+
+            setAccountMenuOpen(false);
+        };
+
+        document.addEventListener("pointerdown", closeOnOutsidePointer);
+
+        return () => {
+            document.removeEventListener("pointerdown", closeOnOutsidePointer);
+        };
+    }, [accountMenuOpen]);
 
     useEffect(() => {
         const loadDashboard = async () => {
@@ -1296,7 +1316,7 @@ export default function DashboardPage() {
             <div className="min-h-screen site-x-padding pt-20">
                 <div className="lg:grid lg:min-h-[calc(100vh-5rem)] lg:grid-cols-[232px_minmax(0,1fr)] lg:gap-20">
                 <aside className="flex flex-col border-b border-white/10 bg-black py-3 lg:sticky lg:top-20 lg:h-[calc(100vh-5rem)] lg:border-b-0">
-                    <div className="relative">
+                    <div ref={accountMenuRef} className="relative">
                         <div className="flex items-center gap-2.5 px-3 py-2">
                             {user?.avatarUrl ? (
                                 <img src={user.avatarUrl} alt="Profile" className="h-8 w-8 rounded-full object-cover" />
