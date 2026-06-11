@@ -2212,10 +2212,10 @@ function SettingsTab({
                                 </h2>
                                 <p className="mt-3 text-sm leading-6 text-[#919191]">
                                     {deleteStep === "intent"
-                                        ? "You are about to start the account deletion flow. We will ask you to read the warning and confirm your profile name before anything is deleted."
+                                        ? "This starts a short confirmation flow."
                                         : deleteStep === "warning"
-                                        ? "Deleting your account removes your Nap profile, dashboard access, CLI sessions, organisations you own, usage records, and connected account data."
-                                        : "Rewrite your profile name in capital letters exactly as shown below. This is the final confirmation before deletion."}
+                                        ? "Your profile, CLI sessions, usage, and owned organisations will be removed."
+                                        : "Enter the name below to confirm."}
                                 </p>
                             </div>
                             <button
@@ -2234,24 +2234,15 @@ function SettingsTab({
 
                         {deleteStep === "intent" ? (
                             <div className="mt-6 rounded-xl bg-[#151515] px-4 py-4">
-                                <p className="text-sm leading-6 text-[#C8C8C8]">
-                                    This starts the deletion checklist. Nothing is deleted until you complete the next warning step and type your profile name.
-                                </p>
+                                <p className="text-sm leading-6 text-[#C8C8C8]">Nothing is deleted yet.</p>
                             </div>
                         ) : null}
 
                         {deleteStep === "warning" ? (
                             <div className="mt-6 space-y-4">
-                                <div className="rounded-xl bg-[#151515] px-4 py-4">
-                                    <p className="text-sm leading-6 text-[#C8C8C8]">
-                                        This action cannot be undone from the dashboard. If you use Nap CLI, active sessions and linked usage will stop working after deletion.
-                                    </p>
-                                </div>
                                 <div className="flex items-start gap-3 rounded-xl border border-[#A24B4B] bg-[#5B2828]/20 px-4 py-4">
                                     <img src={assetPath("/logo.png")} alt="" aria-hidden="true" className="mt-0.5 h-5 w-5 shrink-0 rounded-full object-cover" />
-                                    <p className="text-sm leading-6 text-[#ffb0b0]">
-                                        Warning: this permanently deletes your account data and organisations you own. Read this carefully before continuing.
-                                    </p>
+                                    <p className="text-sm leading-6 text-[#ffb0b0]">Permanent. Cannot be undone from Nap.</p>
                                 </div>
                             </div>
                         ) : null}
@@ -2264,7 +2255,7 @@ function SettingsTab({
                                 </div>
 
                                 <label className="mt-5 block">
-                                    <span className="text-sm font-medium text-[#d7d7d7]">Are you sure you want to delete?</span>
+                                    <span className="text-sm font-medium text-[#d7d7d7]">Profile name</span>
                                     <input
                                         value={deleteConfirmation}
                                         onChange={(event) => setDeleteConfirmation(event.target.value)}
