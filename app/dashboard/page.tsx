@@ -535,9 +535,14 @@ function DashboardSidebarIcon({ name, className = "h-[15px] w-[15px]" }: { name:
     }
 
     return (
-        <span className={`${className} grid shrink-0 place-items-center`}>
-            <img src={assetPath(src)} alt="" aria-hidden="true" className="h-full w-full object-contain" />
-        </span>
+        <span
+            aria-hidden="true"
+            className={`${className} shrink-0 bg-current transition-colors`}
+            style={{
+                WebkitMask: `url(${assetPath(src)}) center / contain no-repeat`,
+                mask: `url(${assetPath(src)}) center / contain no-repeat`,
+            }}
+        />
     );
 }
 
