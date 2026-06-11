@@ -42,7 +42,7 @@ const featureCallouts = [
         description: "Nap provides frontier models of OpenAI, Anthropic, XAI and Moonshot with some fine tuned.",
         logos: Array.from({ length: 8 }, (_, index) => `/ai-logos/${index + 1}.svg`),
         boxLayout: "grid grid-cols-4 sm:grid-cols-8",
-        containerLayout: "lg:grid-cols-[minmax(0,0.9fr)_minmax(380px,1.1fr)]",
+        containerLayout: "lg:grid-cols-[minmax(0,1fr)_minmax(340px,0.95fr)]",
     },
     {
         afterIndex: 3,
