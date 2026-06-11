@@ -15,13 +15,14 @@ export function authAbsoluteUrl(path = "/") {
 }
 
 export function authLoginUrl(params?: URLSearchParams | Record<string, string>) {
-    const url = new URL(`${canonicalCliAuthOrigin}${loginPath}`);
+    const useRelativeLocalLogin = process.env.NODE_ENV !== "production";
+    const url = new URL(loginPath, useRelativeLocalLogin ? "http://localhost" : canonicalCliAuthOrigin);
     if (params instanceof URLSearchParams) {
         params.forEach((value, key) => url.searchParams.set(key, value));
     } else if (params) {
         Object.entries(params).forEach(([key, value]) => url.searchParams.set(key, value));
     }
-    return url.toString();
+    return useRelativeLocalLogin ? `${url.pathname}${url.search}` : url.toString();
 }
 
 export function sameOriginAuthLoginUrl(origin: string, params?: URLSearchParams | Record<string, string>) {
