@@ -1325,7 +1325,7 @@ export default function DashboardPage() {
                         </div>
 
                         {accountMenuOpen ? (
-                            <div className="absolute left-0 top-[calc(100%+10px)] z-30 w-[min(244px,calc(100vw-2rem))] overflow-visible rounded-xl bg-[#0f0f0f] p-2 shadow-[0_24px_70px_rgba(0,0,0,0.74)] ring-1 ring-white/[0.08]">
+                            <div className="absolute left-0 top-[calc(100%+10px)] z-30 w-[min(196px,calc(100vw-2rem))] overflow-visible rounded-xl bg-[#0f0f0f] p-2 shadow-[0_24px_70px_rgba(0,0,0,0.74)] ring-1 ring-white/[0.08]">
                                 <Link href="/pricing" className="flex items-center gap-3 rounded-lg px-2.5 py-2 text-sm text-[#d7d7d7] transition hover:bg-[#151515] hover:text-white">
                                     <UiIcon name="plans" />
                                     Upgrade to Pro
