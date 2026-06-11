@@ -197,13 +197,51 @@ export async function releaseProxyUsageReservation(
 }
 
 export async function recordProxyUsage(admin: SupabaseAdmin, usage: ProxyUsageInput) {
+    const payload = await buildProxyUsagePayload(admin, usage);
+
+    const { data, error } = await admin
+        .rpc("record_proxy_usage_atomic", { payload })
+        .single();
+
+    if (error) {
+        throw new Error(error.message || "usage_record_failed");
+    }
+
+    return data;
+}
+
+export async function finalizeProxyUsageReservation(
+    admin: SupabaseAdmin,
+    reservationId: string | null,
+    usage: ProxyUsageInput
+) {
+    if (!reservationId) {
+        return recordProxyUsage(admin, usage);
+    }
+
+    const payload = await buildProxyUsagePayload(admin, usage);
+    const { data, error } = await admin
+        .rpc("finalize_proxy_usage_reservation", {
+            target_reservation_id: reservationId,
+            payload,
+        })
+        .single();
+
+    if (error) {
+        throw new Error(error.message || "usage_finalize_failed");
+    }
+
+    return data;
+}
+
+async function buildProxyUsagePayload(admin: SupabaseAdmin, usage: ProxyUsageInput) {
     const pricing = await lookupModelPricing(admin, usage.upstreamModel, usage.usage);
     if (!pricing) {
         throw new Error("pricing_not_configured");
     }
 
     const cost = calculateUsageCost(usage.usage, pricing);
-    const payload = {
+    return {
         cli_session_id: usage.cliSessionId,
         public_model_slug: usage.modelSlug,
         upstream_model: usage.upstreamModel,
@@ -230,16 +268,6 @@ export async function recordProxyUsage(admin: SupabaseAdmin, usage: ProxyUsageIn
             ...usage.metadata,
         },
     };
-
-    const { data, error } = await admin
-        .rpc("record_proxy_usage_atomic", { payload })
-        .single();
-
-    if (error) {
-        throw new Error(error.message || "usage_record_failed");
-    }
-
-    return data;
 }
 
 export { usageFromOpenAiResponse };
