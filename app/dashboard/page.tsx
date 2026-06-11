@@ -1512,12 +1512,6 @@ export default function DashboardPage() {
                                         >
                                             <DashboardSidebarIcon name={item.icon} />
                                             {item.label}
-                                            {locked ? (
-                                                <svg viewBox="0 0 20 20" className="ml-auto h-3 w-3 text-[#555]" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-                                                    <rect x="5.5" y="8.5" width="9" height="7" rx="1.5" />
-                                                    <path d="M7.5 8.5V6.8a2.5 2.5 0 0 1 5 0v1.7" />
-                                                </svg>
-                                            ) : null}
                                         </button>
                                     );
                                 })}
