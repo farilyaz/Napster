@@ -195,7 +195,7 @@ type CalendarDay = {
 const tabs: { id: DashboardTab; label: string }[] = [
     { id: "overview", label: "Overview" },
     { id: "settings", label: "Settings" },
-    { id: "members", label: "Members" },
+    { id: "members", label: "Organization" },
     { id: "usage", label: "Usage" },
     { id: "spending", label: "Spending" },
     { id: "billing", label: "Billing & invoices" },
@@ -205,7 +205,7 @@ const tabs: { id: DashboardTab; label: string }[] = [
 const dashboardNavGroups: Array<Array<{ label: string; icon: IconName; tab?: DashboardTab; href?: string }>> = [
     [
         { label: "Overview", icon: "activity", tab: "overview" },
-        { label: "Members", icon: "team", tab: "members" },
+        { label: "Organization", icon: "team", tab: "members" },
         { label: "Settings", icon: "settings", tab: "settings" },
     ],
     [
