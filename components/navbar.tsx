@@ -104,7 +104,8 @@ export default function Navbar() {
     };
 
     return (
-        <nav className="sticky top-0 z-50 flex min-h-12 w-full items-center justify-between bg-black px-4 py-3 sm:px-6 lg:h-12 lg:px-20 lg:py-0">
+        <>
+        <nav className="fixed inset-x-0 top-0 z-50 flex min-h-12 w-full items-center justify-between bg-black px-4 py-3 sm:px-6 lg:h-12 lg:px-20 lg:py-0">
             <Link href="/" onClick={() => setMobileMenuOpen(false)} className="" aria-label="Nap Code home">
                 <h2 className={`${workSans.className} text-lg font-black italic tracking-[-0.1em] text-white`}>NAP</h2>
             </Link>
@@ -253,5 +254,7 @@ export default function Navbar() {
                 </Link>
             </div>
         </nav>
+        <div className="h-14 lg:h-12" aria-hidden="true" />
+        </>
     );
 }
