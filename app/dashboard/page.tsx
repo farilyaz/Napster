@@ -1337,7 +1337,7 @@ export default function DashboardPage() {
                 <div className="lg:grid lg:min-h-[calc(100vh-5rem)] lg:grid-cols-[232px_minmax(0,1fr)] lg:gap-20">
                 <aside className="flex flex-col border-b border-white/10 bg-black py-3 lg:sticky lg:top-20 lg:h-[calc(100vh-5rem)] lg:border-b-0">
                     <div className="relative">
-                        <div className="flex items-center gap-2.5 rounded-xl bg-[#0b0b0b] px-3 py-2">
+                        <div className="flex items-center gap-2.5 px-3 py-2">
                             {user?.avatarUrl ? (
                                 <img src={user.avatarUrl} alt="Profile" className="h-8 w-8 rounded-full object-cover" />
                             ) : (
