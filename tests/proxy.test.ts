@@ -119,7 +119,8 @@ test("hosted Claude profiles hide upstream provider details in identity instruct
         assert.ok(model.base_instructions.includes(model.slug === "claude-opus-4-8" ? "Claude Opus 4.8" : "Claude Sonnet 4.6"));
         assert.equal(model.base_instructions.includes("OpenAI"), false);
         assert.equal(model.base_instructions.includes("gpt-"), false);
-        assert.equal(model.base_instructions.includes("upstream"), true);
+        assert.equal(model.base_instructions.includes("upstream"), false);
+        assert.equal(model.base_instructions.includes("proxy"), false);
     }
 });
 
@@ -175,12 +176,13 @@ test("hosted proxy accepts legacy Claude Opus 4.7 slug as Opus 4.8", () => {
 
     assert.equal(prepared.publicModel, "claude-opus-4-8");
     assert.equal(prepared.upstreamModel, "gpt-5.5");
-    assert.deepEqual((prepared.body.reasoning as Record<string, unknown>), { effort: "high" });
+    assert.deepEqual((prepared.body.reasoning as Record<string, unknown>), { effort: "xhigh" });
     assert.deepEqual(prepared.body.metadata, {
         nap_public_model: "claude-opus-4-8",
         nap_requested_model: "claude-opus-4-7",
         nap_model_profile: "Claude Opus 4.8",
     });
+    assert.match(String(prepared.body.instructions || ""), /Claude Opus 4\.8/);
 });
 
 test("hosted proxy maps Claude Sonnet max effort to xhigh upstream reasoning", () => {
