@@ -209,19 +209,19 @@ export default function Navbar() {
                 <button
                     type="button"
                     onClick={() => setMobileMenuOpen((open) => !open)}
-                    className="relative z-[70] grid h-9 w-9 place-items-center text-white lg:hidden"
+                    className="relative z-[70] grid h-8 w-8 place-items-center text-white lg:hidden"
                     aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
                     aria-expanded={mobileMenuOpen}
                 >
                     <span className="sr-only">{mobileMenuOpen ? "Close menu" : "Open menu"}</span>
-                    <span className="relative block h-4 w-6">
+                    <span className="relative block h-3.5 w-5">
                         <span
-                            className={`absolute left-0 top-1 h-px w-6 bg-current transition duration-300 ease-out ${
+                            className={`absolute left-0 top-1 h-px w-5 bg-current transition duration-300 ease-out ${
                                 mobileMenuOpen ? "translate-y-1.5 rotate-45" : "translate-y-0 rotate-0"
                             }`}
                         />
                         <span
-                            className={`absolute left-0 top-3 h-px w-6 bg-current transition duration-300 ease-out ${
+                            className={`absolute left-0 top-2.5 h-px w-5 bg-current transition duration-300 ease-out ${
                                 mobileMenuOpen ? "-translate-y-1.5 -rotate-45" : "translate-y-0 rotate-0"
                             }`}
                         />
@@ -241,7 +241,7 @@ export default function Navbar() {
                             key={link.href}
                             href={link.href}
                             onClick={() => setMobileMenuOpen(false)}
-                            className={`block border-b border-white/10 py-5 text-4xl tracking-[-0.04em] text-white transition-all duration-500 ease-out ${
+                            className={`block py-5 text-4xl tracking-[-0.04em] text-white transition-all duration-500 ease-out ${
                                 mobileMenuOpen ? "translate-x-0 opacity-100" : "translate-x-8 opacity-0"
                             }`}
                             style={{ transitionDelay: mobileMenuOpen ? `${120 + index * 55}ms` : "0ms" }}
