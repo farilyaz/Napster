@@ -393,7 +393,7 @@ export default function Login() {
                                     type="button"
                                     onClick={() => signInWithProvider("google")}
                                     disabled={loading}
-                                    className="flex w-full items-center justify-center gap-2.5 rounded-full bg-white px-4 py-2.5 text-xs font-semibold text-black transition hover:bg-white/90 disabled:cursor-not-allowed disabled:opacity-60"
+                                    className="flex w-full items-center justify-center gap-2.5 rounded-full bg-[#141414] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#1c1c1c] disabled:cursor-not-allowed disabled:opacity-60"
                                 >
                                     <svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden="true">
                                         <path fill="#4285F4" d="M22.6 12.2c0-.8-.1-1.5-.2-2.2H12v4.2h5.9c-.3 1.4-1 2.5-2.1 3.2v2.7h3.4c2-1.8 3.4-4.5 3.4-7.9z" />
@@ -408,7 +408,7 @@ export default function Login() {
                                     type="button"
                                     onClick={() => signInWithProvider("github")}
                                     disabled={loading}
-                                    className="flex w-full items-center justify-center gap-2.5 rounded-full border border-white/15 bg-white/[0.04] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-60"
+                                    className="flex w-full items-center justify-center gap-2.5 rounded-full border border-white/15 bg-[#141414] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#1c1c1c] disabled:cursor-not-allowed disabled:opacity-60"
                                 >
                                     <svg viewBox="0 0 24 24" className="h-4 w-4" fill="currentColor" aria-hidden="true">
                                         <path d="M12 .8a11.2 11.2 0 0 0-3.5 21.8c.6.1.8-.2.8-.6v-2.1c-3.3.7-4-1.4-4-1.4-.5-1.3-1.3-1.7-1.3-1.7-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 .1.8 2.1 3.4 1.5.1-.8.4-1.3.7-1.6-2.6-.3-5.4-1.3-5.4-5.6 0-1.2.4-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.3 1.2A11.3 11.3 0 0 1 12 6c1 0 2 .1 2.9.4 2.3-1.5 3.3-1.2 3.3-1.2.6 1.6.2 2.8.1 3.1.8.8 1.2 1.9 1.2 3.1 0 4.3-2.8 5.3-5.4 5.6.4.4.8 1.1.8 2.2V22c0 .4.2.7.8.6A11.2 11.2 0 0 0 12 .8Z" />
@@ -420,7 +420,7 @@ export default function Login() {
                                     type="button"
                                     onClick={() => signInWithProvider("azure")}
                                     disabled={loading}
-                                    className="flex w-full items-center justify-center gap-2.5 rounded-full border border-white/15 bg-white/[0.04] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-60"
+                                    className="flex w-full items-center justify-center gap-2.5 rounded-full border border-white/15 bg-[#141414] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#1c1c1c] disabled:cursor-not-allowed disabled:opacity-60"
                                 >
                                     <svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden="true">
                                         <path fill="#f25022" d="M2 3h9v9H2z" />
