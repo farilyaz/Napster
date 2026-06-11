@@ -1361,7 +1361,14 @@ export default function DashboardPage() {
                                 aria-label="Customize profile"
                                 aria-expanded={accountMenuOpen}
                             >
-                                <img src={assetPath("/icons/dashboard/customize.svg")} alt="" aria-hidden="true" className="h-[18px] w-[18px] object-contain" />
+                                <span
+                                    aria-hidden="true"
+                                    className="h-[14px] w-[14px] bg-current transition-colors"
+                                    style={{
+                                        WebkitMask: `url(${assetPath("/icons/dashboard/customize.svg")}) center / contain no-repeat`,
+                                        mask: `url(${assetPath("/icons/dashboard/customize.svg")}) center / contain no-repeat`,
+                                    }}
+                                />
                             </button>
                         </div>
 
