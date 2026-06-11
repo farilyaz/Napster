@@ -125,10 +125,8 @@ function hrefFor(id: string) {
 }
 
 function MediaFrame({ src, alt, caption, type = "image", poster }: { src: string; alt: string; caption: string; type?: "image" | "video"; poster?: string }) {
-    const isCommandImage = src.includes("/images/commands/");
-
     return (
-        <figure className={`mt-6 rounded-xl bg-[#0b0b0b] p-3 ${isCommandImage ? "mx-auto max-w-xl" : "mx-auto max-w-2xl"}`}>
+        <figure className="mt-6 w-full rounded-xl bg-[#0b0b0b] p-3">
             {type === "video" ? (
                 <video
                     src={src}
@@ -145,10 +143,10 @@ function MediaFrame({ src, alt, caption, type = "image", poster }: { src: string
                 <Image
                     src={src}
                     alt={alt}
-                    width={isCommandImage ? 900 : 1400}
-                    height={isCommandImage ? 720 : 840}
+                    width={1400}
+                    height={840}
                     unoptimized
-                    sizes={isCommandImage ? "(min-width: 1280px) 36rem, 90vw" : "(min-width: 1280px) 42rem, 90vw"}
+                    sizes="(min-width: 1280px) calc(100vw - 580px), 90vw"
                     className="h-auto w-full rounded-lg object-contain"
                 />
             )}
