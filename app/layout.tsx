@@ -93,6 +93,20 @@ export default function RootLayout({children}: Readonly<{children: React.ReactNo
     <html lang="en" className={`${fustat.className} h-full antialiased`} suppressHydrationWarning>
       <head>
         <script
+          dangerouslySetInnerHTML={{
+            __html: `(() => {
+  const root = document.documentElement;
+  const updateContentWidth = () => {
+    const current = Number.parseFloat(root.style.getPropertyValue("--site-content-width")) || 0;
+    const next = Math.max(0, window.innerWidth - 160);
+    if (next > current) root.style.setProperty("--site-content-width", next + "px");
+  };
+  updateContentWidth();
+  window.addEventListener("resize", updateContentWidth, { passive: true });
+})();`,
+          }}
+        />
+        <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(identityStructuredData) }}
         />
