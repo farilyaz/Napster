@@ -116,7 +116,7 @@ export default function Navbar() {
 
     return (
         <>
-        <nav className="fixed inset-x-0 top-0 z-50 flex min-h-12 w-full items-center justify-between bg-black site-x-padding py-3 lg:h-12 lg:py-0">
+        <nav className="fixed inset-x-0 top-0 z-50 flex h-12 w-full items-center justify-between bg-black site-x-padding">
             <Link href="/" onClick={() => setMobileMenuOpen(false)} className="" aria-label="Nap Code home">
                 <h2 className={`${workSans.className} text-lg font-black italic tracking-[-0.1em] text-white`}>NAP</h2>
             </Link>
@@ -128,7 +128,7 @@ export default function Navbar() {
                 ))}
             </div>
 
-            <div className="hidden items-center gap-3 lg:flex ">
+            <div className="flex items-center gap-2 sm:gap-3">
                 <div className="relative h-8 w-6">
                     <button
                         type="button"
@@ -202,7 +202,7 @@ export default function Navbar() {
                     </form>
                 </div>
 
-                <Link href={isLoggedIn ? "/dashboard" : loginHref} className="rounded-full bg-[#161616] px-5 py-1.5 text-sm text-white transition hover:bg-[#2b2b2b] text-nowrap">
+                <Link href={isLoggedIn ? "/dashboard" : loginHref} className="text-nowrap rounded-full bg-[#161616] px-3 py-1.5 text-xs text-white transition hover:bg-[#2b2b2b] sm:px-5 sm:text-sm">
                     {isLoggedIn ? "Dashboard" : "Log in"}
                 </Link>
             </div>
@@ -250,20 +250,9 @@ export default function Navbar() {
                         </Link>
                     ))}
                 </div>
-
-                <Link
-                    href={isLoggedIn ? "/dashboard" : loginHref}
-                    onClick={() => setMobileMenuOpen(false)}
-                    className={`mt-8 inline-flex w-full items-center justify-center rounded-full border border-white/15 bg-white px-5 py-3 text-sm font-medium text-black transition-all duration-500 ease-out hover:bg-[#d9d9d9] ${
-                        mobileMenuOpen ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"
-                    }`}
-                    style={{ transitionDelay: mobileMenuOpen ? "430ms" : "0ms" }}
-                >
-                    {isLoggedIn ? "Dashboard" : "Log in"}
-                </Link>
             </div>
         </nav>
-        <div className="h-14 lg:h-12" aria-hidden="true" />
+        <div className="h-12" aria-hidden="true" />
         </>
     );
 }
