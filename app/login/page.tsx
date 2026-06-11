@@ -351,25 +351,19 @@ export default function Login() {
 
     return (
         <main className="min-h-screen bg-black text-white flex flex-col items-center ">
-            <nav className="sticky top-0 z-50 w-full h-12 flex items-center justify-between px-5 bg-black sm:px-10 lg:px-20">
-                <Link href="/" aria-label="Nap Code home">
-                    <h2 className={`${workSans.className} text-lg font-black italic tracking-[-0.1em] text-white`}>NAP</h2>
-                </Link>
-            </nav>
+            <div className="w-full max-w-sm px-5 pt-14 sm:px-0 sm:pt-20">
 
-            <div className="w-full max-w-md px-5 pt-12 sm:px-0 sm:pt-20">
-
-                <section className="mt-6 rounded-2xl  p-7 shadow-2xl sm:p-9">
+                <section className="mt-4 rounded-xl p-5 shadow-2xl sm:p-7">
                     <div>
                         {step === "otp" ? (
                             <>
-                                <h1 className="mt-4 text-4xl font-semibold tracking-[-0.02em]">Enter OTP</h1>
-                                <p className="mt-3 text-sm leading-6 text-white/55">
+                                <h1 className="mt-2 text-3xl font-semibold tracking-[-0.02em]">Enter OTP</h1>
+                                <p className="mt-2 text-xs leading-5 text-white/55">
                                     Enter the 6-digit code sent to {email}.
                                 </p>
                             </>
                         ) : (
-                            <h1 className="mt-4 text-4xl font-bold tracking-[-0.02em]">
+                            <h1 className="mt-2 text-3xl font-bold tracking-[-0.02em]">
                                 <span className="block text-[#3D3D3D]">Log in.</span>
                                 <span className="block text-white">Start building.</span>
                             </h1>
@@ -377,31 +371,31 @@ export default function Login() {
                     </div>
 
                     {!configured ? (
-                        <div className="mt-8 rounded-2xl border border-red-500/30 bg-red-500/10 p-4 text-sm leading-6 text-red-100">
+                        <div className="mt-6 rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-xs leading-5 text-red-100">
                             Add <code>NEXT_PUBLIC_SUPABASE_URL</code> and <code>NEXT_PUBLIC_SUPABASE_ANON_KEY</code> to your env file to enable auth.
                         </div>
                     ) : sessionEmail ? (
-                        <div className="mt-8 rounded-2xl border border-white/10 bg-white/[0.04] p-5">
-                            <p className="text-sm text-white/50">Signed in as</p>
+                        <div className="mt-6 rounded-xl border border-white/10 bg-white/[0.04] p-4">
+                            <p className="text-xs text-white/50">Signed in as</p>
                             <p className="mt-1 font-medium">{sessionEmail}</p>
                             <button
                                 type="button"
                                 onClick={signOut}
-                                className="mt-5 w-full rounded-2xl border border-white/15 px-4 py-3 text-sm font-medium transition hover:bg-white hover:text-black"
+                                className="mt-4 w-full rounded-xl border border-white/15 px-4 py-2.5 text-sm font-medium transition hover:bg-white hover:text-black"
                             >
                                 Sign out
                             </button>
                         </div>
                     ) : step === "email" ? (
                         <>
-                            <div className="mt-8 space-y-3">
+                            <div className="mt-6 space-y-2.5">
                                 <button
                                     type="button"
                                     onClick={() => signInWithProvider("google")}
                                     disabled={loading}
-                                    className="flex w-full items-center justify-center gap-3 rounded-2xl bg-white px-4 py-3 text-sm font-semibold text-black transition hover:bg-white/90 disabled:cursor-not-allowed disabled:opacity-60"
+                                    className="flex w-full items-center justify-center gap-2.5 rounded-xl bg-white px-4 py-2.5 text-xs font-semibold text-black transition hover:bg-white/90 disabled:cursor-not-allowed disabled:opacity-60"
                                 >
-                                    <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden="true">
                                         <path fill="#4285F4" d="M22.6 12.2c0-.8-.1-1.5-.2-2.2H12v4.2h5.9c-.3 1.4-1 2.5-2.1 3.2v2.7h3.4c2-1.8 3.4-4.5 3.4-7.9z" />
                                         <path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.8l-3.4-2.7c-.9.6-2.1 1-3.9 1-3 0-5.5-2-6.4-4.8H2.1v2.8C3.9 20.3 7.7 23 12 23z" />
                                         <path fill="#FBBC05" d="M5.6 13.7c-.2-.6-.4-1.3-.4-2s.1-1.4.4-2V6.9H2.1C1.4 8.3 1 9.9 1 11.7s.4 3.4 1.1 4.8z" />
@@ -414,9 +408,9 @@ export default function Login() {
                                     type="button"
                                     onClick={() => signInWithProvider("github")}
                                     disabled={loading}
-                                    className="flex w-full items-center justify-center gap-3 rounded-2xl border border-white/15 bg-white/[0.04] px-4 py-3 text-sm font-semibold text-white transition hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-60"
+                                    className="flex w-full items-center justify-center gap-2.5 rounded-xl border border-white/15 bg-white/[0.04] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-60"
                                 >
-                                    <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" className="h-4 w-4" fill="currentColor" aria-hidden="true">
                                         <path d="M12 .8a11.2 11.2 0 0 0-3.5 21.8c.6.1.8-.2.8-.6v-2.1c-3.3.7-4-1.4-4-1.4-.5-1.3-1.3-1.7-1.3-1.7-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 .1.8 2.1 3.4 1.5.1-.8.4-1.3.7-1.6-2.6-.3-5.4-1.3-5.4-5.6 0-1.2.4-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.3 1.2A11.3 11.3 0 0 1 12 6c1 0 2 .1 2.9.4 2.3-1.5 3.3-1.2 3.3-1.2.6 1.6.2 2.8.1 3.1.8.8 1.2 1.9 1.2 3.1 0 4.3-2.8 5.3-5.4 5.6.4.4.8 1.1.8 2.2V22c0 .4.2.7.8.6A11.2 11.2 0 0 0 12 .8Z" />
                                     </svg>
                                     Continue with GitHub
@@ -426,9 +420,9 @@ export default function Login() {
                                     type="button"
                                     onClick={() => signInWithProvider("azure")}
                                     disabled={loading}
-                                    className="flex w-full items-center justify-center gap-3 rounded-2xl border border-white/15 bg-white/[0.04] px-4 py-3 text-sm font-semibold text-white transition hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-60"
+                                    className="flex w-full items-center justify-center gap-2.5 rounded-xl border border-white/15 bg-white/[0.04] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-60"
                                 >
-                                    <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden="true">
                                         <path fill="#f25022" d="M2 3h9v9H2z" />
                                         <path fill="#7fba00" d="M13 3h9v9h-9z" />
                                         <path fill="#00a4ef" d="M2 14h9v7H2z" />
@@ -438,13 +432,13 @@ export default function Login() {
                                 </button>
                             </div>
 
-                            <div className="my-7 flex items-center gap-3 text-xs uppercase tracking-[0.2em] text-white/35">
+                            <div className="my-5 flex items-center gap-3 text-[10px] uppercase tracking-[0.2em] text-white/35">
                                 <span className="h-px flex-1 bg-white/10" />
                                 OR
                                 <span className="h-px flex-1 bg-white/10" />
                             </div>
 
-                            <form onSubmit={sendEmailOtp} className="space-y-4">
+                            <form onSubmit={sendEmailOtp} className="space-y-3">
                                 <label className="sr-only" htmlFor="email">Email address</label>
                                 <input
                                     id="email"
@@ -453,16 +447,16 @@ export default function Login() {
                                     onChange={(event) => setEmail(event.target.value)}
                                     placeholder="you@company.com"
                                     required
-                                    className="w-full rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-3 text-white outline-none transition placeholder:text-white/25 focus:border-white/30"
+                                    className="w-full rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-2.5 text-sm text-white outline-none transition placeholder:text-white/25 focus:border-white/30"
                                 />
                                 <button
                                     type="submit"
                                     disabled={loading || !isEmailValid}
-                                    className="w-full rounded-2xl bg-white px-4 py-3 text-sm font-semibold text-black transition hover:bg-white/90 disabled:cursor-not-allowed "
+                                    className="w-full rounded-xl bg-white px-4 py-2.5 text-xs font-semibold text-black transition hover:bg-white/90 disabled:cursor-not-allowed "
                                 >
                                     {loading ? "Sending..." : "Continue"}
                                 </button>
-                                <p className="text-center text-xs leading-5 text-white/35">
+                                <p className="text-center text-[11px] leading-5 text-white/35">
                                     By continuing, you agree to our{" "}
                                     <Link href="/tc" className="text-white/55 transition hover:text-white">Terms of Service</Link>
                                     {" "}and{" "}
@@ -471,7 +465,7 @@ export default function Login() {
                             </form>
                         </>
                     ) : (
-                        <div className="mt-8">
+                        <div className="mt-6">
                             <div className="grid grid-cols-6 gap-2 sm:gap-3">
                                 {otpDigits.map((digit, index) => (
                                     <input
@@ -490,7 +484,7 @@ export default function Login() {
                                             handleOtpPaste(event.clipboardData.getData("text"));
                                         }}
                                         onKeyDown={(event) => handleOtpKeyDown(index, event)}
-                                        className="h-13 rounded-2xl border border-white/10 bg-white/[0.04] text-center text-xl font-semibold text-white outline-none transition focus:border-white/40 focus:bg-white/[0.08] sm:h-14"
+                                        className="h-11 rounded-xl border border-white/10 bg-white/[0.04] text-center text-lg font-semibold text-white outline-none transition focus:border-white/40 focus:bg-white/[0.08] sm:h-12"
                                         aria-label={`OTP digit ${index + 1}`}
                                     />
                                 ))}
@@ -500,12 +494,12 @@ export default function Login() {
                                 type="button"
                                 onClick={verifyEmailOtp}
                                 disabled={loading || otp.length !== otpLength}
-                                className="mt-6 w-full rounded-2xl bg-white px-4 py-3 text-sm font-semibold text-black transition hover:bg-white/90 disabled:cursor-not-allowed "
+                                className="mt-5 w-full rounded-xl bg-white px-4 py-2.5 text-xs font-semibold text-black transition hover:bg-white/90 disabled:cursor-not-allowed "
                             >
                                 {loading ? "Verifying..." : "Verify OTP"}
                             </button>
 
-                            <div className="mt-5 flex items-center justify-between gap-4 text-sm">
+                            <div className="mt-4 flex items-center justify-between gap-4 text-xs">
                                 <button
                                     type="button"
                                     onClick={() => {
@@ -529,7 +523,7 @@ export default function Login() {
                         </div>
                     )}
 
-                    {message ? <p className="mt-5 rounded-2xl border border-white/10 bg-white/[0.04] p-4 text-sm text-white/70">{message}</p> : null}
+                    {message ? <p className="mt-4 rounded-xl border border-white/10 bg-white/[0.04] p-3 text-xs text-white/70">{message}</p> : null}
                 </section>
             </div>
         </main>
