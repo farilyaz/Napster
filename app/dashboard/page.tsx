@@ -322,7 +322,7 @@ function formatStatus(status?: string | null) {
 }
 
 function getPlanLabel(planSlug?: string | null) {
-    if (!planSlug || planSlug === "hobby") return "Testing";
+    if (!planSlug || planSlug === "hobby") return "Hobby";
     return planSlug.slice(0, 1).toUpperCase() + planSlug.slice(1);
 }
 
