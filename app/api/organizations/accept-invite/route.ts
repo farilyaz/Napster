@@ -1,5 +1,5 @@
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
-import { organizationSeatStatus, seatLimitExceededResponse } from "../_access";
+import { organizationSeatStatus, seatLimitExceededResponse, seatLookupFailedResponse } from "../_access";
 import { getAuthenticatedProfile } from "../_utils";
 import { NextRequest, NextResponse } from "next/server";
 
@@ -63,7 +63,7 @@ export async function POST(request: NextRequest) {
         if (!existingMember) {
             const seats = await organizationSeatStatus(admin, invitation.organization_id);
             if (seats.error) {
-                return NextResponse.json({ error: "Could not verify organization seats.", code: "seat_lookup_failed" }, { status: 500 });
+                return seatLookupFailedResponse();
             }
             if (seats.seatLimit !== null && seats.activeCount >= seats.seatLimit) {
                 return seatLimitExceededResponse();

@@ -60,3 +60,13 @@ export function seatLimitExceededResponse() {
         headers: { "X-Nap-Error-Code": "seat_limit_exceeded" },
     });
 }
+
+export function seatLookupFailedResponse() {
+    return NextResponse.json({
+        error: "Could not verify organization seats.",
+        code: "seat_lookup_failed",
+    }, {
+        status: 500,
+        headers: { "X-Nap-Error-Code": "seat_lookup_failed" },
+    });
+}
