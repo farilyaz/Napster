@@ -6,8 +6,8 @@ body {
 }
 
 .site-x-padding {
-  padding-left: clamp(20px, calc(5.714vw - 2.286px), 80px);
-  padding-right: clamp(20px, calc(5.714vw - 2.286px), 80px);
+  padding-left: clamp(20px, calc((100vw - 1280px) / 2), 80px);
+  padding-right: clamp(20px, calc((100vw - 1280px) / 2), 80px);
 }
 
 img {
