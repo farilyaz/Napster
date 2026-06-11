@@ -1,4 +1,5 @@
 import type { createSupabaseAdminClient } from "@/lib/supabase/admin";
+import { cliAuthIssuer } from "@/lib/auth-domain";
 import crypto from "crypto";
 
 export const CLI_CLIENT_ID = "app_EMoamEEZ73f0CkXaXp7hrann";
@@ -415,7 +416,7 @@ async function resolveDefaultCliOrganization(admin: SupabaseAdmin, profileId: st
 export function createTokenSet(user: TokenUser, sessionId: string, organizationId: string | null = null) {
     const nowSeconds = Math.floor(Date.now() / 1000);
     const baseClaims = {
-        iss: "https://www.nap-code.com",
+        iss: cliAuthIssuer,
         aud: "nap-cli",
         sub: user.id,
         email: user.email || undefined,

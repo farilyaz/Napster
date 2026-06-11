@@ -1,8 +1,16 @@
 const fallbackAuthUrl = "https://auth.nap-code.com";
+const legacyAuthIssuer = "https://www.nap-code.com";
 
 export const authSiteUrl = (process.env.NEXT_PUBLIC_AUTH_URL || fallbackAuthUrl)
     .trim()
     .replace(/\/$/, "");
+export const cliAuthIssuer = (process.env.CLI_AUTH_ISSUER || authSiteUrl)
+    .trim()
+    .replace(/\/$/, "");
+export const legacyCliAuthIssuers = (process.env.CLI_AUTH_LEGACY_ISSUERS || legacyAuthIssuer)
+    .split(",")
+    .map((issuer) => issuer.trim().replace(/\/$/, ""))
+    .filter(Boolean);
 
 const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://www.nap-code.com").trim().replace(/\/$/, "");
 

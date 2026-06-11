@@ -1,8 +1,8 @@
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+import { cliAuthIssuer, legacyCliAuthIssuers } from "@/lib/auth-domain";
 import crypto from "crypto";
 import type { NextRequest } from "next/server";
 
-const EXPECTED_ISSUER = "https://www.nap-code.com";
 const EXPECTED_AUDIENCE = "nap-cli";
 
 type SupabaseAdmin = ReturnType<typeof createSupabaseAdminClient>;
@@ -156,7 +156,7 @@ export function verifyCliJwt(token: string, nowSeconds = Math.floor(Date.now() /
     }
 
     const payload = parseJwtPart<JwtPayload>(encodedPayload);
-    if (payload.iss !== EXPECTED_ISSUER || payload.aud !== EXPECTED_AUDIENCE || payload.typ !== "access") {
+    if (!isAcceptedIssuer(payload.iss) || payload.aud !== EXPECTED_AUDIENCE || payload.typ !== "access") {
         throw new ProxyAuthError(401, "invalid_token", "Invalid Nap CLI token.");
     }
     if (!payload.exp || payload.exp <= nowSeconds) {
@@ -164,6 +164,10 @@ export function verifyCliJwt(token: string, nowSeconds = Math.floor(Date.now() /
     }
 
     return payload;
+}
+
+function isAcceptedIssuer(issuer: string | undefined) {
+    return Boolean(issuer && [cliAuthIssuer, ...legacyCliAuthIssuers].includes(issuer));
 }
 
 function parseJwtPart<T>(value: string): T {

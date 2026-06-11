@@ -73,7 +73,7 @@ test("creates CLI-compatible JWT claims", () => {
     const idPayload = jwtPayload(tokenSet.id_token);
     const authClaims = idPayload["https://api.openai.com/auth"] as Record<string, unknown>;
 
-    assert.equal(idPayload.iss, "https://www.nap-code.com");
+    assert.equal(idPayload.iss, "https://auth.nap-code.com");
     assert.equal(idPayload.aud, "nap-cli");
     assert.equal(idPayload.sub, "profile-1");
     assert.equal(idPayload.email, "user@example.com");
