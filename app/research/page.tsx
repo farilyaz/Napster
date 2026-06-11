@@ -38,11 +38,7 @@ export default function Research() {
                 <ResearchGallery papers={researchPapers} />
 
                 <section className="pt-18">
-                    <h2 className="text-2xl font-black tracking-[-0.03em] sm:text-3xl">
-                        <span className="text-[#3D3D3D]">Check</span>{" "}
-                        <span className="text-white">Them</span>{" "}
-                        <span className="text-[#3D3D3D]">Out</span>
-                    </h2>
+                    <h2 className="text-2xl font-black tracking-[-0.03em] text-[#3D3D3D] sm:text-3xl">Check Them Out</h2>
                 </section>
 
                 <section className="flex w-full flex-col pt-8 text-left">
