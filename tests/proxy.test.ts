@@ -541,9 +541,6 @@ test("hosted usage status exposes plan usage without provider audit fields", () 
         budgetCents: 10_000,
         usedCents: 2_500,
         remainingCents: 7_500,
-        tokenLimitTokens: 1_000_000,
-        tokenUsedTokens: 125_000,
-        tokenRemainingTokens: 875_000,
     });
 
     assert.deepEqual(payload, {
@@ -560,9 +557,6 @@ test("hosted usage status exposes plan usage without provider audit fields", () 
             budgetCents: 10_000,
             usedCents: 2_500,
             remainingCents: 7_500,
-            tokenLimitTokens: 1_000_000,
-            tokenUsedTokens: 125_000,
-            tokenRemainingTokens: 875_000,
         },
     });
     assert.equal(JSON.stringify(payload).includes("provider"), false);

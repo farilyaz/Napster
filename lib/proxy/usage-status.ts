@@ -9,9 +9,6 @@ type UsageStatusQuota = {
     budgetCents?: number | null;
     usedCents?: number | null;
     remainingCents?: number | null;
-    tokenLimitTokens?: number;
-    tokenUsedTokens?: number;
-    tokenRemainingTokens?: number;
 };
 
 export function buildUsageStatusPayload(context: ProxyAuthContext, quota: UsageStatusQuota) {
@@ -29,9 +26,6 @@ export function buildUsageStatusPayload(context: ProxyAuthContext, quota: UsageS
             budgetCents: quota.budgetCents,
             usedCents: quota.usedCents,
             remainingCents: quota.remainingCents,
-            tokenLimitTokens: quota.tokenLimitTokens,
-            tokenUsedTokens: quota.tokenUsedTokens,
-            tokenRemainingTokens: quota.tokenRemainingTokens,
         },
     };
 }
