@@ -28,7 +28,7 @@ The proxy exposes exactly these public slugs:
 
 Clients authenticate with Nap CLI access tokens from the website login flow. The proxy checks token issuer, audience, expiry, token type, profile/session IDs, and `cli_sessions` revocation state before any upstream call.
 
-CLI access tokens are issued for issuer `https://www.nap-code.com`, audience `nap-cli`, and include hosted scopes for models, Apps/MCP, and plugin catalog access:
+CLI access tokens are issued for issuer `https://auth.nap-code.com`, audience `nap-cli`, and include hosted scopes for models, Apps/MCP, and plugin catalog access. The proxy still accepts legacy `https://www.nap-code.com` tokens during the transition window:
 
 - `model-proxy:chat.completions`
 - `model-proxy:models.read`

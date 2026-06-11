@@ -141,6 +141,25 @@ test("hosted proxy accepts legacy Claude Opus 4.7 slug as Opus 4.8", () => {
     });
 });
 
+test("hosted proxy maps Claude Sonnet max effort to xhigh upstream reasoning", () => {
+    const prepared = prepareResponsesBody({
+        model: "claude-sonnet-4-6",
+        reasoning: { effort: "max" },
+        input: "hello",
+    });
+
+    assert.equal(prepared.publicModel, "claude-sonnet-4-6");
+    assert.equal(prepared.upstreamModel, "gpt-5.3-codex");
+    assert.equal(prepared.reasoningEffort, "max");
+    assert.equal(prepared.body.model, "gpt-5.3-codex");
+    assert.deepEqual((prepared.body.reasoning as Record<string, unknown>), { effort: "xhigh" });
+    assert.deepEqual(prepared.body.metadata, {
+        nap_public_model: "claude-sonnet-4-6",
+        nap_requested_model: "claude-sonnet-4-6",
+        nap_model_profile: "Claude Sonnet 4.6",
+    });
+});
+
 test("hosted proxy rejects removed model slugs", () => {
     assert.throws(
         () => prepareResponsesBody({ model: "gpt-5.3-nap", input: "hello" }),
