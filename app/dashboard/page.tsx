@@ -2126,6 +2126,7 @@ function SettingsProfileSection({
     onUpdateProfilePicture: (file: File) => Promise<{ ok: boolean; error?: string; avatarUrl?: string }>;
 }) {
     const [nameDraft, setNameDraft] = useState(user?.name || "");
+    const [editingName, setEditingName] = useState(false);
     const [message, setMessage] = useState("");
     const [saving, setSaving] = useState(false);
     const [uploading, setUploading] = useState(false);
@@ -2133,6 +2134,7 @@ function SettingsProfileSection({
 
     useEffect(() => {
         setNameDraft(user?.name || "");
+        setEditingName(false);
         setMessage("");
     }, [user?.name]);
 
@@ -2149,6 +2151,7 @@ function SettingsProfileSection({
         }
 
         setMessage("Profile updated.");
+        setEditingName(false);
     };
 
     const uploadProfilePicture = async (file?: File) => {
@@ -2172,54 +2175,100 @@ function SettingsProfileSection({
         <section className="rounded-xl bg-[#151515] p-5">
             <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
                 <div className="flex min-w-0 items-center gap-4">
-                    {user?.avatarUrl ? (
-                        <img src={user.avatarUrl} alt="Profile" className="h-14 w-14 rounded-full object-cover" />
-                    ) : (
-                        <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-white text-base font-semibold uppercase text-black">
-                            {user?.name?.slice(0, 1) || "N"}
-                        </span>
-                    )}
+                    <div className="relative h-14 w-14 shrink-0">
+                        {user?.avatarUrl ? (
+                            <img src={user.avatarUrl} alt="Profile" className="h-14 w-14 rounded-full object-cover" />
+                        ) : (
+                            <span className="grid h-14 w-14 place-items-center rounded-full bg-white text-base font-semibold uppercase text-black">
+                                {user?.name?.slice(0, 1) || "N"}
+                            </span>
+                        )}
+                        <label className="absolute -bottom-0.5 -right-0.5 grid h-6 w-6 cursor-pointer place-items-center rounded-full bg-[#1C1C1C] text-[#d7d7d7] ring-2 ring-[#151515] transition hover:bg-white hover:text-black" aria-label="Edit profile picture">
+                            <input
+                                type="file"
+                                accept="image/*"
+                                className="sr-only"
+                                onChange={(event) => {
+                                    const file = event.target.files?.[0];
+                                    void uploadProfilePicture(file);
+                                    event.target.value = "";
+                                }}
+                            />
+                            {uploading ? (
+                                <span className="h-2 w-2 animate-pulse rounded-full bg-current" />
+                            ) : (
+                                <svg viewBox="0 0 20 20" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                    <path d="m12.8 4.2 3 3L7.6 15.4H4.6v-3Z" />
+                                    <path d="m11.6 5.4 3 3" />
+                                </svg>
+                            )}
+                        </label>
+                    </div>
                     <div className="min-w-0">
                         <h2 className="text-base font-bold tracking-[-0.02em] text-white">Profile</h2>
                         <p className="mt-1 truncate text-sm text-[#919191]">{user?.email || "No email connected"}</p>
                         <p className="mt-1 text-xs text-[#525252]">{planLabel} plan</p>
                     </div>
                 </div>
-
-                <label className="inline-flex w-fit cursor-pointer items-center justify-center rounded-full bg-[#1C1C1C] px-4 py-2 text-sm font-medium text-[#919191] transition hover:bg-[#232323] hover:text-white">
-                    <input
-                        type="file"
-                        accept="image/*"
-                        className="sr-only"
-                        onChange={(event) => {
-                            const file = event.target.files?.[0];
-                            void uploadProfilePicture(file);
-                            event.target.value = "";
-                        }}
-                    />
-                    {uploading ? "Uploading..." : "Upload picture"}
-                </label>
             </div>
 
-            <div className="mt-5 grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
-                <label className="block text-sm font-medium text-[#919191]">
-                    Display name
-                    <input
-                        type="text"
-                        value={nameDraft}
-                        onChange={(event) => setNameDraft(event.target.value)}
-                        className="mt-2 w-full rounded-lg bg-[#181818] px-3 py-2 text-sm text-white outline-none transition placeholder:text-[#555] focus:bg-[#1E1E1E]"
-                        placeholder="Your name"
-                    />
-                </label>
-                <button
-                    type="button"
-                    onClick={saveName}
-                    disabled={saving}
-                    className="inline-flex items-center justify-center rounded-full bg-white px-5 py-2 text-sm font-semibold text-black transition hover:bg-white/90 disabled:cursor-not-allowed disabled:opacity-60"
-                >
-                    {saving ? "Saving..." : "Save profile"}
-                </button>
+            <div className="mt-5 rounded-xl bg-[#181818] p-4">
+                <div className="flex items-center justify-between gap-4">
+                    <div className="min-w-0">
+                        <p className="text-sm font-medium text-[#919191]">Display name</p>
+                        {!editingName ? (
+                            <p className="mt-1 truncate text-sm text-white">{user?.name || "No name set"}</p>
+                        ) : null}
+                    </div>
+                    {!editingName ? (
+                        <button
+                            type="button"
+                            onClick={() => {
+                                setNameDraft(user?.name || "");
+                                setEditingName(true);
+                                setMessage("");
+                            }}
+                            className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[#1C1C1C] text-[#919191] transition hover:bg-white hover:text-black"
+                            aria-label="Edit display name"
+                        >
+                            <svg viewBox="0 0 20 20" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                <path d="m12.8 4.2 3 3L7.6 15.4H4.6v-3Z" />
+                                <path d="m11.6 5.4 3 3" />
+                            </svg>
+                        </button>
+                    ) : null}
+                </div>
+
+                {editingName ? (
+                    <div className="mt-3 grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto_auto] sm:items-center">
+                        <input
+                            type="text"
+                            value={nameDraft}
+                            onChange={(event) => setNameDraft(event.target.value)}
+                            className="w-full rounded-lg bg-[#101010] px-3 py-2 text-sm text-white outline-none transition placeholder:text-[#555] focus:bg-[#1E1E1E]"
+                            placeholder="Your name"
+                        />
+                        <button
+                            type="button"
+                            onClick={() => {
+                                setNameDraft(user?.name || "");
+                                setEditingName(false);
+                                setMessage("");
+                            }}
+                            className="inline-flex items-center justify-center rounded-full bg-[#1C1C1C] px-4 py-2 text-sm font-medium text-[#919191] transition hover:bg-[#232323] hover:text-white"
+                        >
+                            Cancel
+                        </button>
+                        <button
+                            type="button"
+                            onClick={saveName}
+                            disabled={saving}
+                            className="inline-flex items-center justify-center rounded-full bg-white px-4 py-2 text-sm font-semibold text-black transition hover:bg-white/90 disabled:cursor-not-allowed disabled:opacity-60"
+                        >
+                            {saving ? "Saving..." : "Save"}
+                        </button>
+                    </div>
+                ) : null}
             </div>
 
             {message ? (
