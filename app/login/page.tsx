@@ -350,10 +350,10 @@ export default function Login() {
     }
 
     return (
-        <main className="min-h-screen bg-black text-white flex flex-col items-center ">
-            <div className="w-full max-w-sm px-5 pt-14 sm:px-0 sm:pt-20">
+        <main className="flex min-h-screen items-center justify-center bg-black px-5 py-10 text-white">
+            <div className="w-full max-w-sm">
 
-                <section className="mt-4 rounded-xl p-5 shadow-2xl sm:p-7">
+                <section className="rounded-xl p-5 shadow-2xl sm:p-7">
                     <div>
                         {step === "otp" ? (
                             <>
