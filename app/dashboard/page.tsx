@@ -2246,23 +2246,18 @@ function SettingsTab({
                         ) : null}
 
                         {deleteStep === "verify" ? (
-                            <>
-                                <div className="mt-5 rounded-xl bg-[#151515] px-3 py-2.5">
-                                    <p className="text-[11px] font-medium uppercase tracking-[0.12em] text-[#525252]">Type this</p>
-                                    <p className="mt-1.5 break-all text-base font-bold tracking-[-0.02em] text-white">{verificationName}</p>
-                                </div>
-
-                                <label className="mt-3 block">
-                                    <span className="text-xs font-medium text-[#d7d7d7]">Profile name</span>
-                                    <input
-                                        value={deleteConfirmation}
-                                        onChange={(event) => setDeleteConfirmation(event.target.value)}
-                                        className="mt-2 w-full rounded-xl bg-[#151515] px-3 py-2.5 text-sm uppercase tracking-[0.02em] text-white outline-none transition placeholder:text-[#525252] focus:bg-[#1A1A1A]"
-                                        placeholder={verificationName}
-                                        autoFocus
-                                    />
-                                </label>
-                            </>
+                            <label className="mt-5 block">
+                                <span className="text-sm leading-6 text-[#d7d7d7]">
+                                    To confirm, type <span className="font-semibold text-white">{verificationName}</span> in the box below
+                                </span>
+                                <input
+                                    value={deleteConfirmation}
+                                    onChange={(event) => setDeleteConfirmation(event.target.value)}
+                                    className="mt-3 w-full rounded-xl bg-[#151515] px-3 py-2.5 text-sm uppercase tracking-[0.02em] text-white outline-none transition placeholder:text-[#525252] focus:bg-[#1A1A1A]"
+                                    placeholder={verificationName}
+                                    autoFocus
+                                />
+                            </label>
                         ) : null}
 
                         {deleteMessage ? (
