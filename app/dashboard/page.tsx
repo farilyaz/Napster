@@ -1879,10 +1879,13 @@ function UsageDetailsTable({ events, user, loading }: { events: UsageEvent[]; us
 function BillingOverviewTab({ data }: { data: DashboardData }) {
     const summary = getDashboardUsageSummary(data);
     const planSeats = Math.max(1, data.organizations[0]?.seat_count || 1);
+    const currentPlanName = "Hobby";
+    const nextPlanName = "Pro";
+    const nextPlanPrice = getPublicPlanPricing("pro")?.monthlyLabel || "$20";
     const periodRows = data.billingPeriods.map((period) => ({
         id: period.id,
         date: formatLongDate(period.period_start),
-        plan: summary.planName,
+        plan: currentPlanName,
         status: period.status,
         seats: planSeats,
         pricing: data.subscription ? formatMoney(data.subscription.amount_cents, data.subscription.currency) : "Manual",
@@ -1903,20 +1906,20 @@ function BillingOverviewTab({ data }: { data: DashboardData }) {
 
     return (
         <div className="mt-6 grid gap-6 lg:grid-cols-5">
-            <section className="rounded-xl bg-[#151515] p-6 lg:col-span-5">
+            <section className="rounded-xl bg-[#151515] p-6 lg:col-span-2">
                 <p className="text-sm font-medium text-[#525252]">Current plan</p>
                 <div className="mt-5">
-                    <h2 className="text-2xl font-bold tracking-[-0.04em] text-white">{summary.planName}</h2>
+                    <h2 className="text-2xl font-bold tracking-[-0.04em] text-white">{currentPlanName}</h2>
                     <p className="mt-3 text-2xl font-bold tracking-[-0.04em] text-white">
-                        {summary.budgetCents > 0 ? formatMoney(summary.budgetCents, summary.currency) : "Manual"}
+                        $0
                         <span className="ml-1 text-sm tracking-normal text-[#555555]">included usage</span>
                     </p>
-                    <p className="mt-2 text-sm text-[#525252]">{formatNumber(planSeats)} {planSeats === 1 ? "seat" : "seats"}</p>
+                    <p className="mt-2 text-sm text-[#525252]">1 seat</p>
                 </div>
 
                 <div className="mt-8">
                     <p className="text-2xl font-bold tracking-[-0.04em] text-white">
-                        {formatMoney(summary.usedCostCents, summary.currency)} <span className="text-lg text-[#555555]">/ {formatMoney(summary.budgetCents, summary.currency)}</span>
+                        {formatMoney(summary.usedCostCents, summary.currency)} <span className="text-lg text-[#555555]">/ $0</span>
                     </p>
                     <div className="mt-3 h-2 overflow-hidden rounded-full bg-[#232323]">
                         <div className="h-full rounded-full bg-white" style={{ width: `${summary.progressPercent}%` }} />
@@ -1927,6 +1930,41 @@ function BillingOverviewTab({ data }: { data: DashboardData }) {
                 <div className="mt-10">
                     <p className="text-sm font-medium text-[#525252]">Expires</p>
                     <p className="mt-2 text-xl font-bold tracking-[-0.035em] text-white">{formatLongDate(summary.periodEnd)}</p>
+                </div>
+            </section>
+
+            <section className="flex flex-col rounded-xl bg-[#151515] p-6 lg:col-span-3">
+                <p className="text-sm font-medium text-[#525252]">Next plan</p>
+                <div className="mt-5">
+                    <h2 className="text-2xl font-bold tracking-[-0.04em] text-white">{nextPlanName}</h2>
+                    <p className="mt-3 text-2xl font-bold tracking-[-0.04em] text-white">
+                        {nextPlanPrice}
+                        <span className="ml-1 text-sm tracking-normal text-[#555555]">/ user / month</span>
+                    </p>
+                </div>
+
+                <ul className="mt-8 grid gap-3 text-sm leading-6 text-[#C8C8C8] sm:grid-cols-2">
+                    {[
+                        "Priority model access",
+                        "Advanced anti-slop reviews",
+                        "Worktree-friendly workflows",
+                        "Priority support",
+                    ].map((feature) => (
+                        <li key={feature} className="flex items-start gap-2">
+                            <span className="mt-1 text-[#8a8a8a]">
+                                <svg viewBox="0 0 20 20" className="h-4 w-4" fill="currentColor" aria-hidden="true">
+                                    <path d="M8.2 14.3 3.9 10l1.3-1.3 3 3 6.6-6.6L16.1 6z" />
+                                </svg>
+                            </span>
+                            <span>{feature}</span>
+                        </li>
+                    ))}
+                </ul>
+
+                <div className="mt-auto pt-8">
+                    <Link href="/enterprise?plan=pro" className="inline-flex w-fit items-center justify-center rounded-full bg-[#1C1C1C] px-5 py-2 text-sm font-medium text-[#919191] transition hover:bg-[#232323] hover:text-white">
+                        Upgrade to Pro
+                    </Link>
                 </div>
             </section>
 
