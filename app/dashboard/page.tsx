@@ -2212,7 +2212,7 @@ function SettingsTab({
                                 </h2>
                                 <p className="mt-3 text-sm leading-6 text-[#919191]">
                                     {deleteStep === "intent"
-                                        ? "This starts a short confirmation flow."
+                                        ? "Are you sure to delete?"
                                         : deleteStep === "warning"
                                         ? "Your profile, CLI sessions, usage, and owned organisations will be removed."
                                         : "Enter the name below to confirm."}
