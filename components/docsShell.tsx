@@ -302,7 +302,7 @@ export default function DocsShell({ page }: { page: DocsPage }) {
             <Navbar />
             <main className="w-full site-x-padding py-6 lg:h-[calc(100vh-3rem)] lg:overflow-hidden lg:py-8">
                 <div className="grid w-full grid-cols-1 gap-6 lg:h-full lg:overflow-hidden lg:grid-cols-[220px_minmax(0,1fr)_180px]">
-                <aside className="min-w-0 pb-10 lg:h-full lg:overflow-y-auto lg:pr-4">
+                <aside className="min-w-0 pb-10 lg:h-full lg:overflow-y-auto lg:pt-8 lg:pr-4">
                     <div className="sticky top-14 z-30 lg:hidden">
                         <button
                             type="button"
