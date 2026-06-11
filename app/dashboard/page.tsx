@@ -2216,9 +2216,9 @@ function SettingsProfileSection({
                             aria-expanded={editingName}
                         >
                             <span className="min-w-0">
-                                <span className="block truncate text-sm text-[#d7d7d7]">{user?.name || "No name set"}</span>
+                                <span className="block truncate text-lg font-bold tracking-[-0.02em] text-white">{user?.name || "No name set"}</span>
                             </span>
-                            <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#1C1C1C] text-[#919191] transition group-hover/name:bg-white group-hover/name:text-black">
+                            <span className="grid h-7 w-7 shrink-0 place-items-center text-[#919191] transition group-hover/name:text-white">
                                 <svg viewBox="0 0 20 20" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                                     <path d="m12.8 4.2 3 3L7.6 15.4H4.6v-3Z" />
                                     <path d="m11.6 5.4 3 3" />
