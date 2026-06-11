@@ -394,6 +394,7 @@ export default function OrganizationDetailPage() {
     const [selectedRole, setSelectedRole] = useState("member");
     const [searching, setSearching] = useState(false);
     const [inviting, setInviting] = useState(false);
+    const [revokingProfileId, setRevokingProfileId] = useState<string | null>(null);
     const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
     const [deleteConfirmName, setDeleteConfirmName] = useState("");
     const [deleting, setDeleting] = useState(false);
@@ -557,6 +558,50 @@ export default function OrganizationDetailPage() {
     const submitManualInvite = (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
         invitePerson({ email: manualEmail });
+    };
+
+    const revokeMember = async (member: OrgMember) => {
+        if (!organizationId || revokingProfileId) return;
+
+        if (demoAuthBypassEnabled) {
+            setDetail((current) => current ? {
+                ...current,
+                members: current.members.filter((item) => item.profileId !== member.profileId),
+                organization: {
+                    ...current.organization,
+                    seat_count: Math.max(current.organization.seat_count - 1, 0),
+                },
+            } : current);
+            setMessage("Member access revoked.");
+            return;
+        }
+
+        const accessToken = await getAccessToken();
+        if (!accessToken) {
+            setMessage("Your login expired. Please log in again.");
+            return;
+        }
+
+        setRevokingProfileId(member.profileId);
+        setMessage("");
+        const response = await fetch("/api/organizations/revoke-member", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${accessToken}`,
+            },
+            body: JSON.stringify({ organizationId, profileId: member.profileId }),
+        });
+        const result = await response.json();
+        setRevokingProfileId(null);
+
+        if (!response.ok) {
+            setMessage(result.error || "Could not revoke member access.");
+            return;
+        }
+
+        setMessage("Member access revoked.");
+        await loadDetail();
     };
 
     const deleteOrganisation = async (event: FormEvent<HTMLFormElement>) => {
@@ -771,14 +816,22 @@ export default function OrganizationDetailPage() {
                                     <section className="xl:col-span-2 rounded-xl bg-[#0b0b0b] p-5">
                                         <h2 className="text-lg font-medium text-white">Active members</h2>
                                         <div className="mt-4 overflow-x-auto">
-                                            <div className="min-w-[760px] divide-y divide-white/10">
+                                            <div className="min-w-[860px] divide-y divide-white/10">
                                                 {detail?.members.map((member) => (
-                                                    <div key={member.id} className="grid grid-cols-[1.5fr_120px_120px_120px_100px] gap-4 py-4 text-sm">
+                                                    <div key={member.id} className="grid grid-cols-[1.5fr_120px_120px_120px_100px_100px] gap-4 py-4 text-sm">
                                                         <div className="min-w-0"><p className="truncate text-white">{member.name}</p><p className="truncate text-xs text-[#8a8a8a]">{member.email}</p></div>
                                                         <span className="text-[#8a8a8a]">{formatNumber(member.organizationActions)} actions</span>
                                                         <span className="text-[#8a8a8a]">{formatCompactNumber(member.organizationTokens)} tokens</span>
                                                         <span className="text-[#8a8a8a]">{formatMoney(member.organizationCostCents)} used</span>
                                                         <span className="capitalize text-[#d7d7d7]">{member.role}</span>
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => revokeMember(member)}
+                                                            disabled={revokingProfileId === member.profileId}
+                                                            className="rounded-lg bg-[#171717] px-3 py-2 text-xs font-medium text-[#ffb4b4] transition hover:bg-[#2a0f0f] hover:text-white disabled:cursor-not-allowed disabled:opacity-60"
+                                                        >
+                                                            {revokingProfileId === member.profileId ? "Revoking..." : "Revoke"}
+                                                        </button>
                                                     </div>
                                                 ))}
                                             </div>
