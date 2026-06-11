@@ -1352,11 +1352,13 @@ export default function DashboardPage() {
                                             <path d="m7.5 4.5 5 5.5-5 5.5" />
                                         </svg>
                                     </button>
-                                    <div className="absolute left-[calc(100%+8px)] top-0 hidden w-40 rounded-xl bg-[#0f0f0f] p-2 shadow-[0_24px_70px_rgba(0,0,0,0.74)] ring-1 ring-white/[0.08] group-hover/help:grid group-focus-within/help:grid">
-                                        <Link href="/docs" className="rounded-lg px-2.5 py-2 text-sm text-[#d7d7d7] transition hover:bg-[#151515] hover:text-white">
+                                    <div className="absolute left-[calc(100%+8px)] top-0 hidden w-32 rounded-xl bg-[#0f0f0f] p-1.5 shadow-[0_24px_70px_rgba(0,0,0,0.74)] ring-1 ring-white/[0.08] group-hover/help:grid group-focus-within/help:grid">
+                                        <Link href="/docs" className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-xs text-[#d7d7d7] transition hover:bg-[#151515] hover:text-white">
+                                            <UiIcon name="docs" className="h-3.5 w-3.5" />
                                             Nap Docs
                                         </Link>
-                                        <Link href="/enterprise" className="rounded-lg px-2.5 py-2 text-sm text-[#d7d7d7] transition hover:bg-[#151515] hover:text-white">
+                                        <Link href="/enterprise" className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-xs text-[#d7d7d7] transition hover:bg-[#151515] hover:text-white">
+                                            <UiIcon name="contact" className="h-3.5 w-3.5" />
                                             Contact Us
                                         </Link>
                                     </div>
