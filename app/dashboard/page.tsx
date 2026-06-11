@@ -2212,7 +2212,7 @@ function SettingsProfileSection({
                                 setEditingName(true);
                                 setMessage("");
                             }}
-                            className="group/name flex max-w-full items-center gap-2 py-3 text-left"
+                            className="group/name flex max-w-full items-center gap-2 pb-0 pt-3 text-left"
                             aria-expanded={editingName}
                         >
                             <span className="min-w-0">
@@ -2225,7 +2225,7 @@ function SettingsProfileSection({
                                 </svg>
                             </span>
                         </button>
-                        <p className="mt-1 truncate text-sm text-[#919191]">{user?.email || "No email connected"}</p>
+                        <p className="truncate text-sm text-[#919191]">{user?.email || "No email connected"}</p>
                         <p className="mt-1 text-xs text-[#525252]">{planLabel} plan</p>
                     </div>
                 </div>
