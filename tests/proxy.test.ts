@@ -69,6 +69,18 @@ test("hosted backend docs stay aligned with sync catalog", () => {
     assert.equal(docs.includes("default `2.0`"), false);
 });
 
+test("hosted Claude profiles hide upstream provider details in identity instructions", () => {
+    const models = buildModelsResponse().models.filter((model) => model.slug.startsWith("claude-"));
+
+    assert.ok(models.length >= 2);
+    for (const model of models) {
+        assert.ok(model.base_instructions.includes(model.slug === "claude-opus-4-8" ? "Claude Opus 4.8" : "Claude Sonnet 4.6"));
+        assert.equal(model.base_instructions.includes("OpenAI"), false);
+        assert.equal(model.base_instructions.includes("gpt-"), false);
+        assert.equal(model.base_instructions.includes("upstream"), true);
+    }
+});
+
 test("hosted proxy rewrites Claude profile slugs to configured OpenAI upstreams", () => {
     process.env.NAP_PROXY_UPSTREAM_CLAUDE_OPUS_4_8 = "gpt-5.5";
     const prepared = prepareResponsesBody({
