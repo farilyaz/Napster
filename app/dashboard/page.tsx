@@ -1325,23 +1325,7 @@ export default function DashboardPage() {
                         </div>
 
                         {accountMenuOpen ? (
-                            <div className="absolute left-0 top-[calc(100%+10px)] z-30 w-[min(292px,calc(100vw-2rem))] overflow-hidden rounded-xl bg-[#0f0f0f] p-2 shadow-[0_24px_70px_rgba(0,0,0,0.74)] ring-1 ring-white/[0.08]">
-                                <div className="flex items-center gap-3 rounded-lg px-2.5 py-2.5">
-                                    {user?.avatarUrl ? (
-                                        <img src={user.avatarUrl} alt="Profile" className="h-9 w-9 rounded-full object-cover" />
-                                    ) : (
-                                        <span className="grid h-9 w-9 place-items-center rounded-full bg-white text-xs font-medium uppercase text-black">
-                                            {user?.name?.slice(0, 1) || "N"}
-                                        </span>
-                                    )}
-                                    <div className="min-w-0">
-                                        <p className="truncate text-sm font-medium text-white">{user?.name}</p>
-                                        <p className="mt-0.5 truncate text-xs text-[#777]">{user?.email}</p>
-                                    </div>
-                                </div>
-
-                                <div className="my-1 h-px bg-white/[0.06]" />
-
+                            <div className="absolute left-0 top-[calc(100%+10px)] z-30 w-[min(244px,calc(100vw-2rem))] overflow-visible rounded-xl bg-[#0f0f0f] p-2 shadow-[0_24px_70px_rgba(0,0,0,0.74)] ring-1 ring-white/[0.08]">
                                 <Link href="/pricing" className="flex items-center gap-3 rounded-lg px-2.5 py-2 text-sm text-[#d7d7d7] transition hover:bg-[#151515] hover:text-white">
                                     <UiIcon name="plans" />
                                     Upgrade to Pro
@@ -1357,10 +1341,26 @@ export default function DashboardPage() {
                                     <UiIcon name="settings" />
                                     Profile
                                 </button>
-                                <Link href="/docs" className="flex items-center gap-3 rounded-lg px-2.5 py-2 text-sm text-[#d7d7d7] transition hover:bg-[#151515] hover:text-white">
-                                    <UiIcon name="help" />
-                                    Help
-                                </Link>
+                                <div className="group/help relative">
+                                    <button
+                                        type="button"
+                                        className="flex w-full items-center gap-3 rounded-lg px-2.5 py-2 text-left text-sm text-[#d7d7d7] transition hover:bg-[#151515] hover:text-white"
+                                    >
+                                        <UiIcon name="help" />
+                                        Help
+                                        <svg viewBox="0 0 20 20" className="ml-auto h-3.5 w-3.5 text-[#777] transition group-hover/help:text-white" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                                            <path d="m7.5 4.5 5 5.5-5 5.5" />
+                                        </svg>
+                                    </button>
+                                    <div className="absolute left-[calc(100%+8px)] top-0 hidden w-40 rounded-xl bg-[#0f0f0f] p-2 shadow-[0_24px_70px_rgba(0,0,0,0.74)] ring-1 ring-white/[0.08] group-hover/help:grid group-focus-within/help:grid">
+                                        <Link href="/docs" className="rounded-lg px-2.5 py-2 text-sm text-[#d7d7d7] transition hover:bg-[#151515] hover:text-white">
+                                            Nap Docs
+                                        </Link>
+                                        <Link href="/enterprise" className="rounded-lg px-2.5 py-2 text-sm text-[#d7d7d7] transition hover:bg-[#151515] hover:text-white">
+                                            Contact Us
+                                        </Link>
+                                    </div>
+                                </div>
 
                                 <div className="my-1 h-px bg-white/[0.06]" />
 
