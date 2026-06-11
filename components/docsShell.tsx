@@ -389,8 +389,8 @@ export default function DocsShell({ page }: { page: DocsPage }) {
                     </nav>
                 </aside>
 
-                <article ref={articleScrollRef} className="w-full min-w-0 pt-12 pb-30 pr-0 lg:h-full lg:overflow-y-auto lg:pt-8 lg:pr-4">
-                    <div className="pb-8">
+                <article ref={articleScrollRef} className="w-full min-w-0 pt-12 pb-30 pr-0 lg:h-full lg:overflow-y-auto lg:px-6 lg:pt-8">
+                    <div className="pb-10">
                         <h1 className="text-2xl font-extrabold tracking-[-0.045em] text-white sm:text-3xl">{page.title}</h1>
                         <p className="mt-2 text-sm leading-6 text-[#b8b8b8]">{page.summary}</p>
                         <button
@@ -413,11 +413,11 @@ export default function DocsShell({ page }: { page: DocsPage }) {
                         </button>
                     </div>
 
-                    <div className="space-y-10">
+                    <div className="space-y-14">
                         {page.sections.map((section) => (
                             <section key={section.id} id={section.id} data-doc-section className="scroll-mt-24">
                                 <h2 className="text-lg font-bold tracking-[-0.025em] text-white">{section.title}</h2>
-                                <div className="mt-4 space-y-3 text-sm leading-6 text-[#a7a7a7]">
+                                <div className="mt-5 space-y-4 text-sm leading-6 text-[#a7a7a7]">
                                     {section.body.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
                                 </div>
                                 {section.bullets ? (
