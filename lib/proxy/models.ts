@@ -22,6 +22,7 @@ export type NapProxyModel = {
     description: string;
     provider: NapProvider;
     upstreamEnv: string;
+    upstreamEnvFallbacks?: string[];
     defaultUpstreamModel: string;
     defaultReasoningLevel: NapReasoningLevel;
     priority: number;
@@ -110,6 +111,7 @@ export const NAP_PROXY_MODELS: NapProxyModel[] = [
         description: "Claude Opus profile for complex coding work.",
         provider: "openai",
         upstreamEnv: "NAP_PROXY_UPSTREAM_CLAUDE_OPUS_4_8",
+        upstreamEnvFallbacks: ["NAP_PROXY_UPSTREAM_CLAUDE_OPUS_4_7"],
         defaultUpstreamModel: "gpt-5.5",
         defaultReasoningLevel: "medium",
         priority: 4,
@@ -200,7 +202,12 @@ export function canonicalModelSlug(slug: string): NapProxyModelSlug | null {
 export function upstreamModelFor(slug: NapProxyModelRequestSlug) {
     const model = resolveNapProxyModel(slug);
     if (!model) return null;
-    return process.env[model.upstreamEnv]?.trim() || model.defaultUpstreamModel;
+    const envNames = [model.upstreamEnv, ...(model.upstreamEnvFallbacks || [])];
+    for (const envName of envNames) {
+        const configured = process.env[envName]?.trim();
+        if (configured) return configured;
+    }
+    return model.defaultUpstreamModel;
 }
 
 export function upstreamReasoningFor(model: NapProxyModel, effort: string | null) {

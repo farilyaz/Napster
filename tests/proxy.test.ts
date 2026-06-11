@@ -82,6 +82,7 @@ test("hosted Claude profiles hide upstream provider details in identity instruct
 });
 
 test("hosted proxy rewrites Claude profile slugs to configured OpenAI upstreams", () => {
+    const previousOpus48 = process.env.NAP_PROXY_UPSTREAM_CLAUDE_OPUS_4_8;
     process.env.NAP_PROXY_UPSTREAM_CLAUDE_OPUS_4_8 = "gpt-5.5";
     const prepared = prepareResponsesBody({
         model: "claude-opus-4-8",
@@ -101,6 +102,26 @@ test("hosted proxy rewrites Claude profile slugs to configured OpenAI upstreams"
         nap_requested_model: "claude-opus-4-8",
         nap_model_profile: "Claude Opus 4.8",
     });
+    restoreEnv("NAP_PROXY_UPSTREAM_CLAUDE_OPUS_4_8", previousOpus48);
+});
+
+test("hosted proxy accepts legacy Claude Opus upstream env name", () => {
+    const previousOpus48 = process.env.NAP_PROXY_UPSTREAM_CLAUDE_OPUS_4_8;
+    const previousOpus47 = process.env.NAP_PROXY_UPSTREAM_CLAUDE_OPUS_4_7;
+    delete process.env.NAP_PROXY_UPSTREAM_CLAUDE_OPUS_4_8;
+    process.env.NAP_PROXY_UPSTREAM_CLAUDE_OPUS_4_7 = "gpt-5.5-legacy-env";
+
+    const prepared = prepareResponsesBody({
+        model: "claude-opus-4-8",
+        reasoning: { effort: "medium" },
+        input: "hello",
+    });
+
+    assert.equal(prepared.publicModel, "claude-opus-4-8");
+    assert.equal(prepared.upstreamModel, "gpt-5.5-legacy-env");
+    assert.equal(prepared.body.model, "gpt-5.5-legacy-env");
+    restoreEnv("NAP_PROXY_UPSTREAM_CLAUDE_OPUS_4_8", previousOpus48);
+    restoreEnv("NAP_PROXY_UPSTREAM_CLAUDE_OPUS_4_7", previousOpus47);
 });
 
 test("hosted proxy accepts legacy Claude Opus 4.7 slug as Opus 4.8", () => {
