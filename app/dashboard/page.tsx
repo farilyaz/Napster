@@ -2115,6 +2115,7 @@ function SettingsTab({
     const [dashboardAccessEnabled, setDashboardAccessEnabled] = useState(false);
     const [experimentalFeaturesEnabled, setExperimentalFeaturesEnabled] = useState(false);
     const [deleteModalOpen, setDeleteModalOpen] = useState(false);
+    const [deleteStep, setDeleteStep] = useState<"intent" | "warning" | "verify">("intent");
     const [deleteConfirmation, setDeleteConfirmation] = useState("");
     const [deleteMessage, setDeleteMessage] = useState("");
     const [deletingAccount, setDeletingAccount] = useState(false);
@@ -2124,6 +2125,7 @@ function SettingsTab({
     const closeDeleteModal = () => {
         if (deletingAccount) return;
         setDeleteModalOpen(false);
+        setDeleteStep("intent");
         setDeleteConfirmation("");
     };
 
@@ -2180,6 +2182,7 @@ function SettingsTab({
                         type="button"
                         onClick={() => {
                             setDeleteMessage("");
+                            setDeleteStep("intent");
                             setDeleteModalOpen(true);
                         }}
                         className="inline-flex items-center justify-center rounded-full border border-[#A24B4B] bg-[#5B2828]/20 px-5 py-2 text-sm font-medium text-[#ffb0b0] transition hover:bg-[#5B2828]/30"
@@ -2204,9 +2207,15 @@ function SettingsTab({
                     <div className="w-full max-w-md rounded-2xl bg-[#101010] p-6 shadow-[0_30px_120px_rgba(0,0,0,0.75)] ring-1 ring-[#343434]">
                         <div className="flex items-start justify-between gap-5">
                             <div>
-                                <h2 className="text-2xl font-bold tracking-[-0.04em] text-white">Delete Account For Ever</h2>
+                                <h2 className="text-2xl font-bold tracking-[-0.04em] text-white">
+                                    {deleteStep === "intent" ? "Delete Account?" : deleteStep === "warning" ? "This will permanently delete your data" : "Type your profile name"}
+                                </h2>
                                 <p className="mt-3 text-sm leading-6 text-[#919191]">
-                                    This is a permanent action. To continue, rewrite your profile name in capital letters exactly as shown below.
+                                    {deleteStep === "intent"
+                                        ? "You are about to start the account deletion flow. We will ask you to read the warning and confirm your profile name before anything is deleted."
+                                        : deleteStep === "warning"
+                                        ? "Deleting your account removes your Nap profile, dashboard access, CLI sessions, organisations you own, usage records, and connected account data."
+                                        : "Rewrite your profile name in capital letters exactly as shown below. This is the final confirmation before deletion."}
                                 </p>
                             </div>
                             <button
@@ -2223,21 +2232,53 @@ function SettingsTab({
                             </button>
                         </div>
 
-                        <div className="mt-6 rounded-xl bg-[#151515] px-4 py-3">
-                            <p className="text-xs font-medium uppercase tracking-[0.12em] text-[#525252]">Type this</p>
-                            <p className="mt-2 break-all text-lg font-bold tracking-[-0.02em] text-white">{verificationName}</p>
-                        </div>
+                        {deleteStep === "intent" ? (
+                            <div className="mt-6 rounded-xl bg-[#151515] px-4 py-4">
+                                <p className="text-sm leading-6 text-[#C8C8C8]">
+                                    This starts the deletion checklist. Nothing is deleted until you complete the next warning step and type your profile name.
+                                </p>
+                            </div>
+                        ) : null}
 
-                        <label className="mt-5 block">
-                            <span className="text-sm font-medium text-[#d7d7d7]">Are you sure you want to delete?</span>
-                            <input
-                                value={deleteConfirmation}
-                                onChange={(event) => setDeleteConfirmation(event.target.value)}
-                                className="mt-3 w-full rounded-xl bg-[#151515] px-4 py-3 text-sm uppercase tracking-[0.02em] text-white outline-none transition placeholder:text-[#525252] focus:bg-[#1A1A1A]"
-                                placeholder={verificationName}
-                                autoFocus
-                            />
-                        </label>
+                        {deleteStep === "warning" ? (
+                            <div className="mt-6 space-y-4">
+                                <div className="rounded-xl bg-[#151515] px-4 py-4">
+                                    <p className="text-sm leading-6 text-[#C8C8C8]">
+                                        This action cannot be undone from the dashboard. If you use Nap CLI, active sessions and linked usage will stop working after deletion.
+                                    </p>
+                                </div>
+                                <div className="flex items-start gap-3 rounded-xl border border-[#A24B4B] bg-[#5B2828]/20 px-4 py-4">
+                                    <img src={assetPath("/logo.png")} alt="" aria-hidden="true" className="mt-0.5 h-5 w-5 shrink-0 rounded-full object-cover" />
+                                    <p className="text-sm leading-6 text-[#ffb0b0]">
+                                        Warning: this permanently deletes your account data and organisations you own. Read this carefully before continuing.
+                                    </p>
+                                </div>
+                            </div>
+                        ) : null}
+
+                        {deleteStep === "verify" ? (
+                            <>
+                                <div className="mt-6 rounded-xl bg-[#151515] px-4 py-3">
+                                    <p className="text-xs font-medium uppercase tracking-[0.12em] text-[#525252]">Type this</p>
+                                    <p className="mt-2 break-all text-lg font-bold tracking-[-0.02em] text-white">{verificationName}</p>
+                                </div>
+
+                                <label className="mt-5 block">
+                                    <span className="text-sm font-medium text-[#d7d7d7]">Are you sure you want to delete?</span>
+                                    <input
+                                        value={deleteConfirmation}
+                                        onChange={(event) => setDeleteConfirmation(event.target.value)}
+                                        className="mt-3 w-full rounded-xl bg-[#151515] px-4 py-3 text-sm uppercase tracking-[0.02em] text-white outline-none transition placeholder:text-[#525252] focus:bg-[#1A1A1A]"
+                                        placeholder={verificationName}
+                                        autoFocus
+                                    />
+                                </label>
+                            </>
+                        ) : null}
+
+                        {deleteMessage ? (
+                            <p className="mt-4 rounded-xl bg-[#151515] px-4 py-3 text-sm text-[#ffb0b0]">{deleteMessage}</p>
+                        ) : null}
 
                         <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
                             <button
@@ -2248,14 +2289,37 @@ function SettingsTab({
                             >
                                 Cancel
                             </button>
-                            <button
-                                type="button"
-                                disabled={!canConfirmDelete || deletingAccount}
-                                onClick={confirmDeleteAccount}
-                                className="inline-flex items-center justify-center rounded-full border border-[#A24B4B] bg-[#5B2828]/30 px-5 py-2 text-sm font-medium text-[#ffb0b0] transition hover:bg-[#5B2828]/40 disabled:cursor-not-allowed disabled:opacity-40"
-                            >
-                                {deletingAccount ? "Deleting..." : "Delete"}
-                            </button>
+                            {deleteStep === "intent" ? (
+                                <button
+                                    type="button"
+                                    onClick={() => setDeleteStep("warning")}
+                                    className="inline-flex items-center justify-center rounded-full border border-[#A24B4B] bg-[#5B2828]/30 px-5 py-2 text-sm font-medium text-[#ffb0b0] transition hover:bg-[#5B2828]/40"
+                                >
+                                    I want to delete this account
+                                </button>
+                            ) : null}
+                            {deleteStep === "warning" ? (
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        setDeleteMessage("");
+                                        setDeleteStep("verify");
+                                    }}
+                                    className="inline-flex items-center justify-center rounded-full border border-[#A24B4B] bg-[#5B2828]/30 px-5 py-2 text-sm font-medium text-[#ffb0b0] transition hover:bg-[#5B2828]/40"
+                                >
+                                    I have read and wish to continue
+                                </button>
+                            ) : null}
+                            {deleteStep === "verify" ? (
+                                <button
+                                    type="button"
+                                    disabled={!canConfirmDelete || deletingAccount}
+                                    onClick={confirmDeleteAccount}
+                                    className="inline-flex items-center justify-center rounded-full border border-[#A24B4B] bg-[#5B2828]/30 px-5 py-2 text-sm font-medium text-[#ffb0b0] transition hover:bg-[#5B2828]/40 disabled:cursor-not-allowed disabled:opacity-40"
+                                >
+                                    {deletingAccount ? "Deleting..." : "Delete"}
+                                </button>
+                            ) : null}
                         </div>
                     </div>
                 </div>
