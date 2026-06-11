@@ -204,6 +204,18 @@ test("hosted proxy injects MiniMax API key only server side", () => {
     }
 });
 
+test("hosted proxy reports missing OpenAI key with stable code", () => {
+    const previousKey = process.env.OPENAI_API_KEY;
+    delete process.env.OPENAI_API_KEY;
+
+    assert.throws(
+        () => providerRequestConfig("openai", new Request("https://api.nap-code.com/v1/responses") as never),
+        (error) => error instanceof ProxyAuthError && error.code === "openai_key_missing"
+    );
+
+    restoreEnv("OPENAI_API_KEY", previousKey);
+});
+
 test("hosted proxy builds provider compact URLs without exposing client keys", () => {
     const previousOpenAiKey = process.env.OPENAI_API_KEY;
     const previousOpenAiUrl = process.env.OPENAI_RESPONSES_COMPACT_URL;

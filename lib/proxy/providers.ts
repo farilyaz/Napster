@@ -145,7 +145,7 @@ function providerApiKey(provider: NapProvider) {
 
     const key = process.env.OPENAI_API_KEY?.trim();
     if (!key) {
-        throw new ProxyAuthError(500, "server_error", "Nap proxy is not configured.");
+        throw new ProxyAuthError(500, "openai_key_missing", "OpenAI proxy is not configured.");
     }
     return key;
 }
