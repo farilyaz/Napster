@@ -202,10 +202,10 @@ const tabs: { id: DashboardTab; label: string }[] = [
     { id: "invoices", label: "Invoices" },
 ];
 
-const dashboardNavGroups: Array<Array<{ label: string; icon: IconName; tab?: DashboardTab; href?: string }>> = [
+const dashboardNavGroups: Array<Array<{ label: string; icon: IconName; tab?: DashboardTab; href?: string; locked?: boolean }>> = [
     [
         { label: "Overview", icon: "activity", tab: "overview" },
-        { label: "Organization", icon: "team", tab: "members" },
+        { label: "Organization", icon: "team", tab: "members", locked: true },
         { label: "Settings", icon: "settings", tab: "settings" },
     ],
     [
@@ -1479,9 +1479,12 @@ export default function DashboardPage() {
                         {dashboardNavGroups.map((group, groupIndex) => (
                             <div key={groupIndex} className={groupIndex === 0 ? "space-y-0.5" : "mt-2.5 space-y-0.5 border-t-[0.5px] border-t-[#515151] pt-2.5"}>
                                 {group.map((item) => {
-                                    const active = item.tab ? activeTab === item.tab : false;
+                                    const locked = Boolean(item.locked);
+                                    const active = item.tab && !locked ? activeTab === item.tab : false;
                                     const className = `group flex w-full items-center gap-2.5 rounded-lg px-3 py-1.5 text-left transition ${
-                                        active
+                                        locked
+                                            ? "cursor-not-allowed text-[#555]"
+                                            : active
                                             ? "bg-[#151515] text-white"
                                             : "text-[#9a9a9a] hover:bg-white/[0.06] hover:text-white"
                                     }`;
@@ -1502,11 +1505,19 @@ export default function DashboardPage() {
                                         <button
                                             key={item.label}
                                             type="button"
-                                            onClick={() => item.tab && setActiveTab(item.tab)}
+                                            onClick={() => !locked && item.tab && setActiveTab(item.tab)}
+                                            disabled={locked}
+                                            aria-disabled={locked}
                                             className={className}
                                         >
                                             <DashboardSidebarIcon name={item.icon} />
                                             {item.label}
+                                            {locked ? (
+                                                <svg viewBox="0 0 20 20" className="ml-auto h-3 w-3 text-[#555]" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                                                    <rect x="5.5" y="8.5" width="9" height="7" rx="1.5" />
+                                                    <path d="M7.5 8.5V6.8a2.5 2.5 0 0 1 5 0v1.7" />
+                                                </svg>
+                                            ) : null}
                                         </button>
                                     );
                                 })}
