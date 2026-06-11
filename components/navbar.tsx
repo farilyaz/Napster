@@ -120,7 +120,7 @@ export default function Navbar() {
             <Link href="/" onClick={() => setMobileMenuOpen(false)} className="" aria-label="Nap Code home">
                 <h2 className={`${workSans.className} text-lg font-black italic tracking-[-0.1em] text-white`}>NAP</h2>
             </Link>
-            <div className="hidden items-center gap-7 text-sm lg:flex w-full  px-9">
+            <div className="hidden flex-1 items-center gap-7 px-9 text-sm lg:flex">
                 {navLinks.map((link) => (
                     <Link key={link.href} href={link.href} className="shrink-0 hover:text-gray-400">
                         {link.label}
@@ -205,29 +205,29 @@ export default function Navbar() {
                 <Link href={isLoggedIn ? "/dashboard" : loginHref} className="text-nowrap rounded-full bg-[#161616] px-3 py-1.5 text-xs text-white transition hover:bg-[#2b2b2b] sm:px-5 sm:text-sm">
                     {isLoggedIn ? "Dashboard" : "Log in"}
                 </Link>
-            </div>
 
-            <button
-                type="button"
-                onClick={() => setMobileMenuOpen((open) => !open)}
-                className="relative z-[70] grid h-9 w-9 place-items-center text-white lg:hidden"
-                aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
-                aria-expanded={mobileMenuOpen}
-            >
-                <span className="sr-only">{mobileMenuOpen ? "Close menu" : "Open menu"}</span>
-                <span className="relative block h-4 w-6">
-                    <span
-                        className={`absolute left-0 top-1 h-px w-6 bg-current transition duration-300 ease-out ${
-                            mobileMenuOpen ? "translate-y-1.5 rotate-45" : "translate-y-0 rotate-0"
-                        }`}
-                    />
-                    <span
-                        className={`absolute left-0 top-3 h-px w-6 bg-current transition duration-300 ease-out ${
-                            mobileMenuOpen ? "-translate-y-1.5 -rotate-45" : "translate-y-0 rotate-0"
-                        }`}
-                    />
-                </span>
-            </button>
+                <button
+                    type="button"
+                    onClick={() => setMobileMenuOpen((open) => !open)}
+                    className="relative z-[70] grid h-9 w-9 place-items-center text-white lg:hidden"
+                    aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
+                    aria-expanded={mobileMenuOpen}
+                >
+                    <span className="sr-only">{mobileMenuOpen ? "Close menu" : "Open menu"}</span>
+                    <span className="relative block h-4 w-6">
+                        <span
+                            className={`absolute left-0 top-1 h-px w-6 bg-current transition duration-300 ease-out ${
+                                mobileMenuOpen ? "translate-y-1.5 rotate-45" : "translate-y-0 rotate-0"
+                            }`}
+                        />
+                        <span
+                            className={`absolute left-0 top-3 h-px w-6 bg-current transition duration-300 ease-out ${
+                                mobileMenuOpen ? "-translate-y-1.5 -rotate-45" : "translate-y-0 rotate-0"
+                            }`}
+                        />
+                    </span>
+                </button>
+            </div>
 
             <div
                 className={`fixed inset-0 z-[60] flex flex-col bg-black px-6 pb-8 pt-24 transition-[opacity,transform] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] lg:hidden ${
