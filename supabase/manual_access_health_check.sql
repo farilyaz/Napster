@@ -99,6 +99,46 @@ begin
     ), null;
   end loop;
 
+  insert into nap_manual_access_health_check
+  select
+    'retail_multiplier_default',
+    'public.model_pricing.retail_multiplier',
+    exists (
+      select 1
+      from information_schema.columns
+      where table_schema = 'public'
+        and table_name = 'model_pricing'
+        and column_name = 'retail_multiplier'
+        and column_default = '1.25'
+    ),
+    null;
+
+  insert into nap_manual_access_health_check
+  select
+    'retail_multiplier_default',
+    'public.usage_events.retail_multiplier',
+    exists (
+      select 1
+      from information_schema.columns
+      where table_schema = 'public'
+        and table_name = 'usage_events'
+        and column_name = 'retail_multiplier'
+        and column_default = '1.25'
+    ),
+    null;
+
+  insert into nap_manual_access_health_check
+  select
+    'retail_multiplier_rows',
+    'public.model_pricing.active_rows',
+    not exists (
+      select 1
+      from public.model_pricing
+      where active = true
+        and retail_multiplier <> 1.25
+    ),
+    null;
+
   select p.id, p.email
     into resolved_profile_id, resolved_email
     from public.profiles p
