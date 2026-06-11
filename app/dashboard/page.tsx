@@ -2247,17 +2247,17 @@ function SettingsTab({
 
                         {deleteStep === "verify" ? (
                             <>
-                                <div className="mt-6 rounded-xl bg-[#151515] px-4 py-3">
-                                    <p className="text-xs font-medium uppercase tracking-[0.12em] text-[#525252]">Type this</p>
-                                    <p className="mt-2 break-all text-lg font-bold tracking-[-0.02em] text-white">{verificationName}</p>
+                                <div className="mt-5 rounded-xl bg-[#151515] px-3 py-2.5">
+                                    <p className="text-[11px] font-medium uppercase tracking-[0.12em] text-[#525252]">Type this</p>
+                                    <p className="mt-1.5 break-all text-base font-bold tracking-[-0.02em] text-white">{verificationName}</p>
                                 </div>
 
-                                <label className="mt-5 block">
-                                    <span className="text-sm font-medium text-[#d7d7d7]">Profile name</span>
+                                <label className="mt-3 block">
+                                    <span className="text-xs font-medium text-[#d7d7d7]">Profile name</span>
                                     <input
                                         value={deleteConfirmation}
                                         onChange={(event) => setDeleteConfirmation(event.target.value)}
-                                        className="mt-3 w-full rounded-xl bg-[#151515] px-4 py-3 text-sm uppercase tracking-[0.02em] text-white outline-none transition placeholder:text-[#525252] focus:bg-[#1A1A1A]"
+                                        className="mt-2 w-full rounded-xl bg-[#151515] px-3 py-2.5 text-sm uppercase tracking-[0.02em] text-white outline-none transition placeholder:text-[#525252] focus:bg-[#1A1A1A]"
                                         placeholder={verificationName}
                                         autoFocus
                                     />
@@ -2269,7 +2269,7 @@ function SettingsTab({
                             <p className="mt-4 rounded-xl bg-[#151515] px-4 py-3 text-sm text-[#ffb0b0]">{deleteMessage}</p>
                         ) : null}
 
-                        <div className="mt-6 flex justify-center">
+                        <div className="mt-5 flex justify-center">
                             {deleteStep === "intent" ? (
                                 <button
                                     type="button"
@@ -2296,7 +2296,7 @@ function SettingsTab({
                                     type="button"
                                     disabled={!canConfirmDelete || deletingAccount}
                                     onClick={confirmDeleteAccount}
-                                    className="inline-flex w-full max-w-sm items-center justify-center rounded-full border border-[#A24B4B] bg-[#5B2828]/30 px-6 py-3 text-sm font-medium text-[#ffb0b0] transition hover:bg-[#5B2828]/40 disabled:cursor-not-allowed disabled:opacity-40"
+                                    className="inline-flex w-full max-w-sm items-center justify-center rounded-full border border-[#A24B4B] bg-[#5B2828]/30 px-6 py-2.5 text-sm font-medium text-[#ffb0b0] transition hover:bg-[#5B2828]/40 disabled:cursor-not-allowed disabled:opacity-40"
                                 >
                                     {deletingAccount ? "Deleting..." : "Delete"}
                                 </button>
