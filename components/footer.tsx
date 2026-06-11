@@ -18,11 +18,11 @@ export default function Footer() {
                 <p className="text-left">
                     For anything specific about Nap or any other issues, email us at{" "}
                     <a className="hover:text-[#555555]" href="mailto:issues@nap-code.com">issues@nap-code.com</a>
-                    {" "}. Or you can directly contact us at +91 8855885588 (Nap&apos;s Helpdesk) for support, security notes, enterprise questions, product feedback, billing help, partnership ideas, or anything that helps us make Nap sharper for real engineering teams. Check us out on social media on{" "}
+                    {" "}. Or you can directly contact us at +91 8855885588 (Nap&apos;s Helpdesk). Check us out on social media on{" "}
                     <Link className="hover:text-[#555555]" href="https://x.com/napverse" target="_blank" rel="noopener noreferrer">X</Link>
                     {" "} &amp;{" "}
                     <Link className="hover:text-[#555555]" href="https://www.youtube.com/@napHQ" target="_blank" rel="noopener noreferrer">YouTube</Link>.
-                    Built in Mumbai for builders who care about secure code, fast shipping, and anti-slop engineering. Creare est vivere, Nap Inc.
+                    Creare est vivere, Nap Inc.
                     
                 </p>
             </div>
