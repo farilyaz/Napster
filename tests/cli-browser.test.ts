@@ -68,13 +68,13 @@ test("marks fresh CLI login start and completion", () => {
     assert.equal(shouldAutoAuthorizeCliLogin(false, target.searchParams), false);
 });
 
-test("CLI auth login URL uses login page on auth domain", () => {
+test("CLI auth login URL uses website login page", () => {
     const url = new URL(authLoginUrl(new URLSearchParams({
         mode: "cli",
         redirect_uri: "http://localhost:1455/auth/callback",
     })));
 
-    assert.equal(url.origin, "https://auth.nap-code.com");
+    assert.equal(url.origin, "https://www.nap-code.com");
     assert.equal(url.pathname, "/login");
     assert.equal(url.searchParams.get("mode"), "cli");
     assert.equal(url.searchParams.get("redirect_uri"), "http://localhost:1455/auth/callback");
