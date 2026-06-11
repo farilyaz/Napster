@@ -710,10 +710,6 @@ export default function DashboardPage() {
     const [errorMessage, setErrorMessage] = useState("");
     const [activeTab, setActiveTab] = useState<DashboardTab>("overview");
     const [accountMenuOpen, setAccountMenuOpen] = useState(false);
-    const [profileNameDraft, setProfileNameDraft] = useState("");
-    const [profileMessage, setProfileMessage] = useState("");
-    const [profileSaving, setProfileSaving] = useState(false);
-    const [profileUploading, setProfileUploading] = useState(false);
     const [inviteLinkHandled, setInviteLinkHandled] = useState(false);
     const [usageEventsLoaded, setUsageEventsLoaded] = useState(false);
     const [usageEventsLoading, setUsageEventsLoading] = useState(false);
@@ -723,15 +719,6 @@ export default function DashboardPage() {
         if (!configured) return null;
         return createSupabaseBrowserClient();
     }, [configured]);
-
-    useEffect(() => {
-        if (accountMenuOpen) {
-            queueMicrotask(() => {
-                setProfileNameDraft(user?.name || "");
-                setProfileMessage("");
-            });
-        }
-    }, [accountMenuOpen, user?.name]);
 
     useEffect(() => {
         const loadDashboard = async () => {
@@ -1266,38 +1253,6 @@ export default function DashboardPage() {
         return { ok: true, avatarUrl };
     };
 
-    const saveProfileName = async () => {
-        setProfileSaving(true);
-        setProfileMessage("");
-
-        const result = await updateAccountName(profileNameDraft);
-        setProfileSaving(false);
-
-        if (!result.ok) {
-            setProfileMessage(result.error || "Could not update your name.");
-            return;
-        }
-
-        setProfileMessage("Profile updated.");
-    };
-
-    const changeProfilePicture = async (file?: File) => {
-        if (!file) return;
-
-        setProfileUploading(true);
-        setProfileMessage("");
-
-        const result = await updateProfilePicture(file);
-        setProfileUploading(false);
-
-        if (!result.ok) {
-            setProfileMessage(result.error || "Could not update your profile picture.");
-            return;
-        }
-
-        setProfileMessage("Profile picture updated.");
-    };
-
     const subscriptionPlan = dashboardData.plans.find((plan) => plan.id === dashboardData.subscription?.plan_id);
     const currentPlan = subscriptionPlan?.slug || dashboardData.account?.plan_slug || "hobby";
     const subscriptionTier = getPlanLabel(currentPlan);
@@ -1358,120 +1313,66 @@ export default function DashboardPage() {
                                 type="button"
                                 onClick={() => setAccountMenuOpen((value) => !value)}
                                 className="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-[#8a8a8a] transition-colors hover:text-white focus-visible:outline focus-visible:outline-1 focus-visible:outline-white/30"
-                                aria-label="Customize profile"
+                                aria-label="Open account menu"
                                 aria-expanded={accountMenuOpen}
                             >
-                                <span
-                                    aria-hidden="true"
-                                    className="h-[14px] w-[14px] bg-current transition-colors"
-                                    style={{
-                                        WebkitMask: `url(${assetPath("/icons/dashboard/customize.svg")}) center / contain no-repeat`,
-                                        mask: `url(${assetPath("/icons/dashboard/customize.svg")}) center / contain no-repeat`,
-                                    }}
-                                />
+                                <svg viewBox="0 0 20 20" className="h-4 w-4" fill="currentColor" aria-hidden="true">
+                                    <circle cx="5" cy="10" r="1.2" />
+                                    <circle cx="10" cy="10" r="1.2" />
+                                    <circle cx="15" cy="10" r="1.2" />
+                                </svg>
                             </button>
                         </div>
 
                         {accountMenuOpen ? (
-                            <div className="absolute left-0 top-[calc(100%+12px)] z-30 w-[min(372px,calc(100vw-2rem))] overflow-hidden rounded-2xl bg-[#0f0f0f] shadow-[0_28px_90px_rgba(0,0,0,0.78)] ring-1 ring-white/[0.08]">
-                                <div className="flex justify-end bg-[#151515] px-5 pb-9 pt-4">
-                                    <span className="rounded-full bg-black/30 px-3 py-1 text-[11px] font-medium text-[#b8b8b8]">{subscriptionTier}</span>
-                                </div>
-
-                                <div className="px-5 pb-5">
-                                    <div className="-mt-8 flex items-end gap-3">
-                                        <label className="group/avatar relative block cursor-pointer" aria-label="Edit profile picture">
-                                            <input
-                                                type="file"
-                                                accept="image/*"
-                                                className="sr-only"
-                                                onChange={(event) => {
-                                                    const file = event.target.files?.[0];
-                                                    void changeProfilePicture(file);
-                                                    event.target.value = "";
-                                                }}
-                                            />
-                                            {user?.avatarUrl ? (
-                                                <img src={user.avatarUrl} alt="Profile" className="h-[72px] w-[72px] rounded-full border-4 border-[#0f0f0f] object-cover" />
-                                            ) : (
-                                                <span className="grid h-[72px] w-[72px] place-items-center rounded-full border-4 border-[#0f0f0f] bg-white text-xl font-semibold uppercase text-black">
-                                                    {user?.name?.slice(0, 1) || "N"}
-                                                </span>
-                                            )}
-                                            <span className="absolute inset-1 grid place-items-center rounded-full bg-black/55 text-[11px] font-medium text-white opacity-0 transition group-hover/avatar:opacity-100">
-                                                Edit
-                                            </span>
-                                            <span className="absolute bottom-0 right-0 grid h-7 w-7 place-items-center rounded-full bg-white text-black shadow-[0_8px_24px_rgba(0,0,0,0.45)] transition group-hover/avatar:bg-[#d9d9d9]">
-                                                <svg viewBox="0 0 20 20" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                                                    <path d="m12.8 4.2 3 3L7.6 15.4H4.6v-3Z" />
-                                                    <path d="m11.6 5.4 3 3" />
-                                                </svg>
-                                            </span>
-                                        </label>
-
-                                        <div className="min-w-0 pb-1">
-                                            <p className="truncate text-base font-semibold text-white">{user?.name}</p>
-                                            <p className="mt-1 truncate text-xs text-[#777]">{user?.email}</p>
-                                        </div>
-                                    </div>
-
-                                    <div className="mt-5 rounded-xl bg-[#151515] p-3">
-                                        <label className="block text-[11px] font-medium uppercase tracking-[0.08em] text-[#666]">
-                                            Display name
-                                        </label>
-                                        <input
-                                            type="text"
-                                            value={profileNameDraft}
-                                            onChange={(event) => setProfileNameDraft(event.target.value)}
-                                            className="mt-2 w-full rounded-xl bg-[#0f0f0f] px-3.5 py-2.5 text-sm text-white outline-none transition placeholder:text-[#555] focus:bg-[#1a1a1a]"
-                                            placeholder="Your name"
-                                        />
-                                    </div>
-
-                                    <div className="mt-3 grid grid-cols-2 gap-2">
-                                        <label className="inline-flex cursor-pointer items-center justify-center rounded-full bg-[#1C1C1C] px-4 py-2.5 text-xs font-medium text-[#d7d7d7] transition hover:bg-[#242424] hover:text-white">
-                                            <input
-                                                type="file"
-                                                accept="image/*"
-                                                className="sr-only"
-                                                onChange={(event) => {
-                                                    const file = event.target.files?.[0];
-                                                    void changeProfilePicture(file);
-                                                    event.target.value = "";
-                                                }}
-                                            />
-                                            {profileUploading ? "Uploading..." : "Edit image"}
-                                        </label>
-                                        <button
-                                            type="button"
-                                            onClick={saveProfileName}
-                                            disabled={profileSaving}
-                                            className="inline-flex items-center justify-center rounded-full bg-white px-4 py-2.5 text-xs font-semibold text-black transition hover:bg-[#d9d9d9] disabled:cursor-not-allowed disabled:opacity-60"
-                                        >
-                                            {profileSaving ? "Saving..." : "Save changes"}
-                                        </button>
-                                    </div>
-
-                                    {profileMessage ? (
-                                        <p className="mt-3 rounded-xl bg-[#151515] px-3 py-2 text-xs leading-5 text-[#b8b8b8]">{profileMessage}</p>
-                                    ) : null}
-
-                                    <div className="mt-4 grid gap-1 border-t border-white/[0.06] pt-3">
-                                        <Link href="/pricing" className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-[#d7d7d7] transition hover:bg-[#151515] hover:text-white">
-                                            <UiIcon name="plans" />
-                                            View plans
-                                        </Link>
-                                        <button
-                                            type="button"
-                                            onClick={signOut}
-                                            className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm text-[#ff7777] transition hover:bg-[#151515]"
-                                        >
-                                            <UiIcon name="logout" />
-                                            Logout
-                                        </button>
+                            <div className="absolute left-0 top-[calc(100%+10px)] z-30 w-[min(292px,calc(100vw-2rem))] overflow-hidden rounded-xl bg-[#0f0f0f] p-2 shadow-[0_24px_70px_rgba(0,0,0,0.74)] ring-1 ring-white/[0.08]">
+                                <div className="flex items-center gap-3 rounded-lg px-2.5 py-2.5">
+                                    {user?.avatarUrl ? (
+                                        <img src={user.avatarUrl} alt="Profile" className="h-9 w-9 rounded-full object-cover" />
+                                    ) : (
+                                        <span className="grid h-9 w-9 place-items-center rounded-full bg-white text-xs font-medium uppercase text-black">
+                                            {user?.name?.slice(0, 1) || "N"}
+                                        </span>
+                                    )}
+                                    <div className="min-w-0">
+                                        <p className="truncate text-sm font-medium text-white">{user?.name}</p>
+                                        <p className="mt-0.5 truncate text-xs text-[#777]">{user?.email}</p>
                                     </div>
                                 </div>
-                            </div>
+
+                                <div className="my-1 h-px bg-white/[0.06]" />
+
+                                <Link href="/pricing" className="flex items-center gap-3 rounded-lg px-2.5 py-2 text-sm text-[#d7d7d7] transition hover:bg-[#151515] hover:text-white">
+                                    <UiIcon name="plans" />
+                                    Upgrade to Pro
+                                </Link>
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        setActiveTab("settings");
+                                        setAccountMenuOpen(false);
+                                    }}
+                                    className="flex w-full items-center gap-3 rounded-lg px-2.5 py-2 text-left text-sm text-[#d7d7d7] transition hover:bg-[#151515] hover:text-white"
+                                >
+                                    <UiIcon name="settings" />
+                                    Profile
+                                </button>
+                                <Link href="/docs" className="flex items-center gap-3 rounded-lg px-2.5 py-2 text-sm text-[#d7d7d7] transition hover:bg-[#151515] hover:text-white">
+                                    <UiIcon name="help" />
+                                    Help
+                                </Link>
+
+                                <div className="my-1 h-px bg-white/[0.06]" />
+
+                                <button
+                                    type="button"
+                                    onClick={signOut}
+                                    className="flex w-full items-center gap-3 rounded-lg px-2.5 py-2 text-left text-sm text-[#ff7777] transition hover:bg-[#151515]"
+                                >
+                                    <UiIcon name="logout" />
+                                    Logout
+                                </button>
+                                </div>
                         ) : null}
                     </div>
 
