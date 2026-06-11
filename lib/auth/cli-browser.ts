@@ -56,6 +56,13 @@ export function appendCliAuthParams(target: URL, searchParams: URLSearchParams) 
     }
 }
 
+export function buildCliApprovalUrl(origin: string, searchParams: URLSearchParams) {
+    const approvalUrl = new URL("/login", origin);
+    appendCliAuthParams(approvalUrl, searchParams);
+    markCliLoginCompleted(approvalUrl);
+    return approvalUrl;
+}
+
 export function cliAuthPayload(searchParams: URLSearchParams) {
     return cliAuthParamKeys.reduce<Record<string, string>>((payload, key) => {
         const value = searchParams.get(key);

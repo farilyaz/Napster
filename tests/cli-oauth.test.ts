@@ -5,6 +5,7 @@ import {
     CLI_CLIENT_ID,
     CLI_HOSTED_TOOL_SCOPES,
     CliOAuthError,
+    buildCliCallbackUrl,
     createTokenSet,
     jsonOAuthError,
     readCliAuthorizeParams,
@@ -46,6 +47,19 @@ test("accepts a valid Nap CLI authorize request", () => {
         state: "state",
         scope: "openid profile email offline_access",
     });
+});
+
+test("builds localhost CLI callback URL from approval code", () => {
+    const url = new URL(buildCliCallbackUrl(
+        "http://localhost:1455/auth/callback",
+        "issued-code",
+        "state-123"
+    ));
+
+    assert.equal(url.origin, "http://localhost:1455");
+    assert.equal(url.pathname, "/auth/callback");
+    assert.equal(url.searchParams.get("code"), "issued-code");
+    assert.equal(url.searchParams.get("state"), "state-123");
 });
 
 test("rejects unsafe redirect URIs", () => {

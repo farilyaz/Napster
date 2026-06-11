@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
     appendCliAuthParams,
+    buildCliApprovalUrl,
     cliStatusForSession,
     initialCliLoginStatus,
     isFreshCliLogin,
@@ -77,4 +78,32 @@ test("CLI auth login URL uses login page on auth domain", () => {
     assert.equal(url.pathname, "/login");
     assert.equal(url.searchParams.get("mode"), "cli");
     assert.equal(url.searchParams.get("redirect_uri"), "http://localhost:1455/auth/callback");
+});
+
+test("Supabase callback returns CLI users to login approval page", () => {
+    const source = new URLSearchParams({
+        mode: "cli",
+        response_type: "code",
+        client_id: "app_EMoamEEZ73f0CkXaXp7hrann",
+        redirect_uri: "http://localhost:1455/auth/callback",
+        code_challenge: "challenge",
+        code_challenge_method: "S256",
+        state: "state",
+        scope: "openid profile email offline_access",
+        cli_login_started: "1",
+        code: "supabase-code",
+        next: "/dashboard",
+    });
+
+    const url = buildCliApprovalUrl("https://auth.nap-code.com", source);
+
+    assert.equal(url.origin, "https://auth.nap-code.com");
+    assert.equal(url.pathname, "/login");
+    assert.equal(url.searchParams.get("mode"), "cli");
+    assert.equal(url.searchParams.get("redirect_uri"), "http://localhost:1455/auth/callback");
+    assert.equal(url.searchParams.get("cli_login_completed"), "1");
+    assert.equal(url.searchParams.get("cli_login_started"), null);
+    assert.equal(url.searchParams.get("code"), null);
+    assert.equal(url.searchParams.get("next"), null);
+    assert.equal(shouldAutoAuthorizeCliLogin(true, url.searchParams), true);
 });
