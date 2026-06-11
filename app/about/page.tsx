@@ -13,7 +13,7 @@ export default function About() {
     return (
         <div className="min-h-screen bg-black text-white">
             <Navbar />
-            <main className="mx-auto w-full px-5 py-24 sm:px-10 lg:px-20">
+            <main className="mx-auto w-full site-x-padding py-24">
                 <section className="max-w-3xl">
                     <h1 className="text-4xl font-medium tracking-[-0.04em] sm:text-5xl">About</h1>
 

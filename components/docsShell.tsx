@@ -276,7 +276,7 @@ export default function DocsShell({ page }: { page: DocsPage }) {
     return (
         <div className="min-h-screen bg-black text-white">
             <Navbar />
-            <main className="mt-10 w-full px-4 py-10 sm:px-6 lg:px-20">
+            <main className="mt-10 w-full site-x-padding py-10">
                 <div className="grid w-full grid-cols-1 gap-6 lg:grid-cols-[220px_minmax(0,1fr)_180px]">
                 <aside className="min-w-0 pb-10 lg:sticky lg:top-[5rem] lg:h-[calc(100vh-5rem)] lg:overflow-y-auto lg:pr-4">
                     <div className="sticky top-14 z-30 lg:hidden">

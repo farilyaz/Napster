@@ -92,7 +92,7 @@ export default function FAQ({ variant = "default" }: { variant?: FAQVariant }) {
     const activeFaqs = variant === "enterprise" ? enterpriseFaqs : faqs;
 
     return (
-        <section className="mt-6 flex w-full justify-center px-5 sm:px-10 lg:px-20">
+        <section className="mt-6 flex w-full justify-center site-x-padding">
             <div className="w-full py-4 font-ubuntu sm:py-6">
                 <h2 className={`${funnelSans.className} w-full py-3 font-bold -tracking-[0.02em] text-white sm:text-3xl`}>FAQs</h2>
                 <div className="mt-6">

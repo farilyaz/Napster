@@ -1231,7 +1231,7 @@ export default function DashboardPage() {
 
     return (
         <main className="min-h-screen bg-black text-white">
-            <header className="fixed inset-x-0 top-0 z-50 flex min-h-12 w-full items-center justify-between bg-black px-4 py-3 sm:px-6 lg:h-12 lg:px-20 lg:py-0">
+            <header className="fixed inset-x-0 top-0 z-50 flex min-h-12 w-full items-center justify-between bg-black site-x-padding py-3 lg:h-12 lg:py-0">
                 <Link href="/" aria-label="Nap Code home">
                     <h2 className={`${workSans.className} text-lg font-black italic tracking-[-0.1em] text-white`}>NAP</h2>
                 </Link>
@@ -1244,7 +1244,7 @@ export default function DashboardPage() {
                 </button>
             </header>
 
-            <div className="min-h-screen px-4 pt-20 sm:px-6 lg:px-20">
+            <div className="min-h-screen site-x-padding pt-20">
                 <div className="lg:grid lg:min-h-[calc(100vh-5rem)] lg:grid-cols-[232px_minmax(0,1fr)] lg:gap-20">
                 <aside className="flex flex-col border-b border-white/10 bg-black py-3 lg:sticky lg:top-20 lg:h-[calc(100vh-5rem)] lg:border-b-0">
                     <div className="relative">

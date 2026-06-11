@@ -42,7 +42,7 @@ export default function ContentPageView({ page }: { page: ContentPage }) {
                 dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
             />
             <Navbar />
-            <main className="mx-auto px-6 pt-14 pb-40 sm:px-10 sm:pb-48 lg:px-20 lg:pb-56">
+            <main className="mx-auto site-x-padding pt-14 pb-40 sm:pb-48 lg:pb-56">
                 <article className="mx-auto mt-10 max-w-4xl">
                     <div className={introClass}>
                         <p className="text-sm text-[#979797]">{page.eyebrow} · {page.date}</p>

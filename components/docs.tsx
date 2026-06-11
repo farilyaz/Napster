@@ -4,7 +4,7 @@ import Link from "next/link";
 
 export default function Docs() {
     return (
-        <div className="w-full flex flex-col items-center justify-center gap-10 px-5 py-24 sm:px-10 lg:px-20 lg:py-40 ">
+        <div className="w-full flex flex-col items-center justify-center gap-10 site-x-padding py-24 lg:py-40 ">
             <div className="w-full">
             <div className="flex gap-1 text-sm text-[#B8B8B8]">
                 <p>Blogs</p>

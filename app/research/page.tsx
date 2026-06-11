@@ -24,7 +24,7 @@ export default function Research() {
     return (
         <div className="flex min-h-screen flex-col bg-black text-white">
             <Navbar />
-            <main className="w-full px-6 py-30 sm:px-10 lg:px-20">
+            <main className="w-full site-x-padding py-30">
                 <section className="mx-auto w-full">
                     <h1 className="text-left text-3xl font-bold leading-tight tracking-[-0.02em] sm:text-5xl">
                         <span className="text-[#3D3D3D]">Frontier.</span>{" "}

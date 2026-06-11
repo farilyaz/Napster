@@ -106,7 +106,7 @@ export default function Pricing() {
         <div className="min-h-screen bg-black text-white">
             <Navbar />
 
-            <main className="w-full px-6 py-30 sm:px-10 lg:px-20">
+            <main className="w-full site-x-padding py-30">
                 <section className="mx-auto w-full">
                     <div>
                         <div>

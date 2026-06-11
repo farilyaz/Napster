@@ -307,7 +307,7 @@ export default function Login() {
     if (isCliLogin && (cliStatus === "needs_approval" || cliStatus === "authorizing" || cliStatus === "error")) {
         return (
             <main className="min-h-screen bg-black text-white flex flex-col items-center">
-                <nav className="sticky top-0 z-50 w-full h-12 flex items-center justify-between px-5 bg-black sm:px-10 lg:px-20">
+                <nav className="sticky top-0 z-50 w-full h-12 flex items-center justify-between site-x-padding bg-black">
                     <Link href="/" aria-label="Nap Code home">
                         <h2 className={`${workSans.className} text-lg font-black italic tracking-[-0.1em] text-white`}>NAP</h2>
                     </Link>

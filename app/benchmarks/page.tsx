@@ -58,7 +58,7 @@ export default function BenchmarksPage() {
     return (
         <div className="min-h-screen bg-black text-white">
             <Navbar />
-            <main className="mx-auto flex w-full max-w-5xl flex-col px-6 py-24 sm:px-10 lg:px-20 lg:py-32">
+            <main className="mx-auto flex w-full max-w-5xl flex-col site-x-padding py-24 lg:py-32">
                 <section className="max-w-3xl">
                     <h1 className="text-4xl font-medium tracking-[-0.055em] text-white sm:text-5xl lg:text-6xl">
                         Benchmarks for real coding work.

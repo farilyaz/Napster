@@ -5,6 +5,11 @@ body {
   @apply bg-[#000] text-white;
 }
 
+.site-x-padding {
+  padding-left: clamp(1.25rem, 5vw, 5rem);
+  padding-right: clamp(1.25rem, 5vw, 5rem);
+}
+
 img {
   -webkit-user-drag: none;
   -khtml-user-drag: none;

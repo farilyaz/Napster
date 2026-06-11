@@ -5,7 +5,7 @@ import CopyInstallButton from "./copyInstallButton";
 
 export default function Hero() {
     return (
-        <div className="w-full flex flex-col items-center justify-center gap-5 py-10 pt-14 px-5 mt-5 sm:px-10 sm:pt-25 lg:px-20">
+        <div className="w-full flex flex-col items-center justify-center gap-5 py-10 pt-14 site-x-padding mt-5 sm:pt-25">
 
             
             <h2 className="text-center text-2xl font-bold leading-tight sm:text-4xl -tracking-[0.02em]">

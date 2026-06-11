@@ -4,7 +4,7 @@ import Link from "next/link";
 
 export default function Announcements() {
     return (
-        <div className="w-full flex flex-col items-center justify-center px-5 sm:px-10 lg:px-20 ">
+        <div className="w-full flex flex-col items-center justify-center site-x-padding ">
             <div className="w-full">
                 <div className="flex text-[#B8B8B8] gap-1 text-sm mb-2">
                     <p>Security</p>

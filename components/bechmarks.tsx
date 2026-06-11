@@ -4,7 +4,7 @@ import Link from "next/link";
 
 export default function Benchmarks() {
     return (
-        <div className="w-full flex flex-col items-center justify-center gap-10 px-5 py-10 sm:px-10 lg:px-20 ">
+        <div className="w-full flex flex-col items-center justify-center gap-10 site-x-padding py-10 ">
             <div className="w-full">
             <div className="flex gap-1 text-sm text-[#B8B8B8]">
                 <p>Evals</p>

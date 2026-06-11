@@ -18,7 +18,7 @@ export default function BlogsPage() {
     return (
         <div className="min-h-screen bg-black text-white">
             <Navbar />
-            <main className="mx-auto px-6 py-30 sm:px-10 lg:px-20">
+            <main className="mx-auto site-x-padding py-30">
                     <h1 className="text-4xl sm:text-5xl">
                         Blogs
                     </h1>
