@@ -37,11 +37,12 @@ test("detects and preserves CLI callback params", () => {
         code: "supabase-code",
         next: "/dashboard",
     });
-    const target = new URL("https://www.nap-code.com/login");
+    const target = new URL("https://auth.nap-code.com");
 
     appendCliAuthParams(target, source);
 
     assert.equal(isCliAuthParams(target.searchParams), true);
+    assert.equal(target.origin, "https://auth.nap-code.com");
     assert.equal(target.searchParams.get("state"), "state");
     assert.equal(target.searchParams.get("redirect_uri"), "http://localhost:1455/auth/callback");
     assert.equal(target.searchParams.get("cli_login_started"), "1");
