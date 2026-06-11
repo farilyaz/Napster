@@ -12,20 +12,7 @@ export const legacyCliAuthIssuers = (process.env.CLI_AUTH_LEGACY_ISSUERS || lega
     .map((issuer) => issuer.trim().replace(/\/$/, ""))
     .filter(Boolean);
 
-const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://www.nap-code.com").trim().replace(/\/$/, "");
-
-function hostFromUrl(url: string) {
-    try {
-        return new URL(url).host.toLowerCase();
-    } catch {
-        return "";
-    }
-}
-
-const authHost = hostFromUrl(authSiteUrl);
-const siteHost = hostFromUrl(siteUrl);
-const mainSiteHosts = new Set([siteHost, "www.nap-code.com", "nap-code.com"].filter(Boolean));
-const loginPath = mainSiteHosts.has(authHost) ? "/login" : "/";
+const loginPath = "/login";
 
 export function authAbsoluteUrl(path = "/") {
     if (/^https?:\/\//.test(path)) return path;

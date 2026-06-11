@@ -109,6 +109,23 @@ type Organization = {
     created_at: string;
 };
 
+type AccessGrant = {
+    id: string;
+    account_kind: "individual" | "organization";
+    profile_id: string | null;
+    organization_id: string | null;
+    status: string;
+    seat_limit: number | null;
+    usage_budget_cents: number | null;
+    usage_used_cents: number | null;
+    period_start: string | null;
+    period_end: string | null;
+    metadata: Record<string, unknown> | null;
+    created_at: string;
+};
+
+type DashboardState = "no_access" | "access_active_no_usage" | "access_active_with_usage" | "organization_setup_needed";
+
 type OrganizationMember = {
     id: string;
     profileId: string;
@@ -153,6 +170,8 @@ type SubscriptionSummary = {
 type DashboardData = {
     account: IndividualAccount | null;
     subscription: SubscriptionSummary | null;
+    accessGrant: AccessGrant | null;
+    dashboardState: DashboardState;
     plans: Plan[];
     usage: UsageRollup[];
     usageEvents: UsageEvent[];
@@ -595,19 +614,24 @@ function getRecentDailyUsage(usage: UsageRollup[], days = 7) {
 
 function getDashboardUsageSummary(data: DashboardData) {
     const rollupTokens = data.usage.reduce((sum, item) => sum + Number(item.billable_tokens || 0), 0);
+    const eventTokens = data.usageEvents.reduce((sum, item) => sum + Number(item.billable_tokens || item.exact_total_tokens || 0), 0);
     const rollupCostCents = data.usage.reduce((sum, item) => sum + Number(item.cost_cents || 0), 0);
+    const eventCostCents = data.usageEvents.reduce((sum, item) => sum + Number(item.billable_cost_cents ?? item.cost_cents ?? 0), 0);
     const rollupRequests = data.usage.reduce((sum, item) => sum + Number(item.action_count || 0), 0);
     const billingPeriod = data.billingPeriods[0] || null;
     const currency = data.subscription?.currency || data.payments[0]?.currency || "USD";
+    const grantBudgetCents = Number(data.accessGrant?.usage_budget_cents || 0);
+    const grantUsedCents = Number(data.accessGrant?.usage_used_cents || 0);
     const budgetCents = Number(
-        billingPeriod?.amount_paid_cents
+        grantBudgetCents
+        || billingPeriod?.amount_paid_cents
         || billingPeriod?.amount_due_cents
         || data.subscription?.amount_cents
         || 0
     );
-    const usedCostCents = rollupCostCents;
-    const tokensUsed = Number(data.account?.used_tokens ?? rollupTokens);
-    const requestsMade = rollupRequests || Number(billingPeriod?.action_count || 0);
+    const usedCostCents = Math.max(grantUsedCents, rollupCostCents, eventCostCents);
+    const tokensUsed = rollupTokens || eventTokens;
+    const requestsMade = rollupRequests || data.usageEvents.length || Number(billingPeriod?.action_count || 0);
     const progressPercent = budgetCents > 0 ? Math.min(100, Math.max(0, (usedCostCents / budgetCents) * 100)) : 0;
     const planName = data.account?.plan_slug ? data.account.plan_slug.replace(/(^|-)([a-z])/g, (_, prefix: string, letter: string) => `${prefix ? " " : ""}${letter.toUpperCase()}`) : "Manual";
 
@@ -623,6 +647,14 @@ function getDashboardUsageSummary(data: DashboardData) {
     };
 }
 
+function hasDashboardAccess(data: DashboardData) {
+    return data.dashboardState !== "no_access";
+}
+
+function hasDashboardUsage(data: DashboardData) {
+    return data.dashboardState === "access_active_with_usage";
+}
+
 const demoUser: DashboardUser = {
     id: "demo-profile",
     email: "demo@nap-code.com",
@@ -635,6 +667,8 @@ export default function DashboardPage() {
     const [dashboardData, setDashboardData] = useState<DashboardData>({
         account: null,
         subscription: null,
+        accessGrant: null,
+        dashboardState: "no_access",
         plans: [],
         usage: [],
         usageEvents: [],
@@ -1418,7 +1452,11 @@ export default function DashboardPage() {
                         />
                     ) : null}
                     {activeTab === "members" ? (
-                        <OrganisationTab onInviteMembers={() => setActiveTab("members")} />
+                        <OrganisationTab
+                            data={dashboardData}
+                            onCreateOrganisation={createOrganisation}
+                            onLoadMembers={loadOrganisationMembers}
+                        />
                     ) : null}
                     {activeTab === "usage" ? <UsageTab data={dashboardData} user={user} /> : null}
                     {activeTab === "spending" ? <SpendingTab account={dashboardData.account} payments={dashboardData.payments} usage={dashboardData.usage} /> : null}
@@ -1431,14 +1469,70 @@ export default function DashboardPage() {
 }
 
 function OverviewTab({ data, onInviteMembers }: { data: DashboardData; onInviteMembers: () => void }) {
+    if (!hasDashboardAccess(data)) {
+        return (
+            <div className="mt-6">
+                <DashboardEmptyState
+                    title="Nap access is not active"
+                    description="Your dashboard will show plan usage after Nap access is granted."
+                />
+            </div>
+        );
+    }
+
     return (
         <div className="mt-6 space-y-6">
             <OverviewStatsCard data={data} />
 
-            <UsageOverviewGraph usage={data.usage} />
+            {hasDashboardUsage(data) ? (
+                <UsageOverviewGraph usage={data.usage} />
+            ) : (
+                <UsageEmptyCard />
+            )}
 
-            <TeamShippingCard onInviteMembers={onInviteMembers} />
+            {data.organizations.length > 0 ? (
+                <TeamShippingCard onInviteMembers={onInviteMembers} />
+            ) : (
+                <DashboardEmptyState
+                    title="Your organisation, with Nap."
+                    description="Create an organisation to invite members and share plan usage."
+                    actionLabel="Create organisation"
+                    onAction={onInviteMembers}
+                />
+            )}
         </div>
+    );
+}
+
+function DashboardEmptyState({
+    title,
+    description,
+    actionLabel,
+    onAction,
+}: {
+    title: string;
+    description: string;
+    actionLabel?: string;
+    onAction?: () => void;
+}) {
+    return (
+        <section className="rounded-xl bg-[#151515] p-7 sm:p-8">
+            <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                    <h2 className="text-xl font-bold tracking-[-0.035em] text-white">{title}</h2>
+                    <p className="mt-2 max-w-xl text-sm leading-6 text-[#747474]">{description}</p>
+                </div>
+                {actionLabel && onAction ? (
+                    <button
+                        type="button"
+                        onClick={onAction}
+                        className="inline-flex w-fit items-center justify-center rounded-full bg-[#1C1C1C] px-5 py-2 text-sm font-medium text-[#919191] transition hover:bg-[#232323] hover:text-white"
+                    >
+                        {actionLabel}
+                    </button>
+                ) : null}
+            </div>
+        </section>
     );
 }
 
@@ -1580,6 +1674,27 @@ function UsageOverviewGraph({ usage }: { usage: UsageRollup[] }) {
     );
 }
 
+function UsageEmptyCard() {
+    return (
+        <section className="rounded-xl bg-[#151515] p-6">
+            <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
+                <div>
+                    <h2 className="text-xl font-bold tracking-[-0.035em] text-white">Usage</h2>
+                    <p className="mt-2 max-w-xl text-sm leading-6 text-[#747474]">
+                        No Nap usage has been recorded for this plan yet.
+                    </p>
+                </div>
+                <div className="flex flex-wrap items-center gap-5 text-sm">
+                    <span className="inline-flex items-center gap-2 text-[#747474]">
+                        <span className="h-2.5 w-2.5 rounded-full bg-[#474747]" />
+                        waiting for first request
+                    </span>
+                </div>
+            </div>
+        </section>
+    );
+}
+
 function UsageCalendar({ usage }: { usage: UsageRollup[] }) {
     const { weeks, monthLabels } = buildUsageCalendar(usage);
     const hasUsage = usage.some((item) => Number(item.action_count || 0) > 0);
@@ -1643,6 +1758,17 @@ function UsageCalendar({ usage }: { usage: UsageRollup[] }) {
 }
 
 function UsageTab({ data, user }: { data: DashboardData; user: DashboardUser | null }) {
+    if (!hasDashboardAccess(data)) {
+        return (
+            <div className="mt-6">
+                <DashboardEmptyState
+                    title="Nap access is not active"
+                    description="Usage data appears after access is granted and the CLI records requests."
+                />
+            </div>
+        );
+    }
+
     return (
         <div className="mt-6 space-y-6">
             <OverviewStatsCard data={data} />
@@ -1750,21 +1876,27 @@ function BillingOverviewTab({ data }: { data: DashboardData }) {
         amount: formatMoney(period.amount_paid_cents || period.amount_due_cents, data.subscription?.currency || "USD"),
         invoice: period.id,
     }));
-    const maxFeatures = [
-        "High-reasoning coding sessions",
-        "Security review workflows",
-        "Longer project context",
-        "24/7 dedicated support",
-    ];
+
+    if (!hasDashboardAccess(data)) {
+        return (
+            <div className="mt-6">
+                <DashboardEmptyState
+                    title="No active Nap access"
+                    description="Billing and plan usage will appear after access is granted."
+                />
+            </div>
+        );
+    }
 
     return (
         <div className="mt-6 grid gap-6 lg:grid-cols-5">
-            <section className="rounded-xl bg-[#151515] p-6 lg:col-span-2">
+            <section className="rounded-xl bg-[#151515] p-6 lg:col-span-5">
                 <p className="text-sm font-medium text-[#525252]">Current plan</p>
                 <div className="mt-5">
-                    <h2 className="text-2xl font-bold tracking-[-0.04em] text-[#525252]">Pro</h2>
+                    <h2 className="text-2xl font-bold tracking-[-0.04em] text-white">{summary.planName}</h2>
                     <p className="mt-3 text-2xl font-bold tracking-[-0.04em] text-white">
-                        {data.subscription ? formatMoney(data.subscription.amount_cents, data.subscription.currency) : "Manual"}<span className="ml-1 text-sm tracking-normal text-[#555555]">/month</span>
+                        {summary.budgetCents > 0 ? formatMoney(summary.budgetCents, summary.currency) : "Manual"}
+                        <span className="ml-1 text-sm tracking-normal text-[#555555]">included usage</span>
                     </p>
                     <p className="mt-2 text-sm text-[#525252]">{formatNumber(planSeats)} {planSeats === 1 ? "seat" : "seats"}</p>
                 </div>
@@ -1782,41 +1914,6 @@ function BillingOverviewTab({ data }: { data: DashboardData }) {
                 <div className="mt-10">
                     <p className="text-sm font-medium text-[#525252]">Expires</p>
                     <p className="mt-2 text-xl font-bold tracking-[-0.035em] text-white">{formatLongDate(summary.periodEnd)}</p>
-                </div>
-            </section>
-
-            <section className="flex flex-col rounded-xl bg-[#151515] p-6 lg:col-span-3">
-                <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
-                    <div>
-                        <h2 className="text-2xl font-bold tracking-[-0.04em] text-[#525252]">Max</h2>
-                        <p className="mt-3 text-2xl font-bold tracking-[-0.04em] text-white">
-                            $500<span className="ml-1 text-sm tracking-normal text-[#555555]">/user/month</span>
-                        </p>
-                        <p className="mt-3 max-w-xl text-sm leading-6 text-[#9a9a9a]">
-                            For heavy usage, larger projects, and deeper manually approved coding sessions.
-                        </p>
-                    </div>
-                    <span className="w-fit rounded-full bg-[#1C1C1C] px-3 py-1 text-xs font-medium text-[#919191]">Manual review</span>
-                </div>
-
-                <div className="mt-8 flex flex-col gap-3">
-                    {maxFeatures.map((feature) => (
-                        <div key={feature} className="flex items-center gap-3 text-sm text-[#b8b8b8]">
-                            <svg viewBox="0 0 20 20" className="h-4 w-4 shrink-0 text-[#8a8a8a]" fill="currentColor" aria-hidden="true">
-                                <path d="M8.2 14.3 3.9 10l1.3-1.3 3 3 6.6-6.6L16.1 6z" />
-                            </svg>
-                            <span>{feature}</span>
-                        </div>
-                    ))}
-                </div>
-
-                <div className="mt-auto pt-10">
-                    <Link
-                        href="/enterprise?plan=ultra"
-                        className="inline-flex w-fit items-center justify-center rounded-full bg-[#1C1C1C] px-5 py-2 text-sm font-medium text-[#919191] transition hover:bg-[#232323] hover:text-white"
-                    >
-                        Request Max access
-                    </Link>
                 </div>
             </section>
 
@@ -1999,31 +2096,108 @@ function SettingsToggleSection({
 }
 
 function OrganisationTab({
-    onInviteMembers,
+    data,
+    onCreateOrganisation,
+    onLoadMembers,
 }: {
-    onInviteMembers: () => void;
+    data: DashboardData;
+    onCreateOrganisation: (name: string) => Promise<{ ok: boolean; error?: string; organization?: Organization }>;
+    onLoadMembers: (organizationId: string) => Promise<{ ok: boolean; error?: string; members: OrganizationMember[] }>;
 }) {
     const [openMemberMenu, setOpenMemberMenu] = useState<string | null>(null);
-    const teamMembers = [
-        { id: "member-prathmesh", name: "Prathmesh Avhad", role: "Owner", initials: "PA" },
-        { id: "member-farzeen", name: "Farzeen Ilyas Zargar", role: "Admin", initials: "FZ" },
-        { id: "member-security", name: "Security Agent", role: "Member", initials: "SA" },
-    ];
-    const pendingInvites = [
-        { id: "invite-frontend", name: "Frontend Team", role: "Member", initials: "FT" },
-        { id: "invite-platform", name: "Platform Lead", role: "Admin", initials: "PL" },
-    ];
+    const [members, setMembers] = useState<OrganizationMember[]>([]);
+    const [loadingMembers, setLoadingMembers] = useState(false);
+    const [message, setMessage] = useState("");
+    const [organizationName, setOrganizationName] = useState("");
+    const organization = data.organizations[0] || null;
+
+    useEffect(() => {
+        let cancelled = false;
+
+        const loadMembers = async () => {
+            if (!organization) {
+                setMembers([]);
+                return;
+            }
+
+            setLoadingMembers(true);
+            setMessage("");
+            const result = await onLoadMembers(organization.id);
+
+            if (cancelled) return;
+
+            setLoadingMembers(false);
+            if (!result.ok) {
+                setMembers([]);
+                setMessage(result.error || "Could not load organisation members.");
+                return;
+            }
+
+            setMembers(result.members);
+        };
+
+        void loadMembers();
+
+        return () => {
+            cancelled = true;
+        };
+    }, [onLoadMembers, organization]);
+
+    const submitCreateOrganisation = async () => {
+        const result = await onCreateOrganisation(organizationName);
+        if (!result.ok) {
+            setMessage(result.error || "Could not create organisation.");
+            return;
+        }
+
+        setOrganizationName("");
+        setMessage("");
+    };
+
+    if (!organization) {
+        return (
+            <div className="mt-6">
+                <DashboardEmptyState
+                    title="Your organisation, with Nap."
+                    description={hasDashboardAccess(data) ? "Create an organisation to invite members and share plan usage." : "Organisation tools appear after Nap access is granted."}
+                />
+                {hasDashboardAccess(data) ? (
+                    <section className="mt-6 rounded-xl bg-[#151515] p-6">
+                        <label className="block text-sm font-medium text-[#919191]">
+                            Organisation name
+                            <input
+                                type="text"
+                                value={organizationName}
+                                onChange={(event) => setOrganizationName(event.target.value)}
+                                className="mt-2 w-full rounded-lg bg-[#181818] px-3 py-2 text-sm text-white outline-none transition placeholder:text-[#555] focus:bg-[#1E1E1E]"
+                                placeholder="Acme Inc."
+                            />
+                        </label>
+                        {message ? <p className="mt-3 text-sm text-[#d25c43]">{message}</p> : null}
+                        <button
+                            type="button"
+                            onClick={submitCreateOrganisation}
+                            className="mt-4 inline-flex w-fit items-center justify-center rounded-full bg-white px-5 py-2 text-sm font-semibold text-black transition hover:bg-white/90"
+                        >
+                            Create organisation
+                        </button>
+                    </section>
+                ) : null}
+            </div>
+        );
+    }
 
     return (
         <div className="mt-6 space-y-6">
-            <TeamShippingCard onInviteMembers={onInviteMembers} />
+            <TeamShippingCard onInviteMembers={() => setMessage("Invite members from the organisation detail page.")} />
             <section>
                 <div>
                     <h2 className="text-xl font-bold tracking-[-0.035em] text-white">Team</h2>
-                    <p className="mt-2 text-sm leading-6 text-[#525252]">Members of your organisation.</p>
+                    <p className="mt-2 text-sm leading-6 text-[#525252]">Members of {organization.name}.</p>
                 </div>
+                {message ? <p className="mt-4 rounded-xl bg-[#101010] p-4 text-sm text-[#d7d7d7]">{message}</p> : null}
                 <div className="mt-5 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-                    {teamMembers.map((member) => (
+                    {members.map((member) => (
                         <MemberCard
                             key={member.id}
                             member={member}
@@ -2031,24 +2205,26 @@ function OrganisationTab({
                             onToggleMenu={() => setOpenMemberMenu((current) => current === member.id ? null : member.id)}
                         />
                     ))}
+                    {!loadingMembers && members.length === 0 ? (
+                        <p className="rounded-xl bg-[#151515] p-5 text-sm text-[#747474] md:col-span-2 xl:col-span-3">
+                            No organisation members have been added yet.
+                        </p>
+                    ) : null}
+                    {loadingMembers ? (
+                        <p className="rounded-xl bg-[#151515] p-5 text-sm text-[#747474] md:col-span-2 xl:col-span-3">
+                            Loading members...
+                        </p>
+                    ) : null}
                 </div>
             </section>
             <section>
                 <div>
                     <h2 className="text-xl font-bold tracking-[-0.035em] text-white">Invite Pending</h2>
-                    <p className="mt-2 text-sm leading-6 text-[#525252]">Invited members yet to join</p>
+                    <p className="mt-2 text-sm leading-6 text-[#525252]">Pending invites appear on the organisation detail page.</p>
                 </div>
-                <div className="mt-5 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-                    {pendingInvites.map((member) => (
-                        <MemberCard
-                            key={member.id}
-                            member={member}
-                            menuOpen={openMemberMenu === member.id}
-                            onToggleMenu={() => setOpenMemberMenu((current) => current === member.id ? null : member.id)}
-                            pending
-                        />
-                    ))}
-                </div>
+                <p className="mt-5 rounded-xl bg-[#151515] p-5 text-sm text-[#747474]">
+                    No pending invitations were loaded for this overview.
+                </p>
             </section>
         </div>
     );
@@ -2060,21 +2236,28 @@ function MemberCard({
     onToggleMenu,
     pending = false,
 }: {
-    member: { id: string; name: string; role: string; initials: string };
+    member: OrganizationMember;
     menuOpen: boolean;
     onToggleMenu: () => void;
     pending?: boolean;
 }) {
+    const initials = member.name
+        .split(/\s+/)
+        .filter(Boolean)
+        .slice(0, 2)
+        .map((part) => part.slice(0, 1).toUpperCase())
+        .join("") || "N";
+
     return (
         <div className="relative rounded-xl bg-[#151515] p-5">
             <div className="flex items-start justify-between gap-4">
                 <div className="flex min-w-0 items-center gap-3">
                     <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#1C1C1C] text-xs font-bold text-[#919191]">
-                        {member.initials}
+                        {initials}
                     </span>
                     <div className="min-w-0">
                         <p className="truncate text-sm font-bold text-white">{member.name}</p>
-                        <p className="mt-1 text-xs text-[#525252]">{pending ? "Pending" : member.role}</p>
+                        <p className="mt-1 text-xs text-[#525252]">{pending ? "Pending" : formatStatus(member.role)}</p>
                     </div>
                 </div>
                 <button
