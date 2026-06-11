@@ -59,6 +59,48 @@ test("hosted proxy pricing migration covers every configured upstream", () => {
     );
 });
 
+test("hosted usage RPC migrations default to 1.25 retail multiplier", () => {
+    const usageRpcMigrations = [
+        "supabase/migrations/202605280003_record_proxy_usage_rpc.sql",
+        "supabase/migrations/202605300002_manual_grant_usage_rpc.sql",
+    ];
+
+    for (const path of usageRpcMigrations) {
+        const migration = readFileSync(path, "utf8");
+        assert.equal(
+            migration.includes("coalesce((payload->>'retail_multiplier')::numeric, 2.0)"),
+            false,
+            `${path} must not default usage retail multiplier to 2.0`
+        );
+        assert.ok(
+            migration.includes("coalesce((payload->>'retail_multiplier')::numeric, 1.25)"),
+            `${path} must default usage retail multiplier to 1.25`
+        );
+    }
+});
+
+test("hosted usage schema defaults retail multiplier to 1.25", () => {
+    const schemaMigrations = [
+        "supabase/migrations/202605280001_usage_pricing.sql",
+        "supabase/migrations/202605280002_usage_precision.sql",
+        "supabase/migrations/202606110001_retail_multiplier_defaults.sql",
+    ];
+
+    for (const path of schemaMigrations) {
+        const migration = readFileSync(path, "utf8");
+        assert.ok(migration.includes("1.25"), `${path} must pin 1.25 retail metering`);
+    }
+
+    assert.equal(
+        readFileSync("supabase/migrations/202605280001_usage_pricing.sql", "utf8").includes("default 2.0"),
+        false
+    );
+    assert.equal(
+        readFileSync("supabase/migrations/202605280002_usage_precision.sql", "utf8").includes("default 2.0"),
+        false
+    );
+});
+
 test("hosted backend docs stay aligned with sync catalog", () => {
     const docs = readFileSync("docs/api-backend.md", "utf8");
 

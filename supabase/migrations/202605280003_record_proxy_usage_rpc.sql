@@ -164,7 +164,7 @@ begin
     target_provider_cents,
     target_billable_cents,
     nullif(payload->>'pricing_id', '')::uuid,
-    coalesce((payload->>'retail_multiplier')::numeric, 2.0),
+    coalesce((payload->>'retail_multiplier')::numeric, 1.25),
     nullif(payload->>'request_id', ''),
     nullif(payload->>'idempotency_key', ''),
     coalesce((payload->>'duration_ms')::int, 0),

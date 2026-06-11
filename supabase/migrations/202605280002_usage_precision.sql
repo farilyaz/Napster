@@ -20,7 +20,7 @@ alter table public.usage_events
   add column if not exists provider_cost_cents numeric(14,6) not null default 0,
   add column if not exists billable_cost_cents numeric(14,6) not null default 0,
   add column if not exists pricing_id uuid references public.model_pricing(id) on delete set null,
-  add column if not exists retail_multiplier numeric(8,4) not null default 2.0;
+  add column if not exists retail_multiplier numeric(8,4) not null default 1.25;
 
 alter table public.usage_rollups_daily
   add column if not exists uncached_input_tokens bigint not null default 0,
