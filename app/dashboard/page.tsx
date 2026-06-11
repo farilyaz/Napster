@@ -2234,13 +2234,13 @@ function SettingsTab({
 
                         {deleteStep === "warning" ? (
                             <div className="mt-6 space-y-4">
-                                <div className="flex items-start gap-3 rounded-xl border border-[#A24B4B] bg-[#5B2828]/20 px-4 py-4">
-                                    <svg viewBox="0 0 20 20" className="mt-0.5 h-5 w-5 shrink-0 text-[#F5C451]" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                <div className="flex items-start gap-3 rounded-xl bg-[#F5C451] px-4 py-4">
+                                    <svg viewBox="0 0 20 20" className="mt-0.5 h-5 w-5 shrink-0 text-white" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                                         <path d="M10 3 18 17H2L10 3Z" />
                                         <path d="M10 8v4" />
                                         <path d="M10 15h.01" />
                                     </svg>
-                                    <p className="text-sm leading-6 text-[#F5C451]">Permanent. Cannot be undone from Nap.</p>
+                                    <p className="text-sm leading-6 text-white">Permanent. Cannot be undone from Nap.</p>
                                 </div>
                             </div>
                         ) : null}
