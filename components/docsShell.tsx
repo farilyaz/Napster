@@ -1,6 +1,5 @@
 "use client";
 
-import Footer from "@/components/footer";
 import Navbar from "@/components/navbar";
 import { DocsPage, docsNavigation } from "@/lib/docs-pages";
 import Image from "next/image";
@@ -163,6 +162,7 @@ export default function DocsShell({ page }: { page: DocsPage }) {
     const [hoveredSection, setHoveredSection] = useState<string | null>(null);
     const [docsMenuOpen, setDocsMenuOpen] = useState(false);
     const [copiedDocsText, setCopiedDocsText] = useState(false);
+    const articleScrollRef = useRef<HTMLElement | null>(null);
     const rightNavRef = useRef<HTMLElement | null>(null);
     const sectionLinkRefs = useRef<Record<string, HTMLAnchorElement | null>>({});
     const [indicatorStyle, setIndicatorStyle] = useState({ top: 0, height: 0, opacity: 0 });
@@ -186,15 +186,22 @@ export default function DocsShell({ page }: { page: DocsPage }) {
 
         const updateActiveSection = () => {
             frame = 0;
-            const readingLine = 130;
-            const pageBottom = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 16;
+            const scrollContainer = articleScrollRef.current;
+            const useArticleScroll = Boolean(scrollContainer && window.matchMedia("(min-width: 1024px)").matches);
+            const readingLine = 96;
+            const pageBottom = useArticleScroll && scrollContainer
+                ? scrollContainer.scrollTop + scrollContainer.clientHeight >= scrollContainer.scrollHeight - 16
+                : window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 16;
             let nextSection = page.sections[0]?.id || "";
 
             for (const section of page.sections) {
                 const element = document.getElementById(section.id);
                 if (!element) continue;
 
-                if (element.getBoundingClientRect().top <= readingLine) {
+                const containerTop = useArticleScroll && scrollContainer ? scrollContainer.getBoundingClientRect().top : 0;
+                const sectionTop = element.getBoundingClientRect().top - containerTop;
+
+                if (sectionTop <= readingLine) {
                     nextSection = section.id;
                 } else {
                     break;
@@ -214,11 +221,14 @@ export default function DocsShell({ page }: { page: DocsPage }) {
         };
 
         updateActiveSection();
+        const scrollContainer = articleScrollRef.current;
+        scrollContainer?.addEventListener("scroll", scheduleUpdate, { passive: true });
         window.addEventListener("scroll", scheduleUpdate, { passive: true });
         window.addEventListener("resize", scheduleUpdate);
 
         return () => {
             if (frame) window.cancelAnimationFrame(frame);
+            scrollContainer?.removeEventListener("scroll", scheduleUpdate);
             window.removeEventListener("scroll", scheduleUpdate);
             window.removeEventListener("resize", scheduleUpdate);
         };
@@ -250,7 +260,21 @@ export default function DocsShell({ page }: { page: DocsPage }) {
         event.preventDefault();
         setHoveredSection(null);
         setActiveSection(id);
-        document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+        const scrollContainer = articleScrollRef.current;
+        const target = document.getElementById(id);
+        const useArticleScroll = Boolean(scrollContainer && window.matchMedia("(min-width: 1024px)").matches);
+
+        if (useArticleScroll && scrollContainer && target) {
+            const containerTop = scrollContainer.getBoundingClientRect().top;
+            const targetTop = target.getBoundingClientRect().top;
+            scrollContainer.scrollTo({
+                top: scrollContainer.scrollTop + targetTop - containerTop - 24,
+                behavior: "smooth",
+            });
+        } else {
+            target?.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+
         window.history.replaceState(null, "", `#${id}`);
     };
 
@@ -274,11 +298,11 @@ export default function DocsShell({ page }: { page: DocsPage }) {
     };
 
     return (
-        <div className="min-h-screen bg-black text-white">
+        <div className="min-h-screen bg-black text-white lg:h-screen lg:overflow-hidden">
             <Navbar />
-            <main className="mt-10 w-full site-x-padding py-10">
-                <div className="grid w-full grid-cols-1 gap-6 lg:grid-cols-[220px_minmax(0,1fr)_180px]">
-                <aside className="min-w-0 pb-10 lg:sticky lg:top-[5rem] lg:h-[calc(100vh-5rem)] lg:overflow-y-auto lg:pr-4">
+            <main className="w-full site-x-padding py-6 lg:h-[calc(100vh-3rem)] lg:overflow-hidden lg:py-8">
+                <div className="grid w-full grid-cols-1 gap-6 lg:h-full lg:overflow-hidden lg:grid-cols-[220px_minmax(0,1fr)_180px]">
+                <aside className="min-w-0 pb-10 lg:h-full lg:overflow-y-auto lg:pr-4">
                     <div className="sticky top-14 z-30 lg:hidden">
                         <button
                             type="button"
@@ -367,7 +391,7 @@ export default function DocsShell({ page }: { page: DocsPage }) {
                     </nav>
                 </aside>
 
-                <article className="w-full min-w-0 pt-12 pb-30">
+                <article ref={articleScrollRef} className="w-full min-w-0 pt-12 pb-30 pr-0 lg:h-full lg:overflow-y-auto lg:pr-4">
                     <div className="pb-8">
                         <h1 className="text-2xl font-extrabold tracking-[-0.045em] text-white sm:text-3xl">{page.title}</h1>
                         <p className="mt-2 text-sm leading-6 text-[#b8b8b8]">{page.summary}</p>
@@ -415,7 +439,7 @@ export default function DocsShell({ page }: { page: DocsPage }) {
                     </div>
                 </article>
 
-                <aside className="hidden min-w-0 lg:block lg:sticky lg:top-[5rem] lg:h-[calc(100vh-5rem)] lg:overflow-y-auto lg:pl-2">
+                <aside className="hidden min-w-0 lg:block lg:h-full lg:overflow-y-auto lg:pl-2">
                     <div className="mb-4 rounded-xl bg-[#0b0b0b] p-3">
                         <p className="text-xs font-medium text-[#6f6f6f]">Current topic</p>
                         <p className="mt-1 text-sm text-white">{page.label}</p>
@@ -460,7 +484,6 @@ export default function DocsShell({ page }: { page: DocsPage }) {
                 </aside>
                 </div>
             </main>
-            <Footer />
         </div>
     );
 }
