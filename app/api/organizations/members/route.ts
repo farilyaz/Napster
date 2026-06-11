@@ -69,7 +69,10 @@ export async function GET(request: NextRequest) {
         }
 
         const profileIds = (members || []).map((member) => member.profile_id);
-        const [{ data: profiles, error: profilesError }, { data: accounts, error: accountsError }] = profileIds.length > 0
+        const usageStart = new Date();
+        usageStart.setDate(usageStart.getDate() - 90);
+        const usageStartKey = usageStart.toISOString().slice(0, 10);
+        const [{ data: profiles, error: profilesError }, { data: accounts, error: accountsError }, { data: usage, error: usageError }] = profileIds.length > 0
             ? await Promise.all([
                 admin
                     .from("profiles")
@@ -79,20 +82,37 @@ export async function GET(request: NextRequest) {
                     .from("individual_accounts")
                     .select("profile_id, used_tokens, remaining_tokens")
                     .in("profile_id", profileIds),
+                admin
+                    .from("usage_rollups_daily")
+                    .select("profile_id, action_count, billable_tokens, cost_cents, billable_cost_cents")
+                    .eq("organization_id", organizationId)
+                    .gte("usage_date", usageStartKey)
+                    .in("profile_id", profileIds),
             ])
-            : [{ data: [], error: null }, { data: [], error: null }];
+            : [{ data: [], error: null }, { data: [], error: null }, { data: [], error: null }];
 
-        if (profilesError || accountsError) {
-            return NextResponse.json({ error: profilesError?.message || accountsError?.message || "Could not load organisation profiles." }, { status: 500 });
+        if (profilesError || accountsError || usageError) {
+            return NextResponse.json({ error: profilesError?.message || accountsError?.message || usageError?.message || "Could not load organisation profiles." }, { status: 500 });
         }
 
         const profileById = new Map((profiles || []).map((profile) => [profile.id, profile]));
         const accountByProfileId = new Map((accounts || []).map((account) => [account.profile_id, account]));
+        const usageByProfileId = new Map<string, { actions: number; tokens: number; costCents: number }>();
+        for (const item of usage || []) {
+            if (!item.profile_id) continue;
+            const current = usageByProfileId.get(item.profile_id) || { actions: 0, tokens: 0, costCents: 0 };
+            usageByProfileId.set(item.profile_id, {
+                actions: current.actions + Number(item.action_count || 0),
+                tokens: current.tokens + Number(item.billable_tokens || 0),
+                costCents: current.costCents + Number(item.billable_cost_cents ?? item.cost_cents ?? 0),
+            });
+        }
 
         return NextResponse.json({
             members: (members || []).map((member) => {
                 const profile = profileById.get(member.profile_id);
                 const account = accountByProfileId.get(member.profile_id);
+                const memberUsage = usageByProfileId.get(member.profile_id) || { actions: 0, tokens: 0, costCents: 0 };
 
                 return {
                     id: member.id,
@@ -105,6 +125,9 @@ export async function GET(request: NextRequest) {
                     joinedAt: member.joined_at,
                     usedTokens: account?.used_tokens || 0,
                     remainingTokens: account?.remaining_tokens || 0,
+                    organizationActions: memberUsage.actions,
+                    organizationTokens: memberUsage.tokens,
+                    organizationCostCents: memberUsage.costCents,
                 };
             }),
         });
