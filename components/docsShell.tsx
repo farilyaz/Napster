@@ -391,7 +391,7 @@ export default function DocsShell({ page }: { page: DocsPage }) {
                     </nav>
                 </aside>
 
-                <article ref={articleScrollRef} className="w-full min-w-0 pt-12 pb-30 pr-0 lg:h-full lg:overflow-y-auto lg:pr-4">
+                <article ref={articleScrollRef} className="w-full min-w-0 pt-12 pb-30 pr-0 lg:h-full lg:overflow-y-auto lg:pt-8 lg:pr-4">
                     <div className="pb-8">
                         <h1 className="text-2xl font-extrabold tracking-[-0.045em] text-white sm:text-3xl">{page.title}</h1>
                         <p className="mt-2 text-sm leading-6 text-[#b8b8b8]">{page.summary}</p>
@@ -439,7 +439,7 @@ export default function DocsShell({ page }: { page: DocsPage }) {
                     </div>
                 </article>
 
-                <aside className="hidden min-w-0 lg:block lg:h-full lg:overflow-y-auto lg:pl-2">
+                <aside className="hidden min-w-0 lg:block lg:h-full lg:overflow-y-auto lg:pt-8 lg:pl-2">
                     <div className="mb-4 rounded-xl bg-[#0b0b0b] p-3">
                         <p className="text-xs font-medium text-[#6f6f6f]">Current topic</p>
                         <p className="mt-1 text-sm text-white">{page.label}</p>
