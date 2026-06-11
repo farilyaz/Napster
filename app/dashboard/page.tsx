@@ -527,7 +527,7 @@ function UiIcon({ name, className = "h-4 w-4" }: { name: IconName; className?: s
     );
 }
 
-function DashboardSidebarIcon({ name, className = "h-4 w-4" }: { name: IconName; className?: string }) {
+function DashboardSidebarIcon({ name, className = "h-[15px] w-[15px]" }: { name: IconName; className?: string }) {
     const src = dashboardSidebarIconPaths[name];
 
     if (!src) {
