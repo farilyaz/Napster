@@ -13,7 +13,7 @@ import {
     shouldAutoAuthorizeCliLogin,
 } from "../lib/auth/cli-browser";
 import { authLoginUrl, sameOriginAuthLoginUrl } from "../lib/auth-domain";
-import { middleware } from "../middleware";
+import { proxy } from "../proxy";
 
 test("initial CLI status checks session only for configured CLI login", () => {
     assert.equal(initialCliLoginStatus(true, true), "checking");
@@ -97,7 +97,7 @@ test("CLI auth login URL canonicalizes stale subdomain origins", () => {
 
 test("stale auth host permanently redirects to website origin", () => {
     const staleHost = ["auth", "nap-code", "com"].join(".");
-    const response = middleware(new NextRequest(`https://${staleHost}/login?mode=cli`, {
+    const response = proxy(new NextRequest(`https://${staleHost}/login?mode=cli`, {
         headers: { host: staleHost },
     }));
 
