@@ -1466,7 +1466,7 @@ export default function DashboardPage() {
                             <div key={groupIndex} className={groupIndex === 0 ? "space-y-0.5" : "mt-2.5 space-y-0.5 border-t-[0.5px] border-t-[#515151] pt-2.5"}>
                                 {group.map((item) => {
                                     const active = item.tab ? activeTab === item.tab : false;
-                                    const className = `flex w-full items-center gap-2.5 rounded-lg px-3 py-1.5 text-left transition ${
+                                    const className = `group flex w-full items-center gap-2.5 rounded-lg px-3 py-1.5 text-left transition ${
                                         active
                                             ? "bg-[#151515] text-white"
                                             : "text-[#9a9a9a] hover:bg-white/[0.06] hover:text-white"
@@ -1477,6 +1477,9 @@ export default function DashboardPage() {
                                             <Link key={item.label} href={item.href} className={className}>
                                                 <DashboardSidebarIcon name={item.icon} />
                                                 {item.label}
+                                                {item.label === "Docs" ? (
+                                                    <img src={assetPath("/icons/dashboard/redirect.png")} alt="" aria-hidden="true" className="ml-auto h-3 w-3 object-contain opacity-75 transition-opacity group-hover:opacity-100" />
+                                                ) : null}
                                             </Link>
                                         );
                                     }
