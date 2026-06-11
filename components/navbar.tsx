@@ -10,7 +10,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Work_Sans } from "next/font/google";
 import { useRouter } from "next/navigation";
-import { FormEvent, useEffect, useMemo, useState } from "react";
+import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 
 const workSans = Work_Sans({
     subsets: ["latin"],
@@ -32,6 +32,7 @@ export default function Navbar() {
     const [searchQuery, setSearchQuery] = useState("");
     const [searchOpen, setSearchOpen] = useState(false);
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+    const searchInputRef = useRef<HTMLInputElement | null>(null);
     const router = useRouter();
     const configured = isSupabaseConfigured();
 
@@ -93,6 +94,16 @@ export default function Navbar() {
         };
     }, [mobileMenuOpen]);
 
+    useEffect(() => {
+        if (!searchOpen) return;
+
+        const focusTimer = window.requestAnimationFrame(() => {
+            searchInputRef.current?.focus();
+        });
+
+        return () => window.cancelAnimationFrame(focusTimer);
+    }, [searchOpen]);
+
     const submitSearch = (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
         const firstResult = searchResults[0];
@@ -141,14 +152,15 @@ export default function Navbar() {
                         <div className="flex h-8 w-full items-center gap-2 border-b border-[#979797] bg-black text-white">
                             <input
                                 id="site-search"
-                                autoFocus={searchOpen}
+                                ref={searchInputRef}
                                 value={searchQuery}
                                 onChange={(event) => setSearchQuery(event.target.value)}
-                                placeholder="Search articles, research, blogs"
+                                placeholder="What's Missing?"
                                 className="w-full bg-transparent text-sm text-white outline-none placeholder:text-[#979797]"
                             />
                             <button
                                 type="button"
+                                tabIndex={-1}
                                 onClick={() => {
                                     setSearchOpen(false);
                                     setSearchQuery("");
@@ -178,10 +190,7 @@ export default function Navbar() {
                                             }}
                                             className="block rounded-lg px-3 py-2 transition hover:bg-white/[0.06]"
                                         >
-                                            <div className="flex items-center justify-between gap-3">
-                                                <p className="truncate text-sm text-white">{result.title}</p>
-                                                <span className="shrink-0 rounded-full bg-[#1E1E1E] px-2 py-0.5 text-[11px] text-[#979797]">{result.type}</span>
-                                            </div>
+                                            <p className="truncate text-sm text-white">{result.title}</p>
                                             <p className="mt-1 line-clamp-2 text-xs leading-5 text-[#979797]">{result.description}</p>
                                         </Link>
                                     ))
