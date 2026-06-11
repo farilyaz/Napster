@@ -2082,55 +2082,137 @@ function SettingsTab({
     const [flexibleUsageEnabled, setFlexibleUsageEnabled] = useState(false);
     const [dashboardAccessEnabled, setDashboardAccessEnabled] = useState(false);
     const [experimentalFeaturesEnabled, setExperimentalFeaturesEnabled] = useState(false);
+    const [deleteModalOpen, setDeleteModalOpen] = useState(false);
+    const [deleteConfirmation, setDeleteConfirmation] = useState("");
+    const [deleteMessage, setDeleteMessage] = useState("");
+    const verificationName = (user?.name?.trim() || user?.email?.split("@")[0] || "NAP").toUpperCase();
+    const canConfirmDelete = deleteConfirmation.trim() === verificationName;
+
+    const closeDeleteModal = () => {
+        setDeleteModalOpen(false);
+        setDeleteConfirmation("");
+    };
 
     return (
-        <div className="mt-6 space-y-3">
-            <SettingsProfileSection
-                user={user}
-                currentPlan={currentPlan}
-                onUpdateName={onUpdateName}
-                onUpdateProfilePicture={onUpdateProfilePicture}
-            />
-            <SettingsToggleSection
-                title="Data sharing"
-                description="Share your data with Nap for more personalised experience."
-                enabled={dataSharingEnabled}
-                onChange={setDataSharingEnabled}
-            />
-            <SettingsToggleSection
-                title="Flexible usage"
-                description="Enables power users to consume more tokens if required"
-                enabled={flexibleUsageEnabled}
-                onChange={setFlexibleUsageEnabled}
-            />
-            <SettingsToggleSection
-                title="Dashboard access"
-                description="Enable members to access dashboard content"
-                enabled={dashboardAccessEnabled}
-                onChange={setDashboardAccessEnabled}
-            />
-            <SettingsToggleSection
-                title="Experimental features"
-                description="Enable experimental features for members to use"
-                enabled={experimentalFeaturesEnabled}
-                onChange={setExperimentalFeaturesEnabled}
-            />
-            <div className="flex flex-col gap-3 pt-3 sm:flex-row">
-                <button
-                    type="button"
-                    className="inline-flex items-center justify-center rounded-full border border-[#A24B4B] bg-[#5B2828]/20 px-5 py-2 text-sm font-medium text-[#ffb0b0] transition hover:bg-[#5B2828]/30"
-                >
-                    Delete
-                </button>
-                <button
-                    type="button"
-                    onClick={onSignOut}
-                    className="inline-flex items-center justify-center rounded-full border border-[#343434] bg-[#151515] px-5 py-2 text-sm font-medium text-[#919191] transition hover:bg-[#1C1C1C] hover:text-white"
-                >
-                    Logout
-                </button>
+        <>
+            <div className="mt-6 space-y-3">
+                <SettingsProfileSection
+                    user={user}
+                    currentPlan={currentPlan}
+                    onUpdateName={onUpdateName}
+                    onUpdateProfilePicture={onUpdateProfilePicture}
+                />
+                <SettingsToggleSection
+                    title="Data sharing"
+                    description="Share your data with Nap for more personalised experience."
+                    enabled={dataSharingEnabled}
+                    onChange={setDataSharingEnabled}
+                />
+                <SettingsToggleSection
+                    title="Flexible usage"
+                    description="Enables power users to consume more tokens if required"
+                    enabled={flexibleUsageEnabled}
+                    onChange={setFlexibleUsageEnabled}
+                />
+                <SettingsToggleSection
+                    title="Dashboard access"
+                    description="Enable members to access dashboard content"
+                    enabled={dashboardAccessEnabled}
+                    onChange={setDashboardAccessEnabled}
+                />
+                <SettingsToggleSection
+                    title="Experimental features"
+                    description="Enable experimental features for members to use"
+                    enabled={experimentalFeaturesEnabled}
+                    onChange={setExperimentalFeaturesEnabled}
+                />
+                <div className="flex flex-col gap-3 pt-3 sm:flex-row">
+                    <button
+                        type="button"
+                        onClick={() => {
+                            setDeleteMessage("");
+                            setDeleteModalOpen(true);
+                        }}
+                        className="inline-flex items-center justify-center rounded-full border border-[#A24B4B] bg-[#5B2828]/20 px-5 py-2 text-sm font-medium text-[#ffb0b0] transition hover:bg-[#5B2828]/30"
+                    >
+                        Delete
+                    </button>
+                    <button
+                        type="button"
+                        onClick={onSignOut}
+                        className="inline-flex items-center justify-center rounded-full border border-[#343434] bg-[#151515] px-5 py-2 text-sm font-medium text-[#919191] transition hover:bg-[#1C1C1C] hover:text-white"
+                    >
+                        Logout
+                    </button>
+                </div>
+                {deleteMessage ? (
+                    <p className="rounded-xl bg-[#151515] px-4 py-3 text-sm text-[#919191]">{deleteMessage}</p>
+                ) : null}
             </div>
-        </div>
+
+            {deleteModalOpen ? (
+                <div className="fixed inset-0 z-50 grid place-items-center bg-black/70 px-5 backdrop-blur-sm">
+                    <div className="w-full max-w-md rounded-2xl bg-[#101010] p-6 shadow-[0_30px_120px_rgba(0,0,0,0.75)] ring-1 ring-[#343434]">
+                        <div className="flex items-start justify-between gap-5">
+                            <div>
+                                <h2 className="text-2xl font-bold tracking-[-0.04em] text-white">Delete Account For Ever</h2>
+                                <p className="mt-3 text-sm leading-6 text-[#919191]">
+                                    This is a permanent action. To continue, rewrite your profile name in capital letters exactly as shown below.
+                                </p>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={closeDeleteModal}
+                                className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-[#777] transition hover:text-white"
+                                aria-label="Close delete account confirmation"
+                            >
+                                <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+                                    <path d="m5 5 10 10" />
+                                    <path d="m15 5-10 10" />
+                                </svg>
+                            </button>
+                        </div>
+
+                        <div className="mt-6 rounded-xl bg-[#151515] px-4 py-3">
+                            <p className="text-xs font-medium uppercase tracking-[0.12em] text-[#525252]">Type this</p>
+                            <p className="mt-2 break-all text-lg font-bold tracking-[-0.02em] text-white">{verificationName}</p>
+                        </div>
+
+                        <label className="mt-5 block">
+                            <span className="text-sm font-medium text-[#d7d7d7]">Are you sure you want to delete?</span>
+                            <input
+                                value={deleteConfirmation}
+                                onChange={(event) => setDeleteConfirmation(event.target.value)}
+                                className="mt-3 w-full rounded-xl bg-[#151515] px-4 py-3 text-sm uppercase tracking-[0.02em] text-white outline-none transition placeholder:text-[#525252] focus:bg-[#1A1A1A]"
+                                placeholder={verificationName}
+                                autoFocus
+                            />
+                        </label>
+
+                        <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+                            <button
+                                type="button"
+                                onClick={closeDeleteModal}
+                                className="inline-flex items-center justify-center rounded-full bg-[#1C1C1C] px-5 py-2 text-sm font-medium text-[#919191] transition hover:bg-[#232323] hover:text-white"
+                            >
+                                Cancel
+                            </button>
+                            <button
+                                type="button"
+                                disabled={!canConfirmDelete}
+                                onClick={() => {
+                                    closeDeleteModal();
+                                    setDeleteMessage("Account deletion is not connected to the backend yet.");
+                                }}
+                                className="inline-flex items-center justify-center rounded-full border border-[#A24B4B] bg-[#5B2828]/30 px-5 py-2 text-sm font-medium text-[#ffb0b0] transition hover:bg-[#5B2828]/40 disabled:cursor-not-allowed disabled:opacity-40"
+                            >
+                                Delete
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            ) : null}
+        </>
     );
 }
 
