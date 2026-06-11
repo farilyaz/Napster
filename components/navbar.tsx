@@ -214,15 +214,15 @@ export default function Navbar() {
                     aria-expanded={mobileMenuOpen}
                 >
                     <span className="sr-only">{mobileMenuOpen ? "Close menu" : "Open menu"}</span>
-                    <span className="relative block h-3.5 w-5">
+                    <span className="relative block h-4 w-5">
                         <span
-                            className={`absolute left-0 top-1 h-px w-5 bg-current transition duration-300 ease-out ${
-                                mobileMenuOpen ? "translate-y-1.5 rotate-45" : "translate-y-0 rotate-0"
+                            className={`absolute left-0 top-1.5 h-px w-5 bg-current transition duration-300 ease-out ${
+                                mobileMenuOpen ? "translate-y-[3px] rotate-45" : "translate-y-0 rotate-0"
                             }`}
                         />
                         <span
-                            className={`absolute left-0 top-2.5 h-px w-5 bg-current transition duration-300 ease-out ${
-                                mobileMenuOpen ? "-translate-y-1.5 -rotate-45" : "translate-y-0 rotate-0"
+                            className={`absolute left-0 top-3 h-px w-5 bg-current transition duration-300 ease-out ${
+                                mobileMenuOpen ? "-translate-y-[3px] -rotate-45" : "translate-y-0 rotate-0"
                             }`}
                         />
                     </span>
