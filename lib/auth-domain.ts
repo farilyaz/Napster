@@ -1,31 +1,21 @@
-const fallbackAuthUrl = "https://www.nap-code.com";
-const fallbackSiteUrl = "https://www.nap-code.com";
-const legacyAuthIssuer = "https://auth.nap-code.com";
+const canonicalCliAuthOrigin = "https://www.nap-code.com";
 
-export const authSiteUrl = (process.env.NEXT_PUBLIC_AUTH_URL || fallbackAuthUrl)
+export const publicSiteUrl = (process.env.NEXT_PUBLIC_SITE_URL || canonicalCliAuthOrigin)
     .trim()
     .replace(/\/$/, "");
-export const publicSiteUrl = (process.env.NEXT_PUBLIC_SITE_URL || fallbackSiteUrl)
-    .trim()
-    .replace(/\/$/, "");
-export const cliAuthIssuer = (process.env.CLI_AUTH_ISSUER || publicSiteUrl)
-    .trim()
-    .replace(/\/$/, "");
-export const legacyCliAuthIssuers = (process.env.CLI_AUTH_LEGACY_ISSUERS || legacyAuthIssuer)
-    .split(",")
-    .map((issuer) => issuer.trim().replace(/\/$/, ""))
-    .filter(Boolean);
+export const cliAuthIssuer = canonicalCliAuthOrigin;
+export const legacyCliAuthIssuers: string[] = [];
 
 const loginPath = "/login";
 
 export function authAbsoluteUrl(path = "/") {
     if (/^https?:\/\//.test(path)) return path;
     const cleanPath = path.startsWith("/") ? path : `/${path}`;
-    return `${authSiteUrl}${cleanPath}`;
+    return `${canonicalCliAuthOrigin}${cleanPath}`;
 }
 
 export function authLoginUrl(params?: URLSearchParams | Record<string, string>) {
-    const url = new URL(`${publicSiteUrl}${loginPath}`);
+    const url = new URL(`${canonicalCliAuthOrigin}${loginPath}`);
     if (params instanceof URLSearchParams) {
         params.forEach((value, key) => url.searchParams.set(key, value));
     } else if (params) {
@@ -35,8 +25,11 @@ export function authLoginUrl(params?: URLSearchParams | Record<string, string>) 
 }
 
 export function sameOriginAuthLoginUrl(origin: string, params?: URLSearchParams | Record<string, string>) {
-    const cleanOrigin = origin.trim().replace(/\/$/, "");
-    const url = new URL(`${cleanOrigin}${loginPath}`);
+    const source = new URL(origin.trim().replace(/\/$/, ""));
+    const targetOrigin = source.hostname === new URL(canonicalCliAuthOrigin).hostname
+        ? source.origin
+        : canonicalCliAuthOrigin;
+    const url = new URL(`${targetOrigin}${loginPath}`);
     if (params instanceof URLSearchParams) {
         params.forEach((value, key) => url.searchParams.set(key, value));
     } else if (params) {
