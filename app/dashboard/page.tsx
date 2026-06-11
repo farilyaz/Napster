@@ -2232,12 +2232,6 @@ function SettingsTab({
                             </button>
                         </div>
 
-                        {deleteStep === "intent" ? (
-                            <div className="mt-6 rounded-xl bg-[#151515] px-4 py-4">
-                                <p className="text-sm leading-6 text-[#C8C8C8]">Nothing is deleted yet.</p>
-                            </div>
-                        ) : null}
-
                         {deleteStep === "warning" ? (
                             <div className="mt-6 space-y-4">
                                 <div className="flex items-start gap-3 rounded-xl border border-[#A24B4B] bg-[#5B2828]/20 px-4 py-4">
