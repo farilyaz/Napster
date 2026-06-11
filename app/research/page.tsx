@@ -45,13 +45,10 @@ export default function Research() {
                     </h2>
                 </section>
 
-                <section className="flex w-full flex-col gap-15 pt-8 text-left">
-                    {researchPapers.map((article) => (
-                        <div key={article.href} className="flex flex-col gap-5 lg:flex-row lg:items-start">
-                            <Link href={article.href} rel="noopener noreferrer" className="block w-full overflow-hidden rounded-lg border border-white/15 lg:w-[32vw] lg:max-w-[500px] lg:min-w-[380px] lg:shrink-0">
-                                <Image src={article.image} alt={article.title} width={640} height={320} sizes="(min-width: 1280px) 500px, (min-width: 1024px) 32vw, 90vw" className="aspect-[2/1] w-full object-cover object-center" />
-                            </Link>
-                            <div className="flex flex-col gap-3">
+                <section className="flex w-full flex-col pt-8 text-left">
+                    {researchPapers.map((article, index) => (
+                        <div key={article.href} className={`py-8 ${index > 0 ? "border-t border-[#343434]" : ""}`}>
+                            <div className="flex max-w-4xl flex-col gap-3">
                                 <p className="text-sm text-[#B8B8B8]">{article.date}</p>
                                 <Link href={article.href} rel="noopener noreferrer" className="transition text-[#e0e0e0] hover:text-white">
                                     <h2 className="text-2xl font-semibold sm:text-3xl">{article.title}</h2>
