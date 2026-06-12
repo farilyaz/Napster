@@ -3,6 +3,9 @@ import { pluginScopeEntry } from "@/lib/marketplace/scope";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+const NAP_CONNECTOR_KEY = /^nap_connector_[a-f0-9]{16}$/;
+const LEGACY_SOURCE_CONNECTOR_KEY = /^(connector|asdk_app)_[a-f0-9]{32}$/;
+
 export default async function ConnectorSetupPage({
     params,
 }: {
@@ -15,12 +18,13 @@ export default async function ConnectorSetupPage({
         !scope ||
         scope.status !== "included" ||
         !certification ||
-        !connector.startsWith("nap_connector_")
+        !isConnectorPageKey(connector)
     ) {
         notFound();
     }
 
     const available = certification.status === "certified";
+    const canAuthorize = available && NAP_CONNECTOR_KEY.test(connector);
 
     return (
         <main className="site-x-padding flex min-h-screen items-center justify-center bg-black py-16 text-white">
@@ -35,7 +39,7 @@ export default async function ConnectorSetupPage({
                     </span>
                 </div>
 
-                {available ? (
+                {canAuthorize ? (
                     <div>
                         <h2 className="text-xl font-semibold">Connect your account</h2>
                         <p className="mt-3 text-white/65">
@@ -64,4 +68,8 @@ export default async function ConnectorSetupPage({
             </section>
         </main>
     );
+}
+
+function isConnectorPageKey(connector: string) {
+    return NAP_CONNECTOR_KEY.test(connector) || LEGACY_SOURCE_CONNECTOR_KEY.test(connector);
 }
