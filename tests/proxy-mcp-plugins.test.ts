@@ -5,6 +5,7 @@ import { messageForProxyAccessReason, statusForProxyAccessReason } from "../lib/
 import { configuredUpstream, proxyResponseHeaders, upstreamRequestHeaders, upstreamUrl } from "../lib/proxy/forward";
 import { hostedToolsConfigStatus } from "../lib/proxy/hosted-tools";
 import { POST as mcpAppsPost } from "../app/v1/mcp/apps/route";
+import { GET as connectorDirectoryGet } from "../app/v1/connectors/directory/list/route";
 import { GET as hostedToolsHealthGet, hostedReadinessDiagnostics } from "../app/v1/hosted-tools/health/route";
 import { GET as pluginListGet } from "../app/v1/ps/plugins/[...path]/route";
 import { GET as cliBootstrapGet } from "../app/cli/bootstrap/route";
@@ -123,6 +124,16 @@ test("MCP apps route rejects missing Nap CLI auth first", async () => {
     const response = await mcpAppsPost(new NextRequest("https://api.nap-code.com/v1/mcp/apps", {
         method: "POST",
     }));
+    const body = await response.json();
+
+    assert.equal(response.status, 401);
+    assert.equal(body.error.code, "missing_authorization");
+});
+
+test("connector directory rejects missing Nap CLI auth", async () => {
+    const response = await connectorDirectoryGet(
+        new NextRequest("https://api.nap-code.com/v1/connectors/directory/list")
+    );
     const body = await response.json();
 
     assert.equal(response.status, 401);

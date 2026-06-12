@@ -86,6 +86,7 @@ test("creates CLI-compatible JWT claims", () => {
     const tokenSet = createTokenSet({ id: "profile-1", email: "user@example.com" }, "session-1");
     const idPayload = jwtPayload(tokenSet.id_token);
     const authClaims = idPayload["https://api.openai.com/auth"] as Record<string, unknown>;
+    const napClaims = idPayload.nap as Record<string, unknown>;
 
     assert.equal(idPayload.iss, "https://www.nap-code.com");
     assert.equal(idPayload.aud, "nap-cli");
@@ -93,6 +94,8 @@ test("creates CLI-compatible JWT claims", () => {
     assert.equal(idPayload.email, "user@example.com");
     assert.equal(authClaims.chatgpt_account_id, "profile-1");
     assert.equal(authClaims.chatgpt_user_id, "profile-1");
+    assert.equal(napClaims.profile_id, "profile-1");
+    assert.equal(napClaims.cli_session_id, "session-1");
     assert.deepEqual(idPayload.scope, CLI_HOSTED_TOOL_SCOPES);
     assert.equal(CLI_HOSTED_TOOL_SCOPES.includes("hosted-tools:mcp.apps"), true);
     assert.equal(CLI_HOSTED_TOOL_SCOPES.includes("hosted-tools:plugins.read"), true);

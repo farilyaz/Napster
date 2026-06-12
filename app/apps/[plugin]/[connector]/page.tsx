@@ -1,5 +1,6 @@
 import { pluginCertification } from "@/lib/marketplace/certification";
 import { pluginScopeEntry } from "@/lib/marketplace/scope";
+import ConnectorAuthorizeButton from "./connector-authorize-button";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
@@ -45,11 +46,10 @@ export default async function ConnectorSetupPage({
                         <p className="mt-3 text-white/65">
                             Continue with the provider&apos;s official authorization flow. Nap stores credentials encrypted and requests only the approved permissions.
                         </p>
-                        <form action={`/v1/connectors/${connector}/oauth/start`} method="post" className="mt-8">
-                            <button className="w-full bg-white px-5 py-3 font-semibold text-black" type="submit">
-                                Continue to provider
-                            </button>
-                        </form>
+                        <ConnectorAuthorizeButton
+                            connector={connector}
+                            returnUri={`https://nap-code.com/apps/${plugin}/${connector}`}
+                        />
                     </div>
                 ) : (
                     <div>
