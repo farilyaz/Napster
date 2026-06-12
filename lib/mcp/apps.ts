@@ -19,7 +19,10 @@ type McpJsonRpcResponse = {
 
 const PROTOCOL_VERSION = "2025-06-18";
 
-export function handleNapAppsMcpRequest(request: McpJsonRpcRequest): McpJsonRpcResponse | null {
+export function handleNapAppsMcpRequest(
+    request: McpJsonRpcRequest,
+    tools: unknown[] = []
+): McpJsonRpcResponse | null {
     if (request.jsonrpc !== "2.0" || typeof request.method !== "string") {
         return errorResponse(request.id ?? null, -32600, "Invalid Request");
     }
@@ -54,7 +57,7 @@ export function handleNapAppsMcpRequest(request: McpJsonRpcRequest): McpJsonRpcR
                 jsonrpc: "2.0",
                 id,
                 result: {
-                    tools: [],
+                    tools,
                 },
             };
         default:
