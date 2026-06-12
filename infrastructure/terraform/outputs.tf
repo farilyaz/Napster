@@ -9,3 +9,7 @@ output "bundle_bucket_name" {
 output "connector_queue_url" {
   value = aws_sqs_queue.connector_jobs.url
 }
+
+output "connector_load_balancer_dns" {
+  value = aws_lb.connectors.dns_name
+}
