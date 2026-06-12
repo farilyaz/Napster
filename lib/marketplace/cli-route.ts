@@ -1,4 +1,7 @@
-import { listCertifiedMarketplacePlugins } from "@/lib/marketplace/catalog";
+import {
+    listCertifiedMarketplacePlugins,
+    readCertifiedMarketplacePlugin,
+} from "@/lib/marketplace/catalog";
 import { cliDirectoryItem, parseCliPluginOperation } from "@/lib/marketplace/cli-protocol";
 import {
     installCliPlugin,
@@ -35,6 +38,9 @@ export async function handleCliPluginRequest(
                 plugins: await listCliPluginInstallations(admin, context),
                 pagination: { next_page_token: null },
             });
+        }
+        if (operation.kind === "detail") {
+            return Response.json(cliDirectoryItem(readCertifiedMarketplacePlugin(operation.plugin)));
         }
         if (operation.kind === "install") {
             return Response.json(await installCliPlugin(admin, context, operation.plugin));
