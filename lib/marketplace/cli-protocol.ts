@@ -13,7 +13,10 @@ const SEGMENT = /^[A-Za-z0-9_.:@~-]+$/;
 
 export function parseCliPluginOperation(method: string, pathParts: string[]): CliPluginOperation {
     const normalizedMethod = method.toUpperCase();
-    const parts = pathParts.map(normalizeSegment).filter(Boolean);
+    const parts = pathParts
+        .flatMap((part) => decodeURIComponent(part).split("/"))
+        .map(normalizeSegment)
+        .filter(Boolean);
 
     if (normalizedMethod === "GET" && matches(parts, ["ps", "plugins", "list"])) {
         return { kind: "list" };
@@ -95,7 +98,7 @@ function matches(actual: string[], expected: string[]) {
 }
 
 function normalizeSegment(value: string) {
-    return decodeURIComponent(value).trim().replace(/^\/+|\/+$/g, "");
+    return value.trim().replace(/^\/+|\/+$/g, "");
 }
 
 function validIdentifier(value: string) {
