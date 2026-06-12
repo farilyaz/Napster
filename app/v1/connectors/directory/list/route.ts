@@ -1,5 +1,10 @@
 import { connectorDirectoryApps } from "@/lib/connectors/directory";
-import { authenticateProxyRequest, proxyAuthErrorResponse } from "@/lib/proxy/auth";
+import {
+    authenticateProxyRequest,
+    proxyAuthErrorResponse,
+    ProxyAuthError,
+    readBearerToken,
+} from "@/lib/proxy/auth";
 import { assertHostedProxyAccess } from "@/lib/proxy/access";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { NextRequest } from "next/server";
@@ -9,6 +14,9 @@ export const runtime = "nodejs";
 
 export async function GET(request: NextRequest) {
     try {
+        if (!readBearerToken(request)) {
+            throw new ProxyAuthError(401, "missing_authorization", "Login required.");
+        }
         const admin = createSupabaseAdminClient();
         const context = await authenticateProxyRequest(request, admin);
         await assertHostedProxyAccess(admin, context);
