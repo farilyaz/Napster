@@ -4,10 +4,20 @@ import {
     includedPluginScopeEntries,
     type PluginScopeEntry,
 } from "@/lib/marketplace/scope";
+import { sourceCatalogPlugin, type SourceCatalogPlugin } from "@/lib/marketplace/source-catalog";
 
 export type MarketplacePluginSummary = {
     slug: string;
+    version: string;
+    displayName: string;
+    description: string;
     category: string;
+    keywords: string[];
+    installationPolicy: string;
+    authenticationPolicy: string;
+    connectorIds: string[];
+    surfaces: SourceCatalogPlugin["surfaces"];
+    interface: SourceCatalogPlugin["interface"];
     certificationStatus: "certified";
     integrationType: "hosted_connector" | "official_mcp" | "local_skills";
 };
@@ -41,9 +51,22 @@ function toMarketplaceSummary(entry: PluginScopeEntry): MarketplacePluginSummary
     if (!certification || certification.status !== "certified") {
         throw new UncertifiedPluginError(entry.plugin);
     }
+    const source = sourceCatalogPlugin(entry.plugin);
+    if (!source) {
+        throw new UncertifiedPluginError(entry.plugin);
+    }
     return {
-        slug: entry.plugin,
-        category: entry.category,
+        slug: source.slug,
+        version: source.version,
+        displayName: source.displayName,
+        description: source.description,
+        category: source.category,
+        keywords: source.keywords,
+        installationPolicy: source.installationPolicy,
+        authenticationPolicy: source.authenticationPolicy,
+        connectorIds: source.connectorIds,
+        surfaces: source.surfaces,
+        interface: source.interface,
         certificationStatus: "certified",
         integrationType: certification.integrationType,
     };
