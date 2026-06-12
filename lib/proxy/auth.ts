@@ -63,6 +63,7 @@ export function proxyAuthErrorResponse(error: unknown) {
                     ...(error.status === 401 ? {
                         "X-OpenAI-Authorization-Error": error.code,
                         "X-Error-JSON": Buffer.from(JSON.stringify(errorBody)).toString("base64"),
+                        "WWW-Authenticate": `Bearer error="${bearerErrorCode(error.code)}", error_description="Nap CLI authentication must be refreshed"`,
                     } : {}),
                 },
             }
@@ -79,6 +80,10 @@ export function proxyAuthErrorResponse(error: unknown) {
             },
         }
     );
+}
+
+function bearerErrorCode(code: string) {
+    return code.replace(/[^a-zA-Z0-9_-]/g, "_");
 }
 
 export async function authenticateProxyRequest(
