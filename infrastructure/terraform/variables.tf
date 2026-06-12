@@ -28,6 +28,16 @@ variable "private_subnet_ids" {
   }
 }
 
+variable "public_subnet_ids" {
+  description = "At least two public subnet IDs used by the connector load balancer."
+  type        = list(string)
+
+  validation {
+    condition     = length(var.public_subnet_ids) >= 2
+    error_message = "At least two public subnets are required."
+  }
+}
+
 variable "connector_image" {
   description = "Immutable connector gateway container image reference."
   type        = string
@@ -36,6 +46,29 @@ variable "connector_image" {
 variable "connector_domain" {
   description = "Public API hostname, for example connectors.nap-code.com."
   type        = string
+}
+
+variable "connector_certificate_arn" {
+  description = "ACM certificate ARN covering the connector domain."
+  type        = string
+}
+
+variable "connector_cpu" {
+  description = "Fargate CPU units per connector task."
+  type        = number
+  default     = 512
+}
+
+variable "connector_memory" {
+  description = "Fargate memory in MiB per connector task."
+  type        = number
+  default     = 1024
+}
+
+variable "connector_desired_count" {
+  description = "Steady-state connector task count."
+  type        = number
+  default     = 2
 }
 
 variable "supabase_url" {
