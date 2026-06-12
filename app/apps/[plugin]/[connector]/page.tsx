@@ -36,7 +36,7 @@ export default async function ConnectorSetupPage({
                         <h1 className="mt-1 text-3xl font-semibold capitalize">{plugin.replaceAll("-", " ")}</h1>
                     </div>
                     <span className="border border-white/15 px-3 py-1 text-xs text-white/60">
-                        {available ? "Available" : "Pending verification"}
+                        {available ? "Available" : certification.status === "pending_provider_setup" ? "Provider setup required" : "Pending verification"}
                     </span>
                 </div>
 
@@ -55,7 +55,7 @@ export default async function ConnectorSetupPage({
                     <div>
                         <h2 className="text-xl font-semibold">Integration not available yet</h2>
                         <p className="mt-3 text-white/65">
-                            Nap has not completed official provider verification for this integration. No unofficial authentication or provider access will be used.
+                            Nap has not completed the official provider setup for this integration. Add the Nap-owned provider app, approved scopes, server secrets, adapter, and tool schemas before enabling authentication.
                         </p>
                     </div>
                 )}
