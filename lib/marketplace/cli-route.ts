@@ -1,13 +1,11 @@
-import {
-    listCertifiedMarketplacePlugins,
-    readCertifiedMarketplacePlugin,
-} from "@/lib/marketplace/catalog";
+import { listCertifiedMarketplacePlugins } from "@/lib/marketplace/catalog";
 import { cliDirectoryItem, parseCliPluginOperation } from "@/lib/marketplace/cli-protocol";
 import {
     installCliPlugin,
     listCliPluginInstallations,
     uninstallCliPlugin,
 } from "@/lib/marketplace/installations";
+import { readCliPluginDetail } from "@/lib/marketplace/releases";
 import { assertHostedProxyAccess } from "@/lib/proxy/access";
 import { authenticateProxyRequest, proxyAuthErrorResponse, ProxyAuthError, readBearerToken } from "@/lib/proxy/auth";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
@@ -40,7 +38,7 @@ export async function handleCliPluginRequest(
             });
         }
         if (operation.kind === "detail") {
-            return Response.json(cliDirectoryItem(readCertifiedMarketplacePlugin(operation.plugin)));
+            return Response.json(await readCliPluginDetail(admin, operation.plugin));
         }
         if (operation.kind === "install") {
             return Response.json(await installCliPlugin(admin, context, operation.plugin));
