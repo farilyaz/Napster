@@ -1,4 +1,5 @@
 import { startConnectorOAuth } from "@/lib/connectors/oauth-transactions";
+import { authenticateBrowserConnectorRequest } from "@/lib/connectors/browser-auth";
 import { assertHostedProxyAccess } from "@/lib/proxy/access";
 import {
     authenticateProxyRequest,
@@ -29,8 +30,12 @@ export async function POST(
 
         const body = await readBody(request);
         const admin = createSupabaseAdminClient();
-        const context = await authenticateProxyRequest(request, admin);
-        await assertHostedProxyAccess(admin, context);
+        const context = request.headers.get("x-nap-auth-mode") === "browser"
+            ? await authenticateBrowserConnectorRequest(request)
+            : await authenticateProxyRequest(request, admin);
+        if ("cliSessionId" in context) {
+            await assertHostedProxyAccess(admin, context);
+        }
         const result = await startConnectorOAuth(admin, context, connector, body.returnUri);
 
         return Response.json(result, {

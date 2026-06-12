@@ -30,6 +30,7 @@ export default function ConnectorAuthorizeButton({ connector, returnUri }: Props
                 headers: {
                     Authorization: `Bearer ${accessToken}`,
                     "Content-Type": "application/json",
+                    "X-Nap-Auth-Mode": "browser",
                 },
                 body: JSON.stringify({ returnUri }),
             });

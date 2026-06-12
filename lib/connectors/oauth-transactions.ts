@@ -5,7 +5,7 @@ import {
     createOAuthTransaction,
     type OAuthProviderConfig,
 } from "@/lib/connectors/oauth";
-import { ProxyAuthError, type ProxyAuthContext } from "@/lib/proxy/auth";
+import { ProxyAuthError } from "@/lib/proxy/auth";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 
 type SupabaseAdmin = ReturnType<typeof createSupabaseAdminClient>;
@@ -24,7 +24,7 @@ type ConnectorDefinitionRow = {
 
 export async function startConnectorOAuth(
     admin: SupabaseAdmin,
-    context: ProxyAuthContext,
+    context: { profileId: string },
     connectorKey: string,
     returnUri?: string | null
 ) {
