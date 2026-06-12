@@ -34,6 +34,10 @@ export function connectorAdapter(key: string) {
     return adapter;
 }
 
+export function hasConnectorAdapter(key: string) {
+    return adapters.has(key);
+}
+
 export function createExecutionIdentity(requestId?: string, idempotencyKey?: string) {
     return {
         requestId: requestId || crypto.randomUUID(),

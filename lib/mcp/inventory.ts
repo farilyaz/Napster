@@ -1,5 +1,6 @@
 import { ProxyAuthError, type ProxyAuthContext } from "@/lib/proxy/auth";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+import { hasConnectorAdapter } from "@/lib/connectors/sdk";
 
 type SupabaseAdmin = ReturnType<typeof createSupabaseAdminClient>;
 
@@ -30,6 +31,7 @@ type AccountRow = {
         connector_key: string;
         connector_tools: Array<{
             tool_name: string;
+            adapter_key: string;
             title: string;
             description: string;
             input_schema: Record<string, unknown>;
@@ -49,7 +51,7 @@ export async function loadNapMcpTools(
 ): Promise<NapMcpTool[]> {
     let query = admin
         .from("connector_accounts")
-        .select("id, granted_scopes, connector_definitions!inner(connector_key, status, plugin_catalog!inner(scope_status, certification_status), connector_tools!inner(tool_name, title, description, input_schema, output_schema, read_only, destructive, idempotent, externally_visible, requires_confirmation, status))")
+        .select("id, granted_scopes, connector_definitions!inner(connector_key, status, plugin_catalog!inner(scope_status, certification_status), connector_tools!inner(tool_name, adapter_key, title, description, input_schema, output_schema, read_only, destructive, idempotent, externally_visible, requires_confirmation, status))")
         .eq("status", "active")
         .is("revoked_at", null)
         .eq("connector_definitions.status", "active")
@@ -66,7 +68,9 @@ export async function loadNapMcpTools(
 }
 
 export function normalizeInventory(accounts: AccountRow[]): NapMcpTool[] {
-    return accounts.flatMap((account) => account.connector_definitions.connector_tools.map((tool) => ({
+    return accounts.flatMap((account) => account.connector_definitions.connector_tools
+        .filter((tool) => hasConnectorAdapter(tool.adapter_key))
+        .map((tool) => ({
         name: `${account.connector_definitions.connector_key}__${tool.tool_name}`,
         title: tool.title,
         description: tool.description,
@@ -84,5 +88,5 @@ export function normalizeInventory(accounts: AccountRow[]): NapMcpTool[] {
             "nap/scopes": account.granted_scopes,
             "nap/requiresConfirmation": tool.requires_confirmation,
         },
-    }))).sort((left, right) => left.name.localeCompare(right.name));
+        }))).sort((left, right) => left.name.localeCompare(right.name));
 }

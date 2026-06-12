@@ -2,6 +2,9 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { normalizeInventory } from "../lib/mcp/inventory";
+import { registerConnectorAdapter } from "../lib/connectors/sdk";
+
+registerConnectorAdapter({ key: "github.create_issue", execute: async () => ({}) });
 
 test("MCP inventory namespaces tools and preserves safety annotations", () => {
     const tools = normalizeInventory([{
@@ -11,6 +14,7 @@ test("MCP inventory namespaces tools and preserves safety annotations", () => {
             connector_key: "nap_connector_0123456789abcdef",
             connector_tools: [{
                 tool_name: "create_issue",
+                adapter_key: "github.create_issue",
                 title: "Create issue",
                 description: "Create a provider issue.",
                 input_schema: { type: "object", properties: { title: { type: "string" } } },
@@ -51,6 +55,7 @@ function tool(tool_name: string) {
     return {
         tool_name,
         title: tool_name,
+        adapter_key: "github.create_issue",
         description: tool_name,
         input_schema: { type: "object" },
         output_schema: null,
