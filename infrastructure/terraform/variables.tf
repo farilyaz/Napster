@@ -94,3 +94,8 @@ variable "provider_secret_arns" {
   default     = []
   sensitive   = true
 }
+
+variable "cloudfront_bundle_public_key_pem" {
+  description = "PEM-encoded public key used to verify signed CloudFront bundle URLs."
+  type        = string
+}
