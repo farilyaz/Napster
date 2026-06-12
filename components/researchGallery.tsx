@@ -17,7 +17,7 @@ export default function ResearchGallery({ papers }: { papers: ContentPage[] }) {
     }, [papers.length]);
 
     return (
-        <section className="pt-14">
+        <section className="hidden pt-14 sm:block">
             <div className="flex h-[520px] w-full gap-3 overflow-hidden max-lg:h-auto max-lg:flex-col">
                 {papers.map((paper, index) => {
                     const active = index === activeIndex;

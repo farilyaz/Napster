@@ -37,7 +37,7 @@ export default function Research() {
 
                 <ResearchGallery papers={researchPapers} />
 
-                <section className="pt-18">
+                <section className="hidden pt-18 sm:block">
                     <h2 className="text-2xl font-black tracking-[-0.03em] sm:text-3xl">
                         <span className="text-[#3D3D3D]">Read</span>{" "}
                         <span className="text-white">Papers</span>
