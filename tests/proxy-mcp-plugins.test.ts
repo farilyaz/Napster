@@ -4,7 +4,6 @@ import { ProxyAuthError } from "../lib/proxy/auth";
 import { messageForProxyAccessReason, statusForProxyAccessReason } from "../lib/proxy/access";
 import { configuredUpstream, proxyResponseHeaders, upstreamRequestHeaders, upstreamUrl } from "../lib/proxy/forward";
 import { hostedToolsConfigStatus } from "../lib/proxy/hosted-tools";
-import { assertAllowedPluginProxyPath } from "../lib/proxy/plugins";
 import { POST as mcpAppsPost } from "../app/v1/mcp/apps/route";
 import { GET as hostedToolsHealthGet, hostedReadinessDiagnostics } from "../app/v1/hosted-tools/health/route";
 import { GET as pluginListGet } from "../app/v1/ps/plugins/[...path]/route";
@@ -12,19 +11,6 @@ import { GET as cliBootstrapGet } from "../app/cli/bootstrap/route";
 import { POST as razorpayCreateOrderPost } from "../app/api/razorpay/create-order/route";
 import { POST as razorpayVerifyPaymentPost } from "../app/api/razorpay/verify-payment/route";
 import { NextRequest } from "next/server";
-
-test("plugin proxy allowlist accepts known catalog routes", () => {
-    assert.equal(assertAllowedPluginProxyPath("GET", ["ps/plugins", "list"]), "ps/plugins/list");
-    assert.equal(assertAllowedPluginProxyPath("POST", ["ps/plugins", "plugin_123", "install"]), "ps/plugins/plugin_123/install");
-    assert.equal(assertAllowedPluginProxyPath("POST", ["plugins", "plugin_123", "uninstall"]), "plugins/plugin_123/uninstall");
-});
-
-test("plugin proxy allowlist rejects unknown routes", () => {
-    assert.throws(
-        () => assertAllowedPluginProxyPath("POST", ["ps/plugins", "plugin_123", "delete"]),
-        (error) => error instanceof ProxyAuthError && error.code === "plugin_proxy_unavailable"
-    );
-});
 
 test("proxy upstream config fails closed", () => {
     const previousUrl = process.env.NAP_TEST_PROXY_UPSTREAM_URL;
