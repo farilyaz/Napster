@@ -32,7 +32,7 @@ where installation.plugin_id = catalog.id
   and catalog.scope_status = 'excluded';
 
 update public.connector_accounts account
-set status = 'disabled', revoked_at = coalesce(account.revoked_at, now()), updated_at = now()
+set status = 'revoked', revoked_at = coalesce(account.revoked_at, now()), updated_at = now()
 from public.connector_definitions definition
 join public.plugin_catalog catalog on catalog.id = definition.plugin_id
 where account.connector_id = definition.id
