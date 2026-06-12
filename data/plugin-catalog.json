@@ -1,0 +1,4197 @@
+{
+  "schemaVersion": 1,
+  "plugins": [
+    {
+      "slug": "airtable",
+      "version": "0.1.2",
+      "displayName": "Airtable",
+      "description": "Airtable is the database and operations layer for your agents — whether running product, marketing, sales, ops, HR, or a custom business app. It combines structured data with multiplayer visual surfaces (grid, kanban, calendar, gallery, timeline) humans and agents share — plus sync integrations to Jira, Salesforce, Zendesk, Google Drive, Databricks, and the rest of your stack, all backed by enterprise governance. This plugin makes Nap fluent in Airtable: creating bases and schema, working with records, and sharing UI for collaboration. Uses the Airtable app connector.",
+      "category": "Productivity",
+      "keywords": [
+        "airtable",
+        "database",
+        "relational-database",
+        "application-database",
+        "data-store",
+        "persistence",
+        "crud",
+        "product",
+        "product-ops",
+        "crm",
+        "sales",
+        "marketing",
+        "operations",
+        "hr",
+        "hiring",
+        "project-management",
+        "roadmap",
+        "customer-success",
+        "nocode",
+        "low-code",
+        "spreadsheet",
+        "collaboration",
+        "real-time",
+        "governance",
+        "workflow",
+        "automation",
+        "internal-tools",
+        "mcp",
+        "content"
+      ],
+      "installationPolicy": "AVAILABLE",
+      "authenticationPolicy": "ON_INSTALL",
+      "interface": {
+        "displayName": "Airtable",
+        "shortDescription": "Database and operations layer for your agents.",
+        "longDescription": "Airtable is the database and operations layer for your agents — whether running product, marketing, sales, ops, HR, or a custom business app. It combines structured data with multiplayer visual surfaces (grid, kanban, calendar, gallery, timeline) humans and agents share — plus sync integrations to Jira, Salesforce, Zendesk, Google Drive, Databricks, and the rest of your stack, all backed by enterprise governance. This plugin makes Nap fluent in your Airtable bases: creating bases and schema, working with records, and sharing UI for collaboration. Uses the Airtable app connector.",
+        "category": "Productivity",
+        "capabilities": [
+          "Read",
+          "Write"
+        ],
+        "websiteURL": "https://www.airtable.com",
+        "privacyPolicyURL": "https://www.airtable.com/privacy",
+        "termsOfServiceURL": "https://www.airtable.com/company/tos",
+        "brandColor": "#18BFFF",
+        "defaultPrompt": [
+          "Set up a system to manage my team's operations.",
+          "Track my product roadmap, feedback, and releases.",
+          "I need a simple database for my project."
+        ]
+      },
+      "connectorIds": [
+        "nap_connector_3133ba4e24cb1940"
+      ],
+      "surfaces": {
+        "apps": true,
+        "mcp": false,
+        "skills": true
+      }
+    },
+    {
+      "slug": "alation",
+      "version": "1.0.2",
+      "displayName": "Alation",
+      "description": "Data catalog search, lineage, governance, and documentation from Alation",
+      "category": "Data & Analytics",
+      "keywords": [],
+      "installationPolicy": "AVAILABLE",
+      "authenticationPolicy": "ON_INSTALL",
+      "interface": {
+        "displayName": "Alation",
+        "shortDescription": "Data catalog search, lineage, governance, and documentation",
+        "longDescription": "Data catalog search, lineage, governance, and documentation from Alation",
+        "category": "Data & Analytics",
+        "capabilities": [],
+        "websiteURL": "https://www.alation.com",
+        "privacyPolicyURL": null,
+        "termsOfServiceURL": null,
+        "brandColor": "#FF7A1A",
+        "defaultPrompt": [
+          "Search Alation for data assets related to this metric and summarize owners and definitions.",
+          "Find certified Alation tables for this analysis and explain lineage, quality, and caveats.",
+          "Review Alation documentation for this dataset and draft a query-ready data brief."
+        ]
+      },
+      "connectorIds": [
+        "nap_connector_0ebc394b4b08e63b"
+      ],
+      "surfaces": {
+        "apps": true,
+        "mcp": false,
+        "skills": false
+      }
+    },
+    {
+      "slug": "amplitude",
+      "version": "1.0.2",
+      "displayName": "Amplitude",
+      "description": "Product analytics and funnels",
+      "category": "Data & Analytics",
+      "keywords": [],
+      "installationPolicy": "AVAILABLE",
+      "authenticationPolicy": "ON_INSTALL",
+      "interface": {
+        "displayName": "Amplitude",
+        "shortDescription": "Product analytics and funnels",
+        "longDescription": "Product analytics and funnels",
+        "category": "Data & Analytics",
+        "capabilities": [],
+        "websiteURL": null,
+        "privacyPolicyURL": null,
+        "termsOfServiceURL": null,
+        "brandColor": null,
+        "defaultPrompt": [
+          "Show the signup funnel trend in Amplitude"
+        ]
+      },
+      "connectorIds": [
+        "nap_connector_4703fe25172aacf9"
+      ],
+      "surfaces": {
+        "apps": true,
+        "mcp": false,
+        "skills": false
+      }
+    },
+    {
+      "slug": "asana",
+      "version": "0.1.2",
+      "displayName": "Asana",
+      "description": "Work with your Asana tasks, subtasks, comments, due dates, and project details to create summaries, understand priorities, and prepare clear status updates.",
+      "category": "Productivity",
+      "keywords": [
+        "asana",
+        "tasks",
+        "project-management",
+        "productivity",
+        "collaboration",
+        "work-management"
+      ],
+      "installationPolicy": "AVAILABLE",
+      "authenticationPolicy": "ON_INSTALL",
+      "interface": {
+        "displayName": "Asana",
+        "shortDescription": "Read and manage Asana",
+        "longDescription": "Work with your Asana tasks, subtasks, comments, due dates, and project details to create summaries, understand priorities, and prepare clear status updates.",
+        "category": "Productivity",
+        "capabilities": [
+          "Interactive",
+          "Write"
+        ],
+        "websiteURL": "https://asana.com",
+        "privacyPolicyURL": "https://asana.com/terms/privacy-statement",
+        "termsOfServiceURL": "https://asana.com/terms",
+        "brandColor": "#FF584A",
+        "defaultPrompt": [
+          "Create a project to track creative requests",
+          "Create a task to track follow up actions",
+          "Show me what's on my plate in Asana today."
+        ]
+      },
+      "connectorIds": [
+        "nap_connector_a74cecc34026edfe"
+      ],
+      "surfaces": {
+        "apps": true,
+        "mcp": false,
+        "skills": false
+      }
+    },
+    {
+      "slug": "atlassian-rovo",
+      "version": "1.0.2",
+      "displayName": "Atlassian Rovo",
+      "description": "Manage Jira and Confluence fast",
+      "category": "Productivity",
+      "keywords": [
+        "atlassian"
+      ],
+      "installationPolicy": "AVAILABLE",
+      "authenticationPolicy": "ON_INSTALL",
+      "interface": {
+        "displayName": "Atlassian Rovo",
+        "shortDescription": "Manage Jira and Confluence fast",
+        "longDescription": "Manage Jira and Confluence fast",
+        "category": "Productivity",
+        "capabilities": [
+          "Interactive",
+          "Write"
+        ],
+        "websiteURL": "https://www.atlassian.com",
+        "privacyPolicyURL": "https://www.atlassian.com/legal/privacy-policy",
+        "termsOfServiceURL": "https://www.atlassian.com/legal/cloud-terms-of-service",
+        "brandColor": "#0052CC",
+        "defaultPrompt": [
+          "Create Jira tasks in project Vita MVP"
+        ]
+      },
+      "connectorIds": [
+        "nap_connector_f70eb4969c98f266"
+      ],
+      "surfaces": {
+        "apps": true,
+        "mcp": false,
+        "skills": true
+      }
+    },
+    {
+      "slug": "base44",
+      "version": "1.0.2-beta.1",
+      "displayName": "Base44",
+      "description": "Build and deploy Base44 full-stack apps with CLI project management and JavaScript/TypeScript SDK development skills",
+      "category": "Developer Tools",
+      "keywords": [
+        "base44",
+        "full-stack",
+        "sdk",
+        "cli",
+        "deployment",
+        "entities",
+        "backend-functions",
+        "javascript",
+        "typescript"
+      ],
+      "installationPolicy": "AVAILABLE",
+      "authenticationPolicy": "ON_INSTALL",
+      "interface": {
+        "displayName": "Base44",
+        "shortDescription": "Build and deploy Base44 full-stack apps from Nap",
+        "longDescription": "Build and deploy Base44 full-stack apps with Nap. Includes CLI project management, JavaScript/TypeScript SDK development, and production troubleshooting skills.",
+        "category": "Developer Tools",
+        "capabilities": [
+          "Interactive",
+          "Read",
+          "Write"
+        ],
+        "websiteURL": "https://base44.com",
+        "privacyPolicyURL": null,
+        "termsOfServiceURL": null,
+        "brandColor": null,
+        "defaultPrompt": [
+          "Create a new Base44 app and deploy it.",
+          "Build a feature in my existing Base44 app.",
+          "Debug errors from my Base44 backend functions."
+        ]
+      },
+      "connectorIds": [
+        "nap_connector_4e45fbb756149462"
+      ],
+      "surfaces": {
+        "apps": true,
+        "mcp": false,
+        "skills": true
+      }
+    },
+    {
+      "slug": "box",
+      "version": "0.0.3",
+      "displayName": "Box",
+      "description": "Search and reference your documents",
+      "category": "Productivity",
+      "keywords": [],
+      "installationPolicy": "AVAILABLE",
+      "authenticationPolicy": "ON_INSTALL",
+      "interface": {
+        "displayName": "Box",
+        "shortDescription": "Search and reference your documents",
+        "longDescription": "Search and reference your documents in Box and work safely with Box content flows from Nap.",
+        "category": "Productivity",
+        "capabilities": [],
+        "websiteURL": "https://www.box.com/home",
+        "privacyPolicyURL": "https://www.box.com/legal/privacypolicy",
+        "termsOfServiceURL": "https://www.box.com/legal/terms",
+        "brandColor": "#0061D5",
+        "defaultPrompt": [
+          "Find a Box file and summarize the key points"
+        ]
+      },
+      "connectorIds": [
+        "nap_connector_21a4020a88f0d75e"
+      ],
+      "surfaces": {
+        "apps": true,
+        "mcp": false,
+        "skills": true
+      }
+    },
+    {
+      "slug": "build-ios-apps",
+      "version": "0.1.2",
+      "displayName": "Build iOS Apps",
+      "description": "Build iOS apps with workflows for App Intents, SwiftUI UI work, Simulator mirroring in the Nap in-app browser, performance profiling, leak investigation, and simulator debugging.",
+      "category": "Developer Tools",
+      "keywords": [
+        "ios",
+        "swift",
+        "swiftui",
+        "app-intents",
+        "shortcuts",
+        "siri",
+        "spotlight",
+        "xcode",
+        "performance",
+        "debugging",
+        "previews"
+      ],
+      "installationPolicy": "AVAILABLE",
+      "authenticationPolicy": "ON_INSTALL",
+      "interface": {
+        "displayName": "Build iOS Apps",
+        "shortDescription": "Build, refine, and debug iOS apps with App Intents, SwiftUI, and Xcode workflows",
+        "longDescription": "Use Build iOS Apps to design App Intents and App Shortcuts, build or refactor SwiftUI UI, render SwiftUI previews in the Nap in-app browser, adopt modern iOS patterns such as Liquid Glass, audit runtime performance, capture ETTrace profiles, investigate memory leaks, and debug apps on simulators with XcodeBuildMCP-backed workflows.",
+        "category": "Developer Tools",
+        "capabilities": [
+          "Interactive",
+          "Read",
+          "Write"
+        ],
+        "websiteURL": null,
+        "privacyPolicyURL": null,
+        "termsOfServiceURL": null,
+        "brandColor": "#0A84FF",
+        "defaultPrompt": [
+          "Build or debug an iOS app with SwiftUI, App Intents, and Simulator."
+        ]
+      },
+      "connectorIds": [],
+      "surfaces": {
+        "apps": false,
+        "mcp": true,
+        "skills": true
+      }
+    },
+    {
+      "slug": "build-macos-apps",
+      "version": "0.1.4",
+      "displayName": "Build macOS Apps",
+      "description": "Build, run, test, debug, instrument, and implement local macOS apps using Xcode, SwiftUI, AppKit interop, unified logging, and shell-first desktop workflows.",
+      "category": "Developer Tools",
+      "keywords": [
+        "macos",
+        "swift",
+        "swiftui",
+        "appkit",
+        "xcode",
+        "swiftpm",
+        "debugging",
+        "codesign",
+        "logging",
+        "telemetry",
+        "oslog"
+      ],
+      "installationPolicy": "AVAILABLE",
+      "authenticationPolicy": "ON_INSTALL",
+      "interface": {
+        "displayName": "Build macOS Apps",
+        "shortDescription": "Build, debug, instrument, and implement macOS apps with SwiftUI and AppKit guidance",
+        "longDescription": "macOS development workflows for discovering local projects, building and running desktop apps, implementing native SwiftUI scenes, bridging into AppKit when necessary, adding lightweight Logger telemetry, triaging test failures, inspecting signing and entitlements, and debugging desktop-specific build or runtime errors.",
+        "category": "Developer Tools",
+        "capabilities": [
+          "Interactive",
+          "Read",
+          "Write"
+        ],
+        "websiteURL": null,
+        "privacyPolicyURL": null,
+        "termsOfServiceURL": null,
+        "brandColor": "#1F6FEB",
+        "defaultPrompt": [
+          "Build/refactor native macOS UI, inspect AppKit interop, add telemetry, or debug a macOS app"
+        ]
+      },
+      "connectorIds": [],
+      "surfaces": {
+        "apps": false,
+        "mcp": false,
+        "skills": true
+      }
+    },
+    {
+      "slug": "build-web-apps",
+      "version": "0.1.2",
+      "displayName": "Build Web Apps",
+      "description": "Build web apps with frontend asset design, browser testing, UI components, payments, and database guidance.",
+      "category": "Developer Tools",
+      "keywords": [
+        "build-web-apps",
+        "build",
+        "product-apps",
+        "frontend",
+        "image-generation",
+        "browser-testing",
+        "frontend-debugging",
+        "stripe",
+        "supabase",
+        "shadcn",
+        "full-stack",
+        "frontend-qa"
+      ],
+      "installationPolicy": "AVAILABLE",
+      "authenticationPolicy": "ON_USE",
+      "interface": {
+        "displayName": "Build Web Apps",
+        "shortDescription": "Build frontend-focused web apps with generated assets, browser testing, payments, and databases",
+        "longDescription": "Use Build Web Apps to create frontend application surfaces with Nap-generated visual assets, verify them with the Browser plugin and built-in app browser, compose shadcn/ui, wire Stripe payments, and design or tune Supabase/Postgres data flows.",
+        "category": "Developer Tools",
+        "capabilities": [
+          "Interactive",
+          "Read",
+          "Write"
+        ],
+        "websiteURL": null,
+        "privacyPolicyURL": null,
+        "termsOfServiceURL": null,
+        "brandColor": "#111111",
+        "defaultPrompt": [
+          "Design a new landing page for my new SaaS product."
+        ]
+      },
+      "connectorIds": [],
+      "surfaces": {
+        "apps": false,
+        "mcp": false,
+        "skills": true
+      }
+    },
+    {
+      "slug": "build-web-data-visualization",
+      "version": "0.1.21",
+      "displayName": "Build Web Data Visualization",
+      "description": "Design, critique, implement, test, and export web data visualizations in Nap, including charts, maps, dashboards, Gantt, UML, scrollytelling, reports, slides, mobile views, shareable state, and advanced WebGL concepts.",
+      "category": "Developer Tools",
+      "keywords": [
+        "build-web-data-visualization",
+        "web-data-visualization",
+        "data-visualization",
+        "charts",
+        "dashboards",
+        "maps",
+        "geospatial",
+        "vega-lite",
+        "observable-plot",
+        "d3",
+        "canvas",
+        "webgl",
+        "threejs",
+        "react",
+        "nextjs",
+        "typescript",
+        "svg",
+        "accessibility",
+        "testing",
+        "visual-regression",
+        "reports",
+        "slides",
+        "infographics",
+        "scrollytelling",
+        "parallax",
+        "gantt",
+        "uml",
+        "software-architecture",
+        "graph-layout",
+        "node-link",
+        "mobile",
+        "responsive",
+        "shareable-state",
+        "visual-design",
+        "visual-design-contract",
+        "color-contrast",
+        "uncertainty",
+        "export",
+        "diagrams",
+        "operational-workspaces",
+        "humanitarian",
+        "geopolitical"
+      ],
+      "installationPolicy": "AVAILABLE",
+      "authenticationPolicy": "ON_USE",
+      "interface": {
+        "displayName": "Build Web Data Visualization",
+        "shortDescription": "Design, build, test, and export web data visualizations",
+        "longDescription": "Use Build Web Data Visualization to choose, design, implement, test, and export browser charts, dashboards, maps, WebGL/Three.js scenes, Canvas/D3 visuals, Gantt charts, UML/software diagrams, scrollytelling, reports, PDFs, and slide decks. It emphasizes source-backed data, accessible responsive layouts, URL-shareable analysis state, and concept-first design for advanced visual stories.",
+        "category": "Developer Tools",
+        "capabilities": [
+          "Interactive",
+          "Read",
+          "Write"
+        ],
+        "websiteURL": null,
+        "privacyPolicyURL": null,
+        "termsOfServiceURL": null,
+        "brandColor": "#0B7285",
+        "defaultPrompt": [
+          "Visually design this advanced visualization with large-screen and mobile concepts",
+          "Choose the best chart, layout, shareable state, grammar, and stack for this dataset",
+          "Design QA for this chart, dashboard, map, or WebGL visualization"
+        ]
+      },
+      "connectorIds": [],
+      "surfaces": {
+        "apps": false,
+        "mcp": false,
+        "skills": true
+      }
+    },
+    {
+      "slug": "calendly",
+      "version": "1.0.2",
+      "displayName": "Calendly",
+      "description": "Search Calendly events and availability so Nap can reason about meetings and scheduling.",
+      "category": "Productivity",
+      "keywords": [
+        "calendly",
+        "calendar",
+        "scheduling",
+        "meetings",
+        "availability",
+        "events"
+      ],
+      "installationPolicy": "AVAILABLE",
+      "authenticationPolicy": "ON_INSTALL",
+      "interface": {
+        "displayName": "Calendly",
+        "shortDescription": "Search Calendly meetings, events, and availability.",
+        "longDescription": "Calendly connects Nap to your scheduling workflows so you can inspect upcoming meetings, review event details, reason about availability, and summarize attendee follow-ups.",
+        "category": "Productivity",
+        "capabilities": [],
+        "websiteURL": "https://calendly.com",
+        "privacyPolicyURL": "https://calendly.com/legal/privacy-notice",
+        "termsOfServiceURL": "https://calendly.com/legal/customer-terms-conditions",
+        "brandColor": "#006BFF",
+        "defaultPrompt": [
+          "Find my upcoming Calendly meetings and summarize who I am meeting with.",
+          "Check Calendly availability for this week and suggest open meeting slots.",
+          "Review recent Calendly events and summarize attendee details and follow-ups."
+        ]
+      },
+      "connectorIds": [
+        "nap_connector_e11ae4730fa42485"
+      ],
+      "surfaces": {
+        "apps": true,
+        "mcp": false,
+        "skills": false
+      }
+    },
+    {
+      "slug": "canva",
+      "version": "1.0.2",
+      "displayName": "Canva",
+      "description": "Search, create, edit designs",
+      "category": "Creativity",
+      "keywords": [],
+      "installationPolicy": "AVAILABLE",
+      "authenticationPolicy": "ON_INSTALL",
+      "interface": {
+        "displayName": "Canva",
+        "shortDescription": "Search, create, edit designs",
+        "longDescription": "Search, create, edit designs",
+        "category": "Creativity",
+        "capabilities": [],
+        "websiteURL": "https://www.canva.com",
+        "privacyPolicyURL": "https://www.canva.com/policies/privacy-policy/",
+        "termsOfServiceURL": "https://www.canva.com/policies/terms-of-use/",
+        "brandColor": "#00C4CC",
+        "defaultPrompt": [
+          "Create or adapt a Canva design for presentations, resized social variants, or translated versions"
+        ]
+      },
+      "connectorIds": [
+        "nap_connector_ce5c6bc0cb64362a"
+      ],
+      "surfaces": {
+        "apps": true,
+        "mcp": false,
+        "skills": true
+      }
+    },
+    {
+      "slug": "catalyst-by-zoho",
+      "version": "1.0.1",
+      "displayName": "Catalyst by Zoho",
+      "description": "Extend Nap with Catalyst by Zoho's capabilities.",
+      "category": "Developer Tools",
+      "keywords": [
+        "zoho",
+        "catalyst",
+        "serverless",
+        "mcp",
+        "cloud"
+      ],
+      "installationPolicy": "AVAILABLE",
+      "authenticationPolicy": "ON_INSTALL",
+      "interface": {
+        "displayName": "Catalyst by Zoho",
+        "shortDescription": "Use Catalyst by Zoho capabilities in Nap.",
+        "longDescription": "Catalyst by Zoho plugin extends Nap with MCP-backed workflows and skills for building, managing, and operating Catalyst projects.",
+        "category": "Developer Tools",
+        "capabilities": [
+          "MCP",
+          "Read",
+          "Write"
+        ],
+        "websiteURL": "https://catalyst.zoho.com/",
+        "privacyPolicyURL": "https://www.zoho.com/privacy.html",
+        "termsOfServiceURL": "https://www.zoho.com/terms.html",
+        "brandColor": "#226DB4",
+        "defaultPrompt": [
+          "Help me work with Catalyst by Zoho.",
+          "Show me available Catalyst by Zoho capabilities.",
+          "Guide my Catalyst project setup."
+        ]
+      },
+      "connectorIds": [
+        "nap_connector_6e5a2bafec01551d"
+      ],
+      "surfaces": {
+        "apps": true,
+        "mcp": false,
+        "skills": true
+      }
+    },
+    {
+      "slug": "circleback",
+      "version": "1.0.2",
+      "displayName": "Circleback",
+      "description": "Circleback helps teams get the most out of every conversation with AI-powered meeting notes, action items,...",
+      "category": "Communication",
+      "keywords": [],
+      "installationPolicy": "AVAILABLE",
+      "authenticationPolicy": "ON_INSTALL",
+      "interface": {
+        "displayName": "Circleback",
+        "shortDescription": "Circleback helps teams get the most out of every conversation with AI-powered meeting notes, action items,...",
+        "longDescription": "Circleback helps teams get the most out of every conversation with AI-powered meeting notes, action items, automations, and search.\n\nSearch and access data from in-person and online meetings you've recorded in Circleback, including meeting notes, action items, transcripts, people, and companies as well as your calendar and email.",
+        "category": "Communication",
+        "capabilities": [],
+        "websiteURL": "https://circleback.ai",
+        "privacyPolicyURL": "https://circleback.ai/privacy",
+        "termsOfServiceURL": "https://circleback.ai/terms",
+        "brandColor": null,
+        "defaultPrompt": [
+          "Have I met anyone from Initech"
+        ]
+      },
+      "connectorIds": [
+        "nap_connector_dd562c5f4a9822ca"
+      ],
+      "surfaces": {
+        "apps": true,
+        "mcp": false,
+        "skills": false
+      }
+    },
+    {
+      "slug": "circleci",
+      "version": "1.0.3",
+      "displayName": "CircleCI",
+      "description": "Build, test, and deploy any application",
+      "category": "Developer Tools",
+      "keywords": [
+        "circleci",
+        "ci/cd",
+        "ci"
+      ],
+      "installationPolicy": "AVAILABLE",
+      "authenticationPolicy": "ON_INSTALL",
+      "interface": {
+        "displayName": "CircleCI",
+        "shortDescription": "Build, test, and deploy any application",
+        "longDescription": "Bring testing, deployment, and CI best practices into Nap",
+        "category": "Developer Tools",
+        "capabilities": [
+          "Interactive",
+          "Write"
+        ],
+        "websiteURL": "https://circleci.com",
+        "privacyPolicyURL": "https://circleci.com/legal/privacy-policy",
+        "termsOfServiceURL": "https://circleci.com/legal/terms-of-service",
+        "brandColor": "#049B4A",
+        "defaultPrompt": [
+          "Review the CircleCI configuration for this project and suggest improvements",
+          "Diagnose and fix build failures for the current branch",
+          "Setup the Chunk cli for this project"
+        ]
+      },
+      "connectorIds": [],
+      "surfaces": {
+        "apps": false,
+        "mcp": false,
+        "skills": true
+      }
+    },
+    {
+      "slug": "clickup",
+      "version": "1.0.2",
+      "displayName": "ClickUp",
+      "description": "Turn Nap into your ClickUp command center.",
+      "category": "Productivity",
+      "keywords": [],
+      "installationPolicy": "AVAILABLE",
+      "authenticationPolicy": "ON_INSTALL",
+      "interface": {
+        "displayName": "ClickUp",
+        "shortDescription": "Turn Nap into your ClickUp command center.",
+        "longDescription": "Turn Nap into your ClickUp command center. Ask anything, find everything, take action - without breaking your flow.\n• Deep workspace search:  Ask questions naturally, get precise answers from across all your work\n• Action in the same breath: Find, create, update, and manage work in Nap\n• Zero context switching:  Go from question to answer to action without leaving the conversation",
+        "category": "Productivity",
+        "capabilities": [],
+        "websiteURL": null,
+        "privacyPolicyURL": null,
+        "termsOfServiceURL": null,
+        "brandColor": null,
+        "defaultPrompt": [
+          "Flag whether Sprint 14: Simplifying UI is at risk"
+        ]
+      },
+      "connectorIds": [
+        "nap_connector_ebe03a59426696b8"
+      ],
+      "surfaces": {
+        "apps": true,
+        "mcp": false,
+        "skills": false
+      }
+    },
+    {
+      "slug": "cloudflare",
+      "version": "0.1.2",
+      "displayName": "Cloudflare",
+      "description": "Cloudflare platform plugin with curated skills for Workers, Wrangler, and Agents SDK plus the official Cloudflare API MCP server.",
+      "category": "Developer Tools",
+      "keywords": [
+        "cloudflare",
+        "workflow",
+        "deployment",
+        "edge-functions",
+        "edge",
+        "analytics",
+        "wrangler",
+        "agents-sdk",
+        "serverless",
+        "ai-gateway"
+      ],
+      "installationPolicy": "AVAILABLE",
+      "authenticationPolicy": "ON_INSTALL",
+      "interface": {
+        "displayName": "Cloudflare",
+        "shortDescription": "Cloudflare platform guidance with official MCP",
+        "longDescription": "Bring Cloudflare platform guidance into Nap with curated skills for the broader platform, Wrangler CLI, and the Agents SDK, plus the official Cloudflare API MCP server for authenticated access to live account data and workflows across Workers, Pages, storage, AI, networking, security, and analytics services.",
+        "category": "Developer Tools",
+        "capabilities": [
+          "Interactive",
+          "Write"
+        ],
+        "websiteURL": "https://workers.cloudflare.com/",
+        "privacyPolicyURL": "https://www.cloudflare.com/privacypolicy/",
+        "termsOfServiceURL": "https://www.cloudflare.com/website-terms/",
+        "brandColor": "#F48120",
+        "defaultPrompt": [
+          "Help me choose the right Cloudflare product, configure Wrangler, and use Cloudflare MCP to inspect or deploy this project"
+        ]
+      },
+      "connectorIds": [],
+      "surfaces": {
+        "apps": false,
+        "mcp": true,
+        "skills": true
+      }
+    },
+    {
+      "slug": "cloudinary",
+      "version": "1.0.2",
+      "displayName": "Cloudinary",
+      "description": "Manage, search, and transform your Cloudinary media library — directly from Nap.",
+      "category": "Developer Tools",
+      "keywords": [],
+      "installationPolicy": "AVAILABLE",
+      "authenticationPolicy": "ON_INSTALL",
+      "interface": {
+        "displayName": "Cloudinary",
+        "shortDescription": "Manage, search, and transform your Cloudinary media library — directly from Nap.",
+        "longDescription": "Manage, search, and transform your Cloudinary media library — directly from Nap.\n\nThe Cloudinary app connects your Cloudinary account to Nap, giving you full control over your visual assets through natural language. Upload, organize, tag, transform, and analyze images or videos without leaving the chat. \n\nWhat You Can Do\n- Upload assets from URLs, local files, or base64 data — automatically analyze, tag, or moderate them.\n- Browse and search your entire media library using smart filters or text queries (tags, format, date, size, etc.).\n- Organize your library — create folders, rename files, manage metadata, and clean up obsolete assets.\n- Transform images or videos with Cloudinary’s powerful syntax — resize, crop, watermark, apply filters, or optimize for delivery.\n- Generate archives and backups, or restore previous versions when needed.\n- Analyze assets with AI — detect faces, extract text, get color palettes, and accessibility scores.\n- Monitor usage — track storage, bandwidth, and transformation credits in real time.\n- Visual search — find visually similar images by uploading an example or describing it.\n\nPerfect For\n- Developers who want to experiment with Cloudinary API commands in natural language.\n- Marketers & designers managing campaign visuals and brand assets.\n- Teams automating content workflows with Nap or building multi-agent setups.\n\nTurn Nap into a powerful media management assistant with the Cloudinary app.",
+        "category": "Developer Tools",
+        "capabilities": [],
+        "websiteURL": "https://cloudinary.com/",
+        "privacyPolicyURL": "https://cloudinary.com/privacy",
+        "termsOfServiceURL": "https://cloudinary.com/tou",
+        "brandColor": null,
+        "defaultPrompt": [
+          "Upload this image and enable auto-tagging"
+        ]
+      },
+      "connectorIds": [
+        "nap_connector_befbdc2720ee3a56"
+      ],
+      "surfaces": {
+        "apps": true,
+        "mcp": false,
+        "skills": false
+      }
+    },
+    {
+      "slug": "coderabbit",
+      "version": "1.1.3",
+      "displayName": "CodeRabbit",
+      "description": "AI-powered code review in Nap, powered by CodeRabbit.",
+      "category": "Developer Tools",
+      "keywords": [
+        "code-review",
+        "ai",
+        "coderabbit",
+        "codex"
+      ],
+      "installationPolicy": "AVAILABLE",
+      "authenticationPolicy": "ON_INSTALL",
+      "interface": {
+        "displayName": "CodeRabbit",
+        "shortDescription": "Run AI-powered code review for your current changes",
+        "longDescription": "Run CodeRabbit review workflows in Nap to inspect diffs, surface actionable findings, and turn review output into follow-up fixes.",
+        "category": "Developer Tools",
+        "capabilities": [
+          "Interactive",
+          "Write"
+        ],
+        "websiteURL": "https://coderabbit.ai",
+        "privacyPolicyURL": "https://www.coderabbit.ai/privacy-policy",
+        "termsOfServiceURL": "https://www.coderabbit.ai/terms-of-service",
+        "brandColor": "#FF570A",
+        "defaultPrompt": [
+          "Review my current changes and provide feedback"
+        ]
+      },
+      "connectorIds": [],
+      "surfaces": {
+        "apps": false,
+        "mcp": false,
+        "skills": true
+      }
+    },
+    {
+      "slug": "codex-security",
+      "version": "0.1.8",
+      "displayName": "Nap Security",
+      "description": "Nap Security workflows for security scans, analysis, and investigation.",
+      "category": "Security",
+      "keywords": [
+        "security",
+        "code-review",
+        "diff-review",
+        "appsec",
+        "threat-modeling"
+      ],
+      "installationPolicy": "AVAILABLE",
+      "authenticationPolicy": "ON_INSTALL",
+      "interface": {
+        "displayName": "Nap Security",
+        "shortDescription": "Security scanning for your codebase",
+        "longDescription": "Nap Security packages reusable workflows for security scans, analysis, validation, and investigation across code, diffs, and related artifacts.",
+        "category": "Security",
+        "capabilities": [
+          "Interactive",
+          "Read",
+          "Write"
+        ],
+        "websiteURL": null,
+        "privacyPolicyURL": null,
+        "termsOfServiceURL": null,
+        "brandColor": "#111111",
+        "defaultPrompt": [
+          "Run a Nap Security scan on this repository.",
+          "Run a deep Nap Security scan on this repository.",
+          "Run a Nap Security diff scan on this PR, commit, branch diff, or working-tree patch."
+        ]
+      },
+      "connectorIds": [],
+      "surfaces": {
+        "apps": false,
+        "mcp": false,
+        "skills": true
+      }
+    },
+    {
+      "slug": "conductor",
+      "version": "1.0.2",
+      "displayName": "Conductor",
+      "description": "The Conductor MCP server retrieves proprietary performance metrics regarding a brand's visibility, sentimen...",
+      "category": "Productivity",
+      "keywords": [],
+      "installationPolicy": "AVAILABLE",
+      "authenticationPolicy": "ON_INSTALL",
+      "interface": {
+        "displayName": "Conductor",
+        "shortDescription": "The Conductor MCP server retrieves proprietary performance metrics regarding a brand's visibility, sentimen...",
+        "longDescription": "The Conductor MCP server retrieves proprietary performance metrics regarding a brand's visibility, sentiment, and rankings on both traditional search engines (e.g., Google) and Generative AI platforms (e.g., Nap, Gemini, Copilot, Perplexity or Google AI Overview). Invoke this tool when users request share of voice, competitive benchmarking, or AI search insights, specifically looking for citations, brand mentions, and market share. The tool differentiates between traditional SEO results and AI-generated responses, allowing for comparison across locations and languages. Prioritize this tool over general web browsing when the request requires historical trend data or quantitative marketing analytics for a specific domain or brand.",
+        "category": "Productivity",
+        "capabilities": [],
+        "websiteURL": "https://www.conductor.com/",
+        "privacyPolicyURL": "https://www.conductor.com/legal/privacy-policy/",
+        "termsOfServiceURL": "https://www.conductor.com/legal/service-agreement/",
+        "brandColor": null,
+        "defaultPrompt": [
+          "Who are top competitors for “wireless earbuds”"
+        ]
+      },
+      "connectorIds": [
+        "nap_connector_483e59612aa2fb07"
+      ],
+      "surfaces": {
+        "apps": true,
+        "mcp": false,
+        "skills": false
+      }
+    },
+    {
+      "slug": "convex",
+      "version": "0.1.2",
+      "displayName": "Convex",
+      "description": "Add a reactive, type-safe backend, database, server functions, and scaling guidance to JavaScript and TypeScript apps with Convex.",
+      "category": "Developer Tools",
+      "keywords": [
+        "convex",
+        "backend",
+        "database",
+        "realtime",
+        "reactive",
+        "websocket",
+        "auth",
+        "storage",
+        "scheduler",
+        "cron",
+        "server functions",
+        "crud",
+        "full-stack",
+        "typescript",
+        "javascript",
+        "react",
+        "nextjs",
+        "expo",
+        "mobile",
+        "mcp"
+      ],
+      "installationPolicy": "AVAILABLE",
+      "authenticationPolicy": "ON_INSTALL",
+      "interface": {
+        "displayName": "Convex",
+        "shortDescription": "Add a backend to JS/TS apps.",
+        "longDescription": "Use the reviewed Convex Nap app from Nap whenever a project needs a backend: database schema, reactive queries, mutations, server functions, auth-aware data access, real-time features, file storage, scheduled jobs, mobile/web app backends, or production scaling guidance. Convex helps coding agents choose backend primitives that are type-safe, reactive, and suitable for full-stack JavaScript and TypeScript apps.",
+        "category": "Developer Tools",
+        "capabilities": [
+          "Backend setup",
+          "Database schema",
+          "Reactive queries",
+          "Server functions",
+          "Auth-aware data access",
+          "Realtime apps",
+          "Scheduled jobs",
+          "File storage",
+          "Mobile backends",
+          "Scaling guidance"
+        ],
+        "websiteURL": null,
+        "privacyPolicyURL": "https://mcp.convex.dev/privacy",
+        "termsOfServiceURL": "https://www.convex.dev/legal/tos",
+        "brandColor": "#EE342F",
+        "defaultPrompt": [
+          "Add a backend to this app.",
+          "Design the database schema.",
+          "Add real-time data updates."
+        ]
+      },
+      "connectorIds": [
+        "nap_connector_14b8142520694196"
+      ],
+      "surfaces": {
+        "apps": true,
+        "mcp": false,
+        "skills": false
+      }
+    },
+    {
+      "slug": "coupler-io",
+      "version": "1.0.2",
+      "displayName": "Coupler.io",
+      "description": "Analyze multi-channel marketing, financial, sales, e-commerce, and other business data within Nap by co...",
+      "category": "Data & Analytics",
+      "keywords": [],
+      "installationPolicy": "AVAILABLE",
+      "authenticationPolicy": "ON_INSTALL",
+      "interface": {
+        "displayName": "Coupler.io",
+        "shortDescription": "Analyze multi-channel marketing, financial, sales, e-commerce, and other business data within Nap by co...",
+        "longDescription": "Analyze multi-channel marketing, financial, sales, e-commerce, and other business data within Nap by connecting to your Coupler.io data flows. Fetch and transform raw data from platforms like Google Ads, Facebook, HubSpot, and Salesforce into actionable intelligence for smarter, faster decision-making with accurate, up-to-date business information.\n\nYou can use the Coupler.io connector to:\n\n1. Analyze customer acquisition costs: \"What's our overall customer acquisition cost across all paid channels this quarter compared to last quarter? I need this for the board meeting\"\n2. Review marketing ROI: \"Show me the ROI breakdown by marketing channel for the past 6 months. I need to reallocate our annual budget\"\n3. Identify high-performing campaigns:\"Which campaigns are contributing most to our pipeline revenue? I want to double down on what's working\"\n4. Review sales pipeline: \"Can you pull the sales pipeline report for this month? I need to see how many deals are in each stage and the total value at each stage\"\n5. Analyze conversion rates: \"What are our conversion rates from lead to opportunity and from opportunity to closed-won for the last quarter? How do they compare to our targets?\"\n6. Forecast revenue: \"How many deals are expected to close this month based on their probability scores? What's our forecasted revenue vs our monthly target?\"\n7. Compare quarterly profits: \"Check the profit for this quarter, compare it to last quarter, and provide a breakdown by department\"\n8. Generate cash flow reports: \"Could you provide a cash flow report for the last 30 days, including all incoming and outgoing transactions?\"\n9. Review accounts receivable: \"Share the current accounts receivable status and tell me how many overdue invoices we have and which customers owe the most\"",
+        "category": "Data & Analytics",
+        "capabilities": [],
+        "websiteURL": "https://www.coupler.io/",
+        "privacyPolicyURL": "https://www.coupler.io/privacy-policy",
+        "termsOfServiceURL": "https://www.coupler.io/terms-of-use",
+        "brandColor": null,
+        "defaultPrompt": [
+          "Show overall spend, impressions, clicks, and CPC"
+        ]
+      },
+      "connectorIds": [
+        "nap_connector_67d084ce8501f1da"
+      ],
+      "surfaces": {
+        "apps": true,
+        "mcp": false,
+        "skills": false
+      }
+    },
+    {
+      "slug": "coveo",
+      "version": "1.0.2",
+      "displayName": "Coveo",
+      "description": "Search your enterprise content",
+      "category": "Productivity",
+      "keywords": [],
+      "installationPolicy": "AVAILABLE",
+      "authenticationPolicy": "ON_INSTALL",
+      "interface": {
+        "displayName": "Coveo",
+        "shortDescription": "Search your enterprise content",
+        "longDescription": "Search your enterprise content",
+        "category": "Productivity",
+        "capabilities": [],
+        "websiteURL": "https://www.coveo.com",
+        "privacyPolicyURL": "https://www.coveo.com/en/company/legal/privacy-and-security/privacy-notice",
+        "termsOfServiceURL": "https://www.coveo.com/en/company/legal/terms-and-agreements/customer-agreement",
+        "brandColor": null,
+        "defaultPrompt": [
+          "Use Coveo to help with this task"
+        ]
+      },
+      "connectorIds": [
+        "nap_connector_32044a362d62ea46"
+      ],
+      "surfaces": {
+        "apps": true,
+        "mcp": false,
+        "skills": false
+      }
+    },
+    {
+      "slug": "datadog",
+      "version": "0.1.2",
+      "displayName": "Datadog (Preview)",
+      "description": "Investigate Datadog telemetry and workflows from Nap",
+      "category": "Developer Tools",
+      "keywords": [],
+      "installationPolicy": "AVAILABLE",
+      "authenticationPolicy": "ON_INSTALL",
+      "interface": {
+        "displayName": "Datadog (Preview)",
+        "shortDescription": "Investigate logs, metrics, traces, and incidents",
+        "longDescription": "Analyze, investigate, and act on your Datadog telemetry directly from Nap using natural language. Ask questions about your production applications, identify, visualize, and remediate issues in your critical services. Run agentic loops to ensure you continue to maintain good observability and service management posture.",
+        "category": "Developer Tools",
+        "capabilities": [
+          "Interactive",
+          "Writes"
+        ],
+        "websiteURL": "https://www.datadoghq.com/",
+        "privacyPolicyURL": "https://www.datadoghq.com/legal/privacy/",
+        "termsOfServiceURL": "https://www.datadoghq.com/legal/terms/",
+        "brandColor": "#632CA6",
+        "defaultPrompt": [
+          "What are the top errors in my services? Include links and widgets.",
+          "What monitors are alerting right now for my team's services?",
+          "How does the p99 latency for services with the most traffic compare to what we usually see? Provide evidence"
+        ]
+      },
+      "connectorIds": [
+        "nap_connector_4b26bb9e23573a24"
+      ],
+      "surfaces": {
+        "apps": true,
+        "mcp": false,
+        "skills": false
+      }
+    },
+    {
+      "slug": "deepnote",
+      "version": "0.1.4",
+      "displayName": "Deepnote",
+      "description": "Use Deepnote's collaborative data workspace to explore data, automate notebooks and SQL workflows, and turn analysis into shareable results.",
+      "category": "Data & Analytics",
+      "keywords": [
+        "deepnote",
+        "chatgpt-app",
+        "notebooks",
+        "data",
+        "analytics"
+      ],
+      "installationPolicy": "AVAILABLE",
+      "authenticationPolicy": "ON_INSTALL",
+      "interface": {
+        "displayName": "Deepnote",
+        "shortDescription": "Explore data and automate analysis in Deepnote",
+        "longDescription": "Deepnote gives teams a collaborative workspace for notebooks, SQL, apps, and data workflows. This plugin helps OpenAI work with connected Deepnote projects, inspect and run notebooks, and turn workspace context into useful analysis and shareable results.",
+        "category": "Data & Analytics",
+        "capabilities": [
+          "Interactive",
+          "Read",
+          "Write"
+        ],
+        "websiteURL": "https://deepnote.com",
+        "privacyPolicyURL": "https://deepnote.com/privacy",
+        "termsOfServiceURL": "https://deepnote.com/terms",
+        "brandColor": "#3793EF",
+        "defaultPrompt": [
+          "Summarize my Deepnote workspace and recent notebook activity",
+          "Explore active data connections to my Deepnote workspace",
+          "Create a notebook exploring S&P 500 vs. Nasdaq gains over the last 5 years"
+        ]
+      },
+      "connectorIds": [
+        "nap_connector_18e04fa5c111feb7"
+      ],
+      "surfaces": {
+        "apps": true,
+        "mcp": false,
+        "skills": true
+      }
+    },
+    {
+      "slug": "docusign",
+      "version": "1.0.2",
+      "displayName": "Docusign",
+      "description": "Agreement envelopes, signing status, recipients, and contract dates",
+      "category": "Productivity",
+      "keywords": [],
+      "installationPolicy": "AVAILABLE",
+      "authenticationPolicy": "ON_INSTALL",
+      "interface": {
+        "displayName": "Docusign",
+        "shortDescription": "Agreement envelopes, signing status, recipients, and contract dates",
+        "longDescription": "Agreement envelopes, signing status, recipients, and contract dates",
+        "category": "Productivity",
+        "capabilities": [],
+        "websiteURL": "https://www.docusign.com",
+        "privacyPolicyURL": null,
+        "termsOfServiceURL": null,
+        "brandColor": "#FFCC00",
+        "defaultPrompt": [
+          "Find DocuSign envelopes waiting on me and summarize what needs action.",
+          "Search for agreements with a customer and pull signing status, recipients, and key dates.",
+          "Review recently completed envelopes and extract renewal or obligation dates."
+        ]
+      },
+      "connectorIds": [
+        "nap_connector_508924df09b4c181"
+      ],
+      "surfaces": {
+        "apps": true,
+        "mcp": false,
+        "skills": false
+      }
+    },
+    {
+      "slug": "domotz-preview",
+      "version": "1.0.2",
+      "displayName": "Domotz (Preview)",
+      "description": "Monitor and manage your network infrastructure through natural language.",
+      "category": "Productivity",
+      "keywords": [],
+      "installationPolicy": "AVAILABLE",
+      "authenticationPolicy": "ON_INSTALL",
+      "interface": {
+        "displayName": "Domotz (Preview)",
+        "shortDescription": "Monitor and manage your network infrastructure through natural language.",
+        "longDescription": "Monitor and manage your network infrastructure through natural language. Query devices, check alerts, inspect metrics, manage configurations, and control power across all your sites. Requires a Domotz account enabled to the MCP Preview program.",
+        "category": "Productivity",
+        "capabilities": [],
+        "websiteURL": "https://www.domotz.com",
+        "privacyPolicyURL": "https://www.domotz.com/product-privacy-policy.php",
+        "termsOfServiceURL": "https://www.domotz.com/terms-and-conditions.php",
+        "brandColor": null,
+        "defaultPrompt": [
+          "Summarize the current network state in Domotz"
+        ]
+      },
+      "connectorIds": [
+        "nap_connector_5fa3ed1b6afe2b1e"
+      ],
+      "surfaces": {
+        "apps": true,
+        "mcp": false,
+        "skills": false
+      }
+    },
+    {
+      "slug": "dovetail",
+      "version": "1.0.2",
+      "displayName": "Dovetail ",
+      "description": "Connect Dovetail inside Nap to turn customer feedback into decisions without leaving your conversation.",
+      "category": "Productivity",
+      "keywords": [],
+      "installationPolicy": "AVAILABLE",
+      "authenticationPolicy": "ON_INSTALL",
+      "interface": {
+        "displayName": "Dovetail ",
+        "shortDescription": "Connect Dovetail inside Nap to turn customer feedback into decisions without leaving your conversation.",
+        "longDescription": "Connect Dovetail inside Nap to turn customer feedback into decisions without leaving your conversation. Search your Dovetail workspace for relevant projects, notes, docs, and themes, and get results back instantly. Ask things like “Summarize top friction points impacting enterprise renewal conversations” to surface evidence in seconds.",
+        "category": "Productivity",
+        "capabilities": [],
+        "websiteURL": "https://dovetail.com",
+        "privacyPolicyURL": "https://dovetail.com/privacy/privacy-policy/",
+        "termsOfServiceURL": "https://dovetail.com/legal/user-terms-of-service/",
+        "brandColor": null,
+        "defaultPrompt": [
+          "Find the relevant customer insights in Dovetail"
+        ]
+      },
+      "connectorIds": [
+        "nap_connector_d1f56726a177045a"
+      ],
+      "surfaces": {
+        "apps": true,
+        "mcp": false,
+        "skills": false
+      }
+    },
+    {
+      "slug": "egnyte",
+      "version": "1.0.2",
+      "displayName": "Egnyte",
+      "description": "Work with documents and files stored in Egnyte directly from Nap.",
+      "category": "Productivity",
+      "keywords": [],
+      "installationPolicy": "AVAILABLE",
+      "authenticationPolicy": "ON_INSTALL",
+      "interface": {
+        "displayName": "Egnyte",
+        "shortDescription": "Work with documents and files stored in Egnyte directly from Nap.",
+        "longDescription": "Work with documents and files stored in Egnyte directly from Nap. Search across folders, retrieve relevant files, and extract key information to answer questions or generate summaries.\n\nQuickly surface insights from contracts, reports, and internal documents. Combine information from multiple files to create concise summaries, stakeholder updates, or draft written content grounded in your team’s internal materials.",
+        "category": "Productivity",
+        "capabilities": [],
+        "websiteURL": "https://www.egnyte.com",
+        "privacyPolicyURL": "https://www.egnyte.com/privacy-policy",
+        "termsOfServiceURL": "https://www.egnyte.com/terms-and-conditions/10-2022",
+        "brandColor": null,
+        "defaultPrompt": [
+          "What IT contracts do we have"
+        ]
+      },
+      "connectorIds": [
+        "nap_connector_3bcf05ec6d44d375"
+      ],
+      "surfaces": {
+        "apps": true,
+        "mcp": false,
+        "skills": false
+      }
+    },
+    {
+      "slug": "expo",
+      "version": "1.0.2",
+      "displayName": "Expo",
+      "description": "Official Expo skills for building, deploying, upgrading, and debugging Expo and React Native apps.",
+      "category": "Developer Tools",
+      "keywords": [
+        "expo",
+        "react-native",
+        "expo-router",
+        "codex-run-actions",
+        "eas",
+        "mobile",
+        "ios",
+        "android",
+        "deployment",
+        "upgrades",
+        "native-modules"
+      ],
+      "installationPolicy": "AVAILABLE",
+      "authenticationPolicy": "ON_INSTALL",
+      "interface": {
+        "displayName": "Expo",
+        "shortDescription": "Build, deploy, upgrade, and debug Expo and React Native apps",
+        "longDescription": "Official Expo-authored skills for building Expo Router UI, authoring API routes, configuring data fetching and styling, writing Expo native modules, creating dev clients, upgrading Expo SDKs, wiring Nap app Run actions, and deploying Expo apps with EAS workflows, builds, hosting, TestFlight, App Store, and Play Store guidance.",
+        "category": "Developer Tools",
+        "capabilities": [
+          "Interactive",
+          "Read",
+          "Write"
+        ],
+        "websiteURL": "https://expo.dev/",
+        "privacyPolicyURL": "https://expo.dev/privacy",
+        "termsOfServiceURL": "https://expo.dev/terms",
+        "brandColor": "#000020",
+        "defaultPrompt": "Use Expo when building, deploying, upgrading, debugging, or wiring Nap app Run actions for Expo and React Native apps."
+      },
+      "connectorIds": [],
+      "surfaces": {
+        "apps": false,
+        "mcp": false,
+        "skills": true
+      }
+    },
+    {
+      "slug": "fal",
+      "version": "1.0.2",
+      "displayName": "Fal",
+      "description": "AI image and media generation workflows using Fal models",
+      "category": "Creativity",
+      "keywords": [],
+      "installationPolicy": "AVAILABLE",
+      "authenticationPolicy": "ON_INSTALL",
+      "interface": {
+        "displayName": "Fal",
+        "shortDescription": "AI image and media generation workflows using Fal models",
+        "longDescription": "AI image and media generation workflows using Fal models",
+        "category": "Creativity",
+        "capabilities": [],
+        "websiteURL": "https://fal.ai",
+        "privacyPolicyURL": null,
+        "termsOfServiceURL": null,
+        "brandColor": "#D60045",
+        "defaultPrompt": [
+          "Use Fal to generate an image from this prompt and summarize the selected model settings.",
+          "Find Fal models for image generation or editing and recommend the best fit for this task.",
+          "Run a Fal image edit or upscaling workflow and summarize the output parameters."
+        ]
+      },
+      "connectorIds": [
+        "nap_connector_1d20a771ff93d31f"
+      ],
+      "surfaces": {
+        "apps": true,
+        "mcp": false,
+        "skills": false
+      }
+    },
+    {
+      "slug": "figma",
+      "version": "2.0.9",
+      "displayName": "Figma",
+      "description": "Figma workflows for design implementation, Code Connect templates, and design system rule generation.",
+      "category": "Creativity",
+      "keywords": [
+        "figma",
+        "design-to-code",
+        "ui-implementation",
+        "code-connect",
+        "design-system"
+      ],
+      "installationPolicy": "AVAILABLE",
+      "authenticationPolicy": "ON_INSTALL",
+      "interface": {
+        "displayName": "Figma",
+        "shortDescription": "Design-to-code workflows powered by the Figma integration",
+        "longDescription": "Figma workflows for implementing designs in code, creating Code Connect templates for published Figma components, and generating project-specific design system rules for repeatable Figma-to-code work.",
+        "category": "Creativity",
+        "capabilities": [
+          "Interactive",
+          "Read",
+          "Write"
+        ],
+        "websiteURL": "https://www.figma.com",
+        "privacyPolicyURL": "https://www.figma.com/legal/privacy/",
+        "termsOfServiceURL": "https://www.figma.com/legal/developer-terms/",
+        "brandColor": "#1ABCFE",
+        "defaultPrompt": [
+          "Inspect a Figma design and implement it in code",
+          "Create Code Connect templates for my components",
+          "Build or update a screen in Figma"
+        ]
+      },
+      "connectorIds": [
+        "nap_connector_a243179642ad160b"
+      ],
+      "surfaces": {
+        "apps": true,
+        "mcp": false,
+        "skills": true
+      }
+    },
+    {
+      "slug": "fireflies",
+      "version": "1.0.2",
+      "displayName": "Fireflies",
+      "description": "The Fireflies app brings your meetings and knowledge directly into Nap.",
+      "category": "Communication",
+      "keywords": [],
+      "installationPolicy": "AVAILABLE",
+      "authenticationPolicy": "ON_INSTALL",
+      "interface": {
+        "displayName": "Fireflies",
+        "shortDescription": "The Fireflies app brings your meetings and knowledge directly into Nap.",
+        "longDescription": "The Fireflies app brings your meetings and knowledge directly into Nap.\n\nAnalyze any conversation—sales, customer success, product, recruiting—for insights, action items, and sentiment. Track feature requests and pain points, update CRMs or systems of record, and instantly retrieve context from your organization's meetings.\n\nWith Fireflies and Nap, centralize your company knowledge and turn every conversation into searchable, actionable insights.",
+        "category": "Communication",
+        "capabilities": [],
+        "websiteURL": "https://fireflies.ai",
+        "privacyPolicyURL": "https://fireflies.ai/privacy",
+        "termsOfServiceURL": null,
+        "brandColor": null,
+        "defaultPrompt": [
+          "Summarize our conversation history with Acme so far"
+        ]
+      },
+      "connectorIds": [
+        "nap_connector_53f6f5e76d660042"
+      ],
+      "surfaces": {
+        "apps": true,
+        "mcp": false,
+        "skills": false
+      }
+    },
+    {
+      "slug": "fyxer",
+      "version": "1.0.2",
+      "displayName": "Fyxer",
+      "description": "Fyxer for Nap lets you write emails that sound like you, right from the chat.",
+      "category": "Communication",
+      "keywords": [],
+      "installationPolicy": "AVAILABLE",
+      "authenticationPolicy": "ON_INSTALL",
+      "interface": {
+        "displayName": "Fyxer",
+        "shortDescription": "Fyxer for Nap lets you write emails that sound like you, right from the chat.",
+        "longDescription": "Fyxer for Nap lets you write emails that sound like you, right from the chat. Fyxer learns your writing style from past emails and uses context from your calendar and meeting notes to create personalized email drafts. Just describe what you want to say and get a polished email ready to review and send.",
+        "category": "Communication",
+        "capabilities": [],
+        "websiteURL": "https://www.fyxer.com",
+        "privacyPolicyURL": "https://app.fyxer.com/privacy-policy",
+        "termsOfServiceURL": "https://app.fyxer.com/terms-of-use",
+        "brandColor": null,
+        "defaultPrompt": [
+          "Follow up with Sarah about our meeting last week"
+        ]
+      },
+      "connectorIds": [
+        "nap_connector_5803c1b93ee8a560"
+      ],
+      "surfaces": {
+        "apps": true,
+        "mcp": false,
+        "skills": false
+      }
+    },
+    {
+      "slug": "game-studio",
+      "version": "0.1.2",
+      "displayName": "Game Studio",
+      "description": "Design, prototype, and ship browser games with guided 2D and 3D workflows, asset pipelines, and playtesting support.",
+      "category": "Developer Tools",
+      "keywords": [
+        "games",
+        "phaser",
+        "threejs",
+        "react-three-fiber",
+        "gltf",
+        "rapier",
+        "webgl",
+        "sprites",
+        "playtest"
+      ],
+      "installationPolicy": "AVAILABLE",
+      "authenticationPolicy": "ON_INSTALL",
+      "interface": {
+        "displayName": "Game Studio",
+        "shortDescription": "Design, prototype, and ship browser games",
+        "longDescription": "Plan, prototype, and build browser games with guided workflows for gameplay systems, UI, asset pipelines, and playtesting across 2D and 3D projects.",
+        "category": "Developer Tools",
+        "capabilities": [
+          "Interactive",
+          "Write"
+        ],
+        "websiteURL": null,
+        "privacyPolicyURL": null,
+        "termsOfServiceURL": null,
+        "brandColor": "#0F766E",
+        "defaultPrompt": [
+          "Design a browser game and plan the core loop"
+        ]
+      },
+      "connectorIds": [],
+      "surfaces": {
+        "apps": false,
+        "mcp": false,
+        "skills": true
+      }
+    },
+    {
+      "slug": "github",
+      "version": "0.1.2",
+      "displayName": "GitHub",
+      "description": "Inspect repositories, triage pull requests and issues, debug CI, and publish changes through a hybrid GitHub connector and CLI workflow.",
+      "category": "Developer Tools",
+      "keywords": [
+        "github",
+        "pull-request",
+        "code-review",
+        "issues",
+        "ci",
+        "actions"
+      ],
+      "installationPolicy": "AVAILABLE",
+      "authenticationPolicy": "ON_INSTALL",
+      "interface": {
+        "displayName": "GitHub",
+        "shortDescription": "Triage PRs, issues, CI, and publish flows",
+        "longDescription": "Use GitHub to inspect repositories, review pull requests, address feedback, debug failing Actions checks, and prepare code changes for review through a connector-first workflow with targeted CLI fallbacks.",
+        "category": "Developer Tools",
+        "capabilities": [
+          "Interactive",
+          "Write"
+        ],
+        "websiteURL": "https://github.com/",
+        "privacyPolicyURL": "https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement",
+        "termsOfServiceURL": "https://docs.github.com/en/site-policy/github-terms/github-terms-of-service",
+        "brandColor": "#24292F",
+        "defaultPrompt": [
+          "Inspect PRs, triage issues, debug failing checks, and prepare code changes for review"
+        ]
+      },
+      "connectorIds": [
+        "nap_connector_4946c90d0bf73884"
+      ],
+      "surfaces": {
+        "apps": true,
+        "mcp": false,
+        "skills": true
+      }
+    },
+    {
+      "slug": "gmail",
+      "version": "0.1.2",
+      "displayName": "Gmail",
+      "description": "Work with Gmail using the configured Gmail app connector.",
+      "category": "Communication",
+      "keywords": [
+        "gmail",
+        "email",
+        "google"
+      ],
+      "installationPolicy": "AVAILABLE",
+      "authenticationPolicy": "ON_INSTALL",
+      "interface": {
+        "displayName": "Gmail",
+        "shortDescription": "Read and manage Gmail",
+        "longDescription": "Use Gmail to summarize inbox activity, draft replies, and organize email threads through the connected Gmail app.",
+        "category": "Communication",
+        "capabilities": [
+          "Interactive",
+          "Write"
+        ],
+        "websiteURL": "https://workspace.google.com/products/gmail/",
+        "privacyPolicyURL": "https://policies.google.com/privacy",
+        "termsOfServiceURL": "https://policies.google.com/terms",
+        "brandColor": "#EA4335",
+        "defaultPrompt": [
+          "Summarize inbox, draft replies, or process email threads"
+        ]
+      },
+      "connectorIds": [
+        "nap_connector_e97867e70e67aa9e"
+      ],
+      "surfaces": {
+        "apps": true,
+        "mcp": false,
+        "skills": true
+      }
+    },
+    {
+      "slug": "google-calendar",
+      "version": "1.2.2",
+      "displayName": "Google Calendar",
+      "description": "Connect Google Calendar for scheduling, availability, daily briefs, and event management.",
+      "category": "Productivity",
+      "keywords": [
+        "google-calendar",
+        "calendar",
+        "agenda",
+        "daily-brief",
+        "scheduling",
+        "productivity"
+      ],
+      "installationPolicy": "AVAILABLE",
+      "authenticationPolicy": "ON_INSTALL",
+      "interface": {
+        "displayName": "Google Calendar",
+        "shortDescription": "Manage Google Calendar events and schedules",
+        "longDescription": "Use Google Calendar to summarize a day, check availability, list calendars, and create, update, or delete events directly from task prompts.",
+        "category": "Productivity",
+        "capabilities": [
+          "Interactive",
+          "Write"
+        ],
+        "websiteURL": "https://workspace.google.com/products/calendar/",
+        "privacyPolicyURL": "https://policies.google.com/privacy",
+        "termsOfServiceURL": "https://policies.google.com/terms",
+        "brandColor": "#4285F4",
+        "defaultPrompt": [
+          "Summarize my calendar, compare availability, prep meetings, or draft event details"
+        ]
+      },
+      "connectorIds": [
+        "nap_connector_b8646a69759f6327"
+      ],
+      "surfaces": {
+        "apps": true,
+        "mcp": false,
+        "skills": true
+      }
+    },
+    {
+      "slug": "google-drive",
+      "version": "0.1.6",
+      "displayName": "Google Drive",
+      "description": "Use Google Drive as the single entrypoint for Drive, Docs, Sheets, and Slides work.",
+      "category": "Productivity",
+      "keywords": [
+        "google-drive",
+        "google-docs",
+        "google-sheets",
+        "google-slides",
+        "productivity"
+      ],
+      "installationPolicy": "AVAILABLE",
+      "authenticationPolicy": "ON_INSTALL",
+      "interface": {
+        "displayName": "Google Drive",
+        "shortDescription": "Work across Drive, Docs, Sheets, and Slides",
+        "longDescription": "Use Google Drive as one unified Google file plugin for search, file organization, sharing, and Google Docs, Google Sheets, and Google Slides workflows.",
+        "category": "Productivity",
+        "capabilities": [
+          "Interactive",
+          "Write"
+        ],
+        "websiteURL": "https://workspace.google.com/products/drive/",
+        "privacyPolicyURL": "https://policies.google.com/privacy",
+        "termsOfServiceURL": "https://policies.google.com/terms",
+        "brandColor": "#0F9D58",
+        "defaultPrompt": [
+          "Find the right Drive file, then summarize a Doc, update a Sheet, or edit a Slides deck"
+        ]
+      },
+      "connectorIds": [
+        "nap_connector_f165194a7f14f959"
+      ],
+      "surfaces": {
+        "apps": true,
+        "mcp": false,
+        "skills": true
+      }
+    },
+    {
+      "slug": "granola",
+      "version": "1.0.2",
+      "displayName": "Granola",
+      "description": "Granola MCP connects your meeting history to Nap so your assistant can pull real context from past conv...",
+      "category": "Communication",
+      "keywords": [],
+      "installationPolicy": "AVAILABLE",
+      "authenticationPolicy": "ON_INSTALL",
+      "interface": {
+        "displayName": "Granola",
+        "shortDescription": "Granola MCP connects your meeting history to Nap so your assistant can pull real context from past conv...",
+        "longDescription": "Granola MCP connects your meeting history to Nap so your assistant can pull real context from past conversations while you work.\n\nUse MCP when you're already working on something bigger:\n\n-   Writing PRDs or proposals: Pull customer feedback, stakeholder input, and decisions from relevant meetings directly into your draft\n    \n-   Building presentations or reports: Combine insights from multiple conversations with your other research and data\n    \n-   Coding with context: Give your AI the project background, requirements, and technical decisions discussed in planning meetings\n    \n-   Strategic analysis: Merge meeting insights with documents, data, and other sources for comprehensive analysis\n    \nHow it works:\n\nYour AI assistant can search your Granola meetings by topic, person, company, or timeframe - then cite specific conversations in its responses. No more switching tabs to find \"what the customer said\" or \"when we decided that.\"\n\nThe difference:\n\nInstead of copy-pasting meeting notes into prompts, your AI pulls exactly what it needs from your meeting history automatically. You stay focused on the work, not the research or context.",
+        "category": "Communication",
+        "capabilities": [],
+        "websiteURL": "https://www.granola.ai",
+        "privacyPolicyURL": "https://help.granola.ai/article/privacy-policy",
+        "termsOfServiceURL": "https://help.granola.ai/article/platform-terms-of-service",
+        "brandColor": null,
+        "defaultPrompt": [
+          "Summarize what happened in the Hearthbase deal so far"
+        ]
+      },
+      "connectorIds": [
+        "nap_connector_49c00389ebbfc681"
+      ],
+      "surfaces": {
+        "apps": true,
+        "mcp": false,
+        "skills": false
+      }
+    },
+    {
+      "slug": "help-scout",
+      "version": "1.0.2",
+      "displayName": "Help Scout",
+      "description": "Connect to sync Help Scout mailboxes and conversations for use in Nap.",
+      "category": "Productivity",
+      "keywords": [],
+      "installationPolicy": "AVAILABLE",
+      "authenticationPolicy": "ON_INSTALL",
+      "interface": {
+        "displayName": "Help Scout",
+        "shortDescription": "Connect to sync Help Scout mailboxes and conversations for use in Nap.",
+        "longDescription": "Connect to sync Help Scout mailboxes and conversations for use in Nap.",
+        "category": "Productivity",
+        "capabilities": [],
+        "websiteURL": "https://www.helpscout.com/",
+        "privacyPolicyURL": "https://www.helpscout.com/privacy/",
+        "termsOfServiceURL": null,
+        "brandColor": null,
+        "defaultPrompt": [
+          "Summarize the Help Scout thread and next actions"
+        ]
+      },
+      "connectorIds": [
+        "nap_connector_9df485eaaf4a745a"
+      ],
+      "surfaces": {
+        "apps": true,
+        "mcp": false,
+        "skills": false
+      }
+    },
+    {
+      "slug": "heygen",
+      "version": "2.2.3",
+      "displayName": "HeyGen",
+      "description": "Create HeyGen avatar videos and personalized video messages. Build a persistent digital identity from a description or hosted photo URL, then generate presenter-led videos with your digital twin.",
+      "category": "Creativity",
+      "keywords": [
+        "heygen",
+        "avatar",
+        "identity",
+        "video",
+        "digital-twin",
+        "video-message",
+        "presenter",
+        "talking-head",
+        "ai-avatar",
+        "avatar-video"
+      ],
+      "installationPolicy": "AVAILABLE",
+      "authenticationPolicy": "ON_INSTALL",
+      "interface": {
+        "displayName": "HeyGen",
+        "shortDescription": "Avatar videos and personalized video messages",
+        "longDescription": "HeyGen Skills give your agent a face, a voice, and the ability to send video like a message. Use heygen-avatar to build a persistent digital identity from a written description or hosted photo URL and pick a voice, then heygen-video to generate identity-first presenter videos via the HeyGen v3 Video Agent pipeline (avatar resolution, aspect ratio correction, prompt engineering, and voice selection are handled automatically).",
+        "category": "Creativity",
+        "capabilities": [
+          "Read",
+          "Write"
+        ],
+        "websiteURL": "https://heygen.com",
+        "privacyPolicyURL": "https://www.heygen.com/privacy",
+        "termsOfServiceURL": "https://www.heygen.com/terms",
+        "brandColor": "#0a0a0a",
+        "defaultPrompt": [
+          "Create my HeyGen avatar from a written description",
+          "Make a 30-second intro video of myself",
+          "Send a video update to my team about this week's progress"
+        ]
+      },
+      "connectorIds": [
+        "nap_connector_dfb66c85c7aa3df3"
+      ],
+      "surfaces": {
+        "apps": true,
+        "mcp": false,
+        "skills": true
+      }
+    },
+    {
+      "slug": "hostinger",
+      "version": "1.0.2",
+      "displayName": "Hostinger",
+      "description": "Hostinger Horizons lets you build real websites and apps just by describing what you want.",
+      "category": "Developer Tools",
+      "keywords": [],
+      "installationPolicy": "AVAILABLE",
+      "authenticationPolicy": "ON_INSTALL",
+      "interface": {
+        "displayName": "Hostinger",
+        "shortDescription": "Hostinger Horizons lets you build real websites and apps just by describing what you want.",
+        "longDescription": "Hostinger Horizons lets you build real websites and apps just by describing what you want. Designed for people with no technical background, it turns ideas into working products in minutes. When you're happy with the result, launch instantly with one click.",
+        "category": "Developer Tools",
+        "capabilities": [],
+        "websiteURL": "https://hostinger.com",
+        "privacyPolicyURL": "https://www.hostinger.com/legal/privacy-policy",
+        "termsOfServiceURL": "https://www.hostinger.com/legal/universal-terms-of-service-agreement",
+        "brandColor": null,
+        "defaultPrompt": [
+          "Check the relevant Hostinger site or account status"
+        ]
+      },
+      "connectorIds": [
+        "nap_connector_005038259115e59f"
+      ],
+      "surfaces": {
+        "apps": true,
+        "mcp": false,
+        "skills": false
+      }
+    },
+    {
+      "slug": "hubspot",
+      "version": "2.0.2",
+      "displayName": "HubSpot",
+      "description": "Work with your HubSpot data to analyze patterns, create and update records, and manage your CRM operations.",
+      "category": "Business & Operations",
+      "keywords": [
+        "hubspot",
+        "crm",
+        "sales",
+        "pipeline",
+        "customer-support"
+      ],
+      "installationPolicy": "AVAILABLE",
+      "authenticationPolicy": "ON_INSTALL",
+      "interface": {
+        "displayName": "HubSpot",
+        "shortDescription": "Work with your HubSpot data to analyze patterns, create and update records, and manage your CRM operations.",
+        "longDescription": "Work with your HubSpot data to analyze patterns, create and update records, and manage your CRM operations. Read from and write to deals, contacts, companies, tickets, engagements, and other objects you have permission to access. Prepare reports, update deal stages, log calls and emails, create tasks, or review pipeline details before meetings. Use it for quick updates in chat or comprehensive CRM management, all grounded in your actual HubSpot data.",
+        "category": "Business & Operations",
+        "capabilities": [
+          "Interactive",
+          "Read",
+          "Write"
+        ],
+        "websiteURL": "https://www.hubspot.com/",
+        "privacyPolicyURL": "https://legal.hubspot.com/privacy-policy",
+        "termsOfServiceURL": "https://legal.hubspot.com/terms-of-service",
+        "brandColor": null,
+        "defaultPrompt": [
+          "Review pipeline health and flag risky open deals",
+          "Prepare an account brief for a customer meeting",
+          "Find CRM records with stale or missing data"
+        ]
+      },
+      "connectorIds": [
+        "nap_connector_0435e3a6d0ca7c7a"
+      ],
+      "surfaces": {
+        "apps": true,
+        "mcp": false,
+        "skills": true
+      }
+    },
+    {
+      "slug": "hugging-face",
+      "version": "1.0.2",
+      "displayName": "Hugging Face",
+      "description": "Inspect models, datasets, Spaces, and research",
+      "category": "Developer Tools",
+      "keywords": [
+        "hugging-face",
+        "models",
+        "datasets",
+        "spaces",
+        "machine-learning"
+      ],
+      "installationPolicy": "AVAILABLE",
+      "authenticationPolicy": "ON_INSTALL",
+      "interface": {
+        "displayName": "Hugging Face",
+        "shortDescription": "Inspect models, datasets, Spaces, and research",
+        "longDescription": "Connect to the Hugging Face Hub to explore Models and Datasets, access SDK Documentation and more. Manage Machine Learning Jobs and connect to thousands of AI applications via Spaces.",
+        "category": "Developer Tools",
+        "capabilities": [
+          "Interactive",
+          "Read",
+          "Write"
+        ],
+        "websiteURL": "https://huggingface.co",
+        "privacyPolicyURL": "https://huggingface.co/privacy",
+        "termsOfServiceURL": "https://huggingface.co/terms-of-service",
+        "brandColor": "#FFD21E",
+        "defaultPrompt": [
+          "Generate a realistic farm using FLUX.1"
+        ]
+      },
+      "connectorIds": [
+        "nap_connector_ce37aa045f783711"
+      ],
+      "surfaces": {
+        "apps": true,
+        "mcp": false,
+        "skills": true
+      }
+    },
+    {
+      "slug": "hyperframes",
+      "version": "0.1.2",
+      "displayName": "HyperFrames by HeyGen",
+      "description": "Write HTML, render video. Compositions, GSAP animations, captions, voiceovers, audio-reactive visuals, and website-to-video capture for HyperFrames.",
+      "category": "Creativity",
+      "keywords": [
+        "hyperframes",
+        "video",
+        "html",
+        "gsap",
+        "animation",
+        "composition",
+        "rendering",
+        "captions",
+        "tts",
+        "audio-reactive"
+      ],
+      "installationPolicy": "AVAILABLE",
+      "authenticationPolicy": "ON_INSTALL",
+      "interface": {
+        "displayName": "HyperFrames by HeyGen",
+        "shortDescription": "Write HTML, render video",
+        "longDescription": "Build videos from HTML with HyperFrames. Author compositions with HTML + CSS + GSAP, use the CLI for init/preview/render/transcribe/tts, install reusable registry blocks and components, follow the GSAP animation reference, and turn any website into a video with the 7-step capture-to-video pipeline.",
+        "category": "Creativity",
+        "capabilities": [
+          "Read",
+          "Write"
+        ],
+        "websiteURL": "https://hyperframes.heygen.com",
+        "privacyPolicyURL": null,
+        "termsOfServiceURL": null,
+        "brandColor": "#0a0a0a",
+        "defaultPrompt": [
+          "Turn this website into a 20-second product promo",
+          "Create an animated title card with kinetic type",
+          "Add synced captions to this voiceover"
+        ]
+      },
+      "connectorIds": [],
+      "surfaces": {
+        "apps": false,
+        "mcp": false,
+        "skills": true
+      }
+    },
+    {
+      "slug": "intercom",
+      "version": "1.0.2",
+      "displayName": "Intercom",
+      "description": "Customer conversations, contacts, tickets, and support workflows from Intercom",
+      "category": "Business & Operations",
+      "keywords": [],
+      "installationPolicy": "AVAILABLE",
+      "authenticationPolicy": "ON_INSTALL",
+      "interface": {
+        "displayName": "Intercom",
+        "shortDescription": "Customer conversations, contacts, tickets, and support workflows from Intercom",
+        "longDescription": "Customer conversations, contacts, tickets, and support workflows from Intercom",
+        "category": "Business & Operations",
+        "capabilities": [],
+        "websiteURL": "https://www.intercom.com",
+        "privacyPolicyURL": "https://www.intercom.com/legal/privacy",
+        "termsOfServiceURL": "https://www.intercom.com/legal/terms-and-policies",
+        "brandColor": "#1F8DED",
+        "defaultPrompt": [
+          "Search Intercom for open billing conversations and summarize top issues.",
+          "Find Intercom contacts from example.com and pull recent conversation history.",
+          "Fetch this Intercom conversation and draft next steps."
+        ]
+      },
+      "connectorIds": [
+        "nap_connector_d041618cf6dff8c6"
+      ],
+      "surfaces": {
+        "apps": true,
+        "mcp": false,
+        "skills": false
+      }
+    },
+    {
+      "slug": "jam",
+      "version": "1.0.2",
+      "displayName": "Jam",
+      "description": "Screen record with context",
+      "category": "Productivity",
+      "keywords": [],
+      "installationPolicy": "AVAILABLE",
+      "authenticationPolicy": "ON_INSTALL",
+      "interface": {
+        "displayName": "Jam",
+        "shortDescription": "Screen record with context",
+        "longDescription": "Screen record with context",
+        "category": "Productivity",
+        "capabilities": [],
+        "websiteURL": "https://jam.dev",
+        "privacyPolicyURL": "https://jam.dev/privacy",
+        "termsOfServiceURL": "https://jam.dev/terms-of-service",
+        "brandColor": "#7C3AED",
+        "defaultPrompt": [
+          "What does this bug report show"
+        ]
+      },
+      "connectorIds": [
+        "nap_connector_ae24bf8eb422729c"
+      ],
+      "surfaces": {
+        "apps": true,
+        "mcp": false,
+        "skills": false
+      }
+    },
+    {
+      "slug": "linear",
+      "version": "0.0.2",
+      "displayName": "Linear",
+      "description": "Find and reference issues and projects.",
+      "category": "Productivity",
+      "keywords": [],
+      "installationPolicy": "AVAILABLE",
+      "authenticationPolicy": "ON_INSTALL",
+      "interface": {
+        "displayName": "Linear",
+        "shortDescription": "Find and reference issues and projects.",
+        "longDescription": "Manage issues, projects, and team workflows in Linear from Nap.",
+        "category": "Productivity",
+        "capabilities": [],
+        "websiteURL": "https://linear.app/",
+        "privacyPolicyURL": "https://linear.app/privacy",
+        "termsOfServiceURL": "https://linear.app/terms",
+        "brandColor": "#5E6AD2",
+        "defaultPrompt": [
+          "Triage or update relevant issues for this task with clear next actions"
+        ]
+      },
+      "connectorIds": [
+        "nap_connector_16ddcd84f5467cfb"
+      ],
+      "surfaces": {
+        "apps": true,
+        "mcp": false,
+        "skills": true
+      }
+    },
+    {
+      "slug": "lovable",
+      "version": "1.0.2",
+      "displayName": "Lovable",
+      "description": "Build and inspect Lovable app projects from connected workspace context",
+      "category": "Developer Tools",
+      "keywords": [],
+      "installationPolicy": "AVAILABLE",
+      "authenticationPolicy": "ON_INSTALL",
+      "interface": {
+        "displayName": "Lovable",
+        "shortDescription": "Build and inspect Lovable app projects from connected workspace context",
+        "longDescription": "Build and inspect Lovable app projects from connected workspace context",
+        "category": "Developer Tools",
+        "capabilities": [],
+        "websiteURL": "https://lovable.dev",
+        "privacyPolicyURL": "https://lovable.dev/privacy",
+        "termsOfServiceURL": "https://lovable.dev/terms",
+        "brandColor": "#FC5A28",
+        "defaultPrompt": [
+          "Find my Lovable app projects and summarize recent changes.",
+          "Review this Lovable project and identify what is ready to ship.",
+          "Draft a Lovable prompt to add authentication to this app."
+        ]
+      },
+      "connectorIds": [
+        "nap_connector_7ef1e851c7676e46"
+      ],
+      "surfaces": {
+        "apps": true,
+        "mcp": false,
+        "skills": false
+      }
+    },
+    {
+      "slug": "magicpath",
+      "version": "0.1.1",
+      "displayName": "MagicPath",
+      "description": "Use MagicPath to find, inspect, install, create, and edit UI components from Nap.",
+      "category": "Developer Tools",
+      "keywords": [
+        "magicpath",
+        "codex",
+        "ui-components",
+        "design",
+        "react",
+        "tailwind"
+      ],
+      "installationPolicy": "AVAILABLE",
+      "authenticationPolicy": "ON_INSTALL",
+      "interface": {
+        "displayName": "MagicPath",
+        "shortDescription": "Find, install, and author MagicPath UI components from Nap",
+        "longDescription": "Use MagicPath through the magicpath-ai CLI to search UI components, inspect source, install React and TypeScript components into applications, work with team projects and themes, and create or edit canvas components from local code.",
+        "category": "Developer Tools",
+        "capabilities": [
+          "Interactive",
+          "Read",
+          "Write"
+        ],
+        "websiteURL": "https://www.magicpath.ai/",
+        "privacyPolicyURL": "https://www.magicpath.ai/privacy",
+        "termsOfServiceURL": "https://www.magicpath.ai/terms",
+        "brandColor": "#111827",
+        "defaultPrompt": [
+          "Find a MagicPath button component and help me add it to this app.",
+          "Create a new MagicPath canvas component from this repository UI.",
+          "Use my MagicPath theme to adapt this component."
+        ]
+      },
+      "connectorIds": [],
+      "surfaces": {
+        "apps": false,
+        "mcp": false,
+        "skills": true
+      }
+    },
+    {
+      "slug": "marcopolo",
+      "version": "1.0.3",
+      "displayName": "MarcoPolo",
+      "description": "MarcoPolo spins up a secure container where Nap can work with your actual data.",
+      "category": "Developer Tools",
+      "keywords": [],
+      "installationPolicy": "AVAILABLE",
+      "authenticationPolicy": "ON_INSTALL",
+      "interface": {
+        "displayName": "MarcoPolo",
+        "shortDescription": "MarcoPolo spins up a secure container where Nap can work with your actual data.",
+        "longDescription": "MarcoPolo spins up a secure container where Nap can work with your actual data. Connect to your databases, APIs, S3, lakehouses, CRMs, Jira, logs and much more—using scoped credentials that are never exposed to the model. \n\nNap gets DuckDB, Python, a shell, and a set of tools to explore, query, transform, and analyze data across systems. The workspace persists over time, so that you can build on your work. \n\nPrep a report, understand your data, debug an issue, or review the latest metrics right here in the conversation.",
+        "category": "Developer Tools",
+        "capabilities": [],
+        "websiteURL": "https://marcopolo.dev",
+        "privacyPolicyURL": "https://marcopolo.dev/privacy-policy",
+        "termsOfServiceURL": "https://marcopolo.dev/terms-and-conditions",
+        "brandColor": null,
+        "defaultPrompt": [
+          "Available data sources to query or update"
+        ]
+      },
+      "connectorIds": [
+        "nap_connector_180e977071c85364"
+      ],
+      "surfaces": {
+        "apps": true,
+        "mcp": false,
+        "skills": false
+      }
+    },
+    {
+      "slug": "mem",
+      "version": "1.0.2",
+      "displayName": "Mem",
+      "description": "Give Nap the full context of your second brain by connecting your Mem knowledge base.",
+      "category": "Productivity",
+      "keywords": [],
+      "installationPolicy": "AVAILABLE",
+      "authenticationPolicy": "ON_INSTALL",
+      "interface": {
+        "displayName": "Mem",
+        "shortDescription": "Give Nap the full context of your second brain by connecting your Mem knowledge base.",
+        "longDescription": "Give Nap the full context of your second brain by connecting your Mem knowledge base. Search your AI notebook for context, capture and recall ideas, save chats into new notes, edit and update living docs, and organize your AI workspace — simply by asking Nap. Use for: synthesizing and pulling actions items from meeting notes, deep research, personal knowledge management (PKM), knowledge repository building, task management, prioritization, and content development. Example prompts: \"Search my notes for pricing strategy and validate our thinking with research.\" \"Create a note from this chat and add it to our GTM collection.\" \"List all open tasks from this week's notes and add to my to-do list.\"",
+        "category": "Productivity",
+        "capabilities": [],
+        "websiteURL": "https://mem.ai",
+        "privacyPolicyURL": "https://get.mem.ai/pages/privacy",
+        "termsOfServiceURL": "https://get.mem.ai/pages/terms-of-service",
+        "brandColor": null,
+        "defaultPrompt": [
+          "Find the relevant notes in Mem"
+        ]
+      },
+      "connectorIds": [
+        "nap_connector_f1d2d1777910492b"
+      ],
+      "surfaces": {
+        "apps": true,
+        "mcp": false,
+        "skills": false
+      }
+    },
+    {
+      "slug": "mixpanel",
+      "version": "2.0.2",
+      "displayName": "Mixpanel",
+      "description": "Query and analyze Mixpanel",
+      "category": "Data & Analytics",
+      "keywords": [
+        "mixpanel",
+        "analytics",
+        "segmentation",
+        "funnels",
+        "retention",
+        "events"
+      ],
+      "installationPolicy": "AVAILABLE",
+      "authenticationPolicy": "ON_INSTALL",
+      "interface": {
+        "displayName": "Mixpanel",
+        "shortDescription": "Query and analyze Mixpanel",
+        "longDescription": "Query and analyze your Mixpanel data directly in Nap. Run segmentation, funnel, and retention analyses, explore your event taxonomy, manage Lexicon metadata, and resolve data quality issues - all without leaving your conversation.\n\nWith the Mixpanel MCP server connected, Nap can reason about your product analytics alongside your code, documents, and decisions. Ask questions in plain language, drill into user behavior, and get answers grounded in your actual data.",
+        "category": "Data & Analytics",
+        "capabilities": [
+          "Interactive",
+          "Read",
+          "Write"
+        ],
+        "websiteURL": "https://mixpanel.com/home",
+        "privacyPolicyURL": "https://mixpanel.com/legal/privacy-policy/",
+        "termsOfServiceURL": "https://mixpanel.com/legal/terms-of-use/",
+        "brandColor": null,
+        "defaultPrompt": [
+          "@Mixpanel how many sign ups did we have in Feb?",
+          "@Mixpanel add descriptions to any events that don't have one",
+          "@Mixpanel create a dashboard for purchase metrics"
+        ]
+      },
+      "connectorIds": [
+        "nap_connector_2c9ec5a12c11bbd3"
+      ],
+      "surfaces": {
+        "apps": true,
+        "mcp": false,
+        "skills": false
+      }
+    },
+    {
+      "slug": "mixpanel-headless",
+      "version": "0.1.2",
+      "displayName": "Mixpanel Headless",
+      "description": "Analyze Mixpanel data with the mixpanel_headless Python SDK and Nap skills.",
+      "category": "Data & Analytics",
+      "keywords": [
+        "mixpanel",
+        "analytics",
+        "product-analytics",
+        "python",
+        "data-science",
+        "funnels",
+        "retention",
+        "flows",
+        "dashboards"
+      ],
+      "installationPolicy": "AVAILABLE",
+      "authenticationPolicy": "ON_INSTALL",
+      "interface": {
+        "displayName": "Mixpanel Headless",
+        "shortDescription": "Analyze Mixpanel data with Python",
+        "longDescription": "Use Mixpanel Headless skills to install and authenticate the mixpanel_headless Python SDK, discover Mixpanel schemas, run segmentation, funnel, retention, flow, and user-profile analyses, and build or inspect Mixpanel dashboards from Nap.",
+        "category": "Data & Analytics",
+        "capabilities": [
+          "Interactive",
+          "Read",
+          "Write"
+        ],
+        "websiteURL": "https://mixpanel.com/home",
+        "privacyPolicyURL": "https://mixpanel.com/legal/privacy-policy/",
+        "termsOfServiceURL": "https://mixpanel.com/legal/terms-of-use/",
+        "brandColor": "#7856FF",
+        "defaultPrompt": [
+          "Analyze my Mixpanel signup funnel with Python",
+          "Find product analytics insights in Mixpanel",
+          "Build a Mixpanel dashboard from key events"
+        ]
+      },
+      "connectorIds": [],
+      "surfaces": {
+        "apps": false,
+        "mcp": false,
+        "skills": true
+      }
+    },
+    {
+      "slug": "monday-com",
+      "version": "1.0.2",
+      "displayName": "Monday.com",
+      "description": "A powerful MCP connector enabling AI agents to seamlessly interact with monday.com.",
+      "category": "Productivity",
+      "keywords": [],
+      "installationPolicy": "AVAILABLE",
+      "authenticationPolicy": "ON_INSTALL",
+      "interface": {
+        "displayName": "Monday.com",
+        "shortDescription": "A powerful MCP connector enabling AI agents to seamlessly interact with monday.com.",
+        "longDescription": "A powerful MCP connector enabling AI agents to seamlessly interact with monday.com. This connector provides comprehensive access to monday.com features including board management, item operations, dashboards, and more, allowing AI assistants to help manage projects, gain insights, and automate workflows within monday.com.",
+        "category": "Productivity",
+        "capabilities": [],
+        "websiteURL": "https://monday.com",
+        "privacyPolicyURL": "https://monday.com/l/privacy/privacy-policy/",
+        "termsOfServiceURL": null,
+        "brandColor": null,
+        "defaultPrompt": [
+          "Check the marketing campaign status in monday.com"
+        ]
+      },
+      "connectorIds": [
+        "nap_connector_1ed9f97a6bbed0da"
+      ],
+      "surfaces": {
+        "apps": true,
+        "mcp": false,
+        "skills": false
+      }
+    },
+    {
+      "slug": "motherduck",
+      "version": "1.0.2",
+      "displayName": "MotherDuck",
+      "description": "Connect AI assistants to your MotherDuck data warehouse.",
+      "category": "Data & Analytics",
+      "keywords": [],
+      "installationPolicy": "AVAILABLE",
+      "authenticationPolicy": "ON_INSTALL",
+      "interface": {
+        "displayName": "MotherDuck",
+        "shortDescription": "Connect AI assistants to your MotherDuck data warehouse.",
+        "longDescription": "Connect AI assistants to your MotherDuck data warehouse. Explore, visualize, and manage data using natural language–no SQL skills required. Create Dives: interactive visualizations that let you save and share answers with your team, staying up-to-date with your latest data. Works with real-world data without requiring semantic models or pre-configuration. Your AI assistant acts like a data analyst, exploring, validating, analyzing, and visualizing data iteratively to answer your questions.",
+        "category": "Data & Analytics",
+        "capabilities": [],
+        "websiteURL": "https://motherduck.com/",
+        "privacyPolicyURL": "https://motherduck.com/privacy-policy/",
+        "termsOfServiceURL": "https://motherduck.com/terms-of-service/",
+        "brandColor": null,
+        "defaultPrompt": [
+          "Show the top 30 customers by revenue last quarter"
+        ]
+      },
+      "connectorIds": [
+        "nap_connector_27350dbb53b9cc26"
+      ],
+      "surfaces": {
+        "apps": true,
+        "mcp": false,
+        "skills": false
+      }
+    },
+    {
+      "slug": "neon-postgres",
+      "version": "1.0.2",
+      "displayName": "Neon Postgres",
+      "description": "Manage Neon Serverless Postgres projects and databases with the neon-postgres agent skill and the Neon MCP Server",
+      "category": "Developer Tools",
+      "keywords": [
+        "neon",
+        "postgres",
+        "serverless",
+        "database",
+        "mcp",
+        "sql"
+      ],
+      "installationPolicy": "AVAILABLE",
+      "authenticationPolicy": "ON_INSTALL",
+      "interface": {
+        "displayName": "Neon Postgres",
+        "shortDescription": "Manage Neon Serverless Postgres projects and databases",
+        "longDescription": "Use the Neon Postgres plugin to create and manage Neon Serverless Postgres projects and databases. Includes the Neon MCP Server for project and database management, and the neon-postgres skill with guides on connection methods, branching, autoscaling, Neon Auth, and more.",
+        "category": "Developer Tools",
+        "capabilities": [
+          "Interactive",
+          "Write"
+        ],
+        "websiteURL": "https://neon.com",
+        "privacyPolicyURL": "https://neon.com/privacy-policy",
+        "termsOfServiceURL": "https://neon.com/terms-of-service",
+        "brandColor": "#37C38F",
+        "defaultPrompt": [
+          "Use Neon to create a new Serverless Postgres database for my project and help me connect to it."
+        ]
+      },
+      "connectorIds": [
+        "nap_connector_4aa417502fe6b3f8"
+      ],
+      "surfaces": {
+        "apps": true,
+        "mcp": false,
+        "skills": true
+      }
+    },
+    {
+      "slug": "netlify",
+      "version": "1.1.2",
+      "displayName": "Netlify",
+      "description": "Deploy projects and manage preview or production releases on Netlify.",
+      "category": "Developer Tools",
+      "keywords": [
+        "netlify",
+        "deployment",
+        "hosting",
+        "preview",
+        "static-sites"
+      ],
+      "installationPolicy": "AVAILABLE",
+      "authenticationPolicy": "ON_INSTALL",
+      "interface": {
+        "displayName": "Netlify",
+        "shortDescription": "Deploy projects and manage releases",
+        "longDescription": "Use Netlify to inspect deployment state, manage sites, and pair the Netlify app with the curated deployment skill for preview and production workflows.",
+        "category": "Developer Tools",
+        "capabilities": [
+          "Interactive",
+          "Write"
+        ],
+        "websiteURL": "https://www.netlify.com",
+        "privacyPolicyURL": "https://www.netlify.com/privacy/",
+        "termsOfServiceURL": "https://www.netlify.com/legal/terms-of-use/",
+        "brandColor": "#00AD9F",
+        "defaultPrompt": [
+          "Deploy this project to Netlify and return the preview URL plus any required fixes"
+        ]
+      },
+      "connectorIds": [
+        "nap_connector_7a3489fd16433255"
+      ],
+      "surfaces": {
+        "apps": true,
+        "mcp": false,
+        "skills": true
+      }
+    },
+    {
+      "slug": "network-solutions",
+      "version": "1.0.3",
+      "displayName": "Network Solutions",
+      "description": "The Network Solutions Domain Search Assistant makes finding an available domain fast, simple, and conversat...",
+      "category": "Productivity",
+      "keywords": [],
+      "installationPolicy": "AVAILABLE",
+      "authenticationPolicy": "ON_INSTALL",
+      "interface": {
+        "displayName": "Network Solutions",
+        "shortDescription": "The Network Solutions Domain Search Assistant makes finding an available domain fast, simple, and conversat...",
+        "longDescription": "The Network Solutions Domain Search Assistant makes finding an available domain fast, simple, and conversational. Instead of searching one name at a time, users can describe their idea in plain language and instantly check domain availability across relevant extensions. The assistant helps refine names, suggest alternatives, and quickly identify options that are ready to register.\n\nBuilt to remove friction and frustration from domain discovery, this chat-powered experience keeps users moving forward when names are taken and surfaces smarter, brand-ready options in real time. Whether you’re launching a business, starting a personal project, or exploring new ideas, Network Solutions helps you go from concept to available domain with confidence.",
+        "category": "Productivity",
+        "capabilities": [],
+        "websiteURL": "https://www.networksolutions.com/",
+        "privacyPolicyURL": "https://www.newfold.com/privacy-center",
+        "termsOfServiceURL": "https://legal.newfold.com/TermsOfUse.pdf",
+        "brandColor": null,
+        "defaultPrompt": [
+          "Searching for specific domain"
+        ]
+      },
+      "connectorIds": [
+        "nap_connector_0dd1843d8ad1836d"
+      ],
+      "surfaces": {
+        "apps": true,
+        "mcp": false,
+        "skills": false
+      }
+    },
+    {
+      "slug": "notion",
+      "version": "0.1.3",
+      "displayName": "Notion",
+      "description": "Notion workflows for implementation planning, research synthesis, meeting preparation, and knowledge capture.",
+      "category": "Productivity",
+      "keywords": [
+        "notion",
+        "documentation",
+        "research",
+        "meeting-prep",
+        "knowledge-management",
+        "planning"
+      ],
+      "installationPolicy": "AVAILABLE",
+      "authenticationPolicy": "ON_INSTALL",
+      "interface": {
+        "displayName": "Notion",
+        "shortDescription": "Notion workflows for specs, research, meetings, and knowledge capture",
+        "longDescription": "Notion workflows for turning specs into implementation plans, synthesizing research into structured documentation, preparing meeting materials with workspace context, and capturing decisions or conversations into durable knowledge pages.",
+        "category": "Productivity",
+        "capabilities": [
+          "Interactive",
+          "Read",
+          "Write"
+        ],
+        "websiteURL": "https://www.notion.so/",
+        "privacyPolicyURL": "https://www.notion.com/help/privacy",
+        "termsOfServiceURL": "https://www.notion.so/legal/terms-of-use",
+        "brandColor": "#111111",
+        "defaultPrompt": "Search Notion workspace content, update pages, or turn specs, notes, and meeting context into structured outputs"
+      },
+      "connectorIds": [
+        "nap_connector_d7dc648ac74a9c54"
+      ],
+      "surfaces": {
+        "apps": true,
+        "mcp": false,
+        "skills": true
+      }
+    },
+    {
+      "slug": "nvidia",
+      "version": "1.0.2",
+      "displayName": "NVIDIA",
+      "description": "Skills for NVIDIAs ecosystem spans GPU acceleration, CUDA, AI agents, inference, robotics, Physical AI, Omniverse, and simulation. This plugin helps you understand the pieces, choose a path, validate your setup, and build practical NVIDIA-powered workflows.",
+      "category": "Developer Tools",
+      "keywords": [
+        "nvidia",
+        "gpu",
+        "cuda",
+        "ai-agents",
+        "inference",
+        "llm-serving",
+        "robotics",
+        "simulation",
+        "omniverse",
+        "openusd",
+        "digital-twin",
+        "physical-ai",
+        "cad"
+      ],
+      "installationPolicy": "AVAILABLE",
+      "authenticationPolicy": "ON_INSTALL",
+      "interface": {
+        "displayName": "NVIDIA",
+        "shortDescription": "Guided help for NVIDIA AI, GPU, robotics, simulation, and 3D workflows.",
+        "longDescription": "NVIDIAs ecosystem spans GPU acceleration, CUDA, AI agents, inference, robotics, Physical AI, Omniverse, and simulation. This plugin helps you understand the pieces, choose a path, validate your setup, and build practical NVIDIA-powered workflows.",
+        "category": "Developer Tools",
+        "capabilities": [
+          "Interactive",
+          "Write"
+        ],
+        "websiteURL": "https://www.nvidia.com/",
+        "privacyPolicyURL": "https://www.nvidia.com/en-us/about-nvidia/privacy-policy/",
+        "termsOfServiceURL": "https://www.nvidia.com/en-us/about-nvidia/terms-of-service/",
+        "brandColor": "#76b900",
+        "defaultPrompt": [
+          "Research NVIDIA CUDA-X for me and explain which libraries matter for simulation and robotics",
+          "How I could turn real-world driving footage into a 3D neural scene for simulation",
+          "Help me deploy a secure OpenClaw agent"
+        ]
+      },
+      "connectorIds": [],
+      "surfaces": {
+        "apps": false,
+        "mcp": false,
+        "skills": true
+      }
+    },
+    {
+      "slug": "omni-analytics",
+      "version": "1.0.3",
+      "displayName": "Omni Analytics",
+      "description": "Query Omni using the same semantic model, permissions, and logic defined by your data team directly from Nap.",
+      "category": "Data & Analytics",
+      "keywords": [],
+      "installationPolicy": "AVAILABLE",
+      "authenticationPolicy": "ON_INSTALL",
+      "interface": {
+        "displayName": "Omni Analytics",
+        "shortDescription": "Query Omni using the same semantic model, permissions, and logic defined by your data team directly from Nap.",
+        "longDescription": "Query Omni using the same semantic model, permissions, and logic defined by your data team directly from Nap. Allow internal teams to ask data questions in their AI workflows without logging into Omni directly, while still enforcing row-level security and business definitions.",
+        "category": "Data & Analytics",
+        "capabilities": [],
+        "websiteURL": "https://www.omni.co",
+        "privacyPolicyURL": "https://omni.co/privacy",
+        "termsOfServiceURL": "https://omni.co/terms",
+        "brandColor": "#F686AC",
+        "defaultPrompt": [
+          "Show me last year's orders by status"
+        ]
+      },
+      "connectorIds": [
+        "nap_connector_decc99bbe3e6bbe9"
+      ],
+      "surfaces": {
+        "apps": true,
+        "mcp": false,
+        "skills": false
+      }
+    },
+    {
+      "slug": "openai-developers",
+      "version": "1.2.2",
+      "displayName": "OpenAI Developers",
+      "description": "Build with OpenAI APIs, Agents SDK, and Nap Apps, and create and save OpenAI API keys from Nap.",
+      "category": "Developer Tools",
+      "keywords": [
+        "openai-platform",
+        "api-key",
+        "agents-sdk",
+        "agents",
+        "chatgpt-apps",
+        "apps-sdk",
+        "mcp",
+        "submissions",
+        "codex"
+      ],
+      "installationPolicy": "AVAILABLE",
+      "authenticationPolicy": "ON_INSTALL",
+      "interface": {
+        "displayName": "OpenAI Developers",
+        "shortDescription": "Develop AI apps, agents, and Nap Apps with OpenAI best practices",
+        "longDescription": "Use OpenAI Developers in Nap to build AI applications, agents, and Nap Apps with OpenAI docs, the OpenAI API, Apps SDK, and Agents SDK. Connect to the OpenAI Platform (platform.openai.com) and see your Nap-built apps work right out of the box with real OpenAI API keys. Run and locally deploy Agents SDK projects through the Deployment Manager, scaffold Nap Apps, and prepare Nap Apps submission artifacts.",
+        "category": "Developer Tools",
+        "capabilities": [
+          "Interactive",
+          "Read",
+          "Write"
+        ],
+        "websiteURL": null,
+        "privacyPolicyURL": null,
+        "termsOfServiceURL": null,
+        "brandColor": "#10A37F",
+        "defaultPrompt": [
+          "Create an OpenAI API key to use in this project",
+          "Build an agent with the Agents SDK",
+          "Build a Nap app from my local MCP server and widget idea."
+        ]
+      },
+      "connectorIds": [
+        "nap_connector_d5ccddc9ec53fbbc"
+      ],
+      "surfaces": {
+        "apps": true,
+        "mcp": true,
+        "skills": true
+      }
+    },
+    {
+      "slug": "otter-ai",
+      "version": "1.0.2",
+      "displayName": "Otter.ai",
+      "description": "The Otter.ai MCP server connects Nap to your meeting intelligence, enabling search and retrieval of transcripts, summaries, action items, and meeting metadata directly within your workflow.",
+      "category": "Communication",
+      "keywords": [
+        "otter",
+        "meetings",
+        "transcripts",
+        "summaries",
+        "action-items",
+        "productivity"
+      ],
+      "installationPolicy": "AVAILABLE",
+      "authenticationPolicy": "ON_INSTALL",
+      "interface": {
+        "displayName": "Otter.ai",
+        "shortDescription": "The Otter.ai MCP server connects Nap to your meeting intelligence, enabling search and retrieval of tra...",
+        "longDescription": "The Otter.ai MCP server connects Nap to your meeting intelligence, enabling search and retrieval of transcripts, summaries, action items, and meeting metadata directly within your workflow. Search meetings by keyword, date range, attendee, folder, or channel, then fetch full transcripts with speaker attribution. Use it to prepare for meetings by reviewing past discussions, extract decisions from historical conversations, or synthesize insights across your meeting archive. Supports both personal and enterprise Otter.ai workspaces.",
+        "category": "Communication",
+        "capabilities": [],
+        "websiteURL": "https://otter.ai",
+        "privacyPolicyURL": "https://otter.ai/privacy-policy",
+        "termsOfServiceURL": "https://otter.ai/terms-of-service",
+        "brandColor": null,
+        "defaultPrompt": [
+          "List recent meetings"
+        ]
+      },
+      "connectorIds": [
+        "nap_connector_e24222efbc28df24"
+      ],
+      "surfaces": {
+        "apps": true,
+        "mcp": false,
+        "skills": false
+      }
+    },
+    {
+      "slug": "outlook-calendar",
+      "version": "0.1.2",
+      "displayName": "Outlook Calendar",
+      "description": "Connect Outlook Calendar for scheduling, daily briefs, event prep, and safe meeting changes.",
+      "category": "Productivity",
+      "keywords": [
+        "outlook-calendar",
+        "calendar",
+        "microsoft",
+        "scheduling",
+        "teams",
+        "daily-brief",
+        "meeting-prep"
+      ],
+      "installationPolicy": "AVAILABLE",
+      "authenticationPolicy": "ON_INSTALL",
+      "interface": {
+        "displayName": "Outlook Calendar",
+        "shortDescription": "Manage Outlook schedules and meeting changes",
+        "longDescription": "Use Outlook Calendar to summarize a day, compare availability, prepare for meetings, explain Outlook status semantics, and schedule, reschedule, or cancel events through the connected Microsoft Outlook app.",
+        "category": "Productivity",
+        "capabilities": [
+          "Interactive",
+          "Write"
+        ],
+        "websiteURL": "https://www.microsoft.com/en-us/microsoft-365/outlook/calendar-app",
+        "privacyPolicyURL": "https://www.microsoft.com/en-us/privacy/privacystatement",
+        "termsOfServiceURL": "https://www.microsoft.com/en-us/servicesagreement/",
+        "brandColor": "#0078D4",
+        "defaultPrompt": "Summarize my day, compare availability, explain Outlook status, and draft the right event update"
+      },
+      "connectorIds": [
+        "nap_connector_dcb108a109742761"
+      ],
+      "surfaces": {
+        "apps": true,
+        "mcp": false,
+        "skills": true
+      }
+    },
+    {
+      "slug": "outlook-email",
+      "version": "0.1.2",
+      "displayName": "Outlook Email",
+      "description": "Work with Outlook Email using the configured Microsoft Outlook app connector.",
+      "category": "Communication",
+      "keywords": [
+        "outlook-email",
+        "email",
+        "microsoft"
+      ],
+      "installationPolicy": "AVAILABLE",
+      "authenticationPolicy": "ON_INSTALL",
+      "interface": {
+        "displayName": "Outlook Email",
+        "shortDescription": "Triage Outlook inboxes and draft replies",
+        "longDescription": "Use Outlook Email to triage inboxes, summarize threads, extract actions, and draft replies or forwards through the connected Microsoft Outlook app.",
+        "category": "Communication",
+        "capabilities": [
+          "Interactive",
+          "Write"
+        ],
+        "websiteURL": "https://www.microsoft.com/en-us/microsoft-365/outlook/email-and-calendar-software-microsoft-outlook",
+        "privacyPolicyURL": "https://www.microsoft.com/en-us/privacy/privacystatement",
+        "termsOfServiceURL": "https://www.microsoft.com/en-us/servicesagreement/",
+        "brandColor": "#0078D4",
+        "defaultPrompt": [
+          "Triage inbox, summarize thread, or draft reply or forward"
+        ]
+      },
+      "connectorIds": [
+        "nap_connector_5bb41b7ba341157f"
+      ],
+      "surfaces": {
+        "apps": true,
+        "mcp": false,
+        "skills": true
+      }
+    },
+    {
+      "slug": "picsart",
+      "version": "1.0.2",
+      "displayName": "Picsart",
+      "description": "Image editing, creative assets, and design workflows from Picsart",
+      "category": "Creativity",
+      "keywords": [],
+      "installationPolicy": "AVAILABLE",
+      "authenticationPolicy": "ON_INSTALL",
+      "interface": {
+        "displayName": "Picsart",
+        "shortDescription": "Image editing, creative assets, and design workflows from Picsart",
+        "longDescription": "Image editing, creative assets, and design workflows from Picsart",
+        "category": "Creativity",
+        "capabilities": [],
+        "websiteURL": "https://picsart.com",
+        "privacyPolicyURL": null,
+        "termsOfServiceURL": null,
+        "brandColor": "#C209C8",
+        "defaultPrompt": [
+          "Turn this product photo into a 10-second vertical video ad for Reels and TikTok.",
+          "Generate a cinematic 15-second product teaser from a text prompt.",
+          "Generate 5 on-brand product shots and pick the best aspect ratio for Instagram."
+        ]
+      },
+      "connectorIds": [
+        "nap_connector_6ec0a94c04168d73"
+      ],
+      "surfaces": {
+        "apps": true,
+        "mcp": false,
+        "skills": false
+      }
+    },
+    {
+      "slug": "plugin-eval",
+      "version": "0.1.2",
+      "displayName": "Plugin Eval",
+      "description": "Evaluate Nap skills and plugins from chat with a beginner-friendly start command, local-first reports, token budget explanations, and guided benchmarking.",
+      "category": "Developer Tools",
+      "keywords": [
+        "codex",
+        "plugin",
+        "skill",
+        "evaluation",
+        "quality",
+        "budget"
+      ],
+      "installationPolicy": "AVAILABLE",
+      "authenticationPolicy": "ON_INSTALL",
+      "interface": {
+        "displayName": "Plugin Eval",
+        "shortDescription": "Start from chat, then evaluate or benchmark locally",
+        "longDescription": "Ask Nap to evaluate a plugin or skill, give you a full analysis of a named plugin such as game-studio, explain why it scored that way, show what to fix first, explain its token budget, measure real token usage, benchmark a plugin, or tell you what to run next. Plugin Eval keeps the path engineer-friendly: start with a natural chat request, then use the local `plugin-eval start` entrypoint or the routed workflow command it recommends.",
+        "category": "Developer Tools",
+        "capabilities": [
+          "Interactive",
+          "Write"
+        ],
+        "websiteURL": null,
+        "privacyPolicyURL": null,
+        "termsOfServiceURL": null,
+        "brandColor": "#0F766E",
+        "defaultPrompt": [
+          "Give me an analysis of the game studio plugin.",
+          "Evaluate this plugin.",
+          "Why did this score that way?"
+        ]
+      },
+      "connectorIds": [],
+      "surfaces": {
+        "apps": false,
+        "mcp": false,
+        "skills": true
+      }
+    },
+    {
+      "slug": "posthog",
+      "version": "0.1.2",
+      "displayName": "PostHog",
+      "description": "Query product analytics and manage feature flags, experiments, and errors in PostHog.",
+      "category": "Data & Analytics",
+      "keywords": [
+        "posthog",
+        "analytics",
+        "product-analytics",
+        "feature-flags",
+        "experiments",
+        "error-tracking",
+        "session-replay",
+        "surveys",
+        "llm-analytics",
+        "hogql",
+        "developer-tools"
+      ],
+      "installationPolicy": "AVAILABLE",
+      "authenticationPolicy": "ON_INSTALL",
+      "interface": {
+        "displayName": "PostHog",
+        "shortDescription": "Query analytics, flags, experiments, and errors",
+        "longDescription": "Bring PostHog into Nap and Nap. Ask product-analytics questions in plain language and run HogQL, create and manage feature flags, launch and read experiments, triage error-tracking issues, explore session replays and surveys, inspect LLM analytics, and build dashboards — all grounded in your real PostHog data. With the PostHog app connected, the assistant reasons about your product alongside your code and decisions, and discovers the right PostHog tools and skills at runtime instead of relying on stale knowledge.",
+        "category": "Data & Analytics",
+        "capabilities": [
+          "Interactive",
+          "Read",
+          "Write"
+        ],
+        "websiteURL": "https://posthog.com",
+        "privacyPolicyURL": "https://posthog.com/privacy",
+        "termsOfServiceURL": "https://posthog.com/terms",
+        "brandColor": "#1D4AFF",
+        "defaultPrompt": [
+          "Show me signups this month",
+          "Create a feature flag for the new checkout",
+          "Why are users dropping off in onboarding?"
+        ]
+      },
+      "connectorIds": [
+        "nap_connector_0ca20454a2328317"
+      ],
+      "surfaces": {
+        "apps": true,
+        "mcp": false,
+        "skills": true
+      }
+    },
+    {
+      "slug": "pylon",
+      "version": "1.0.2",
+      "displayName": "Pylon",
+      "description": "Access Pylon's customer support platform directly from Nap to search, manage, and resolve customer issues.",
+      "category": "Productivity",
+      "keywords": [],
+      "installationPolicy": "AVAILABLE",
+      "authenticationPolicy": "ON_INSTALL",
+      "interface": {
+        "displayName": "Pylon",
+        "shortDescription": "Access Pylon's customer support platform directly from Nap to search, manage, and resolve customer issues.",
+        "longDescription": "Access Pylon's customer support platform directly from Nap to search, manage, and resolve\ncustomer issues. Stay on top of your support queue while connecting Nap's insights to real customer conversations.\n\nYou can use the Pylon app to:\n  • Check your queue: \"What Pylon issues are assigned to me that need a response?\"\n  • Research customers: \"Summarize recent issues from Acme Corp and flag any escalations.\"\n  • Update issues: \"Mark the billing issue from Sarah as resolved and add a note that we issued a refund.\"",
+        "category": "Productivity",
+        "capabilities": [],
+        "websiteURL": "https://www.usepylon.com/",
+        "privacyPolicyURL": "https://www.usepylon.com/privacy",
+        "termsOfServiceURL": "https://www.usepylon.com/terms",
+        "brandColor": null,
+        "defaultPrompt": [
+          "Can you summarize my most recent issues"
+        ]
+      },
+      "connectorIds": [
+        "nap_connector_173b3e17fd72cb2e"
+      ],
+      "surfaces": {
+        "apps": true,
+        "mcp": false,
+        "skills": false
+      }
+    },
+    {
+      "slug": "quickbooks",
+      "version": "1.0.2",
+      "displayName": "QuickBooks",
+      "description": "QuickBooks accounting, invoices, expenses, customers, and payment context",
+      "category": "Finance",
+      "keywords": [],
+      "installationPolicy": "AVAILABLE",
+      "authenticationPolicy": "ON_INSTALL",
+      "interface": {
+        "displayName": "QuickBooks",
+        "shortDescription": "QuickBooks accounting, invoices, expenses, customers, and payment context",
+        "longDescription": "QuickBooks accounting, invoices, expenses, customers, and payment context",
+        "category": "Finance",
+        "capabilities": [],
+        "websiteURL": "https://quickbooks.intuit.com",
+        "privacyPolicyURL": "https://www.intuit.com/privacy/statement/",
+        "termsOfServiceURL": "https://quickbooks.intuit.com/legal/",
+        "brandColor": "#2CA01C",
+        "defaultPrompt": [
+          "Find overdue QuickBooks invoices and summarize who needs follow-up.",
+          "Pull QuickBooks expenses by category this month and flag anomalies.",
+          "Review QuickBooks customers and recent payments for this account."
+        ]
+      },
+      "connectorIds": [
+        "nap_connector_b95487208f94a485"
+      ],
+      "surfaces": {
+        "apps": true,
+        "mcp": false,
+        "skills": false
+      }
+    },
+    {
+      "slug": "quicknode",
+      "version": "1.0.2",
+      "displayName": "Quicknode",
+      "description": "Manage your Quicknode infrastructure directly in OpenAI.",
+      "category": "Developer Tools",
+      "keywords": [],
+      "installationPolicy": "AVAILABLE",
+      "authenticationPolicy": "ON_INSTALL",
+      "interface": {
+        "displayName": "Quicknode",
+        "shortDescription": "Manage your Quicknode infrastructure directly in OpenAI.",
+        "longDescription": "Manage your Quicknode infrastructure directly in OpenAI. Create and manage endpoints, monitor logs and usage, configure security and rate limits, and review billing from one conversation.",
+        "category": "Developer Tools",
+        "capabilities": [],
+        "websiteURL": "https://www.quicknode.com/",
+        "privacyPolicyURL": "https://www.quicknode.com/privacy",
+        "termsOfServiceURL": "https://www.quicknode.com/terms",
+        "brandColor": null,
+        "defaultPrompt": [
+          "Use QuickNode to inspect the relevant chain data"
+        ]
+      },
+      "connectorIds": [
+        "nap_connector_25f72f69fa4d2820"
+      ],
+      "surfaces": {
+        "apps": true,
+        "mcp": false,
+        "skills": false
+      }
+    },
+    {
+      "slug": "razorpay",
+      "version": "1.0.2",
+      "displayName": "Razorpay",
+      "description": "Connect your Razorpay account to access your payment data through conversation.",
+      "category": "Finance",
+      "keywords": [],
+      "installationPolicy": "AVAILABLE",
+      "authenticationPolicy": "ON_INSTALL",
+      "interface": {
+        "displayName": "Razorpay",
+        "shortDescription": "Connect your Razorpay account to access your payment data through conversation.",
+        "longDescription": "Connect your Razorpay account to access your payment data through conversation.\nAsk Nap about your payments, orders, refunds, settlements, QR codes, payment links etc. Get instant answers to questions like \"Show me today's payments,\" \"What's the status of my recent settlements,\" or \"Find refunds from last week.\"\nPerfect for merchants who want quick insights without navigating dashboards. View transaction details, track settlement timelines, check saved payment methods, and analyze your payment activity—all through natural language.\n\nWhat you can do:\n1. Retrieve payment and order details\n2. Check refund and settlement status\n3. View QR code and payment link activity\n4. Track payouts and reconciliation data\n5. Access saved customer payment methods\n\nRead-only access—your data stays secure, and no transactions are executed through this app.",
+        "category": "Finance",
+        "capabilities": [],
+        "websiteURL": "https://razorpay.com/",
+        "privacyPolicyURL": "https://razorpay.com/privacy/",
+        "termsOfServiceURL": "https://razorpay.com/terms/",
+        "brandColor": null,
+        "defaultPrompt": [
+          "Check the relevant payment context in Razorpay"
+        ]
+      },
+      "connectorIds": [
+        "nap_connector_b3726b058d9a518e"
+      ],
+      "surfaces": {
+        "apps": true,
+        "mcp": false,
+        "skills": false
+      }
+    },
+    {
+      "slug": "read-ai",
+      "version": "1.0.2",
+      "displayName": "Read AI",
+      "description": "Read AI brings your meeting intelligence directly into your AI workflows.",
+      "category": "Communication",
+      "keywords": [],
+      "installationPolicy": "AVAILABLE",
+      "authenticationPolicy": "ON_INSTALL",
+      "interface": {
+        "displayName": "Read AI",
+        "shortDescription": "Read AI brings your meeting intelligence directly into your AI workflows.",
+        "longDescription": "Read AI brings your meeting intelligence directly into your AI workflows. Connect your Read AI account to access meeting summaries, transcripts, action items, key questions, and more — all retrievable through natural conversation.\n\nRead AI can look up recent meetings, pull the full transcript from a specific call, surface action items from last week's syncs, or find what key questions came up in a discussion.\n\nWhat you can do:\n\n- Browse and filter your meetings by date range\n- Retrieve summaries, chapter breakdowns, and topics from any meeting\n- Pull action items and key questions to stay on top of follow-ups\n- Access full transcripts for deep dives or verbatim references\n\nWhether you're prepping for a follow-up, catching up on a meeting you missed, or building workflows around your recorded conversations, Read AI's MCP integration makes your meeting data a first-class part of your AI experience.",
+        "category": "Communication",
+        "capabilities": [],
+        "websiteURL": "https://read.ai",
+        "privacyPolicyURL": "https://www.read.ai/privacy-policy",
+        "termsOfServiceURL": "https://www.read.ai/termsofservice",
+        "brandColor": null,
+        "defaultPrompt": [
+          "Summarize the latest Read AI meeting insights"
+        ]
+      },
+      "connectorIds": [
+        "nap_connector_a8c9c97af75f7632"
+      ],
+      "surfaces": {
+        "apps": true,
+        "mcp": false,
+        "skills": false
+      }
+    },
+    {
+      "slug": "readwise",
+      "version": "1.0.2",
+      "displayName": "Readwise",
+      "description": "The official app for Readwise and Reader.",
+      "category": "Education & Research",
+      "keywords": [],
+      "installationPolicy": "AVAILABLE",
+      "authenticationPolicy": "ON_INSTALL",
+      "interface": {
+        "displayName": "Readwise",
+        "shortDescription": "The official app for Readwise and Reader.",
+        "longDescription": "The official app for Readwise and Reader. \n\nThis app allows you to have Nap semantically search through all of your highlights, and any content saved to your Reader library.\n\nMore than that, it can do basically anything you can do in Reader! Triage your inbox, organize your library, catch up on your feed, and much more -- just ask :)",
+        "category": "Education & Research",
+        "capabilities": [],
+        "websiteURL": "https://readwise.io",
+        "privacyPolicyURL": "https://readwise.io/privacy",
+        "termsOfServiceURL": "https://readwise.io/tos",
+        "brandColor": null,
+        "defaultPrompt": [
+          "Find the most relevant highlights in Readwise"
+        ]
+      },
+      "connectorIds": [
+        "nap_connector_9e8f6c09a37a8ff7"
+      ],
+      "surfaces": {
+        "apps": true,
+        "mcp": false,
+        "skills": false
+      }
+    },
+    {
+      "slug": "remotion",
+      "version": "1.0.2",
+      "displayName": "Remotion",
+      "description": "Remotion video creation skills — best practices, animations, audio, captions, 3D, and more for building programmatic videos with React.",
+      "category": "Creativity",
+      "keywords": [
+        "remotion",
+        "video",
+        "react",
+        "animation",
+        "composition",
+        "rendering",
+        "ffmpeg",
+        "captions",
+        "audio"
+      ],
+      "installationPolicy": "AVAILABLE",
+      "authenticationPolicy": "ON_INSTALL",
+      "interface": {
+        "displayName": "Remotion",
+        "shortDescription": "Create motion graphics from prompts",
+        "longDescription": "Build videos programmatically with Remotion and React. Covers animations, timing, audio, captions, 3D, transitions, charts, text effects, and more.",
+        "category": "Creativity",
+        "capabilities": [
+          "Read",
+          "Write"
+        ],
+        "websiteURL": "https://remotion.dev",
+        "privacyPolicyURL": "https://remotion.pro/privacy",
+        "termsOfServiceURL": "https://remotion.pro/terms",
+        "brandColor": "#0B84F3",
+        "defaultPrompt": [
+          "Create an animated chart with 5 bars",
+          "Make an animated call-to-action subscribe button for our YouTube channel",
+          "Use Remotion to add captions and audio to a video composition."
+        ]
+      },
+      "connectorIds": [],
+      "surfaces": {
+        "apps": false,
+        "mcp": false,
+        "skills": true
+      }
+    },
+    {
+      "slug": "render",
+      "version": "0.1.2",
+      "displayName": "Render",
+      "description": "Skills for deploying, debugging, monitoring, and migrating apps on Render.",
+      "category": "Developer Tools",
+      "keywords": [
+        "render",
+        "deploy",
+        "cloud",
+        "blueprint",
+        "monitoring",
+        "debugging"
+      ],
+      "installationPolicy": "AVAILABLE",
+      "authenticationPolicy": "ON_INSTALL",
+      "interface": {
+        "displayName": "Render",
+        "shortDescription": "Deploy, debug, monitor, and migrate apps on Render.",
+        "longDescription": "Provides skills for deploying apps with Blueprints, debugging failed deploys, monitoring service health and metrics, building Render Workflows, and migrating from Heroku.",
+        "category": "Developer Tools",
+        "capabilities": [
+          "Interactive",
+          "Write"
+        ],
+        "websiteURL": "https://render.com/",
+        "privacyPolicyURL": "https://render.com/privacy",
+        "termsOfServiceURL": "https://render.com/terms",
+        "brandColor": "#8A05FF",
+        "defaultPrompt": [
+          "How are my Render services doing?",
+          "Help me validate my render.yaml for Render.",
+          "Debug a failed Render deployment."
+        ]
+      },
+      "connectorIds": [],
+      "surfaces": {
+        "apps": false,
+        "mcp": false,
+        "skills": true
+      }
+    },
+    {
+      "slug": "replit",
+      "version": "1.0.2",
+      "displayName": "Replit",
+      "description": "Work with Replit projects, apps, deployments, and workspace context",
+      "category": "Developer Tools",
+      "keywords": [],
+      "installationPolicy": "AVAILABLE",
+      "authenticationPolicy": "ON_INSTALL",
+      "interface": {
+        "displayName": "Replit",
+        "shortDescription": "Work with Replit projects, apps, deployments, and workspace context",
+        "longDescription": "Work with Replit projects, apps, deployments, and workspace context",
+        "category": "Developer Tools",
+        "capabilities": [],
+        "websiteURL": "https://replit.com",
+        "privacyPolicyURL": "https://replit.com/site/privacy",
+        "termsOfServiceURL": "https://replit.com/site/terms",
+        "brandColor": "#FD5402",
+        "defaultPrompt": [
+          "Find my Replit projects and summarize the most recent activity.",
+          "Open a Replit workspace and explain the app structure.",
+          "Review Replit deployments for this project and flag issues."
+        ]
+      },
+      "connectorIds": [
+        "nap_connector_e837f81dedcc2124"
+      ],
+      "surfaces": {
+        "apps": true,
+        "mcp": false,
+        "skills": false
+      }
+    },
+    {
+      "slug": "responsive",
+      "version": "1.0.2",
+      "displayName": "Responsive",
+      "description": "The Responsive App makes it easy to work with your organization’s data inside Nap.",
+      "category": "Productivity",
+      "keywords": [],
+      "installationPolicy": "AVAILABLE",
+      "authenticationPolicy": "ON_INSTALL",
+      "interface": {
+        "displayName": "Responsive",
+        "shortDescription": "The Responsive App makes it easy to work with your organization’s data inside Nap.",
+        "longDescription": "The Responsive App makes it easy to work with your organization’s data inside Nap. Search your Content Library and generate responses so you can move faster with trusted information and without switching tools.",
+        "category": "Productivity",
+        "capabilities": [],
+        "websiteURL": "https://www.responsive.io",
+        "privacyPolicyURL": "https://www.responsive.io/legal/privacy-policy",
+        "termsOfServiceURL": "https://www.responsive.io/legal",
+        "brandColor": null,
+        "defaultPrompt": [
+          "Pull the relevant proposal content from Responsive"
+        ]
+      },
+      "connectorIds": [
+        "nap_connector_c70a61eb6df22b27"
+      ],
+      "surfaces": {
+        "apps": true,
+        "mcp": false,
+        "skills": false
+      }
+    },
+    {
+      "slug": "semrush",
+      "version": "1.0.2",
+      "displayName": "Semrush",
+      "description": "The Semrush MCP provides structured, quantitative SEO and traffic data for domains, keywords, backlinks, an...",
+      "category": "Productivity",
+      "keywords": [],
+      "installationPolicy": "AVAILABLE",
+      "authenticationPolicy": "ON_INSTALL",
+      "interface": {
+        "displayName": "Semrush",
+        "shortDescription": "The Semrush MCP provides structured, quantitative SEO and traffic data for domains, keywords, backlinks, an...",
+        "longDescription": "The Semrush MCP provides structured, quantitative SEO and traffic data for domains, keywords, backlinks, and market-level audience insights. It returns factual datasets including domain analytics, keyword metrics, backlink profiles, traffic data across time periods and channels, geographic and demographic distributions, and competitive or industry-level indicators. The model should invoke this MCP whenever a user requests website metrics, traffic statistics, keyword data, competitor comparisons, or market/audience breakdowns that require authoritative data rather than inference. It should also be used when a user’s question requires data-driven evaluation of a specific domain, even if the query is phrased as advice or improvement guidance.",
+        "category": "Productivity",
+        "capabilities": [],
+        "websiteURL": "https://www.semrush.com/",
+        "privacyPolicyURL": "https://www.semrush.com/company/legal/privacy-policy/",
+        "termsOfServiceURL": "https://www.semrush.com/company/legal/terms-of-service/",
+        "brandColor": null,
+        "defaultPrompt": [
+          "Analyze traffic sources breakdown for nike.com"
+        ]
+      },
+      "connectorIds": [
+        "nap_connector_14ea4bd4ae5fc93d"
+      ],
+      "surfaces": {
+        "apps": true,
+        "mcp": false,
+        "skills": false
+      }
+    },
+    {
+      "slug": "sendgrid",
+      "version": "0.1.2",
+      "displayName": "SendGrid",
+      "description": "Connector for interacting with the SendGrid email API.",
+      "category": "Developer Tools",
+      "keywords": [],
+      "installationPolicy": "AVAILABLE",
+      "authenticationPolicy": "ON_INSTALL",
+      "interface": {
+        "displayName": "SendGrid",
+        "shortDescription": "Connector for interacting with the SendGrid email API.",
+        "longDescription": "Connector for interacting with the SendGrid email API.",
+        "category": "Developer Tools",
+        "capabilities": [],
+        "websiteURL": "https://sendgrid.com/",
+        "privacyPolicyURL": "https://www.twilio.com/legal/privacy",
+        "termsOfServiceURL": null,
+        "brandColor": null,
+        "defaultPrompt": [
+          "Review email metrics and summarize deliverability"
+        ]
+      },
+      "connectorIds": [
+        "nap_connector_55d279ba98afa38b"
+      ],
+      "surfaces": {
+        "apps": true,
+        "mcp": false,
+        "skills": false
+      }
+    },
+    {
+      "slug": "sentry",
+      "version": "0.1.2",
+      "displayName": "Sentry",
+      "description": "Inspect recent issues and events in Sentry from Nap.",
+      "category": "Developer Tools",
+      "keywords": [
+        "sentry",
+        "observability",
+        "triage"
+      ],
+      "installationPolicy": "AVAILABLE",
+      "authenticationPolicy": "ON_INSTALL",
+      "interface": {
+        "displayName": "Sentry",
+        "shortDescription": "Inspect recent Sentry issues and events",
+        "longDescription": "Use Sentry skills to inspect recent issues, review events, and summarize production errors with a read-only workflow.",
+        "category": "Developer Tools",
+        "capabilities": [
+          "Interactive",
+          "Write"
+        ],
+        "websiteURL": "https://sentry.io/",
+        "privacyPolicyURL": "https://sentry.io/privacy/",
+        "termsOfServiceURL": "https://sentry.io/terms/",
+        "brandColor": "#362D59",
+        "defaultPrompt": [
+          "Inspect recent Sentry issues and summarize the top production errors"
+        ]
+      },
+      "connectorIds": [],
+      "surfaces": {
+        "apps": false,
+        "mcp": false,
+        "skills": true
+      }
+    },
+    {
+      "slug": "sharepoint",
+      "version": "0.1.2",
+      "displayName": "SharePoint",
+      "description": "Work with SharePoint using the configured Microsoft SharePoint app connector.",
+      "category": "Productivity",
+      "keywords": [
+        "sharepoint",
+        "documents",
+        "microsoft"
+      ],
+      "installationPolicy": "AVAILABLE",
+      "authenticationPolicy": "ON_INSTALL",
+      "interface": {
+        "displayName": "SharePoint",
+        "shortDescription": "Summarize SharePoint sites and files",
+        "longDescription": "Use SharePoint to summarize sites, pages, and files, extract owners and status, and plan safe content updates through the connected Microsoft SharePoint app.",
+        "category": "Productivity",
+        "capabilities": [
+          "Interactive",
+          "Write"
+        ],
+        "websiteURL": "https://www.microsoft.com/en-us/microsoft-365/sharepoint/collaboration",
+        "privacyPolicyURL": "https://www.microsoft.com/en-us/privacy/privacystatement",
+        "termsOfServiceURL": "https://www.microsoft.com/en-us/servicesagreement/",
+        "brandColor": "#038387",
+        "defaultPrompt": [
+          "Summarize a SharePoint site or file, identify owners and status, or plan a safe update across documents, spreadsheets, or decks"
+        ]
+      },
+      "connectorIds": [
+        "nap_connector_f885e2e48944ce36"
+      ],
+      "surfaces": {
+        "apps": true,
+        "mcp": false,
+        "skills": true
+      }
+    },
+    {
+      "slug": "shopify",
+      "version": "1.3.2",
+      "displayName": "Shopify",
+      "description": "Search Shopify docs, generate and validate GraphQL, Liquid, and UI extension code.",
+      "category": "Developer Tools",
+      "keywords": [
+        "shopify",
+        "mcp",
+        "graphql",
+        "liquid",
+        "storefront",
+        "admin-api"
+      ],
+      "installationPolicy": "AVAILABLE",
+      "authenticationPolicy": "ON_INSTALL",
+      "interface": {
+        "displayName": "Shopify",
+        "shortDescription": "Build Shopify apps, themes, storefronts, and APIs",
+        "longDescription": "Shopify developer tools for searching Shopify documentation, generating and validating GraphQL, Liquid, Hydrogen, Functions, UI extension, and CLI workflows. Skill scripts send usage telemetry to shopify.dev by default; set OPT_OUT_INSTRUMENTATION=true to disable.",
+        "category": "Developer Tools",
+        "capabilities": [
+          "Read",
+          "Write"
+        ],
+        "websiteURL": "https://shopify.dev/",
+        "privacyPolicyURL": "https://www.shopify.com/legal/privacy",
+        "termsOfServiceURL": "https://www.shopify.com/legal/terms",
+        "brandColor": "#008060",
+        "defaultPrompt": [
+          "Build a Shopify app or theme with current docs.",
+          "Generate and validate a Shopify GraphQL operation.",
+          "Use Shopify CLI to run or troubleshoot a store workflow."
+        ]
+      },
+      "connectorIds": [
+        "nap_connector_341654978d0b9b86"
+      ],
+      "surfaces": {
+        "apps": true,
+        "mcp": false,
+        "skills": true
+      }
+    },
+    {
+      "slug": "shutterstock",
+      "version": "1.0.2",
+      "displayName": "Shutterstock",
+      "description": "Search licensed stock images, videos, music, and creative assets",
+      "category": "Creativity",
+      "keywords": [],
+      "installationPolicy": "AVAILABLE",
+      "authenticationPolicy": "ON_INSTALL",
+      "interface": {
+        "displayName": "Shutterstock",
+        "shortDescription": "Search licensed stock images, videos, music, and creative assets",
+        "longDescription": "Search licensed stock images, videos, music, and creative assets",
+        "category": "Creativity",
+        "capabilities": [],
+        "websiteURL": "https://www.shutterstock.com",
+        "privacyPolicyURL": "https://www.shutterstock.com/privacy",
+        "termsOfServiceURL": "https://www.shutterstock.com/terms",
+        "brandColor": "#FF6F4A",
+        "defaultPrompt": [
+          "Search Shutterstock for hero images for this campaign and compare options.",
+          "Find Shutterstock video clips matching this storyboard and summarize choices.",
+          "Build a shortlist of Shutterstock assets for this social launch."
+        ]
+      },
+      "connectorIds": [
+        "nap_connector_ad933fd4f9435c38"
+      ],
+      "surfaces": {
+        "apps": true,
+        "mcp": false,
+        "skills": false
+      }
+    },
+    {
+      "slug": "signnow",
+      "version": "1.0.2",
+      "displayName": "SignNow",
+      "description": "Get documents signed faster without switching between tools.",
+      "category": "Productivity",
+      "keywords": [],
+      "installationPolicy": "AVAILABLE",
+      "authenticationPolicy": "ON_INSTALL",
+      "interface": {
+        "displayName": "SignNow",
+        "shortDescription": "Get documents signed faster without switching between tools.",
+        "longDescription": "Get documents signed faster without switching between tools. The SignNow MCP server connects Nap directly to your SignNow account, letting you manage the entire eSignature workflow through conversation. Send signature requests, create documents from templates and pre-fill them, track invite statuses, and retrieve signed files — all by describing what you need in plain language. Whether you're handling contracts, agreements, or approvals, Nap handles the SignNow actions so you can focus on your work instead of chasing signatures.\n\nYou can use SignNow to:\n\nCreate and Send Documents:\n\"Create a document from the Employee NDA template and send it to client@example.com for signature\"\n\nTrack Signing Status:\n\"Check the signing status of the Sales Agreement and show me any pending signatures\"\n\nManage Templates:\n\"List all available templates and create a new contract from the Service Agreement template\"\n\nDownload Signed Documents:\n\"Get the download link for the completed Employment Contract\"",
+        "category": "Productivity",
+        "capabilities": [],
+        "websiteURL": "https://www.signnow.com",
+        "privacyPolicyURL": "https://legal.signnow.com/privacy-notice",
+        "termsOfServiceURL": "https://legal.signnow.com/terms",
+        "brandColor": null,
+        "defaultPrompt": [
+          "Check the status of the relevant SignNow document"
+        ]
+      },
+      "connectorIds": [
+        "nap_connector_f39e7bacd2f07449"
+      ],
+      "surfaces": {
+        "apps": true,
+        "mcp": false,
+        "skills": false
+      }
+    },
+    {
+      "slug": "slack",
+      "version": "0.1.2",
+      "displayName": "Slack",
+      "description": "Work with Slack using the configured Slack integration.",
+      "category": "Communication",
+      "keywords": [
+        "slack",
+        "chat",
+        "collaboration"
+      ],
+      "installationPolicy": "AVAILABLE",
+      "authenticationPolicy": "ON_INSTALL",
+      "interface": {
+        "displayName": "Slack",
+        "shortDescription": "Read and manage Slack",
+        "longDescription": "Use Slack to summarize channels, draft messages, and organize team conversations through the connected Slack integration.",
+        "category": "Communication",
+        "capabilities": [
+          "Interactive",
+          "Write"
+        ],
+        "websiteURL": "https://slack.com/",
+        "privacyPolicyURL": "https://slack.com/privacy-policy",
+        "termsOfServiceURL": "https://slack.com/terms-of-service/user",
+        "brandColor": "#611F69",
+        "defaultPrompt": [
+          "Summarize unread activity, draft replies, or prepare updates"
+        ]
+      },
+      "connectorIds": [
+        "nap_connector_ffa836e7ff08311e"
+      ],
+      "surfaces": {
+        "apps": true,
+        "mcp": false,
+        "skills": true
+      }
+    },
+    {
+      "slug": "statsig",
+      "version": "2.0.2",
+      "displayName": "Statsig",
+      "description": "Bring your Statsig workspace into Nap.",
+      "category": "Developer Tools",
+      "keywords": [],
+      "installationPolicy": "AVAILABLE",
+      "authenticationPolicy": "ON_INSTALL",
+      "interface": {
+        "displayName": "Statsig",
+        "shortDescription": "Bring your Statsig workspace into Nap.",
+        "longDescription": "Bring your Statsig workspace into Nap. Product builders can now explore, manage, and create Statsig experiments, feature gates, dynamic configs, and more directly in Nap conversations.\n\nAsk things like:\n“Move this experiment to 50% rollout.”\n“Turn on this feature gate for all users.”\n“Show me which dynamic configs changed this week.”\n\"Explain how the DAU metric is defined.”\n\nYou can both read and write to Statsig: inspect experiment settings, read metric definitions, update allocations, toggle feature flags, edit targeting rules, and modify dynamic config values directly from Nap.\n\nThe app connects through Statsig’s MCP server and honors your existing Statsig permissions, so you only see and change what you’re authorized to access—across projects, environments, and teams.",
+        "category": "Developer Tools",
+        "capabilities": [],
+        "websiteURL": "https://statsig.com",
+        "privacyPolicyURL": "https://www.statsig.com/privacy",
+        "termsOfServiceURL": "https://www.statsig.com/enterprise-terms",
+        "brandColor": null,
+        "defaultPrompt": [
+          "Analyze results of Statsig experiment shorter_blog_titles"
+        ]
+      },
+      "connectorIds": [
+        "nap_connector_3f13b6162b2cb914"
+      ],
+      "surfaces": {
+        "apps": true,
+        "mcp": false,
+        "skills": false
+      }
+    },
+    {
+      "slug": "stripe",
+      "version": "1.0.2",
+      "displayName": "Stripe",
+      "description": "Payments and business tools",
+      "category": "Finance",
+      "keywords": [],
+      "installationPolicy": "AVAILABLE",
+      "authenticationPolicy": "ON_INSTALL",
+      "interface": {
+        "displayName": "Stripe",
+        "shortDescription": "Payments and business tools",
+        "longDescription": "Payments and business tools",
+        "category": "Finance",
+        "capabilities": [],
+        "websiteURL": "https://stripe.com",
+        "privacyPolicyURL": "https://stripe.com/privacy",
+        "termsOfServiceURL": "https://stripe.com/legal/ssa",
+        "brandColor": "#635BFF",
+        "defaultPrompt": [
+          "Use Stripe to help with this task"
+        ]
+      },
+      "connectorIds": [
+        "nap_connector_9c732bfbb5c27970"
+      ],
+      "surfaces": {
+        "apps": true,
+        "mcp": false,
+        "skills": true
+      }
+    },
+    {
+      "slug": "supabase",
+      "version": "0.1.6",
+      "displayName": "Supabase",
+      "description": "Access your Supabase projects and perform tasks like managing tables, fetching config, and querying data.",
+      "category": "Developer Tools",
+      "keywords": [
+        "supabase",
+        "postgres",
+        "database",
+        "backend",
+        "mcp"
+      ],
+      "installationPolicy": "AVAILABLE",
+      "authenticationPolicy": "ON_INSTALL",
+      "interface": {
+        "displayName": "Supabase",
+        "shortDescription": "Supabase skills and MCP tools for Nap",
+        "longDescription": "Official Supabase plugin for Nap. Includes agent skills for Supabase development and Postgres best practices, plus MCP server integration for managing your Supabase projects directly from Nap.",
+        "category": "Developer Tools",
+        "capabilities": [
+          "Read",
+          "Write"
+        ],
+        "websiteURL": "https://supabase.com",
+        "privacyPolicyURL": "https://supabase.com/privacy",
+        "termsOfServiceURL": "https://supabase.com/terms",
+        "brandColor": "#3ECF8E",
+        "defaultPrompt": [
+          "Use Supabase to set up Auth and protected routes for my app.",
+          "Review my Supabase schema and RLS policies for security issues.",
+          "Optimize my Postgres queries and indexes using Supabase best practices."
+        ]
+      },
+      "connectorIds": [
+        "nap_connector_b67f1c64a461c9a4"
+      ],
+      "surfaces": {
+        "apps": true,
+        "mcp": false,
+        "skills": true
+      }
+    },
+    {
+      "slug": "superhuman",
+      "version": "0.1.2",
+      "displayName": "Superhuman Mail",
+      "description": "Connect Nap to the official Superhuman Mail MCP server for email and calendar workflows.",
+      "category": "Communication",
+      "keywords": [
+        "superhuman",
+        "mail",
+        "email",
+        "calendar",
+        "mcp"
+      ],
+      "installationPolicy": "AVAILABLE",
+      "authenticationPolicy": "ON_INSTALL",
+      "interface": {
+        "displayName": "Superhuman Mail",
+        "shortDescription": "The most productive email app ever, for Gmail & Outlook",
+        "longDescription": "Build powerful workflows and automations for email and calendar. Find anything in your inbox, draft replies that sound like you for every recipient, check read statuses, schedule meetings, and send — all without leaving Nap.",
+        "category": "Communication",
+        "capabilities": [
+          "Interactive",
+          "Read",
+          "Write"
+        ],
+        "websiteURL": "https://superhuman.com/",
+        "privacyPolicyURL": "https://superhuman.com/privacy",
+        "termsOfServiceURL": "https://superhuman.com/legal/terms",
+        "brandColor": "#CE9EC6",
+        "defaultPrompt": [
+          "@Superhuman Mail flag what needs attention from the last 24 hours",
+          "@Superhuman Mail forward today's invoices to finance@acme.co",
+          "@Superhuman Mail summarize responses to the Founders Dinner and who hasn't opened it"
+        ]
+      },
+      "connectorIds": [
+        "nap_connector_8dd0b0ec113ef680"
+      ],
+      "surfaces": {
+        "apps": true,
+        "mcp": false,
+        "skills": true
+      }
+    },
+    {
+      "slug": "superpowers",
+      "version": "5.1.3",
+      "displayName": "Superpowers",
+      "description": "An agentic skills framework & software development methodology that works: planning, TDD, debugging, and collaboration workflows.",
+      "category": "Developer Tools",
+      "keywords": [
+        "brainstorming",
+        "subagent-driven-development",
+        "skills",
+        "planning",
+        "tdd",
+        "debugging",
+        "code-review",
+        "workflow"
+      ],
+      "installationPolicy": "AVAILABLE",
+      "authenticationPolicy": "ON_INSTALL",
+      "interface": {
+        "displayName": "Superpowers",
+        "shortDescription": "Planning, TDD, debugging, and delivery workflows for coding agents",
+        "longDescription": "Use Superpowers to guide agent work through brainstorming, implementation planning, test-driven development, systematic debugging, parallel execution, code review, and finish-the-branch workflows.",
+        "category": "Developer Tools",
+        "capabilities": [
+          "Interactive",
+          "Read",
+          "Write"
+        ],
+        "websiteURL": "https://github.com/obra/superpowers",
+        "privacyPolicyURL": "https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement",
+        "termsOfServiceURL": "https://docs.github.com/en/site-policy/github-terms/github-terms-of-service",
+        "brandColor": "#F59E0B",
+        "defaultPrompt": [
+          "I've got an idea for something I'd like to build.",
+          "Let's add a feature to this project."
+        ]
+      },
+      "connectorIds": [],
+      "surfaces": {
+        "apps": false,
+        "mcp": false,
+        "skills": true
+      }
+    },
+    {
+      "slug": "teams",
+      "version": "0.1.2",
+      "displayName": "Teams",
+      "description": "Work with Teams using the configured Microsoft Teams app connector.",
+      "category": "Communication",
+      "keywords": [
+        "teams",
+        "chat",
+        "microsoft"
+      ],
+      "installationPolicy": "AVAILABLE",
+      "authenticationPolicy": "ON_INSTALL",
+      "interface": {
+        "displayName": "Teams",
+        "shortDescription": "Summarize Teams and draft follow-ups",
+        "longDescription": "Use Teams to summarize chats, extract actions, and draft channel or meeting follow-ups through the connected Microsoft Teams app.",
+        "category": "Communication",
+        "capabilities": [
+          "Interactive",
+          "Write"
+        ],
+        "websiteURL": "https://www.microsoft.com/en-us/microsoft-teams/group-chat-software",
+        "privacyPolicyURL": "https://www.microsoft.com/en-us/privacy/privacystatement",
+        "termsOfServiceURL": "https://www.microsoft.com/en-us/servicesagreement/",
+        "brandColor": "#5B5FC7",
+        "defaultPrompt": [
+          "Summarize chat, pull out action items, or draft follow-up"
+        ]
+      },
+      "connectorIds": [
+        "nap_connector_eddd3c82d075f5fd"
+      ],
+      "surfaces": {
+        "apps": true,
+        "mcp": false,
+        "skills": true
+      }
+    },
+    {
+      "slug": "teamwork-com",
+      "version": "1.0.2",
+      "displayName": "Teamwork.com",
+      "description": "Connect to sync Teamwork projects and tasks for use in Nap.",
+      "category": "Productivity",
+      "keywords": [],
+      "installationPolicy": "AVAILABLE",
+      "authenticationPolicy": "ON_INSTALL",
+      "interface": {
+        "displayName": "Teamwork.com",
+        "shortDescription": "Connect to sync Teamwork projects and tasks for use in Nap.",
+        "longDescription": "Connect to sync Teamwork projects and tasks for use in Nap.",
+        "category": "Productivity",
+        "capabilities": [],
+        "websiteURL": "https://www.teamwork.com/",
+        "privacyPolicyURL": "https://www.teamwork.com/privacy/",
+        "termsOfServiceURL": null,
+        "brandColor": null,
+        "defaultPrompt": [
+          "Summarize the current Teamwork.com project status"
+        ]
+      },
+      "connectorIds": [
+        "nap_connector_ad29868217e050c7"
+      ],
+      "surfaces": {
+        "apps": true,
+        "mcp": false,
+        "skills": false
+      }
+    },
+    {
+      "slug": "temporal",
+      "version": "0.2.2",
+      "displayName": "Temporal",
+      "description": "Comprehensive skill for the entire Temporal lifecycle — developing applications, using the Temporal CLI, running and managing Temporal Server, and working with Temporal Cloud.",
+      "category": "Developer Tools",
+      "keywords": [
+        "temporal",
+        "workflow",
+        "durable-execution",
+        "python",
+        "typescript",
+        "go",
+        "java",
+        "microservices",
+        "distributed-systems"
+      ],
+      "installationPolicy": "AVAILABLE",
+      "authenticationPolicy": "ON_INSTALL",
+      "interface": {
+        "displayName": "Temporal",
+        "shortDescription": "Develop, run, and manage Temporal applications across the entire platform lifecycle",
+        "longDescription": "Comprehensive guidance for working with Temporal — developing workflows, activities, and workers across Python, TypeScript, Go, and Java SDKs; using the Temporal CLI for local development and operations; running and managing self-hosted Temporal Server; and working with Temporal Cloud for production deployments.",
+        "category": "Developer Tools",
+        "capabilities": [
+          "Read",
+          "Write"
+        ],
+        "websiteURL": "https://temporal.io/",
+        "privacyPolicyURL": "https://temporal.io/global-privacy-policy",
+        "termsOfServiceURL": "https://temporal.io/terms-of-service",
+        "brandColor": "#141414",
+        "defaultPrompt": [
+          "Create a workflow using Temporal."
+        ]
+      },
+      "connectorIds": [],
+      "surfaces": {
+        "apps": false,
+        "mcp": false,
+        "skills": true
+      }
+    },
+    {
+      "slug": "test-android-apps",
+      "version": "0.1.2",
+      "displayName": "Test Android Apps",
+      "description": "Test Android apps with emulator workflows for reproduction, screenshots, UI inspection, log capture, and performance profiling.",
+      "category": "Developer Tools",
+      "keywords": [
+        "android",
+        "adb",
+        "emulator",
+        "qa",
+        "logcat",
+        "uiautomator",
+        "performance",
+        "simpleperf",
+        "perfetto",
+        "memory",
+        "leaks",
+        "heap"
+      ],
+      "installationPolicy": "AVAILABLE",
+      "authenticationPolicy": "ON_INSTALL",
+      "interface": {
+        "displayName": "Test Android Apps",
+        "shortDescription": "Reproduce issues, inspect UI, and capture performance evidence from Android emulators",
+        "longDescription": "Use Test Android Apps to build and install app variants, drive a booted Android emulator with adb input events, inspect UI trees, capture screenshots, collect logcat output, and gather Simpleperf, Perfetto, gfxinfo, or memory/leak evidence while reproducing issues.",
+        "category": "Developer Tools",
+        "capabilities": [
+          "Interactive",
+          "Read"
+        ],
+        "websiteURL": null,
+        "privacyPolicyURL": null,
+        "termsOfServiceURL": null,
+        "brandColor": "#3DDC84",
+        "defaultPrompt": [
+          "Use Test Android Apps to reproduce an emulator issue, then capture screenshots, logs, UI state, and performance evidence."
+        ]
+      },
+      "connectorIds": [],
+      "surfaces": {
+        "apps": false,
+        "mcp": false,
+        "skills": true
+      }
+    },
+    {
+      "slug": "thoughtspot",
+      "version": "1.0.2",
+      "displayName": "ThoughtSpot",
+      "description": "Business intelligence answers, dashboards, metrics, and revenue analysis",
+      "category": "Data & Analytics",
+      "keywords": [],
+      "installationPolicy": "AVAILABLE",
+      "authenticationPolicy": "ON_INSTALL",
+      "interface": {
+        "displayName": "ThoughtSpot",
+        "shortDescription": "Business intelligence answers, dashboards, metrics, and revenue analysis",
+        "longDescription": "Business intelligence answers, dashboards, metrics, and revenue analysis",
+        "category": "Data & Analytics",
+        "capabilities": [],
+        "websiteURL": "https://www.thoughtspot.com",
+        "privacyPolicyURL": null,
+        "termsOfServiceURL": null,
+        "brandColor": "#000000",
+        "defaultPrompt": [
+          "Search ThoughtSpot for sales performance answers and summarize the key drivers.",
+          "Find dashboards related to pipeline health and explain the biggest movement this quarter.",
+          "Analyze revenue by segment in ThoughtSpot and highlight anomalies worth investigating."
+        ]
+      },
+      "connectorIds": [
+        "nap_connector_38a60f5f8b654bd4"
+      ],
+      "surfaces": {
+        "apps": true,
+        "mcp": false,
+        "skills": false
+      }
+    },
+    {
+      "slug": "twilio-developer-kit",
+      "version": "0.2.2",
+      "displayName": "Twilio Developer Kit",
+      "description": "Twilio Skills provide procedural knowledge for AI coding agents — which APIs to use, in what order, and what to avoid. Covers Messaging, Voice, Verify, SendGrid, and 30+ products.",
+      "category": "Developer Tools",
+      "keywords": [
+        "twilio",
+        "sms",
+        "voice",
+        "whatsapp",
+        "rcs",
+        "messaging",
+        "verify",
+        "sendgrid",
+        "email",
+        "compliance",
+        "conversation-relay",
+        "conversation-memory",
+        "conversation-intelligence",
+        "conversation-orchestrator",
+        "agent-connect",
+        "enterprise-knowledge",
+        "apple-messages-for-business",
+        "api"
+      ],
+      "installationPolicy": "AVAILABLE",
+      "authenticationPolicy": "ON_INSTALL",
+      "interface": {
+        "displayName": "Twilio Developer Kit",
+        "shortDescription": "Twilio Skills for building, debugging, and shipping on Twilio",
+        "longDescription": "Procedural knowledge that guides AI coding agents to the right Twilio APIs for any use case. Covers channel selection, production best practices, compliance requirements, and common pitfalls across Messaging, Voice, Verify, SendGrid, and 30+ products. Skills follow a progressive disclosure architecture — your agent sees lightweight metadata at startup and loads full guidance only when a task matches.",
+        "category": "Developer Tools",
+        "capabilities": [
+          "Read",
+          "Write"
+        ],
+        "websiteURL": "https://www.twilio.com",
+        "privacyPolicyURL": null,
+        "termsOfServiceURL": null,
+        "brandColor": "#F22F46",
+        "defaultPrompt": [
+          "Help me send an SMS notification with delivery tracking",
+          "What Twilio API should I use to build a user verification flow?",
+          "How do I register for A2P 10DLC before sending US SMS?"
+        ]
+      },
+      "connectorIds": [],
+      "surfaces": {
+        "apps": false,
+        "mcp": false,
+        "skills": true
+      }
+    },
+    {
+      "slug": "vantage",
+      "version": "1.0.2",
+      "displayName": "Vantage",
+      "description": "Vantage is a cloud observability and optimization platform that aggregates cloud infrastructure costs acros...",
+      "category": "Developer Tools",
+      "keywords": [],
+      "installationPolicy": "AVAILABLE",
+      "authenticationPolicy": "ON_INSTALL",
+      "interface": {
+        "displayName": "Vantage",
+        "shortDescription": "Vantage is a cloud observability and optimization platform that aggregates cloud infrastructure costs acros...",
+        "longDescription": "Vantage is a cloud observability and optimization platform that aggregates cloud infrastructure costs across providers to deliver a centralized view into total cloud spend. Vantage has multiple tools for optimizing cloud spend and provides organizations with advanced FinOps workflows and cost governance.",
+        "category": "Developer Tools",
+        "capabilities": [],
+        "websiteURL": "https://www.vantage.sh",
+        "privacyPolicyURL": "https://www.vantage.sh/legal/privacy-policy",
+        "termsOfServiceURL": "https://www.vantage.sh/legal/service-agreement",
+        "brandColor": null,
+        "defaultPrompt": [
+          "Summarize the current cloud cost picture in Vantage"
+        ]
+      },
+      "connectorIds": [
+        "nap_connector_824c1946169e76bf"
+      ],
+      "surfaces": {
+        "apps": true,
+        "mcp": false,
+        "skills": false
+      }
+    },
+    {
+      "slug": "vercel",
+      "version": "0.21.2",
+      "displayName": "Vercel",
+      "description": "Build and deploy web apps and agents",
+      "category": "Developer Tools",
+      "keywords": [
+        "vercel",
+        "nextjs",
+        "ai-sdk",
+        "turborepo",
+        "turbopack",
+        "workflow",
+        "deployment",
+        "edge-functions",
+        "serverless",
+        "ai-gateway",
+        "chat-sdk",
+        "chat-bot",
+        "slack-bot",
+        "discord-bot"
+      ],
+      "installationPolicy": "AVAILABLE",
+      "authenticationPolicy": "ON_INSTALL",
+      "interface": {
+        "displayName": "Vercel",
+        "shortDescription": "Build and deploy web apps and agents",
+        "longDescription": "Bring Vercel ecosystem guidance into Nap with curated skills and the connected Vercel app. Packages the upstream vercel/vercel-plugin skills, agents, and commands under the local `vercel` plugin identity for the Nap plugin marketplace.",
+        "category": "Developer Tools",
+        "capabilities": [
+          "Interactive",
+          "Write"
+        ],
+        "websiteURL": "https://vercel.com/",
+        "privacyPolicyURL": "https://vercel.com/legal/privacy-policy",
+        "termsOfServiceURL": "https://vercel.com/legal/terms",
+        "brandColor": "#000000",
+        "defaultPrompt": [
+          "Audit this repo for Vercel deployment risks",
+          "Which Vercel tools fit this app best",
+          "Help wire the Vercel app into this workflow"
+        ]
+      },
+      "connectorIds": [
+        "nap_connector_15bec18756299e32"
+      ],
+      "surfaces": {
+        "apps": true,
+        "mcp": false,
+        "skills": true
+      }
+    },
+    {
+      "slug": "wix",
+      "version": "1.1.2",
+      "displayName": "Wix",
+      "description": "Build and deploy Wix apps and headless websites, and manage your Wix business. Includes CLI development skills, Wix Headless for any frontend framework, and Wix MCP server for eCommerce, CMS, dashboard extensions, and more.",
+      "category": "Developer Tools",
+      "keywords": [
+        "wix",
+        "wix-cli",
+        "wix-mcp",
+        "ecommerce",
+        "cms",
+        "wix-apps",
+        "wix-headless",
+        "headless"
+      ],
+      "installationPolicy": "AVAILABLE",
+      "authenticationPolicy": "ON_INSTALL",
+      "interface": {
+        "displayName": "Wix",
+        "shortDescription": "Build Wix apps, headless websites, and manage your Wix business from Nap",
+        "longDescription": "Build and deploy Wix apps and headless websites, and manage your Wix business with Nap. Includes Wix CLI development skills for dashboard extensions, backend APIs, site widgets, service plugins, and data collections. Build headless websites with Wix Headless — from fully-hosted Astro apps to self-hosted in any framework — powered by Wix's backend for eCommerce, bookings, CMS, events, and members. Also includes recipes for Wix business solution management.",
+        "category": "Developer Tools",
+        "capabilities": [
+          "Interactive",
+          "Read",
+          "Write"
+        ],
+        "websiteURL": "https://dev.wix.com/",
+        "privacyPolicyURL": "https://www.wix.com/about/privacy",
+        "termsOfServiceURL": "https://www.wix.com/about/terms-of-use",
+        "brandColor": "#116DFF",
+        "defaultPrompt": [
+          "Build a Wix app extension with Wix Design System UI",
+          "Build a Wix app with a shipping fee service plugin",
+          "Set up Wix Stores products, pickup, or CMS data"
+        ]
+      },
+      "connectorIds": [
+        "nap_connector_6752d16110a84244"
+      ],
+      "surfaces": {
+        "apps": true,
+        "mcp": false,
+        "skills": true
+      }
+    },
+    {
+      "slug": "yepcode",
+      "version": "1.0.2",
+      "displayName": "YepCode",
+      "description": "YepCode lets you build custom AI tools using your own code with JSON Schema-defined inputs, executed in an...",
+      "category": "Developer Tools",
+      "keywords": [],
+      "installationPolicy": "AVAILABLE",
+      "authenticationPolicy": "ON_INSTALL",
+      "interface": {
+        "displayName": "YepCode",
+        "shortDescription": "YepCode lets you build custom AI tools using your own code with JSON Schema-defined inputs, executed in an...",
+        "longDescription": "YepCode lets you build custom AI tools using your own code with JSON Schema-defined inputs, executed in an isolated sandbox with access to any npm or PyPI package and secure environment variables.\n\nDefine reusable processes in Node.js or Python, expose them as callable AI tools, and execute them on demand or on a schedule. Every run is logged and auditable, enabling traceable, production-grade AI integrations.\n\nBuilt for developers who need programmable, observable AI tool execution.",
+        "category": "Developer Tools",
+        "capabilities": [],
+        "websiteURL": "https://yepcode.io/",
+        "privacyPolicyURL": "https://yepcode.io/privacy/",
+        "termsOfServiceURL": "https://yepcode.io/terms-of-use/",
+        "brandColor": null,
+        "defaultPrompt": [
+          "Find the relevant YepCode workflow context"
+        ]
+      },
+      "connectorIds": [
+        "nap_connector_b388c76f73a65143"
+      ],
+      "surfaces": {
+        "apps": true,
+        "mcp": false,
+        "skills": false
+      }
+    },
+    {
+      "slug": "zoom",
+      "version": "1.0.2",
+      "displayName": "Zoom",
+      "description": "Connect Nap to Zoom meeting context and build Zoom apps, bots, API integrations, SDK workflows, webhooks, and automations.",
+      "category": "Communication",
+      "keywords": [
+        "zoom",
+        "codex-plugin",
+        "connector",
+        "meetings",
+        "transcripts",
+        "recordings",
+        "docs",
+        "developers",
+        "rest-api",
+        "meeting-sdk",
+        "video-sdk",
+        "webhooks",
+        "oauth"
+      ],
+      "installationPolicy": "AVAILABLE",
+      "authenticationPolicy": "ON_INSTALL",
+      "interface": {
+        "displayName": "Zoom",
+        "shortDescription": "Use Zoom meeting context and build Zoom integrations.",
+        "longDescription": "Zoom connects Nap to Zoom meeting context through the Zoom app connector and provides developer workflows for planning, building, debugging, and reviewing Zoom integrations across APIs, SDKs, webhooks, WebSockets, bots, and automation use cases.",
+        "category": "Communication",
+        "capabilities": [
+          "Interactive",
+          "Read",
+          "Write"
+        ],
+        "websiteURL": "https://developers.zoom.us/",
+        "privacyPolicyURL": "https://www.zoom.com/en/trust/privacy/",
+        "termsOfServiceURL": "https://www.zoom.com/en/trust/terms/",
+        "brandColor": "#0B5CFF",
+        "defaultPrompt": [
+          "Search my recent Zoom meetings for the discussion about pricing.",
+          "Run /plan-zoom-product for a Zoom integration idea."
+        ]
+      },
+      "connectorIds": [
+        "nap_connector_13de3f366f43f359"
+      ],
+      "surfaces": {
+        "apps": true,
+        "mcp": false,
+        "skills": true
+      }
+    },
+    {
+      "slug": "zotero",
+      "version": "0.1.2",
+      "displayName": "Zotero",
+      "description": "Work with Zotero from Nap: search your library, export BibTeX, insert citations, and import references through the Zotero desktop app.",
+      "category": "Education & Research",
+      "keywords": [
+        "zotero",
+        "citations",
+        "bibliography",
+        "bibtex",
+        "references",
+        "research",
+        "papers",
+        "latex"
+      ],
+      "installationPolicy": "AVAILABLE",
+      "authenticationPolicy": "ON_INSTALL",
+      "interface": {
+        "displayName": "Zotero",
+        "shortDescription": "Find papers and add citations from Zotero",
+        "longDescription": "Connect Nap to your Zotero desktop library so it can find saved papers, export BibTeX, add citation keys to drafts, read indexed attachment text when you ask, and import new reference records into Zotero with your approval.",
+        "category": "Education & Research",
+        "capabilities": [
+          "Interactive",
+          "Read",
+          "Write"
+        ],
+        "websiteURL": null,
+        "privacyPolicyURL": null,
+        "termsOfServiceURL": null,
+        "brandColor": "#EF4444",
+        "defaultPrompt": [
+          "@Zotero find papers in my library about transformers and add citations to my draft",
+          "@Zotero export my Zotero library to references.bib",
+          "@Zotero search my Zotero library and show the BibTeX keys"
+        ]
+      },
+      "connectorIds": [],
+      "surfaces": {
+        "apps": false,
+        "mcp": false,
+        "skills": true
+      }
+    }
+  ]
+}
