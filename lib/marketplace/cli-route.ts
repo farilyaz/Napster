@@ -1,5 +1,10 @@
 import { listCertifiedMarketplacePlugins } from "@/lib/marketplace/catalog";
 import { cliDirectoryItem, parseCliPluginOperation } from "@/lib/marketplace/cli-protocol";
+import {
+    installCliPlugin,
+    listCliPluginInstallations,
+    uninstallCliPlugin,
+} from "@/lib/marketplace/installations";
 import { assertHostedProxyAccess } from "@/lib/proxy/access";
 import { authenticateProxyRequest, proxyAuthErrorResponse, ProxyAuthError, readBearerToken } from "@/lib/proxy/auth";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
@@ -24,6 +29,18 @@ export async function handleCliPluginRequest(
                 plugins: listCertifiedMarketplacePlugins().map(cliDirectoryItem),
                 pagination: { next_page_token: null },
             });
+        }
+        if (operation.kind === "installed") {
+            return Response.json({
+                plugins: await listCliPluginInstallations(admin, context),
+                pagination: { next_page_token: null },
+            });
+        }
+        if (operation.kind === "install") {
+            return Response.json(await installCliPlugin(admin, context, operation.plugin));
+        }
+        if (operation.kind === "uninstall") {
+            return Response.json(await uninstallCliPlugin(admin, context, operation.plugin));
         }
 
         throw new ProxyAuthError(
