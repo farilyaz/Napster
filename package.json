@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "marketplace:generate": "node scripts/generate-plugin-catalog.mjs",
+    "marketplace:scan": "node scripts/scan-marketplace-release.mjs",
     "test:auth": "tsx --test tests/*.test.ts"
   },
   "dependencies": {
