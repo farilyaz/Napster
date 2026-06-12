@@ -41,10 +41,12 @@ for (const slug of [...included].sort()) {
     plugins.push({
         slug,
         version: manifest.version,
-        displayName: manifest.interface?.displayName || manifest.name,
-        description: manifest.description,
+        displayName: napText(manifest.interface?.displayName || manifest.name),
+        description: napText(manifest.description),
         category: marketplaceEntry.category,
-        keywords: manifest.keywords || [],
+        keywords: (manifest.keywords || [])
+            .map(napText)
+            .filter((keyword) => keyword.toLowerCase() !== "openai"),
         installationPolicy: marketplaceEntry.policy?.installation || "AVAILABLE",
         authenticationPolicy: marketplaceEntry.policy?.authentication || "NONE",
         interface: sanitizeInterface(manifest.interface),
@@ -66,17 +68,36 @@ console.log(`Wrote ${plugins.length} included plugins to ${outputPath}`);
 
 function sanitizeInterface(value = {}) {
     return {
-        displayName: value.displayName || null,
-        shortDescription: value.shortDescription || null,
-        longDescription: value.longDescription || null,
+        displayName: napText(value.displayName) || null,
+        shortDescription: napText(value.shortDescription) || null,
+        longDescription: napText(value.longDescription) || null,
         category: value.category || null,
         capabilities: value.capabilities || [],
-        websiteURL: value.websiteURL || null,
-        privacyPolicyURL: value.privacyPolicyURL || null,
-        termsOfServiceURL: value.termsOfServiceURL || null,
+        websiteURL: providerUrl(value.websiteURL),
+        privacyPolicyURL: providerUrl(value.privacyPolicyURL),
+        termsOfServiceURL: providerUrl(value.termsOfServiceURL),
         brandColor: value.brandColor || null,
-        defaultPrompt: value.defaultPrompt || [],
+        defaultPrompt: Array.isArray(value.defaultPrompt)
+            ? value.defaultPrompt.map(napText)
+            : napText(value.defaultPrompt) || [],
     };
+}
+
+function napText(value) {
+    if (typeof value !== "string") return value;
+    return value.replaceAll("ChatGPT", "Nap").replaceAll("Codex", "Nap");
+}
+
+function providerUrl(value) {
+    if (!value) return null;
+    try {
+        const hostname = new URL(value).hostname.toLowerCase();
+        if (hostname === "chatgpt.com" || hostname.endsWith(".chatgpt.com")) return null;
+        if (hostname === "openai.com" || hostname.endsWith(".openai.com")) return null;
+    } catch {
+        return null;
+    }
+    return value;
 }
 
 function napConnectorId(id) {
