@@ -5,8 +5,8 @@ create table if not exists public.plugin_catalog (
   description text,
   category text not null,
   scope_status text not null check (scope_status in ('included', 'excluded')),
-  certification_status text not null default 'pending'
-    check (certification_status in ('pending', 'certified', 'blocked')),
+  certification_status text not null default 'pending_provider_setup'
+    check (certification_status in ('pending_provider_setup', 'configured', 'certified', 'blocked')),
   integration_type text not null
     check (integration_type in ('hosted_connector', 'official_mcp', 'local_skills')),
   developer_name text,
