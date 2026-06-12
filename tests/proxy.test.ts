@@ -409,6 +409,26 @@ test("hosted proxy reports expired CLI access tokens with stable code", () => {
     );
 });
 
+test("hosted proxy identifies CLI tokens that need a session upgrade", async () => {
+    process.env.CLI_AUTH_JWT_SECRET = "x".repeat(32);
+    const token = signJwt({
+        iss: "https://www.nap-code.com",
+        aud: "nap-cli",
+        sub: "profile-1",
+        exp: Math.floor(Date.now() / 1000) + 60,
+        typ: "access",
+        nap: { profile_id: "profile-1" },
+    });
+    const request = new Request("https://api.nap-code.com/v1/mcp/apps", {
+        headers: { authorization: `Bearer ${token}` },
+    });
+
+    await assert.rejects(
+        () => authenticateProxyRequest(request, fakeAdminSession({})),
+        (error) => error instanceof ProxyAuthError && error.code === "session_upgrade_required"
+    );
+});
+
 test("hosted proxy 401 errors include CLI recovery headers", async () => {
     const response = proxyAuthErrorResponse(new ProxyAuthError(401, "token_expired", "Nap CLI token expired."));
     const body = await response.json();
