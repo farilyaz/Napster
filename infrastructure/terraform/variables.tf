@@ -81,3 +81,16 @@ variable "supabase_service_role_secret_arn" {
   type        = string
   sensitive   = true
 }
+
+variable "application_secret_arn" {
+  description = "Secrets Manager ARN containing CLI_AUTH_JWT_SECRET and NEXT_PUBLIC_SUPABASE_ANON_KEY JSON fields."
+  type        = string
+  sensitive   = true
+}
+
+variable "provider_secret_arns" {
+  description = "Nap-owned provider OAuth secret ARNs readable by connector tasks."
+  type        = list(string)
+  default     = []
+  sensitive   = true
+}
