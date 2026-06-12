@@ -93,8 +93,15 @@ export async function authenticateProxyRequest(
     const payload = verifyCliJwt(accessToken);
     const profileId = payload.nap?.profile_id || payload.sub;
     const cliSessionId = payload.nap?.cli_session_id;
-    if (!profileId || !cliSessionId) {
+    if (!profileId) {
         throw new ProxyAuthError(401, "invalid_token", "Invalid Nap CLI token.");
+    }
+    if (!cliSessionId) {
+        throw new ProxyAuthError(
+            401,
+            "session_upgrade_required",
+            "Nap CLI session must be refreshed. Run `nap login` again."
+        );
     }
 
     const { data, error } = await admin
