@@ -73,6 +73,14 @@ resource "aws_security_group" "connector_tasks" {
     protocol    = "tcp"
     cidr_blocks = ["0.0.0.0/0"]
   }
+
+  egress {
+    description = "Private connector Redis"
+    from_port   = 6379
+    to_port     = 6379
+    protocol    = "tcp"
+    cidr_blocks = [data.aws_vpc.selected.cidr_block]
+  }
 }
 
 resource "aws_lb" "connectors" {
@@ -212,6 +220,8 @@ resource "aws_ecs_task_definition" "connectors" {
       { name = "CONNECTOR_KMS_KEY_ID", value = aws_kms_key.connector_credentials.arn },
       { name = "CONNECTOR_QUEUE_URL", value = aws_sqs_queue.connector_jobs.url },
       { name = "PLUGIN_BUNDLE_BUCKET", value = aws_s3_bucket.plugin_bundles.bucket },
+      { name = "CONNECTOR_REDIS_HOST", value = aws_elasticache_serverless_cache.connectors.endpoint[0].address },
+      { name = "CONNECTOR_REDIS_PORT", value = tostring(aws_elasticache_serverless_cache.connectors.endpoint[0].port) },
       { name = "NAP_CONNECTOR_DOMAIN", value = var.connector_domain }
     ]
     secrets = [

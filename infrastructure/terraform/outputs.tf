@@ -13,3 +13,7 @@ output "connector_queue_url" {
 output "connector_load_balancer_dns" {
   value = aws_lb.connectors.dns_name
 }
+
+output "connector_redis_endpoint" {
+  value = aws_elasticache_serverless_cache.connectors.endpoint[0].address
+}
