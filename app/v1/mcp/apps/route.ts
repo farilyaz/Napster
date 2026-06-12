@@ -1,4 +1,5 @@
 import { handleNapAppsMcpRequest, type McpJsonRpcRequest } from "@/lib/mcp/apps";
+import { loadNapMcpTools } from "@/lib/mcp/inventory";
 import { assertHostedProxyAccess } from "@/lib/proxy/access";
 import {
     authenticateProxyRequest,
@@ -14,7 +15,7 @@ export const runtime = "nodejs";
 
 export async function POST(request: NextRequest) {
     try {
-        await authenticateMcpRequest(request);
+        const { admin, context } = await authenticateMcpRequest(request);
         let message: McpJsonRpcRequest;
         try {
             message = await request.json() as McpJsonRpcRequest;
@@ -22,7 +23,10 @@ export async function POST(request: NextRequest) {
             return jsonRpcError(null, -32700, "Parse error", 400);
         }
 
-        const response = handleNapAppsMcpRequest(message);
+        const tools = message.method === "tools/list"
+            ? await loadNapMcpTools(admin, context)
+            : [];
+        const response = handleNapAppsMcpRequest(message, tools);
         if (!response) return new Response(null, { status: 202 });
         return Response.json(response, {
             headers: {
@@ -63,6 +67,7 @@ async function authenticateMcpRequest(request: NextRequest) {
     const admin = createSupabaseAdminClient();
     const context = await authenticateProxyRequest(request, admin);
     await assertHostedProxyAccess(admin, context);
+    return { admin, context };
 }
 
 function jsonRpcError(id: string | number | null, code: number, message: string, status: number) {
