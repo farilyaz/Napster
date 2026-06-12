@@ -5,7 +5,7 @@ import { authenticateProxyRequest, proxyAuthErrorResponse, ProxyAuthError, readB
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { NextRequest } from "next/server";
 
-export async function handlePluginProxy(
+export async function handleCliPluginRequest(
     request: NextRequest,
     pathPrefix: string,
     pathParts: string[] | undefined
