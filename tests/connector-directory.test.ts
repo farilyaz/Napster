@@ -10,6 +10,8 @@ test("connector directory exposes approved Nap app metadata", () => {
     assert.match(figma?.description || "", /Figma workflows/);
     assert.equal(apps.every((app) => app.id.startsWith("nap_connector_")), true);
     assert.equal(JSON.stringify(apps).includes("chatgpt.com"), false);
+    assert.equal(apps.some((app) => app.name === "Asana"), false);
+    assert.equal(apps.length, 22);
 });
 
 test("connector directory omits plugins without an app surface", () => {
