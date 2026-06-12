@@ -436,6 +436,10 @@ test("hosted proxy 401 errors include CLI recovery headers", async () => {
     assert.equal(response.status, 401);
     assert.equal(response.headers.get("x-nap-error-code"), "token_expired");
     assert.equal(response.headers.get("x-openai-authorization-error"), "token_expired");
+    assert.equal(
+        response.headers.get("www-authenticate"),
+        'Bearer error="token_expired", error_description="Nap CLI authentication must be refreshed"'
+    );
     assert.equal(body.error.code, "token_expired");
 });
 
