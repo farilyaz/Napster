@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "expectedCounts": {
     "total": 173,
-    "included": 107,
-    "excluded": 66
+    "included": 35,
+    "excluded": 138
   },
   "plugins": [
     {
@@ -21,14 +21,14 @@
     {
       "plugin": "airtable",
       "category": "Productivity",
-      "status": "included",
-      "reason": "software_development_scope"
+      "status": "excluded",
+      "reason": "outside_current_top35_scope"
     },
     {
       "plugin": "alation",
       "category": "Data & Analytics",
-      "status": "included",
-      "reason": "software_development_scope"
+      "status": "excluded",
+      "reason": "outside_current_top35_scope"
     },
     {
       "plugin": "alpaca",
@@ -39,8 +39,8 @@
     {
       "plugin": "amplitude",
       "category": "Data & Analytics",
-      "status": "included",
-      "reason": "software_development_scope"
+      "status": "excluded",
+      "reason": "outside_current_top35_scope"
     },
     {
       "plugin": "apollo",
@@ -51,14 +51,14 @@
     {
       "plugin": "asana",
       "category": "Productivity",
-      "status": "included",
-      "reason": "software_development_scope"
+      "status": "excluded",
+      "reason": "outside_current_top35_scope"
     },
     {
       "plugin": "atlassian-rovo",
       "category": "Productivity",
       "status": "included",
-      "reason": "software_development_scope"
+      "reason": "top35_developer_marketplace_scope"
     },
     {
       "plugin": "attio",
@@ -70,7 +70,7 @@
       "plugin": "base44",
       "category": "Developer Tools",
       "status": "included",
-      "reason": "software_development_scope"
+      "reason": "top35_developer_marketplace_scope"
     },
     {
       "plugin": "binance",
@@ -87,8 +87,8 @@
     {
       "plugin": "box",
       "category": "Productivity",
-      "status": "included",
-      "reason": "software_development_scope"
+      "status": "excluded",
+      "reason": "outside_current_top35_scope"
     },
     {
       "plugin": "brand24",
@@ -112,37 +112,37 @@
       "plugin": "build-ios-apps",
       "category": "Developer Tools",
       "status": "included",
-      "reason": "software_development_scope"
+      "reason": "top35_developer_marketplace_scope"
     },
     {
       "plugin": "build-macos-apps",
       "category": "Developer Tools",
       "status": "included",
-      "reason": "software_development_scope"
+      "reason": "top35_developer_marketplace_scope"
     },
     {
       "plugin": "build-web-apps",
       "category": "Developer Tools",
-      "status": "included",
-      "reason": "software_development_scope"
+      "status": "excluded",
+      "reason": "outside_current_top35_scope"
     },
     {
       "plugin": "build-web-data-visualization",
       "category": "Developer Tools",
-      "status": "included",
-      "reason": "software_development_scope"
+      "status": "excluded",
+      "reason": "outside_current_top35_scope"
     },
     {
       "plugin": "calendly",
       "category": "Productivity",
-      "status": "included",
-      "reason": "software_development_scope"
+      "status": "excluded",
+      "reason": "outside_current_top35_scope"
     },
     {
       "plugin": "canva",
       "category": "Creativity",
-      "status": "included",
-      "reason": "software_development_scope"
+      "status": "excluded",
+      "reason": "outside_current_top35_scope"
     },
     {
       "plugin": "carta-crm",
@@ -153,8 +153,8 @@
     {
       "plugin": "catalyst-by-zoho",
       "category": "Developer Tools",
-      "status": "included",
-      "reason": "software_development_scope"
+      "status": "excluded",
+      "reason": "outside_current_top35_scope"
     },
     {
       "plugin": "cb-insights",
@@ -177,14 +177,14 @@
     {
       "plugin": "circleback",
       "category": "Communication",
-      "status": "included",
-      "reason": "software_development_scope"
+      "status": "excluded",
+      "reason": "outside_current_top35_scope"
     },
     {
       "plugin": "circleci",
       "category": "Developer Tools",
       "status": "included",
-      "reason": "software_development_scope"
+      "reason": "top35_developer_marketplace_scope"
     },
     {
       "plugin": "clay",
@@ -195,8 +195,8 @@
     {
       "plugin": "clickup",
       "category": "Productivity",
-      "status": "included",
-      "reason": "software_development_scope"
+      "status": "excluded",
+      "reason": "outside_current_top35_scope"
     },
     {
       "plugin": "close",
@@ -208,25 +208,25 @@
       "plugin": "cloudflare",
       "category": "Developer Tools",
       "status": "included",
-      "reason": "software_development_scope"
+      "reason": "top35_developer_marketplace_scope"
     },
     {
       "plugin": "cloudinary",
       "category": "Developer Tools",
-      "status": "included",
-      "reason": "software_development_scope"
+      "status": "excluded",
+      "reason": "outside_current_top35_scope"
     },
     {
       "plugin": "coderabbit",
       "category": "Developer Tools",
       "status": "included",
-      "reason": "software_development_scope"
+      "reason": "top35_developer_marketplace_scope"
     },
     {
       "plugin": "codex-security",
       "category": "Security",
       "status": "included",
-      "reason": "software_development_scope"
+      "reason": "top35_developer_marketplace_scope"
     },
     {
       "plugin": "cogedim",
@@ -243,26 +243,26 @@
     {
       "plugin": "conductor",
       "category": "Productivity",
-      "status": "included",
-      "reason": "software_development_scope"
+      "status": "excluded",
+      "reason": "outside_current_top35_scope"
     },
     {
       "plugin": "convex",
       "category": "Developer Tools",
       "status": "included",
-      "reason": "software_development_scope"
+      "reason": "top35_developer_marketplace_scope"
     },
     {
       "plugin": "coupler-io",
       "category": "Data & Analytics",
-      "status": "included",
-      "reason": "software_development_scope"
+      "status": "excluded",
+      "reason": "outside_current_top35_scope"
     },
     {
       "plugin": "coveo",
       "category": "Productivity",
-      "status": "included",
-      "reason": "software_development_scope"
+      "status": "excluded",
+      "reason": "outside_current_top35_scope"
     },
     {
       "plugin": "cube",
@@ -280,7 +280,7 @@
       "plugin": "datadog",
       "category": "Developer Tools",
       "status": "included",
-      "reason": "software_development_scope"
+      "reason": "top35_developer_marketplace_scope"
     },
     {
       "plugin": "datasite",
@@ -291,8 +291,8 @@
     {
       "plugin": "deepnote",
       "category": "Data & Analytics",
-      "status": "included",
-      "reason": "software_development_scope"
+      "status": "excluded",
+      "reason": "outside_current_top35_scope"
     },
     {
       "plugin": "demandbase",
@@ -315,20 +315,20 @@
     {
       "plugin": "docusign",
       "category": "Productivity",
-      "status": "included",
-      "reason": "software_development_scope"
+      "status": "excluded",
+      "reason": "outside_current_top35_scope"
     },
     {
       "plugin": "domotz-preview",
       "category": "Productivity",
-      "status": "included",
-      "reason": "software_development_scope"
+      "status": "excluded",
+      "reason": "outside_current_top35_scope"
     },
     {
       "plugin": "dovetail",
       "category": "Productivity",
-      "status": "included",
-      "reason": "software_development_scope"
+      "status": "excluded",
+      "reason": "outside_current_top35_scope"
     },
     {
       "plugin": "dow-jones-factiva",
@@ -339,14 +339,14 @@
     {
       "plugin": "egnyte",
       "category": "Productivity",
-      "status": "included",
-      "reason": "software_development_scope"
+      "status": "excluded",
+      "reason": "outside_current_top35_scope"
     },
     {
       "plugin": "expo",
       "category": "Developer Tools",
       "status": "included",
-      "reason": "software_development_scope"
+      "reason": "top35_developer_marketplace_scope"
     },
     {
       "plugin": "factset",
@@ -357,14 +357,14 @@
     {
       "plugin": "fal",
       "category": "Creativity",
-      "status": "included",
-      "reason": "software_development_scope"
+      "status": "excluded",
+      "reason": "outside_current_top35_scope"
     },
     {
       "plugin": "figma",
       "category": "Creativity",
       "status": "included",
-      "reason": "software_development_scope"
+      "reason": "top35_developer_marketplace_scope"
     },
     {
       "plugin": "finn",
@@ -375,8 +375,8 @@
     {
       "plugin": "fireflies",
       "category": "Communication",
-      "status": "included",
-      "reason": "software_development_scope"
+      "status": "excluded",
+      "reason": "outside_current_top35_scope"
     },
     {
       "plugin": "fiscal-ai",
@@ -387,38 +387,38 @@
     {
       "plugin": "fyxer",
       "category": "Communication",
-      "status": "included",
-      "reason": "software_development_scope"
+      "status": "excluded",
+      "reason": "outside_current_top35_scope"
     },
     {
       "plugin": "game-studio",
       "category": "Developer Tools",
-      "status": "included",
-      "reason": "software_development_scope"
+      "status": "excluded",
+      "reason": "outside_current_top35_scope"
     },
     {
       "plugin": "github",
       "category": "Developer Tools",
       "status": "included",
-      "reason": "software_development_scope"
+      "reason": "top35_developer_marketplace_scope"
     },
     {
       "plugin": "gmail",
       "category": "Communication",
-      "status": "included",
-      "reason": "software_development_scope"
+      "status": "excluded",
+      "reason": "outside_current_top35_scope"
     },
     {
       "plugin": "google-calendar",
       "category": "Productivity",
-      "status": "included",
-      "reason": "software_development_scope"
+      "status": "excluded",
+      "reason": "outside_current_top35_scope"
     },
     {
       "plugin": "google-drive",
       "category": "Productivity",
       "status": "included",
-      "reason": "software_development_scope"
+      "reason": "top35_developer_marketplace_scope"
     },
     {
       "plugin": "govtribe",
@@ -429,8 +429,8 @@
     {
       "plugin": "granola",
       "category": "Communication",
-      "status": "included",
-      "reason": "software_development_scope"
+      "status": "excluded",
+      "reason": "outside_current_top35_scope"
     },
     {
       "plugin": "happenstance",
@@ -447,14 +447,14 @@
     {
       "plugin": "help-scout",
       "category": "Productivity",
-      "status": "included",
-      "reason": "software_development_scope"
+      "status": "excluded",
+      "reason": "outside_current_top35_scope"
     },
     {
       "plugin": "heygen",
       "category": "Creativity",
-      "status": "included",
-      "reason": "software_development_scope"
+      "status": "excluded",
+      "reason": "outside_current_top35_scope"
     },
     {
       "plugin": "hg-insights",
@@ -471,38 +471,38 @@
     {
       "plugin": "hostinger",
       "category": "Developer Tools",
-      "status": "included",
-      "reason": "software_development_scope"
+      "status": "excluded",
+      "reason": "outside_current_top35_scope"
     },
     {
       "plugin": "hubspot",
       "category": "Business & Operations",
-      "status": "included",
-      "reason": "software_development_scope"
+      "status": "excluded",
+      "reason": "outside_current_top35_scope"
     },
     {
       "plugin": "hugging-face",
       "category": "Developer Tools",
       "status": "included",
-      "reason": "software_development_scope"
+      "reason": "top35_developer_marketplace_scope"
     },
     {
       "plugin": "hyperframes",
       "category": "Creativity",
-      "status": "included",
-      "reason": "software_development_scope"
+      "status": "excluded",
+      "reason": "outside_current_top35_scope"
     },
     {
       "plugin": "intercom",
       "category": "Business & Operations",
-      "status": "included",
-      "reason": "software_development_scope"
+      "status": "excluded",
+      "reason": "outside_current_top35_scope"
     },
     {
       "plugin": "jam",
       "category": "Productivity",
-      "status": "included",
-      "reason": "software_development_scope"
+      "status": "excluded",
+      "reason": "outside_current_top35_scope"
     },
     {
       "plugin": "keybid-puls",
@@ -520,13 +520,13 @@
       "plugin": "linear",
       "category": "Productivity",
       "status": "included",
-      "reason": "software_development_scope"
+      "reason": "top35_developer_marketplace_scope"
     },
     {
       "plugin": "lovable",
       "category": "Developer Tools",
       "status": "included",
-      "reason": "software_development_scope"
+      "reason": "top35_developer_marketplace_scope"
     },
     {
       "plugin": "lseg",
@@ -537,20 +537,20 @@
     {
       "plugin": "magicpath",
       "category": "Developer Tools",
-      "status": "included",
-      "reason": "software_development_scope"
+      "status": "excluded",
+      "reason": "outside_current_top35_scope"
     },
     {
       "plugin": "marcopolo",
       "category": "Developer Tools",
-      "status": "included",
-      "reason": "software_development_scope"
+      "status": "excluded",
+      "reason": "outside_current_top35_scope"
     },
     {
       "plugin": "mem",
       "category": "Productivity",
-      "status": "included",
-      "reason": "software_development_scope"
+      "status": "excluded",
+      "reason": "outside_current_top35_scope"
     },
     {
       "plugin": "meticulate",
@@ -567,20 +567,20 @@
     {
       "plugin": "mixpanel",
       "category": "Data & Analytics",
-      "status": "included",
-      "reason": "software_development_scope"
+      "status": "excluded",
+      "reason": "outside_current_top35_scope"
     },
     {
       "plugin": "mixpanel-headless",
       "category": "Data & Analytics",
-      "status": "included",
-      "reason": "software_development_scope"
+      "status": "excluded",
+      "reason": "outside_current_top35_scope"
     },
     {
       "plugin": "monday-com",
       "category": "Productivity",
-      "status": "included",
-      "reason": "software_development_scope"
+      "status": "excluded",
+      "reason": "outside_current_top35_scope"
     },
     {
       "plugin": "moody-s",
@@ -597,8 +597,8 @@
     {
       "plugin": "motherduck",
       "category": "Data & Analytics",
-      "status": "included",
-      "reason": "software_development_scope"
+      "status": "excluded",
+      "reason": "outside_current_top35_scope"
     },
     {
       "plugin": "mt-newswires",
@@ -616,19 +616,19 @@
       "plugin": "neon-postgres",
       "category": "Developer Tools",
       "status": "included",
-      "reason": "software_development_scope"
+      "reason": "top35_developer_marketplace_scope"
     },
     {
       "plugin": "netlify",
       "category": "Developer Tools",
       "status": "included",
-      "reason": "software_development_scope"
+      "reason": "top35_developer_marketplace_scope"
     },
     {
       "plugin": "network-solutions",
       "category": "Productivity",
-      "status": "included",
-      "reason": "software_development_scope"
+      "status": "excluded",
+      "reason": "outside_current_top35_scope"
     },
     {
       "plugin": "ngs-analysis",
@@ -640,43 +640,43 @@
       "plugin": "notion",
       "category": "Productivity",
       "status": "included",
-      "reason": "software_development_scope"
+      "reason": "top35_developer_marketplace_scope"
     },
     {
       "plugin": "nvidia",
       "category": "Developer Tools",
       "status": "included",
-      "reason": "software_development_scope"
+      "reason": "top35_developer_marketplace_scope"
     },
     {
       "plugin": "omni-analytics",
       "category": "Data & Analytics",
-      "status": "included",
-      "reason": "software_development_scope"
+      "status": "excluded",
+      "reason": "outside_current_top35_scope"
     },
     {
       "plugin": "openai-developers",
       "category": "Developer Tools",
       "status": "included",
-      "reason": "software_development_scope"
+      "reason": "top35_developer_marketplace_scope"
     },
     {
       "plugin": "otter-ai",
       "category": "Communication",
-      "status": "included",
-      "reason": "software_development_scope"
+      "status": "excluded",
+      "reason": "outside_current_top35_scope"
     },
     {
       "plugin": "outlook-calendar",
       "category": "Productivity",
-      "status": "included",
-      "reason": "software_development_scope"
+      "status": "excluded",
+      "reason": "outside_current_top35_scope"
     },
     {
       "plugin": "outlook-email",
       "category": "Communication",
-      "status": "included",
-      "reason": "software_development_scope"
+      "status": "excluded",
+      "reason": "outside_current_top35_scope"
     },
     {
       "plugin": "outreach",
@@ -693,8 +693,8 @@
     {
       "plugin": "picsart",
       "category": "Creativity",
-      "status": "included",
-      "reason": "software_development_scope"
+      "status": "excluded",
+      "reason": "outside_current_top35_scope"
     },
     {
       "plugin": "pipedrive",
@@ -711,8 +711,8 @@
     {
       "plugin": "plugin-eval",
       "category": "Developer Tools",
-      "status": "included",
-      "reason": "software_development_scope"
+      "status": "excluded",
+      "reason": "outside_current_top35_scope"
     },
     {
       "plugin": "policynote",
@@ -724,13 +724,13 @@
       "plugin": "posthog",
       "category": "Data & Analytics",
       "status": "included",
-      "reason": "software_development_scope"
+      "reason": "top35_developer_marketplace_scope"
     },
     {
       "plugin": "pylon",
       "category": "Productivity",
-      "status": "included",
-      "reason": "software_development_scope"
+      "status": "excluded",
+      "reason": "outside_current_top35_scope"
     },
     {
       "plugin": "quartr",
@@ -741,14 +741,14 @@
     {
       "plugin": "quickbooks",
       "category": "Finance",
-      "status": "included",
-      "reason": "software_development_scope"
+      "status": "excluded",
+      "reason": "outside_current_top35_scope"
     },
     {
       "plugin": "quicknode",
       "category": "Developer Tools",
-      "status": "included",
-      "reason": "software_development_scope"
+      "status": "excluded",
+      "reason": "outside_current_top35_scope"
     },
     {
       "plugin": "ranked-ai",
@@ -759,44 +759,44 @@
     {
       "plugin": "razorpay",
       "category": "Finance",
-      "status": "included",
-      "reason": "software_development_scope"
+      "status": "excluded",
+      "reason": "outside_current_top35_scope"
     },
     {
       "plugin": "read-ai",
       "category": "Communication",
-      "status": "included",
-      "reason": "software_development_scope"
+      "status": "excluded",
+      "reason": "outside_current_top35_scope"
     },
     {
       "plugin": "readwise",
       "category": "Education & Research",
-      "status": "included",
-      "reason": "software_development_scope"
+      "status": "excluded",
+      "reason": "outside_current_top35_scope"
     },
     {
       "plugin": "remotion",
       "category": "Creativity",
-      "status": "included",
-      "reason": "software_development_scope"
+      "status": "excluded",
+      "reason": "outside_current_top35_scope"
     },
     {
       "plugin": "render",
       "category": "Developer Tools",
       "status": "included",
-      "reason": "software_development_scope"
+      "reason": "top35_developer_marketplace_scope"
     },
     {
       "plugin": "replit",
       "category": "Developer Tools",
       "status": "included",
-      "reason": "software_development_scope"
+      "reason": "top35_developer_marketplace_scope"
     },
     {
       "plugin": "responsive",
       "category": "Productivity",
-      "status": "included",
-      "reason": "software_development_scope"
+      "status": "excluded",
+      "reason": "outside_current_top35_scope"
     },
     {
       "plugin": "rox",
@@ -819,20 +819,20 @@
     {
       "plugin": "semrush",
       "category": "Productivity",
-      "status": "included",
-      "reason": "software_development_scope"
+      "status": "excluded",
+      "reason": "outside_current_top35_scope"
     },
     {
       "plugin": "sendgrid",
       "category": "Developer Tools",
       "status": "included",
-      "reason": "software_development_scope"
+      "reason": "top35_developer_marketplace_scope"
     },
     {
       "plugin": "sentry",
       "category": "Developer Tools",
       "status": "included",
-      "reason": "software_development_scope"
+      "reason": "top35_developer_marketplace_scope"
     },
     {
       "plugin": "setu-bharat-connect-billpay",
@@ -843,26 +843,26 @@
     {
       "plugin": "sharepoint",
       "category": "Productivity",
-      "status": "included",
-      "reason": "software_development_scope"
+      "status": "excluded",
+      "reason": "outside_current_top35_scope"
     },
     {
       "plugin": "shopify",
       "category": "Developer Tools",
-      "status": "included",
-      "reason": "software_development_scope"
+      "status": "excluded",
+      "reason": "outside_current_top35_scope"
     },
     {
       "plugin": "shutterstock",
       "category": "Creativity",
-      "status": "included",
-      "reason": "software_development_scope"
+      "status": "excluded",
+      "reason": "outside_current_top35_scope"
     },
     {
       "plugin": "signnow",
       "category": "Productivity",
-      "status": "included",
-      "reason": "software_development_scope"
+      "status": "excluded",
+      "reason": "outside_current_top35_scope"
     },
     {
       "plugin": "similarweb",
@@ -880,13 +880,13 @@
       "plugin": "slack",
       "category": "Communication",
       "status": "included",
-      "reason": "software_development_scope"
+      "reason": "top35_developer_marketplace_scope"
     },
     {
       "plugin": "statsig",
       "category": "Developer Tools",
       "status": "included",
-      "reason": "software_development_scope"
+      "reason": "top35_developer_marketplace_scope"
     },
     {
       "plugin": "streak",
@@ -898,25 +898,25 @@
       "plugin": "stripe",
       "category": "Finance",
       "status": "included",
-      "reason": "software_development_scope"
+      "reason": "top35_developer_marketplace_scope"
     },
     {
       "plugin": "supabase",
       "category": "Developer Tools",
       "status": "included",
-      "reason": "software_development_scope"
+      "reason": "top35_developer_marketplace_scope"
     },
     {
       "plugin": "superhuman",
       "category": "Communication",
-      "status": "included",
-      "reason": "software_development_scope"
+      "status": "excluded",
+      "reason": "outside_current_top35_scope"
     },
     {
       "plugin": "superpowers",
       "category": "Developer Tools",
-      "status": "included",
-      "reason": "software_development_scope"
+      "status": "excluded",
+      "reason": "outside_current_top35_scope"
     },
     {
       "plugin": "taxdown",
@@ -927,26 +927,26 @@
     {
       "plugin": "teams",
       "category": "Communication",
-      "status": "included",
-      "reason": "software_development_scope"
+      "status": "excluded",
+      "reason": "outside_current_top35_scope"
     },
     {
       "plugin": "teamwork-com",
       "category": "Productivity",
-      "status": "included",
-      "reason": "software_development_scope"
+      "status": "excluded",
+      "reason": "outside_current_top35_scope"
     },
     {
       "plugin": "temporal",
       "category": "Developer Tools",
       "status": "included",
-      "reason": "software_development_scope"
+      "reason": "top35_developer_marketplace_scope"
     },
     {
       "plugin": "test-android-apps",
       "category": "Developer Tools",
       "status": "included",
-      "reason": "software_development_scope"
+      "reason": "top35_developer_marketplace_scope"
     },
     {
       "plugin": "third-bridge",
@@ -957,8 +957,8 @@
     {
       "plugin": "thoughtspot",
       "category": "Data & Analytics",
-      "status": "included",
-      "reason": "software_development_scope"
+      "status": "excluded",
+      "reason": "outside_current_top35_scope"
     },
     {
       "plugin": "tinman-ai",
@@ -970,7 +970,7 @@
       "plugin": "twilio-developer-kit",
       "category": "Developer Tools",
       "status": "included",
-      "reason": "software_development_scope"
+      "reason": "top35_developer_marketplace_scope"
     },
     {
       "plugin": "united-rentals",
@@ -981,14 +981,14 @@
     {
       "plugin": "vantage",
       "category": "Developer Tools",
-      "status": "included",
-      "reason": "software_development_scope"
+      "status": "excluded",
+      "reason": "outside_current_top35_scope"
     },
     {
       "plugin": "vercel",
       "category": "Developer Tools",
       "status": "included",
-      "reason": "software_development_scope"
+      "reason": "top35_developer_marketplace_scope"
     },
     {
       "plugin": "waldo",
@@ -1011,14 +1011,14 @@
     {
       "plugin": "wix",
       "category": "Developer Tools",
-      "status": "included",
-      "reason": "software_development_scope"
+      "status": "excluded",
+      "reason": "outside_current_top35_scope"
     },
     {
       "plugin": "yepcode",
       "category": "Developer Tools",
-      "status": "included",
-      "reason": "software_development_scope"
+      "status": "excluded",
+      "reason": "outside_current_top35_scope"
     },
     {
       "plugin": "zoho",
@@ -1029,8 +1029,8 @@
     {
       "plugin": "zoom",
       "category": "Communication",
-      "status": "included",
-      "reason": "software_development_scope"
+      "status": "excluded",
+      "reason": "outside_current_top35_scope"
     },
     {
       "plugin": "zoominfo",
@@ -1041,8 +1041,8 @@
     {
       "plugin": "zotero",
       "category": "Education & Research",
-      "status": "included",
-      "reason": "software_development_scope"
+      "status": "excluded",
+      "reason": "outside_current_top35_scope"
     }
   ]
 }
