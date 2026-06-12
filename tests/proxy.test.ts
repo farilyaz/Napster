@@ -527,11 +527,11 @@ test("hosted proxy reservation fails closed when pricing is missing", async () =
 
 test("hosted usage status exposes plan usage without provider audit fields", () => {
     const payload = buildUsageStatusPayload({
+        accessToken: "test-token",
         profileId: "profile-1",
         cliSessionId: "session-1",
         organizationId: "org-from-session",
         email: "user@example.com",
-        scopes: [],
     }, {
         accountKind: "organization",
         accessGrantId: "grant-1",
