@@ -129,7 +129,7 @@ export default function Navbar() {
             </div>
 
             <div className="flex items-center gap-2 sm:gap-3">
-                <div className="relative h-8 w-6">
+                <div className="relative hidden h-8 w-6 lg:block">
                     <button
                         type="button"
                         onClick={() => setSearchOpen(true)}

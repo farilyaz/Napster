@@ -1,6 +1,7 @@
 "use client";
 
 import AppleSpinner from "@/components/appleSpinner";
+import { assetPath } from "@/lib/assets";
 import { demoAuthBypassEnabled } from "@/lib/demo-auth";
 import { getAvatarUrlFromUser, getDisplayNameFromUser } from "@/lib/profile";
 import { getPublicPlanPricing } from "@/lib/pricing";
@@ -8,7 +9,7 @@ import { createSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabas
 import Link from "next/link";
 import { Work_Sans } from "next/font/google";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 type DashboardUser = {
     id: string;
@@ -194,17 +195,17 @@ type CalendarDay = {
 const tabs: { id: DashboardTab; label: string }[] = [
     { id: "overview", label: "Overview" },
     { id: "settings", label: "Settings" },
-    { id: "members", label: "Members" },
+    { id: "members", label: "Organization" },
     { id: "usage", label: "Usage" },
     { id: "spending", label: "Spending" },
     { id: "billing", label: "Billing & invoices" },
     { id: "invoices", label: "Invoices" },
 ];
 
-const dashboardNavGroups: Array<Array<{ label: string; icon: IconName; tab?: DashboardTab; href?: string }>> = [
+const dashboardNavGroups: Array<Array<{ label: string; icon: IconName; tab?: DashboardTab; href?: string; locked?: boolean }>> = [
     [
         { label: "Overview", icon: "activity", tab: "overview" },
-        { label: "Members", icon: "team", tab: "members" },
+        { label: "Organization", icon: "team", tab: "members", locked: true },
         { label: "Settings", icon: "settings", tab: "settings" },
     ],
     [
@@ -321,7 +322,7 @@ function formatStatus(status?: string | null) {
 }
 
 function getPlanLabel(planSlug?: string | null) {
-    if (!planSlug || planSlug === "hobby") return "Testing";
+    if (!planSlug || planSlug === "hobby") return "Hobby";
     return planSlug.slice(0, 1).toUpperCase() + planSlug.slice(1);
 }
 
@@ -399,6 +400,16 @@ function TabIcon({ id }: { id: DashboardTab }) {
 }
 
 type IconName = "activity" | "tokens" | "spend" | "calendar" | "plans" | "settings" | "team" | "billing" | "invoice" | "plus" | "help" | "docs" | "contact" | "logout";
+
+const dashboardSidebarIconPaths: Partial<Record<IconName, string>> = {
+    activity: "/icons/dashboard/overview.svg",
+    team: "/icons/dashboard/organisation.svg",
+    settings: "/icons/dashboard/settings.svg",
+    tokens: "/icons/dashboard/usage.svg",
+    billing: "/icons/dashboard/billings.svg",
+    docs: "/icons/dashboard/docs.svg",
+    contact: "/icons/dashboard/contact.svg",
+};
 
 function UiIcon({ name, className = "h-4 w-4" }: { name: IconName; className?: string }) {
     const iconClass = `${className} shrink-0`;
@@ -513,6 +524,25 @@ function UiIcon({ name, className = "h-4 w-4" }: { name: IconName; className?: s
             <path d="M12 5v14" />
             <path d="M5 12h14" />
         </svg>
+    );
+}
+
+function DashboardSidebarIcon({ name, className = "h-[15px] w-[15px]" }: { name: IconName; className?: string }) {
+    const src = dashboardSidebarIconPaths[name];
+
+    if (!src) {
+        return <UiIcon name={name} className={className} />;
+    }
+
+    return (
+        <span
+            aria-hidden="true"
+            className={`${className} shrink-0 bg-current transition-colors`}
+            style={{
+                WebkitMask: `url(${assetPath(src)}) center / contain no-repeat`,
+                mask: `url(${assetPath(src)}) center / contain no-repeat`,
+            }}
+        />
     );
 }
 
@@ -680,11 +710,10 @@ export default function DashboardPage() {
     const [errorMessage, setErrorMessage] = useState("");
     const [activeTab, setActiveTab] = useState<DashboardTab>("overview");
     const [accountMenuOpen, setAccountMenuOpen] = useState(false);
-    const [profileNameDraft, setProfileNameDraft] = useState("");
-    const [profileMessage, setProfileMessage] = useState("");
-    const [profileSaving, setProfileSaving] = useState(false);
-    const [profileUploading, setProfileUploading] = useState(false);
     const [inviteLinkHandled, setInviteLinkHandled] = useState(false);
+    const [usageEventsLoaded, setUsageEventsLoaded] = useState(false);
+    const [usageEventsLoading, setUsageEventsLoading] = useState(false);
+    const accountMenuRef = useRef<HTMLDivElement | null>(null);
     const configured = isSupabaseConfigured();
 
     const supabase = useMemo(() => {
@@ -693,59 +722,75 @@ export default function DashboardPage() {
     }, [configured]);
 
     useEffect(() => {
-        if (accountMenuOpen) {
-            queueMicrotask(() => {
-                setProfileNameDraft(user?.name || "");
-                setProfileMessage("");
-            });
-        }
-    }, [accountMenuOpen, user?.name]);
+        if (!accountMenuOpen) return;
+
+        const closeOnOutsidePointer = (event: PointerEvent) => {
+            const target = event.target;
+
+            if (!(target instanceof Node)) return;
+            if (accountMenuRef.current?.contains(target)) return;
+
+            setAccountMenuOpen(false);
+        };
+
+        document.addEventListener("pointerdown", closeOnOutsidePointer);
+
+        return () => {
+            document.removeEventListener("pointerdown", closeOnOutsidePointer);
+        };
+    }, [accountMenuOpen]);
 
     useEffect(() => {
         const loadDashboard = async () => {
-            if (!supabase) {
-                setLoading(false);
-                return;
-            }
+            try {
+                if (!supabase) {
+                    setLoading(false);
+                    return;
+                }
 
-            const { data } = await supabase.auth.getSession();
-            const sessionUser = data.session?.user;
+                const { data } = await supabase.auth.getSession();
+                const sessionUser = data.session?.user;
 
-            if (!sessionUser) {
-                router.replace("/login");
-                return;
-            }
+                if (!sessionUser) {
+                    router.replace("/login");
+                    return;
+                }
 
-            const accessToken = data.session?.access_token;
-            if (accessToken) {
-                await fetch("/api/auth/sync-profile", {
-                    method: "POST",
-                    headers: {
-                        Authorization: `Bearer ${accessToken}`,
-                    },
+                const accessToken = data.session?.access_token;
+                if (accessToken) {
+                    fetch("/api/auth/sync-profile", {
+                        method: "POST",
+                        headers: {
+                            Authorization: `Bearer ${accessToken}`,
+                        },
+                    }).catch(() => undefined);
+                }
+
+                const dashboardResponse = await fetch("/api/dashboard", {
+                    headers: accessToken ? { Authorization: `Bearer ${accessToken}` } : {},
                 });
-            }
 
-            const dashboardResponse = await fetch("/api/dashboard", {
-                headers: accessToken ? { Authorization: `Bearer ${accessToken}` } : {},
-            });
+                if (!dashboardResponse.ok) {
+                    const result = await dashboardResponse.json().catch(() => null) as { error?: string } | null;
+                    setErrorMessage(result?.error || "Could not load dashboard data.");
+                    setLoading(false);
+                    return;
+                }
 
-            if (!dashboardResponse.ok) {
-                const result = await dashboardResponse.json().catch(() => null) as { error?: string } | null;
-                setErrorMessage(result?.error || "Could not load dashboard data.");
+                const result = await dashboardResponse.json() as { user: DashboardUser; data: DashboardData };
+                setUser(result.user || {
+                    id: sessionUser.id,
+                    email: sessionUser.email ?? "user@nap-code.com",
+                    name: getDisplayNameFromUser(sessionUser),
+                    avatarUrl: getAvatarUrlFromUser(sessionUser) || undefined,
+                });
+                setDashboardData(result.data);
+                setUsageEventsLoaded(false);
                 setLoading(false);
-                return;
+            } catch {
+                setErrorMessage("Could not load dashboard data.");
+                setLoading(false);
             }
-
-            const result = await dashboardResponse.json() as { user: DashboardUser; data: DashboardData };
-            setUser(result.user || {
-                id: sessionUser.id,
-                email: sessionUser.email ?? "user@nap-code.com",
-                name: getDisplayNameFromUser(sessionUser),
-                avatarUrl: getAvatarUrlFromUser(sessionUser) || undefined,
-            });
-            setDashboardData(result.data);
-            setLoading(false);
         };
 
         loadDashboard();
@@ -813,6 +858,91 @@ export default function DashboardPage() {
         const { data } = await supabase.auth.getSession();
         return data.session?.access_token || null;
     };
+
+    const deleteAccount = async (confirmationName: string) => {
+        if (demoAuthBypassEnabled) {
+            return { ok: false, error: "Demo accounts cannot be deleted." };
+        }
+
+        const accessToken = await getAccessToken();
+        if (!accessToken) {
+            return { ok: false, error: "Login required." };
+        }
+
+        const response = await fetch("/api/account/delete", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${accessToken}`,
+            },
+            body: JSON.stringify({ confirmationName }),
+        });
+        const result = await response.json();
+
+        if (!response.ok) {
+            return { ok: false, error: result.error || "Could not delete account." };
+        }
+
+        await supabase?.auth.signOut();
+        router.replace("/");
+        return { ok: true };
+    };
+
+    useEffect(() => {
+        if (activeTab !== "usage" || usageEventsLoaded || usageEventsLoading) return;
+        if (demoAuthBypassEnabled) {
+            setUsageEventsLoaded(true);
+            return;
+        }
+        if (!supabase) return;
+
+        let cancelled = false;
+
+        const loadUsageEvents = async () => {
+            setUsageEventsLoading(true);
+            try {
+                const accessToken = await getAccessToken();
+
+                if (!accessToken) {
+                    if (!cancelled) {
+                        setUsageEventsLoading(false);
+                        router.replace("/login");
+                    }
+                    return;
+                }
+
+                const response = await fetch("/api/dashboard/usage-events", {
+                    headers: { Authorization: `Bearer ${accessToken}` },
+                });
+
+                if (!cancelled) {
+                    if (response.ok) {
+                        const result = await response.json() as { usageEvents?: UsageEvent[] };
+                        setDashboardData((current) => ({
+                            ...current,
+                            usageEvents: result.usageEvents || [],
+                        }));
+                        setUsageEventsLoaded(true);
+                    } else {
+                        setErrorMessage("Could not load detailed usage events.");
+                    }
+
+                    setUsageEventsLoading(false);
+                }
+            } catch {
+                if (!cancelled) {
+                    setErrorMessage("Could not load detailed usage events.");
+                    setUsageEventsLoading(false);
+                }
+            }
+        };
+
+        loadUsageEvents();
+
+        return () => {
+            cancelled = true;
+        };
+    }, [activeTab, router, supabase, usageEventsLoaded, usageEventsLoading]);
 
     const createOrganisation = async (name: string) => {
         if (demoAuthBypassEnabled) {
@@ -1172,38 +1302,6 @@ export default function DashboardPage() {
         return { ok: true, avatarUrl };
     };
 
-    const saveProfileName = async () => {
-        setProfileSaving(true);
-        setProfileMessage("");
-
-        const result = await updateAccountName(profileNameDraft);
-        setProfileSaving(false);
-
-        if (!result.ok) {
-            setProfileMessage(result.error || "Could not update your name.");
-            return;
-        }
-
-        setProfileMessage("Profile updated.");
-    };
-
-    const changeProfilePicture = async (file?: File) => {
-        if (!file) return;
-
-        setProfileUploading(true);
-        setProfileMessage("");
-
-        const result = await updateProfilePicture(file);
-        setProfileUploading(false);
-
-        if (!result.ok) {
-            setProfileMessage(result.error || "Could not update your profile picture.");
-            return;
-        }
-
-        setProfileMessage("Profile picture updated.");
-    };
-
     const subscriptionPlan = dashboardData.plans.find((plan) => plan.id === dashboardData.subscription?.plan_id);
     const currentPlan = subscriptionPlan?.slug || dashboardData.account?.plan_slug || "hobby";
     const subscriptionTier = getPlanLabel(currentPlan);
@@ -1247,8 +1345,8 @@ export default function DashboardPage() {
             <div className="min-h-screen site-x-padding pt-20">
                 <div className="lg:grid lg:min-h-[calc(100vh-5rem)] lg:grid-cols-[232px_minmax(0,1fr)] lg:gap-20">
                 <aside className="flex flex-col border-b border-white/10 bg-black py-3 lg:sticky lg:top-20 lg:h-[calc(100vh-5rem)] lg:border-b-0">
-                    <div className="relative">
-                        <div className="flex items-center gap-2.5 rounded-xl bg-[#0b0b0b] px-3 py-2">
+                    <div ref={accountMenuRef} className="relative">
+                        <div className="flex items-center gap-2.5 px-3 py-2">
                             {user?.avatarUrl ? (
                                 <img src={user.avatarUrl} alt="Profile" className="h-8 w-8 rounded-full object-cover" />
                             ) : (
@@ -1264,135 +1362,93 @@ export default function DashboardPage() {
                                 type="button"
                                 onClick={() => setAccountMenuOpen((value) => !value)}
                                 className="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-[#8a8a8a] transition-colors hover:text-white focus-visible:outline focus-visible:outline-1 focus-visible:outline-white/30"
-                                aria-label="Customize profile"
+                                aria-label="Open account menu"
                                 aria-expanded={accountMenuOpen}
                             >
-                                <svg viewBox="0 0 24 24" className="h-4.5 w-4.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                                    <path d="M5 7h8" />
-                                    <path d="M17 7h2" />
-                                    <path d="M15 5v4" />
-                                    <path d="M5 12h3" />
-                                    <path d="M12 12h7" />
-                                    <path d="M10 10v4" />
-                                    <path d="M5 17h10" />
-                                    <path d="M19 17h0" />
-                                    <path d="M17 15v4" />
+                                <svg viewBox="0 0 20 20" className="h-4 w-4" fill="currentColor" aria-hidden="true">
+                                    <circle cx="5" cy="10" r="1.2" />
+                                    <circle cx="10" cy="10" r="1.2" />
+                                    <circle cx="15" cy="10" r="1.2" />
                                 </svg>
                             </button>
                         </div>
 
                         {accountMenuOpen ? (
-                            <div className="absolute left-0 top-[calc(100%+10px)] z-30 w-[min(360px,calc(100vw-2rem))] overflow-hidden rounded-xl bg-[#101010] shadow-[0_24px_80px_rgba(0,0,0,0.72)]">
-                                <div className="h-16 bg-[#1C1C1C]" />
-                                <div className="px-4 pb-4">
-                                    <div className="-mt-9 flex items-end justify-between">
-                                        <div className="relative">
-                                            {user?.avatarUrl ? (
-                                                <img src={user.avatarUrl} alt="Profile" className="h-18 w-18 rounded-full border-4 border-[#101010] object-cover" />
-                                            ) : (
-                                                <span className="grid h-18 w-18 place-items-center rounded-full border-4 border-[#101010] bg-white text-xl font-semibold uppercase text-black">
-                                                    {user?.name?.slice(0, 1) || "N"}
-                                                </span>
-                                            )}
-                                            <label className="absolute bottom-0 right-0 grid h-7 w-7 cursor-pointer place-items-center rounded-full bg-white text-black shadow-[0_8px_24px_rgba(0,0,0,0.4)] transition hover:bg-[#d9d9d9]" aria-label="Edit profile picture">
-                                                <input
-                                                    type="file"
-                                                    accept="image/*"
-                                                    className="sr-only"
-                                                    onChange={(event) => {
-                                                        const file = event.target.files?.[0];
-                                                        void changeProfilePicture(file);
-                                                        event.target.value = "";
-                                                    }}
-                                                />
-                                                <svg viewBox="0 0 20 20" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                                                    <path d="m12.8 4.2 3 3L7.6 15.4H4.6v-3Z" />
-                                                    <path d="m11.6 5.4 3 3" />
-                                                </svg>
-                                            </label>
-                                        </div>
-                                        <span className="mb-1 rounded-full bg-[#1C1C1C] px-3 py-1 text-xs text-[#919191]">{subscriptionTier}</span>
-                                    </div>
-
-                                    <div className="mt-4">
-                                        <p className="text-xs font-medium text-[#525252]">Profile</p>
-                                        <p className="mt-1 truncate text-xs text-[#919191]">{user?.email}</p>
-                                    </div>
-
-                                    <label className="mt-4 block text-xs font-medium text-[#919191]">
-                                        Display name
-                                        <input
-                                            type="text"
-                                            value={profileNameDraft}
-                                            onChange={(event) => setProfileNameDraft(event.target.value)}
-                                            className="mt-2 w-full rounded-lg bg-[#181818] px-3 py-2 text-sm text-white outline-none transition placeholder:text-[#555] focus:bg-[#1E1E1E]"
-                                            placeholder="Your name"
-                                        />
-                                    </label>
-
-                                    <div className="mt-3 flex items-center gap-2">
-                                        <label className="inline-flex cursor-pointer items-center justify-center rounded-full bg-[#1C1C1C] px-4 py-2 text-xs font-medium text-[#d7d7d7] transition hover:bg-[#232323] hover:text-white">
-                                            <input
-                                                type="file"
-                                                accept="image/*"
-                                                className="sr-only"
-                                                onChange={(event) => {
-                                                    const file = event.target.files?.[0];
-                                                    void changeProfilePicture(file);
-                                                    event.target.value = "";
-                                                }}
-                                            />
-                                            {profileUploading ? "Uploading..." : "Edit image"}
-                                        </label>
-                                        <button
-                                            type="button"
-                                            onClick={saveProfileName}
-                                            disabled={profileSaving}
-                                            className="inline-flex items-center justify-center rounded-full bg-white px-4 py-2 text-xs font-semibold text-black transition hover:bg-[#d9d9d9] disabled:cursor-not-allowed disabled:opacity-60"
-                                        >
-                                            {profileSaving ? "Saving..." : "Save changes"}
-                                        </button>
-                                    </div>
-
-                                    {profileMessage ? (
-                                        <p className="mt-3 rounded-lg bg-[#181818] px-3 py-2 text-xs text-[#b8b8b8]">{profileMessage}</p>
-                                    ) : null}
-
-                                    <div className="mt-4 border-t border-white/[0.06] pt-3">
-                                        <Link href="/pricing" className="flex items-center gap-3 rounded-lg px-2 py-2 text-sm text-[#d7d7d7] transition hover:bg-white/[0.06] hover:text-white">
-                                            <UiIcon name="plans" />
-                                            View plans
+                            <div className="absolute right-3 top-[calc(100%+10px)] z-30 w-[min(196px,calc(100vw-2rem))] overflow-visible rounded-xl bg-[#0f0f0f] p-2 shadow-[0_24px_70px_rgba(0,0,0,0.74)] ring-1 ring-white/[0.08]">
+                                <Link href="/pricing" className="flex items-center gap-3 rounded-lg px-2.5 py-2 text-sm text-[#d7d7d7] transition hover:bg-[#151515] hover:text-white">
+                                    <UiIcon name="plans" />
+                                    Upgrade to Pro
+                                </Link>
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        setActiveTab("settings");
+                                        setAccountMenuOpen(false);
+                                    }}
+                                    className="flex w-full items-center gap-3 rounded-lg px-2.5 py-2 text-left text-sm text-[#d7d7d7] transition hover:bg-[#151515] hover:text-white"
+                                >
+                                    <UiIcon name="settings" />
+                                    Profile
+                                </button>
+                                <div className="group/help relative">
+                                    <button
+                                        type="button"
+                                        className="flex w-full items-center gap-3 rounded-lg px-2.5 py-2 text-left text-sm text-[#d7d7d7] transition hover:bg-[#151515] hover:text-white"
+                                    >
+                                        <UiIcon name="help" />
+                                        Help
+                                        <svg viewBox="0 0 20 20" className="ml-auto h-3.5 w-3.5 text-[#777] transition group-hover/help:text-white" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                                            <path d="m7.5 4.5 5 5.5-5 5.5" />
+                                        </svg>
+                                    </button>
+                                    <div className="absolute left-[calc(100%+8px)] top-0 hidden w-40 rounded-xl bg-[#0f0f0f] p-2 shadow-[0_24px_70px_rgba(0,0,0,0.74)] ring-1 ring-white/[0.08] group-hover/help:grid group-focus-within/help:grid">
+                                        <Link href="/docs" className="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm text-[#d7d7d7] transition hover:bg-[#151515] hover:text-white">
+                                            <UiIcon name="docs" className="h-3.5 w-3.5" />
+                                            Nap Docs
                                         </Link>
-                                        <button
-                                            type="button"
-                                            onClick={signOut}
-                                            className="flex w-full items-center gap-3 rounded-lg px-2 py-2 text-left text-sm text-[#ff7777] transition hover:bg-white/[0.06]"
-                                        >
-                                            <UiIcon name="logout" />
-                                            Logout
-                                        </button>
+                                        <Link href="/enterprise" className="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm text-[#d7d7d7] transition hover:bg-[#151515] hover:text-white">
+                                            <UiIcon name="contact" className="h-3.5 w-3.5" />
+                                            Contact Us
+                                        </Link>
                                     </div>
                                 </div>
-                            </div>
+
+                                <div className="my-1 h-px bg-white/[0.06]" />
+
+                                <button
+                                    type="button"
+                                    onClick={signOut}
+                                    className="flex w-full items-center gap-3 rounded-lg px-2.5 py-2 text-left text-sm text-[#ff7777] transition hover:bg-[#151515]"
+                                >
+                                    <UiIcon name="logout" />
+                                    Logout
+                                </button>
+                                </div>
                         ) : null}
                     </div>
 
-                    <nav className="mt-12 text-sm">
+                    <nav className="mt-16 text-sm">
                         {dashboardNavGroups.map((group, groupIndex) => (
                             <div key={groupIndex} className={groupIndex === 0 ? "space-y-0.5" : "mt-2.5 space-y-0.5 border-t-[0.5px] border-t-[#515151] pt-2.5"}>
                                 {group.map((item) => {
-                                    const active = item.tab ? activeTab === item.tab : false;
-                                    const className = `flex w-full items-center gap-2.5 rounded-lg px-3 py-1.5 text-left transition ${
-                                        active
-                                            ? "bg-[#1E1E1E] text-white"
+                                    const locked = Boolean(item.locked);
+                                    const active = item.tab && !locked ? activeTab === item.tab : false;
+                                    const className = `group flex w-full items-center gap-2.5 rounded-lg px-3 py-1.5 text-left transition ${
+                                        locked
+                                            ? "cursor-not-allowed text-[#555]"
+                                            : active
+                                            ? "bg-[#151515] text-white"
                                             : "text-[#9a9a9a] hover:bg-white/[0.06] hover:text-white"
                                     }`;
 
                                     if (item.href) {
                                         return (
                                             <Link key={item.label} href={item.href} className={className}>
-                                                <UiIcon name={item.icon} />
+                                                <DashboardSidebarIcon name={item.icon} />
                                                 {item.label}
+                                                {item.label === "Docs" ? (
+                                                    <img src={assetPath("/icons/dashboard/redirect.png")} alt="" aria-hidden="true" className="ml-auto h-3 w-3 object-contain opacity-75 transition-opacity group-hover:opacity-100" />
+                                                ) : null}
                                             </Link>
                                         );
                                     }
@@ -1401,10 +1457,12 @@ export default function DashboardPage() {
                                         <button
                                             key={item.label}
                                             type="button"
-                                            onClick={() => item.tab && setActiveTab(item.tab)}
+                                            onClick={() => !locked && item.tab && setActiveTab(item.tab)}
+                                            disabled={locked}
+                                            aria-disabled={locked}
                                             className={className}
                                         >
-                                            <UiIcon name={item.icon} />
+                                            <DashboardSidebarIcon name={item.icon} />
                                             {item.label}
                                         </button>
                                     );
@@ -1436,7 +1494,7 @@ export default function DashboardPage() {
                         ) : null}
                     </header>
 
-                    {activeTab === "overview" ? <OverviewTab data={dashboardData} onInviteMembers={() => setActiveTab("members")} /> : null}
+                    {activeTab === "overview" ? <OverviewTab data={dashboardData} onInviteMembers={() => router.push("/enterprise")} /> : null}
                     {activeTab === "settings" ? (
                         <SettingsTab
                             key={user?.id || "settings"}
@@ -1449,6 +1507,7 @@ export default function DashboardPage() {
                             onUpdateName={updateAccountName}
                             onUpdateProfilePicture={updateProfilePicture}
                             onSignOut={signOut}
+                            onDeleteAccount={deleteAccount}
                         />
                     ) : null}
                     {activeTab === "members" ? (
@@ -1458,7 +1517,7 @@ export default function DashboardPage() {
                             onLoadMembers={loadOrganisationMembers}
                         />
                     ) : null}
-                    {activeTab === "usage" ? <UsageTab data={dashboardData} user={user} /> : null}
+                    {activeTab === "usage" ? <UsageTab data={dashboardData} user={user} usageEventsLoading={usageEventsLoading} /> : null}
                     {activeTab === "spending" ? <SpendingTab account={dashboardData.account} payments={dashboardData.payments} usage={dashboardData.usage} /> : null}
                     {activeTab === "billing" ? <BillingOverviewTab data={dashboardData} /> : null}
                 </section>
@@ -1757,7 +1816,7 @@ function UsageCalendar({ usage }: { usage: UsageRollup[] }) {
     );
 }
 
-function UsageTab({ data, user }: { data: DashboardData; user: DashboardUser | null }) {
+function UsageTab({ data, user, usageEventsLoading }: { data: DashboardData; user: DashboardUser | null; usageEventsLoading: boolean }) {
     if (!hasDashboardAccess(data)) {
         return (
             <div className="mt-6">
@@ -1772,12 +1831,12 @@ function UsageTab({ data, user }: { data: DashboardData; user: DashboardUser | n
     return (
         <div className="mt-6 space-y-6">
             <OverviewStatsCard data={data} />
-            <UsageDetailsTable events={data.usageEvents} user={user} />
+            <UsageDetailsTable events={data.usageEvents} user={user} loading={usageEventsLoading} />
         </div>
     );
 }
 
-function UsageDetailsTable({ events, user }: { events: UsageEvent[]; user: DashboardUser | null }) {
+function UsageDetailsTable({ events, user, loading }: { events: UsageEvent[]; user: DashboardUser | null; loading: boolean }) {
     const rows = events.map((event) => ({
         id: event.id,
         date: new Intl.DateTimeFormat("en", {
@@ -1853,7 +1912,11 @@ function UsageDetailsTable({ events, user }: { events: UsageEvent[]; user: Dashb
                         ))}
                     </tbody>
                 </table>
-                {rows.length === 0 ? (
+                {loading ? (
+                    <p className="border-t border-white/[0.06] py-6 text-sm text-[#8a8a8a]">
+                        Loading detailed usage events...
+                    </p>
+                ) : rows.length === 0 ? (
                     <p className="border-t border-white/[0.06] py-6 text-sm text-[#8a8a8a]">
                         No hosted Nap usage has been recorded for this account yet.
                     </p>
@@ -1866,10 +1929,13 @@ function UsageDetailsTable({ events, user }: { events: UsageEvent[]; user: Dashb
 function BillingOverviewTab({ data }: { data: DashboardData }) {
     const summary = getDashboardUsageSummary(data);
     const planSeats = Math.max(1, data.organizations[0]?.seat_count || 1);
+    const currentPlanName = "Hobby";
+    const nextPlanName = "Pro";
+    const nextPlanPrice = getPublicPlanPricing("pro")?.monthlyLabel || "$20";
     const periodRows = data.billingPeriods.map((period) => ({
         id: period.id,
         date: formatLongDate(period.period_start),
-        plan: summary.planName,
+        plan: currentPlanName,
         status: period.status,
         seats: planSeats,
         pricing: data.subscription ? formatMoney(data.subscription.amount_cents, data.subscription.currency) : "Manual",
@@ -1890,20 +1956,20 @@ function BillingOverviewTab({ data }: { data: DashboardData }) {
 
     return (
         <div className="mt-6 grid gap-6 lg:grid-cols-5">
-            <section className="rounded-xl bg-[#151515] p-6 lg:col-span-5">
+            <section className="rounded-xl bg-[#151515] p-6 lg:col-span-2">
                 <p className="text-sm font-medium text-[#525252]">Current plan</p>
                 <div className="mt-5">
-                    <h2 className="text-2xl font-bold tracking-[-0.04em] text-white">{summary.planName}</h2>
+                    <h2 className="text-2xl font-bold tracking-[-0.04em] text-white">{currentPlanName}</h2>
                     <p className="mt-3 text-2xl font-bold tracking-[-0.04em] text-white">
-                        {summary.budgetCents > 0 ? formatMoney(summary.budgetCents, summary.currency) : "Manual"}
+                        $0
                         <span className="ml-1 text-sm tracking-normal text-[#555555]">included usage</span>
                     </p>
-                    <p className="mt-2 text-sm text-[#525252]">{formatNumber(planSeats)} {planSeats === 1 ? "seat" : "seats"}</p>
+                    <p className="mt-2 text-sm text-[#525252]">1 seat</p>
                 </div>
 
                 <div className="mt-8">
                     <p className="text-2xl font-bold tracking-[-0.04em] text-white">
-                        {formatMoney(summary.usedCostCents, summary.currency)} <span className="text-lg text-[#555555]">/ {formatMoney(summary.budgetCents, summary.currency)}</span>
+                        {formatMoney(summary.usedCostCents, summary.currency)} <span className="text-lg text-[#555555]">/ $0</span>
                     </p>
                     <div className="mt-3 h-2 overflow-hidden rounded-full bg-[#232323]">
                         <div className="h-full rounded-full bg-white" style={{ width: `${summary.progressPercent}%` }} />
@@ -1914,6 +1980,41 @@ function BillingOverviewTab({ data }: { data: DashboardData }) {
                 <div className="mt-10">
                     <p className="text-sm font-medium text-[#525252]">Expires</p>
                     <p className="mt-2 text-xl font-bold tracking-[-0.035em] text-white">{formatLongDate(summary.periodEnd)}</p>
+                </div>
+            </section>
+
+            <section className="flex flex-col rounded-xl bg-[#151515] p-6 lg:col-span-3">
+                <p className="text-sm font-medium text-[#525252]">Next plan</p>
+                <div className="mt-5">
+                    <h2 className="text-2xl font-bold tracking-[-0.04em] text-white">{nextPlanName}</h2>
+                    <p className="mt-3 text-2xl font-bold tracking-[-0.04em] text-white">
+                        {nextPlanPrice}
+                        <span className="ml-1 text-sm tracking-normal text-[#555555]">/ user / month</span>
+                    </p>
+                </div>
+
+                <ul className="mt-8 grid gap-3 text-sm leading-6 text-[#C8C8C8] sm:grid-cols-2">
+                    {[
+                        "Priority model access",
+                        "Advanced anti-slop reviews",
+                        "Worktree-friendly workflows",
+                        "Priority support",
+                    ].map((feature) => (
+                        <li key={feature} className="flex items-start gap-2">
+                            <span className="mt-1 text-[#8a8a8a]">
+                                <svg viewBox="0 0 20 20" className="h-4 w-4" fill="currentColor" aria-hidden="true">
+                                    <path d="M8.2 14.3 3.9 10l1.3-1.3 3 3 6.6-6.6L16.1 6z" />
+                                </svg>
+                            </span>
+                            <span>{feature}</span>
+                        </li>
+                    ))}
+                </ul>
+
+                <div className="mt-auto pt-8">
+                    <Link href="/enterprise?plan=pro" className="inline-flex w-fit items-center justify-center rounded-full bg-[#1C1C1C] px-5 py-2 text-sm font-medium text-[#919191] transition hover:bg-[#232323] hover:text-white">
+                        Upgrade to Pro
+                    </Link>
                 </div>
             </section>
 
@@ -1987,15 +2088,16 @@ function BillingOverviewTab({ data }: { data: DashboardData }) {
 }
 
 function SettingsTab({
-    user: _user,
+    user,
     account: _account,
     subscription: _subscription,
     plans: _plans,
     payments: _payments,
-    currentPlan: _currentPlan,
-    onUpdateName: _onUpdateName,
-    onUpdateProfilePicture: _onUpdateProfilePicture,
+    currentPlan,
+    onUpdateName,
+    onUpdateProfilePicture,
     onSignOut,
+    onDeleteAccount,
 }: {
     user: DashboardUser | null;
     account: IndividualAccount | null;
@@ -2006,54 +2108,357 @@ function SettingsTab({
     onUpdateName: (name: string) => Promise<{ ok: boolean; error?: string }>;
     onUpdateProfilePicture: (file: File) => Promise<{ ok: boolean; error?: string; avatarUrl?: string }>;
     onSignOut: () => Promise<void>;
+    onDeleteAccount: (confirmationName: string) => Promise<{ ok: boolean; error?: string }>;
 }) {
     const [dataSharingEnabled, setDataSharingEnabled] = useState(false);
     const [flexibleUsageEnabled, setFlexibleUsageEnabled] = useState(false);
     const [dashboardAccessEnabled, setDashboardAccessEnabled] = useState(false);
     const [experimentalFeaturesEnabled, setExperimentalFeaturesEnabled] = useState(false);
+    const [deleteModalOpen, setDeleteModalOpen] = useState(false);
+    const [deleteStep, setDeleteStep] = useState<"intent" | "warning" | "verify">("intent");
+    const [deleteConfirmation, setDeleteConfirmation] = useState("");
+    const [deleteMessage, setDeleteMessage] = useState("");
+    const [deletingAccount, setDeletingAccount] = useState(false);
+    const verificationName = (user?.name?.trim() || user?.email?.split("@")[0] || "NAP").toUpperCase();
+    const canConfirmDelete = deleteConfirmation.trim() === verificationName;
+
+    const closeDeleteModal = () => {
+        if (deletingAccount) return;
+        setDeleteModalOpen(false);
+        setDeleteStep("intent");
+        setDeleteConfirmation("");
+    };
+
+    const confirmDeleteAccount = async () => {
+        if (!canConfirmDelete || deletingAccount) return;
+
+        setDeletingAccount(true);
+        setDeleteMessage("");
+
+        const result = await onDeleteAccount(deleteConfirmation.trim());
+
+        if (!result.ok) {
+            setDeletingAccount(false);
+            setDeleteMessage(result.error || "Could not delete account.");
+            return;
+        }
+    };
 
     return (
-        <div className="mt-6 space-y-3">
-            <SettingsToggleSection
-                title="Data sharing"
-                description="Share your data with Nap for more personalised experience."
-                enabled={dataSharingEnabled}
-                onChange={setDataSharingEnabled}
-            />
-            <SettingsToggleSection
-                title="Flexible usage"
-                description="Enables power users to consume more tokens if required"
-                enabled={flexibleUsageEnabled}
-                onChange={setFlexibleUsageEnabled}
-            />
-            <SettingsToggleSection
-                title="Dashboard access"
-                description="Enable members to access dashboard content"
-                enabled={dashboardAccessEnabled}
-                onChange={setDashboardAccessEnabled}
-            />
-            <SettingsToggleSection
-                title="Experimental features"
-                description="Enable experimental features for members to use"
-                enabled={experimentalFeaturesEnabled}
-                onChange={setExperimentalFeaturesEnabled}
-            />
-            <div className="flex flex-col gap-3 pt-3 sm:flex-row">
-                <button
-                    type="button"
-                    className="inline-flex items-center justify-center rounded-full border border-[#A24B4B] bg-[#5B2828]/20 px-5 py-2 text-sm font-medium text-[#ffb0b0] transition hover:bg-[#5B2828]/30"
-                >
-                    Delete
-                </button>
-                <button
-                    type="button"
-                    onClick={onSignOut}
-                    className="inline-flex items-center justify-center rounded-full border border-[#343434] bg-[#151515] px-5 py-2 text-sm font-medium text-[#919191] transition hover:bg-[#1C1C1C] hover:text-white"
-                >
-                    Logout
-                </button>
+        <>
+            <div className="mt-6 space-y-3">
+                <SettingsProfileSection
+                    user={user}
+                    currentPlan={currentPlan}
+                    onUpdateName={onUpdateName}
+                    onUpdateProfilePicture={onUpdateProfilePicture}
+                />
+                <SettingsToggleSection
+                    title="Data sharing"
+                    description="Share your data with Nap for more personalised experience."
+                    enabled={dataSharingEnabled}
+                    onChange={setDataSharingEnabled}
+                />
+                <SettingsToggleSection
+                    title="Flexible usage"
+                    description="Enables power users to consume more tokens if required"
+                    enabled={flexibleUsageEnabled}
+                    onChange={setFlexibleUsageEnabled}
+                />
+                <SettingsToggleSection
+                    title="Dashboard access"
+                    description="Enable members to access dashboard content"
+                    enabled={dashboardAccessEnabled}
+                    onChange={setDashboardAccessEnabled}
+                />
+                <SettingsToggleSection
+                    title="Experimental features"
+                    description="Enable experimental features for members to use"
+                    enabled={experimentalFeaturesEnabled}
+                    onChange={setExperimentalFeaturesEnabled}
+                />
+                <div className="flex flex-col gap-3 pt-3 sm:flex-row">
+                    <button
+                        type="button"
+                        onClick={() => {
+                            setDeleteMessage("");
+                            setDeleteStep("intent");
+                            setDeleteModalOpen(true);
+                        }}
+                        className="inline-flex items-center justify-center rounded-full border border-[#A24B4B] bg-[#5B2828]/20 px-5 py-2 text-sm font-medium text-[#ffb0b0] transition hover:bg-[#5B2828]/30"
+                    >
+                        Delete
+                    </button>
+                    <button
+                        type="button"
+                        onClick={onSignOut}
+                        className="inline-flex items-center justify-center rounded-full border border-[#343434] bg-[#151515] px-5 py-2 text-sm font-medium text-[#919191] transition hover:bg-[#1C1C1C] hover:text-white"
+                    >
+                        Logout
+                    </button>
+                </div>
+                {deleteMessage ? (
+                    <p className="rounded-xl bg-[#151515] px-4 py-3 text-sm text-[#919191]">{deleteMessage}</p>
+                ) : null}
             </div>
-        </div>
+
+            {deleteModalOpen ? (
+                <div className="fixed inset-0 z-50 grid place-items-center bg-black/70 px-5 backdrop-blur-sm">
+                    <div className="w-full max-w-md rounded-2xl bg-[#101010] p-6 shadow-[0_30px_120px_rgba(0,0,0,0.75)] ring-1 ring-[#343434]">
+                        <div className="flex items-start justify-between gap-5">
+                            <div>
+                                <h2 className="text-2xl font-bold tracking-[-0.04em] text-white">
+                                    {deleteStep === "intent" ? "Delete Account?" : deleteStep === "warning" ? "This will permanently delete your data" : "Type your profile name"}
+                                </h2>
+                                {deleteStep !== "verify" ? (
+                                    <p className="mt-3 text-sm leading-6 text-[#919191]">
+                                        {deleteStep === "intent"
+                                            ? "Are you sure to delete?"
+                                            : "Your profile, CLI sessions, usage, and owned organisations will be removed."}
+                                    </p>
+                                ) : null}
+                            </div>
+                            <button
+                                type="button"
+                                onClick={closeDeleteModal}
+                                disabled={deletingAccount}
+                                className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-[#777] transition hover:text-white"
+                                aria-label="Close delete account confirmation"
+                            >
+                                <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+                                    <path d="m5 5 10 10" />
+                                    <path d="m15 5-10 10" />
+                                </svg>
+                            </button>
+                        </div>
+
+                        {deleteStep === "warning" ? (
+                            <div className="mt-6 space-y-4">
+                                <div className="flex items-start gap-3 rounded-xl border border-[#F5C451] bg-[#5B4518]/20 px-4 py-4">
+                                    <svg viewBox="0 0 20 20" className="mt-0.5 h-5 w-5 shrink-0 text-[#F5C451]" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                        <path d="M10 3 18 17H2L10 3Z" />
+                                        <path d="M10 8v4" />
+                                        <path d="M10 15h.01" />
+                                    </svg>
+                                    <p className="text-sm leading-6 text-[#F5C451]">Permanent. Cannot be undone from Nap.</p>
+                                </div>
+                            </div>
+                        ) : null}
+
+                        {deleteStep === "verify" ? (
+                            <label className="mt-5 block">
+                                <span className="text-sm leading-6 text-[#d7d7d7]">
+                                    To confirm, type <span className="font-semibold text-white">{verificationName}</span> in the box below
+                                </span>
+                                <input
+                                    value={deleteConfirmation}
+                                    onChange={(event) => setDeleteConfirmation(event.target.value)}
+                                    className="mt-3 w-full rounded-xl bg-[#151515] px-3 py-2.5 text-sm uppercase tracking-[0.02em] text-white outline-none transition placeholder:text-[#525252] focus:bg-[#1A1A1A]"
+                                    placeholder={verificationName}
+                                    autoFocus
+                                />
+                            </label>
+                        ) : null}
+
+                        {deleteMessage ? (
+                            <p className="mt-4 rounded-xl bg-[#151515] px-4 py-3 text-sm text-[#ffb0b0]">{deleteMessage}</p>
+                        ) : null}
+
+                        <div className="mt-5 flex justify-center">
+                            {deleteStep === "intent" ? (
+                                <button
+                                    type="button"
+                                    onClick={() => setDeleteStep("warning")}
+                                    className="inline-flex w-full max-w-sm items-center justify-center rounded-full border border-[#A24B4B] bg-[#5B2828]/30 px-6 py-3 text-sm font-medium text-[#ffb0b0] transition hover:bg-[#5B2828]/40"
+                                >
+                                    I want to delete this account
+                                </button>
+                            ) : null}
+                            {deleteStep === "warning" ? (
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        setDeleteMessage("");
+                                        setDeleteStep("verify");
+                                    }}
+                                    className="inline-flex w-full max-w-sm items-center justify-center rounded-full border border-[#A24B4B] bg-[#5B2828]/30 px-6 py-3 text-sm font-medium text-[#ffb0b0] transition hover:bg-[#5B2828]/40"
+                                >
+                                    I have read and wish to continue
+                                </button>
+                            ) : null}
+                            {deleteStep === "verify" ? (
+                                <button
+                                    type="button"
+                                    disabled={!canConfirmDelete || deletingAccount}
+                                    onClick={confirmDeleteAccount}
+                                    className="inline-flex w-full max-w-sm items-center justify-center rounded-full border border-[#A24B4B] bg-[#5B2828]/30 px-6 py-2.5 text-sm font-medium text-[#ffb0b0] transition hover:bg-[#5B2828]/40 disabled:cursor-not-allowed disabled:opacity-40"
+                                >
+                                    {deletingAccount ? "Deleting..." : "Delete Forever"}
+                                </button>
+                            ) : null}
+                        </div>
+                    </div>
+                </div>
+            ) : null}
+        </>
+    );
+}
+
+function SettingsProfileSection({
+    user,
+    currentPlan,
+    onUpdateName,
+    onUpdateProfilePicture,
+}: {
+    user: DashboardUser | null;
+    currentPlan: string;
+    onUpdateName: (name: string) => Promise<{ ok: boolean; error?: string }>;
+    onUpdateProfilePicture: (file: File) => Promise<{ ok: boolean; error?: string; avatarUrl?: string }>;
+}) {
+    const [nameDraft, setNameDraft] = useState(user?.name || "");
+    const [editingName, setEditingName] = useState(false);
+    const [message, setMessage] = useState("");
+    const [saving, setSaving] = useState(false);
+    const [uploading, setUploading] = useState(false);
+    const planLabel = getPlanLabel(currentPlan);
+
+    useEffect(() => {
+        setNameDraft(user?.name || "");
+        setEditingName(false);
+        setMessage("");
+    }, [user?.name]);
+
+    const saveName = async () => {
+        setSaving(true);
+        setMessage("");
+
+        const result = await onUpdateName(nameDraft);
+        setSaving(false);
+
+        if (!result.ok) {
+            setMessage(result.error || "Could not update your profile.");
+            return;
+        }
+
+        setMessage("Profile updated.");
+        setEditingName(false);
+    };
+
+    const uploadProfilePicture = async (file?: File) => {
+        if (!file) return;
+
+        setUploading(true);
+        setMessage("");
+
+        const result = await onUpdateProfilePicture(file);
+        setUploading(false);
+
+        if (!result.ok) {
+            setMessage(result.error || "Could not update your profile picture.");
+            return;
+        }
+
+        setMessage("Profile picture updated.");
+    };
+
+    return (
+        <section className="rounded-xl bg-[#151515] p-5">
+            <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+                <div className="flex min-w-0 items-center gap-4 px-2 py-2">
+                    <div className="relative h-14 w-14 shrink-0">
+                        {user?.avatarUrl ? (
+                            <img src={user.avatarUrl} alt="Profile" className="h-14 w-14 rounded-full object-cover" />
+                        ) : (
+                            <span className="grid h-14 w-14 place-items-center rounded-full bg-white text-base font-semibold uppercase text-black">
+                                {user?.name?.slice(0, 1) || "N"}
+                            </span>
+                        )}
+                        <label className="absolute -bottom-0.5 -right-0.5 grid h-6 w-6 cursor-pointer place-items-center rounded-full bg-[#1C1C1C] text-[#d7d7d7] ring-2 ring-[#151515] transition hover:bg-white hover:text-black" aria-label="Edit profile picture">
+                            <input
+                                type="file"
+                                accept="image/*"
+                                className="sr-only"
+                                onChange={(event) => {
+                                    const file = event.target.files?.[0];
+                                    void uploadProfilePicture(file);
+                                    event.target.value = "";
+                                }}
+                            />
+                            {uploading ? (
+                                <span className="h-2 w-2 animate-pulse rounded-full bg-current" />
+                            ) : (
+                                <svg viewBox="0 0 20 20" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                    <path d="m12.8 4.2 3 3L7.6 15.4H4.6v-3Z" />
+                                    <path d="m11.6 5.4 3 3" />
+                                </svg>
+                            )}
+                        </label>
+                    </div>
+                    <div className="min-w-0">
+                        <button
+                            type="button"
+                            onClick={() => {
+                                setNameDraft(user?.name || "");
+                                setEditingName(true);
+                                setMessage("");
+                            }}
+                            className="group/name flex max-w-full items-center gap-2 text-left"
+                            aria-expanded={editingName}
+                        >
+                            <span className="min-w-0">
+                                <span className="block truncate text-lg font-bold tracking-[-0.02em] text-white">{user?.name || "No name set"}</span>
+                            </span>
+                            <span className="grid h-7 w-7 shrink-0 place-items-center text-[#919191] transition group-hover/name:text-white">
+                                <svg viewBox="0 0 20 20" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                    <path d="m12.8 4.2 3 3L7.6 15.4H4.6v-3Z" />
+                                    <path d="m11.6 5.4 3 3" />
+                                </svg>
+                            </span>
+                        </button>
+                        <p className="truncate text-sm text-[#919191]">{user?.email || "No email connected"}</p>
+                        <p className="mt-1 text-xs text-[#525252]">{planLabel} plan</p>
+                    </div>
+                </div>
+            </div>
+
+            {editingName ? (
+                <div className="mt-5 rounded-xl bg-[#181818] p-4">
+                    <p className="text-sm font-medium text-[#919191]">Editing Profile Name</p>
+                    <div className="mt-3 grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto_auto] sm:items-center">
+                        <input
+                            type="text"
+                            value={nameDraft}
+                            onChange={(event) => setNameDraft(event.target.value)}
+                            className="w-full rounded-lg bg-[#101010] px-3 py-2 text-sm text-white outline-none transition placeholder:text-[#555] focus:bg-[#1E1E1E]"
+                            placeholder="Your name"
+                        />
+                        <button
+                            type="button"
+                            onClick={() => {
+                                setNameDraft(user?.name || "");
+                                setEditingName(false);
+                                setMessage("");
+                            }}
+                            className="inline-flex items-center justify-center rounded-full bg-[#1C1C1C] px-4 py-2 text-sm font-medium text-[#919191] transition hover:bg-[#232323] hover:text-white"
+                        >
+                            Cancel
+                        </button>
+                        <button
+                            type="button"
+                            onClick={saveName}
+                            disabled={saving}
+                            className="inline-flex items-center justify-center rounded-full bg-white px-4 py-2 text-sm font-semibold text-black transition hover:bg-white/90 disabled:cursor-not-allowed disabled:opacity-60"
+                        >
+                            {saving ? "Saving..." : "Save"}
+                        </button>
+                    </div>
+                </div>
+            ) : null}
+
+            {message ? (
+                <p className="mt-3 rounded-lg bg-[#1C1C1C] px-3 py-2 text-sm text-[#b8b8b8]">{message}</p>
+            ) : null}
+        </section>
     );
 }
 
@@ -2163,24 +2568,15 @@ function OrganisationTab({
                 />
                 {hasDashboardAccess(data) ? (
                     <section className="mt-6 rounded-xl bg-[#151515] p-6">
-                        <label className="block text-sm font-medium text-[#919191]">
-                            Organisation name
-                            <input
-                                type="text"
-                                value={organizationName}
-                                onChange={(event) => setOrganizationName(event.target.value)}
-                                className="mt-2 w-full rounded-lg bg-[#181818] px-3 py-2 text-sm text-white outline-none transition placeholder:text-[#555] focus:bg-[#1E1E1E]"
-                                placeholder="Acme Inc."
-                            />
-                        </label>
-                        {message ? <p className="mt-3 text-sm text-[#d25c43]">{message}</p> : null}
-                        <button
-                            type="button"
-                            onClick={submitCreateOrganisation}
+                        <p className="max-w-xl text-sm leading-6 text-[#747474]">
+                            Organisation workspaces are handled through Enterprise while team access is being prepared.
+                        </p>
+                        <Link
+                            href="/enterprise"
                             className="mt-4 inline-flex w-fit items-center justify-center rounded-full bg-white px-5 py-2 text-sm font-semibold text-black transition hover:bg-white/90"
                         >
                             Create organisation
-                        </button>
+                        </Link>
                     </section>
                 ) : null}
             </div>

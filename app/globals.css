@@ -6,7 +6,7 @@ body {
 }
 
 :root {
-  --site-content-width: calc(100vw - 160px);
+  --site-content-width: calc(100vw - 40px);
 }
 
 .site-x-padding {
