@@ -68,23 +68,17 @@ test("proxy upstream config trims trailing slashes", () => {
     }
 });
 
-test("hosted tools config status does not expose secrets", () => {
-    const previousMcpUrl = process.env.NAP_APPS_MCP_UPSTREAM_URL;
-    const previousMcpToken = process.env.NAP_APPS_MCP_UPSTREAM_BEARER_TOKEN;
+test("hosted tools report native Nap services as configured", () => {
     const previousPluginUrl = process.env.NAP_PLUGIN_CATALOG_UPSTREAM_URL;
     const previousPluginToken = process.env.NAP_PLUGIN_CATALOG_UPSTREAM_BEARER_TOKEN;
-    process.env.NAP_APPS_MCP_UPSTREAM_URL = "https://mcp.example.com";
-    process.env.NAP_APPS_MCP_UPSTREAM_BEARER_TOKEN = "secret-mcp-token";
     delete process.env.NAP_PLUGIN_CATALOG_UPSTREAM_URL;
     delete process.env.NAP_PLUGIN_CATALOG_UPSTREAM_BEARER_TOKEN;
     try {
         assert.deepEqual(hostedToolsConfigStatus(), {
             mcpAppsConfigured: true,
-            pluginCatalogConfigured: false,
+            pluginCatalogConfigured: true,
         });
     } finally {
-        restoreEnv("NAP_APPS_MCP_UPSTREAM_URL", previousMcpUrl);
-        restoreEnv("NAP_APPS_MCP_UPSTREAM_BEARER_TOKEN", previousMcpToken);
         restoreEnv("NAP_PLUGIN_CATALOG_UPSTREAM_URL", previousPluginUrl);
         restoreEnv("NAP_PLUGIN_CATALOG_UPSTREAM_BEARER_TOKEN", previousPluginToken);
     }
