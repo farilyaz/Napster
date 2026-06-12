@@ -17,3 +17,7 @@ output "connector_load_balancer_dns" {
 output "connector_redis_endpoint" {
   value = aws_elasticache_serverless_cache.connectors.endpoint[0].address
 }
+
+output "plugin_bundle_distribution_domain" {
+  value = aws_cloudfront_distribution.plugin_bundles.domain_name
+}

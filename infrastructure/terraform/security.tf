@@ -13,6 +13,29 @@ resource "aws_kms_key" "plugin_bundles" {
   description             = "Nap signed plugin bundle storage"
   deletion_window_in_days = 30
   enable_key_rotation     = true
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Sid       = "AccountAdministration"
+        Effect    = "Allow"
+        Principal = { AWS = "arn:aws:iam::${data.aws_caller_identity.current.account_id}:root" }
+        Action    = "kms:*"
+        Resource  = "*"
+      },
+      {
+        Sid       = "CloudFrontBundleDelivery"
+        Effect    = "Allow"
+        Principal = { Service = "cloudfront.amazonaws.com" }
+        Action    = ["kms:Decrypt", "kms:DescribeKey"]
+        Resource  = "*"
+        Condition = {
+          StringEquals = { "AWS:SourceAccount" = data.aws_caller_identity.current.account_id }
+          ArnLike      = { "AWS:SourceArn" = "arn:aws:cloudfront::${data.aws_caller_identity.current.account_id}:distribution/*" }
+        }
+      }
+    ]
+  })
 }
 
 resource "aws_kms_alias" "plugin_bundles" {
