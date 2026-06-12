@@ -1,4 +1,4 @@
-import { handlePluginProxy } from "@/lib/proxy/plugin-route";
+import { handleCliPluginRequest } from "@/lib/marketplace/cli-route";
 import { NextRequest } from "next/server";
 
 type RouteContext = {
@@ -10,10 +10,10 @@ export const runtime = "nodejs";
 
 export async function GET(request: NextRequest, context: RouteContext) {
     const params = await context.params;
-    return handlePluginProxy(request, "public/plugins", params.path);
+    return handleCliPluginRequest(request, "public/plugins", params.path);
 }
 
 export async function POST(request: NextRequest, context: RouteContext) {
     const params = await context.params;
-    return handlePluginProxy(request, "public/plugins", params.path);
+    return handleCliPluginRequest(request, "public/plugins", params.path);
 }

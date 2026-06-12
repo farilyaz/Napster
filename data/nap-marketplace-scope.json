@@ -1,0 +1,1048 @@
+{
+  "schemaVersion": 1,
+  "expectedCounts": {
+    "total": 173,
+    "included": 107,
+    "excluded": 66
+  },
+  "plugins": [
+    {
+      "plugin": "actively",
+      "category": "Business & Operations",
+      "status": "excluded",
+      "reason": "outside_software_development_scope"
+    },
+    {
+      "plugin": "aiera",
+      "category": "Finance",
+      "status": "excluded",
+      "reason": "outside_software_development_scope"
+    },
+    {
+      "plugin": "airtable",
+      "category": "Productivity",
+      "status": "included",
+      "reason": "software_development_scope"
+    },
+    {
+      "plugin": "alation",
+      "category": "Data & Analytics",
+      "status": "included",
+      "reason": "software_development_scope"
+    },
+    {
+      "plugin": "alpaca",
+      "category": "Finance",
+      "status": "excluded",
+      "reason": "outside_software_development_scope"
+    },
+    {
+      "plugin": "amplitude",
+      "category": "Data & Analytics",
+      "status": "included",
+      "reason": "software_development_scope"
+    },
+    {
+      "plugin": "apollo",
+      "category": "Business & Operations",
+      "status": "excluded",
+      "reason": "outside_software_development_scope"
+    },
+    {
+      "plugin": "asana",
+      "category": "Productivity",
+      "status": "included",
+      "reason": "software_development_scope"
+    },
+    {
+      "plugin": "atlassian-rovo",
+      "category": "Productivity",
+      "status": "included",
+      "reason": "software_development_scope"
+    },
+    {
+      "plugin": "attio",
+      "category": "Business & Operations",
+      "status": "excluded",
+      "reason": "outside_software_development_scope"
+    },
+    {
+      "plugin": "base44",
+      "category": "Developer Tools",
+      "status": "included",
+      "reason": "software_development_scope"
+    },
+    {
+      "plugin": "binance",
+      "category": "Finance",
+      "status": "excluded",
+      "reason": "outside_software_development_scope"
+    },
+    {
+      "plugin": "biorender",
+      "category": "Creativity",
+      "status": "excluded",
+      "reason": "outside_software_development_scope"
+    },
+    {
+      "plugin": "box",
+      "category": "Productivity",
+      "status": "included",
+      "reason": "software_development_scope"
+    },
+    {
+      "plugin": "brand24",
+      "category": "Productivity",
+      "status": "excluded",
+      "reason": "outside_software_development_scope"
+    },
+    {
+      "plugin": "brex",
+      "category": "Finance",
+      "status": "excluded",
+      "reason": "outside_software_development_scope"
+    },
+    {
+      "plugin": "brighthire",
+      "category": "Productivity",
+      "status": "excluded",
+      "reason": "outside_software_development_scope"
+    },
+    {
+      "plugin": "build-ios-apps",
+      "category": "Developer Tools",
+      "status": "included",
+      "reason": "software_development_scope"
+    },
+    {
+      "plugin": "build-macos-apps",
+      "category": "Developer Tools",
+      "status": "included",
+      "reason": "software_development_scope"
+    },
+    {
+      "plugin": "build-web-apps",
+      "category": "Developer Tools",
+      "status": "included",
+      "reason": "software_development_scope"
+    },
+    {
+      "plugin": "build-web-data-visualization",
+      "category": "Developer Tools",
+      "status": "included",
+      "reason": "software_development_scope"
+    },
+    {
+      "plugin": "calendly",
+      "category": "Productivity",
+      "status": "included",
+      "reason": "software_development_scope"
+    },
+    {
+      "plugin": "canva",
+      "category": "Creativity",
+      "status": "included",
+      "reason": "software_development_scope"
+    },
+    {
+      "plugin": "carta-crm",
+      "category": "Business & Operations",
+      "status": "excluded",
+      "reason": "outside_software_development_scope"
+    },
+    {
+      "plugin": "catalyst-by-zoho",
+      "category": "Developer Tools",
+      "status": "included",
+      "reason": "software_development_scope"
+    },
+    {
+      "plugin": "cb-insights",
+      "category": "Finance",
+      "status": "excluded",
+      "reason": "outside_software_development_scope"
+    },
+    {
+      "plugin": "channel99",
+      "category": "Productivity",
+      "status": "excluded",
+      "reason": "outside_software_development_scope"
+    },
+    {
+      "plugin": "chronograph",
+      "category": "Finance",
+      "status": "excluded",
+      "reason": "outside_software_development_scope"
+    },
+    {
+      "plugin": "circleback",
+      "category": "Communication",
+      "status": "included",
+      "reason": "software_development_scope"
+    },
+    {
+      "plugin": "circleci",
+      "category": "Developer Tools",
+      "status": "included",
+      "reason": "software_development_scope"
+    },
+    {
+      "plugin": "clay",
+      "category": "Business & Operations",
+      "status": "excluded",
+      "reason": "outside_software_development_scope"
+    },
+    {
+      "plugin": "clickup",
+      "category": "Productivity",
+      "status": "included",
+      "reason": "software_development_scope"
+    },
+    {
+      "plugin": "close",
+      "category": "Business & Operations",
+      "status": "excluded",
+      "reason": "outside_software_development_scope"
+    },
+    {
+      "plugin": "cloudflare",
+      "category": "Developer Tools",
+      "status": "included",
+      "reason": "software_development_scope"
+    },
+    {
+      "plugin": "cloudinary",
+      "category": "Developer Tools",
+      "status": "included",
+      "reason": "software_development_scope"
+    },
+    {
+      "plugin": "coderabbit",
+      "category": "Developer Tools",
+      "status": "included",
+      "reason": "software_development_scope"
+    },
+    {
+      "plugin": "codex-security",
+      "category": "Security",
+      "status": "included",
+      "reason": "software_development_scope"
+    },
+    {
+      "plugin": "cogedim",
+      "category": "Other",
+      "status": "excluded",
+      "reason": "outside_software_development_scope"
+    },
+    {
+      "plugin": "common-room",
+      "category": "Productivity",
+      "status": "excluded",
+      "reason": "outside_software_development_scope"
+    },
+    {
+      "plugin": "conductor",
+      "category": "Productivity",
+      "status": "included",
+      "reason": "software_development_scope"
+    },
+    {
+      "plugin": "convex",
+      "category": "Developer Tools",
+      "status": "included",
+      "reason": "software_development_scope"
+    },
+    {
+      "plugin": "coupler-io",
+      "category": "Data & Analytics",
+      "status": "included",
+      "reason": "software_development_scope"
+    },
+    {
+      "plugin": "coveo",
+      "category": "Productivity",
+      "status": "included",
+      "reason": "software_development_scope"
+    },
+    {
+      "plugin": "cube",
+      "category": "Finance",
+      "status": "excluded",
+      "reason": "outside_software_development_scope"
+    },
+    {
+      "plugin": "daloopa",
+      "category": "Finance",
+      "status": "excluded",
+      "reason": "outside_software_development_scope"
+    },
+    {
+      "plugin": "datadog",
+      "category": "Developer Tools",
+      "status": "included",
+      "reason": "software_development_scope"
+    },
+    {
+      "plugin": "datasite",
+      "category": "Productivity",
+      "status": "excluded",
+      "reason": "outside_software_development_scope"
+    },
+    {
+      "plugin": "deepnote",
+      "category": "Data & Analytics",
+      "status": "included",
+      "reason": "software_development_scope"
+    },
+    {
+      "plugin": "demandbase",
+      "category": "Business & Operations",
+      "status": "excluded",
+      "reason": "outside_software_development_scope"
+    },
+    {
+      "plugin": "dnb-finance-analytics",
+      "category": "Finance",
+      "status": "excluded",
+      "reason": "outside_software_development_scope"
+    },
+    {
+      "plugin": "docket",
+      "category": "Productivity",
+      "status": "excluded",
+      "reason": "outside_software_development_scope"
+    },
+    {
+      "plugin": "docusign",
+      "category": "Productivity",
+      "status": "included",
+      "reason": "software_development_scope"
+    },
+    {
+      "plugin": "domotz-preview",
+      "category": "Productivity",
+      "status": "included",
+      "reason": "software_development_scope"
+    },
+    {
+      "plugin": "dovetail",
+      "category": "Productivity",
+      "status": "included",
+      "reason": "software_development_scope"
+    },
+    {
+      "plugin": "dow-jones-factiva",
+      "category": "Education & Research",
+      "status": "excluded",
+      "reason": "outside_software_development_scope"
+    },
+    {
+      "plugin": "egnyte",
+      "category": "Productivity",
+      "status": "included",
+      "reason": "software_development_scope"
+    },
+    {
+      "plugin": "expo",
+      "category": "Developer Tools",
+      "status": "included",
+      "reason": "software_development_scope"
+    },
+    {
+      "plugin": "factset",
+      "category": "Finance",
+      "status": "excluded",
+      "reason": "outside_software_development_scope"
+    },
+    {
+      "plugin": "fal",
+      "category": "Creativity",
+      "status": "included",
+      "reason": "software_development_scope"
+    },
+    {
+      "plugin": "figma",
+      "category": "Creativity",
+      "status": "included",
+      "reason": "software_development_scope"
+    },
+    {
+      "plugin": "finn",
+      "category": "Travel",
+      "status": "excluded",
+      "reason": "outside_software_development_scope"
+    },
+    {
+      "plugin": "fireflies",
+      "category": "Communication",
+      "status": "included",
+      "reason": "software_development_scope"
+    },
+    {
+      "plugin": "fiscal-ai",
+      "category": "Finance",
+      "status": "excluded",
+      "reason": "outside_software_development_scope"
+    },
+    {
+      "plugin": "fyxer",
+      "category": "Communication",
+      "status": "included",
+      "reason": "software_development_scope"
+    },
+    {
+      "plugin": "game-studio",
+      "category": "Developer Tools",
+      "status": "included",
+      "reason": "software_development_scope"
+    },
+    {
+      "plugin": "github",
+      "category": "Developer Tools",
+      "status": "included",
+      "reason": "software_development_scope"
+    },
+    {
+      "plugin": "gmail",
+      "category": "Communication",
+      "status": "included",
+      "reason": "software_development_scope"
+    },
+    {
+      "plugin": "google-calendar",
+      "category": "Productivity",
+      "status": "included",
+      "reason": "software_development_scope"
+    },
+    {
+      "plugin": "google-drive",
+      "category": "Productivity",
+      "status": "included",
+      "reason": "software_development_scope"
+    },
+    {
+      "plugin": "govtribe",
+      "category": "Education & Research",
+      "status": "excluded",
+      "reason": "outside_software_development_scope"
+    },
+    {
+      "plugin": "granola",
+      "category": "Communication",
+      "status": "included",
+      "reason": "software_development_scope"
+    },
+    {
+      "plugin": "happenstance",
+      "category": "Productivity",
+      "status": "excluded",
+      "reason": "outside_software_development_scope"
+    },
+    {
+      "plugin": "hebbia",
+      "category": "Business & Operations",
+      "status": "excluded",
+      "reason": "outside_software_development_scope"
+    },
+    {
+      "plugin": "help-scout",
+      "category": "Productivity",
+      "status": "included",
+      "reason": "software_development_scope"
+    },
+    {
+      "plugin": "heygen",
+      "category": "Creativity",
+      "status": "included",
+      "reason": "software_development_scope"
+    },
+    {
+      "plugin": "hg-insights",
+      "category": "Productivity",
+      "status": "excluded",
+      "reason": "outside_software_development_scope"
+    },
+    {
+      "plugin": "highlevel",
+      "category": "Productivity",
+      "status": "excluded",
+      "reason": "outside_software_development_scope"
+    },
+    {
+      "plugin": "hostinger",
+      "category": "Developer Tools",
+      "status": "included",
+      "reason": "software_development_scope"
+    },
+    {
+      "plugin": "hubspot",
+      "category": "Business & Operations",
+      "status": "included",
+      "reason": "software_development_scope"
+    },
+    {
+      "plugin": "hugging-face",
+      "category": "Developer Tools",
+      "status": "included",
+      "reason": "software_development_scope"
+    },
+    {
+      "plugin": "hyperframes",
+      "category": "Creativity",
+      "status": "included",
+      "reason": "software_development_scope"
+    },
+    {
+      "plugin": "intercom",
+      "category": "Business & Operations",
+      "status": "included",
+      "reason": "software_development_scope"
+    },
+    {
+      "plugin": "jam",
+      "category": "Productivity",
+      "status": "included",
+      "reason": "software_development_scope"
+    },
+    {
+      "plugin": "keybid-puls",
+      "category": "Finance",
+      "status": "excluded",
+      "reason": "outside_software_development_scope"
+    },
+    {
+      "plugin": "life-science-research",
+      "category": "Education & Research",
+      "status": "excluded",
+      "reason": "outside_software_development_scope"
+    },
+    {
+      "plugin": "linear",
+      "category": "Productivity",
+      "status": "included",
+      "reason": "software_development_scope"
+    },
+    {
+      "plugin": "lovable",
+      "category": "Developer Tools",
+      "status": "included",
+      "reason": "software_development_scope"
+    },
+    {
+      "plugin": "lseg",
+      "category": "Finance",
+      "status": "excluded",
+      "reason": "outside_software_development_scope"
+    },
+    {
+      "plugin": "magicpath",
+      "category": "Developer Tools",
+      "status": "included",
+      "reason": "software_development_scope"
+    },
+    {
+      "plugin": "marcopolo",
+      "category": "Developer Tools",
+      "status": "included",
+      "reason": "software_development_scope"
+    },
+    {
+      "plugin": "mem",
+      "category": "Productivity",
+      "status": "included",
+      "reason": "software_development_scope"
+    },
+    {
+      "plugin": "meticulate",
+      "category": "Productivity",
+      "status": "excluded",
+      "reason": "outside_software_development_scope"
+    },
+    {
+      "plugin": "midpage",
+      "category": "Education & Research",
+      "status": "excluded",
+      "reason": "outside_software_development_scope"
+    },
+    {
+      "plugin": "mixpanel",
+      "category": "Data & Analytics",
+      "status": "included",
+      "reason": "software_development_scope"
+    },
+    {
+      "plugin": "mixpanel-headless",
+      "category": "Data & Analytics",
+      "status": "included",
+      "reason": "software_development_scope"
+    },
+    {
+      "plugin": "monday-com",
+      "category": "Productivity",
+      "status": "included",
+      "reason": "software_development_scope"
+    },
+    {
+      "plugin": "moody-s",
+      "category": "Finance",
+      "status": "excluded",
+      "reason": "outside_software_development_scope"
+    },
+    {
+      "plugin": "morningstar",
+      "category": "Finance",
+      "status": "excluded",
+      "reason": "outside_software_development_scope"
+    },
+    {
+      "plugin": "motherduck",
+      "category": "Data & Analytics",
+      "status": "included",
+      "reason": "software_development_scope"
+    },
+    {
+      "plugin": "mt-newswires",
+      "category": "Finance",
+      "status": "excluded",
+      "reason": "outside_software_development_scope"
+    },
+    {
+      "plugin": "myregistry-com",
+      "category": "Other",
+      "status": "excluded",
+      "reason": "outside_software_development_scope"
+    },
+    {
+      "plugin": "neon-postgres",
+      "category": "Developer Tools",
+      "status": "included",
+      "reason": "software_development_scope"
+    },
+    {
+      "plugin": "netlify",
+      "category": "Developer Tools",
+      "status": "included",
+      "reason": "software_development_scope"
+    },
+    {
+      "plugin": "network-solutions",
+      "category": "Productivity",
+      "status": "included",
+      "reason": "software_development_scope"
+    },
+    {
+      "plugin": "ngs-analysis",
+      "category": "Education & Research",
+      "status": "excluded",
+      "reason": "outside_software_development_scope"
+    },
+    {
+      "plugin": "notion",
+      "category": "Productivity",
+      "status": "included",
+      "reason": "software_development_scope"
+    },
+    {
+      "plugin": "nvidia",
+      "category": "Developer Tools",
+      "status": "included",
+      "reason": "software_development_scope"
+    },
+    {
+      "plugin": "omni-analytics",
+      "category": "Data & Analytics",
+      "status": "included",
+      "reason": "software_development_scope"
+    },
+    {
+      "plugin": "openai-developers",
+      "category": "Developer Tools",
+      "status": "included",
+      "reason": "software_development_scope"
+    },
+    {
+      "plugin": "otter-ai",
+      "category": "Communication",
+      "status": "included",
+      "reason": "software_development_scope"
+    },
+    {
+      "plugin": "outlook-calendar",
+      "category": "Productivity",
+      "status": "included",
+      "reason": "software_development_scope"
+    },
+    {
+      "plugin": "outlook-email",
+      "category": "Communication",
+      "status": "included",
+      "reason": "software_development_scope"
+    },
+    {
+      "plugin": "outreach",
+      "category": "Business & Operations",
+      "status": "excluded",
+      "reason": "outside_software_development_scope"
+    },
+    {
+      "plugin": "particl-market-research",
+      "category": "Education & Research",
+      "status": "excluded",
+      "reason": "outside_software_development_scope"
+    },
+    {
+      "plugin": "picsart",
+      "category": "Creativity",
+      "status": "included",
+      "reason": "software_development_scope"
+    },
+    {
+      "plugin": "pipedrive",
+      "category": "Business & Operations",
+      "status": "excluded",
+      "reason": "outside_software_development_scope"
+    },
+    {
+      "plugin": "pitchbook",
+      "category": "Finance",
+      "status": "excluded",
+      "reason": "outside_software_development_scope"
+    },
+    {
+      "plugin": "plugin-eval",
+      "category": "Developer Tools",
+      "status": "included",
+      "reason": "software_development_scope"
+    },
+    {
+      "plugin": "policynote",
+      "category": "Education & Research",
+      "status": "excluded",
+      "reason": "outside_software_development_scope"
+    },
+    {
+      "plugin": "posthog",
+      "category": "Data & Analytics",
+      "status": "included",
+      "reason": "software_development_scope"
+    },
+    {
+      "plugin": "pylon",
+      "category": "Productivity",
+      "status": "included",
+      "reason": "software_development_scope"
+    },
+    {
+      "plugin": "quartr",
+      "category": "Finance",
+      "status": "excluded",
+      "reason": "outside_software_development_scope"
+    },
+    {
+      "plugin": "quickbooks",
+      "category": "Finance",
+      "status": "included",
+      "reason": "software_development_scope"
+    },
+    {
+      "plugin": "quicknode",
+      "category": "Developer Tools",
+      "status": "included",
+      "reason": "software_development_scope"
+    },
+    {
+      "plugin": "ranked-ai",
+      "category": "Productivity",
+      "status": "excluded",
+      "reason": "outside_software_development_scope"
+    },
+    {
+      "plugin": "razorpay",
+      "category": "Finance",
+      "status": "included",
+      "reason": "software_development_scope"
+    },
+    {
+      "plugin": "read-ai",
+      "category": "Communication",
+      "status": "included",
+      "reason": "software_development_scope"
+    },
+    {
+      "plugin": "readwise",
+      "category": "Education & Research",
+      "status": "included",
+      "reason": "software_development_scope"
+    },
+    {
+      "plugin": "remotion",
+      "category": "Creativity",
+      "status": "included",
+      "reason": "software_development_scope"
+    },
+    {
+      "plugin": "render",
+      "category": "Developer Tools",
+      "status": "included",
+      "reason": "software_development_scope"
+    },
+    {
+      "plugin": "replit",
+      "category": "Developer Tools",
+      "status": "included",
+      "reason": "software_development_scope"
+    },
+    {
+      "plugin": "responsive",
+      "category": "Productivity",
+      "status": "included",
+      "reason": "software_development_scope"
+    },
+    {
+      "plugin": "rox",
+      "category": "Productivity",
+      "status": "excluded",
+      "reason": "outside_software_development_scope"
+    },
+    {
+      "plugin": "s-p",
+      "category": "Finance",
+      "status": "excluded",
+      "reason": "outside_software_development_scope"
+    },
+    {
+      "plugin": "scite",
+      "category": "Education & Research",
+      "status": "excluded",
+      "reason": "outside_software_development_scope"
+    },
+    {
+      "plugin": "semrush",
+      "category": "Productivity",
+      "status": "included",
+      "reason": "software_development_scope"
+    },
+    {
+      "plugin": "sendgrid",
+      "category": "Developer Tools",
+      "status": "included",
+      "reason": "software_development_scope"
+    },
+    {
+      "plugin": "sentry",
+      "category": "Developer Tools",
+      "status": "included",
+      "reason": "software_development_scope"
+    },
+    {
+      "plugin": "setu-bharat-connect-billpay",
+      "category": "Finance",
+      "status": "excluded",
+      "reason": "outside_software_development_scope"
+    },
+    {
+      "plugin": "sharepoint",
+      "category": "Productivity",
+      "status": "included",
+      "reason": "software_development_scope"
+    },
+    {
+      "plugin": "shopify",
+      "category": "Developer Tools",
+      "status": "included",
+      "reason": "software_development_scope"
+    },
+    {
+      "plugin": "shutterstock",
+      "category": "Creativity",
+      "status": "included",
+      "reason": "software_development_scope"
+    },
+    {
+      "plugin": "signnow",
+      "category": "Productivity",
+      "status": "included",
+      "reason": "software_development_scope"
+    },
+    {
+      "plugin": "similarweb",
+      "category": "Data & Analytics",
+      "status": "excluded",
+      "reason": "outside_software_development_scope"
+    },
+    {
+      "plugin": "skywatch",
+      "category": "Productivity",
+      "status": "excluded",
+      "reason": "outside_software_development_scope"
+    },
+    {
+      "plugin": "slack",
+      "category": "Communication",
+      "status": "included",
+      "reason": "software_development_scope"
+    },
+    {
+      "plugin": "statsig",
+      "category": "Developer Tools",
+      "status": "included",
+      "reason": "software_development_scope"
+    },
+    {
+      "plugin": "streak",
+      "category": "Business & Operations",
+      "status": "excluded",
+      "reason": "outside_software_development_scope"
+    },
+    {
+      "plugin": "stripe",
+      "category": "Finance",
+      "status": "included",
+      "reason": "software_development_scope"
+    },
+    {
+      "plugin": "supabase",
+      "category": "Developer Tools",
+      "status": "included",
+      "reason": "software_development_scope"
+    },
+    {
+      "plugin": "superhuman",
+      "category": "Communication",
+      "status": "included",
+      "reason": "software_development_scope"
+    },
+    {
+      "plugin": "superpowers",
+      "category": "Developer Tools",
+      "status": "included",
+      "reason": "software_development_scope"
+    },
+    {
+      "plugin": "taxdown",
+      "category": "Finance",
+      "status": "excluded",
+      "reason": "outside_software_development_scope"
+    },
+    {
+      "plugin": "teams",
+      "category": "Communication",
+      "status": "included",
+      "reason": "software_development_scope"
+    },
+    {
+      "plugin": "teamwork-com",
+      "category": "Productivity",
+      "status": "included",
+      "reason": "software_development_scope"
+    },
+    {
+      "plugin": "temporal",
+      "category": "Developer Tools",
+      "status": "included",
+      "reason": "software_development_scope"
+    },
+    {
+      "plugin": "test-android-apps",
+      "category": "Developer Tools",
+      "status": "included",
+      "reason": "software_development_scope"
+    },
+    {
+      "plugin": "third-bridge",
+      "category": "Finance",
+      "status": "excluded",
+      "reason": "outside_software_development_scope"
+    },
+    {
+      "plugin": "thoughtspot",
+      "category": "Data & Analytics",
+      "status": "included",
+      "reason": "software_development_scope"
+    },
+    {
+      "plugin": "tinman-ai",
+      "category": "Finance",
+      "status": "excluded",
+      "reason": "outside_software_development_scope"
+    },
+    {
+      "plugin": "twilio-developer-kit",
+      "category": "Developer Tools",
+      "status": "included",
+      "reason": "software_development_scope"
+    },
+    {
+      "plugin": "united-rentals",
+      "category": "Productivity",
+      "status": "excluded",
+      "reason": "outside_software_development_scope"
+    },
+    {
+      "plugin": "vantage",
+      "category": "Developer Tools",
+      "status": "included",
+      "reason": "software_development_scope"
+    },
+    {
+      "plugin": "vercel",
+      "category": "Developer Tools",
+      "status": "included",
+      "reason": "software_development_scope"
+    },
+    {
+      "plugin": "waldo",
+      "category": "Productivity",
+      "status": "excluded",
+      "reason": "outside_software_development_scope"
+    },
+    {
+      "plugin": "weatherpromise",
+      "category": "Travel",
+      "status": "excluded",
+      "reason": "outside_software_development_scope"
+    },
+    {
+      "plugin": "windsor-ai",
+      "category": "Data & Analytics",
+      "status": "excluded",
+      "reason": "outside_software_development_scope"
+    },
+    {
+      "plugin": "wix",
+      "category": "Developer Tools",
+      "status": "included",
+      "reason": "software_development_scope"
+    },
+    {
+      "plugin": "yepcode",
+      "category": "Developer Tools",
+      "status": "included",
+      "reason": "software_development_scope"
+    },
+    {
+      "plugin": "zoho",
+      "category": "Business & Operations",
+      "status": "excluded",
+      "reason": "outside_software_development_scope"
+    },
+    {
+      "plugin": "zoom",
+      "category": "Communication",
+      "status": "included",
+      "reason": "software_development_scope"
+    },
+    {
+      "plugin": "zoominfo",
+      "category": "Business & Operations",
+      "status": "excluded",
+      "reason": "outside_software_development_scope"
+    },
+    {
+      "plugin": "zotero",
+      "category": "Education & Research",
+      "status": "included",
+      "reason": "software_development_scope"
+    }
+  ]
+}

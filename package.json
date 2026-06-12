@@ -7,9 +7,13 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "marketplace:generate": "node scripts/generate-plugin-catalog.mjs",
+    "marketplace:scan": "node scripts/scan-marketplace-release.mjs",
     "test:auth": "tsx --test tests/*.test.ts"
   },
   "dependencies": {
+    "@aws-sdk/client-kms": "^3.1067.0",
+    "@aws-sdk/client-secrets-manager": "^3.1067.0",
     "@supabase/supabase-js": "^2.106.0",
     "next": "16.2.6",
     "react": "19.2.4",

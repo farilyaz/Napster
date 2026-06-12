@@ -1,0 +1,67 @@
+import { pluginCertification } from "@/lib/marketplace/certification";
+import { pluginScopeEntry } from "@/lib/marketplace/scope";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+
+export default async function ConnectorSetupPage({
+    params,
+}: {
+    params: Promise<{ plugin: string; connector: string }>;
+}) {
+    const { plugin, connector } = await params;
+    const scope = pluginScopeEntry(plugin);
+    const certification = pluginCertification(plugin);
+    if (
+        !scope ||
+        scope.status !== "included" ||
+        !certification ||
+        !connector.startsWith("nap_connector_")
+    ) {
+        notFound();
+    }
+
+    const available = certification.status === "certified";
+
+    return (
+        <main className="site-x-padding flex min-h-screen items-center justify-center bg-black py-16 text-white">
+            <section className="w-full max-w-2xl border border-white/15 bg-[#0b0b0b] p-8">
+                <div className="mb-8 flex items-center justify-between gap-4 border-b border-white/10 pb-5">
+                    <div>
+                        <p className="text-sm text-white/50">Nap Apps</p>
+                        <h1 className="mt-1 text-3xl font-semibold capitalize">{plugin.replaceAll("-", " ")}</h1>
+                    </div>
+                    <span className="border border-white/15 px-3 py-1 text-xs text-white/60">
+                        {available ? "Available" : "Pending verification"}
+                    </span>
+                </div>
+
+                {available ? (
+                    <div>
+                        <h2 className="text-xl font-semibold">Connect your account</h2>
+                        <p className="mt-3 text-white/65">
+                            Continue with the provider&apos;s official authorization flow. Nap stores credentials encrypted and requests only the approved permissions.
+                        </p>
+                        <form action={`/v1/connectors/${connector}/oauth/start`} method="post" className="mt-8">
+                            <button className="w-full bg-white px-5 py-3 font-semibold text-black" type="submit">
+                                Continue to provider
+                            </button>
+                        </form>
+                    </div>
+                ) : (
+                    <div>
+                        <h2 className="text-xl font-semibold">Integration not available yet</h2>
+                        <p className="mt-3 text-white/65">
+                            Nap has not completed official provider verification for this integration. No unofficial authentication or provider access will be used.
+                        </p>
+                    </div>
+                )}
+
+                <div className="mt-8 border-t border-white/10 pt-5 text-sm text-white/50">
+                    <Link href="/dashboard" className="underline underline-offset-4">
+                        Return to dashboard
+                    </Link>
+                </div>
+            </section>
+        </main>
+    );
+}
