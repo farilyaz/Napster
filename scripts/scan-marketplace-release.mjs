@@ -56,6 +56,13 @@ async function filesUnder(target) {
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+    run().catch((error) => {
+        console.error(error);
+        process.exitCode = 1;
+    });
+}
+
+async function run() {
     const violations = await scanMarketplaceRelease();
     if (violations.length) {
         for (const violation of violations) {
