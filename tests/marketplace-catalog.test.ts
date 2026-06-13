@@ -7,8 +7,10 @@ import {
 } from "../lib/marketplace/catalog";
 import { MarketplaceScopeError } from "../lib/marketplace/scope";
 
-test("catalog excludes all pending certification records", () => {
-    assert.deepEqual(listCertifiedMarketplacePlugins(), []);
+test("catalog exposes certified local skills and excludes pending hosted connectors", () => {
+    const plugins = listCertifiedMarketplacePlugins();
+    assert.equal(plugins.length, 21);
+    assert.equal(plugins.every((plugin) => plugin.integrationType === "local_skills"), true);
     assert.throws(
         () => readCertifiedMarketplacePlugin("asana"),
         (error) => error instanceof MarketplaceScopeError && error.status === 404
