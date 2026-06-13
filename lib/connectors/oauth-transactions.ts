@@ -6,6 +6,7 @@ import {
     type OAuthProviderConfig,
 } from "@/lib/connectors/oauth";
 import { ProxyAuthError } from "@/lib/proxy/auth";
+import { loadProviderOAuthSecret } from "@/lib/connectors/provider-secrets";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 
 type SupabaseAdmin = ReturnType<typeof createSupabaseAdminClient>;
@@ -13,11 +14,11 @@ type SupabaseAdmin = ReturnType<typeof createSupabaseAdminClient>;
 type ConnectorDefinitionRow = {
     id: string;
     connector_key: string;
+    provider: string;
     auth_type: "oauth2_pkce" | "oauth2";
     authorization_url: string;
     default_scopes: string[];
     configuration: {
-        clientId?: string;
         extraAuthorizationParams?: Record<string, string>;
     } | null;
 };
@@ -48,10 +49,9 @@ export async function startConnectorOAuth(
         organization_id: null,
         state_hash: transaction.stateHash,
         pkce_verifier_ciphertext: bytea(encryptedVerifier.ciphertext),
-        pkce_encrypted_data_key: bytea(encryptedVerifier.encryptedDataKey),
         pkce_nonce: bytea(encryptedVerifier.nonce),
         pkce_encryption_algorithm: encryptedVerifier.encryptionAlgorithm,
-        pkce_kms_key_id: encryptedVerifier.kmsKeyId,
+        pkce_key_version: encryptedVerifier.keyVersion,
         redirect_uri: transaction.redirectUri,
         requested_scopes: connector.default_scopes,
         return_uri: transaction.returnUri,
@@ -70,7 +70,7 @@ export async function startConnectorOAuth(
 async function readActiveOAuthConnector(admin: SupabaseAdmin, connectorKey: string) {
     const { data, error } = await admin
         .from("connector_definitions")
-        .select("id, connector_key, auth_type, authorization_url, default_scopes, configuration, plugin_catalog!inner(scope_status, certification_status)")
+        .select("id, connector_key, provider, auth_type, authorization_url, default_scopes, configuration, plugin_catalog!inner(scope_status, certification_status)")
         .eq("connector_key", connectorKey)
         .eq("status", "active")
         .eq("plugin_catalog.scope_status", "included")
@@ -82,16 +82,14 @@ async function readActiveOAuthConnector(admin: SupabaseAdmin, connectorKey: stri
     if (!data || !["oauth2", "oauth2_pkce"].includes(data.auth_type) || !data.authorization_url) {
         throw new ProxyAuthError(404, "connector_not_found", "Connector is not available.");
     }
-    if (!data.configuration?.clientId) {
-        throw new ProxyAuthError(503, "connector_oauth_not_configured", "Connector authorization is not configured.");
-    }
+    loadProviderOAuthSecret(data.provider);
     return data;
 }
 
 function providerConfig(connector: ConnectorDefinitionRow): OAuthProviderConfig {
     return {
         authorizationUrl: connector.authorization_url,
-        clientId: connector.configuration?.clientId || "",
+        clientId: loadProviderOAuthSecret(connector.provider).clientId,
         scopes: connector.default_scopes,
         extraAuthorizationParams: connector.configuration?.extraAuthorizationParams,
     };
