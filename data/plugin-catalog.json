@@ -7,6 +7,7 @@
       "displayName": "Build macOS Apps",
       "description": "Build, run, test, debug, instrument, and implement local macOS apps using Xcode, SwiftUI, AppKit interop, unified logging, and shell-first desktop workflows.",
       "category": "Developer Tools",
+      "integrationType": "local_skills",
       "keywords": [
         "macos",
         "swift",
@@ -53,6 +54,7 @@
       "displayName": "Build Web Apps",
       "description": "Build web apps with frontend asset design, browser testing, UI components, payments, and database guidance.",
       "category": "Developer Tools",
+      "integrationType": "local_skills",
       "keywords": [
         "build-web-apps",
         "build",
@@ -100,6 +102,7 @@
       "displayName": "Build Web Data Visualization",
       "description": "Design, critique, implement, test, and export web data visualizations in Nap, including charts, maps, dashboards, Gantt, UML, scrollytelling, reports, slides, mobile views, shareable state, and advanced WebGL concepts.",
       "category": "Developer Tools",
+      "integrationType": "local_skills",
       "keywords": [
         "build-web-data-visualization",
         "web-data-visualization",
@@ -179,6 +182,7 @@
       "displayName": "CircleCI",
       "description": "Build, test, and deploy any application",
       "category": "Developer Tools",
+      "integrationType": "local_skills",
       "keywords": [
         "circleci",
         "ci/cd",
@@ -218,6 +222,7 @@
       "displayName": "CodeRabbit",
       "description": "AI-powered code review in Nap, powered by CodeRabbit.",
       "category": "Developer Tools",
+      "integrationType": "local_skills",
       "keywords": [
         "code-review",
         "ai",
@@ -256,6 +261,7 @@
       "displayName": "Nap Security",
       "description": "Nap Security workflows for security scans, analysis, and investigation.",
       "category": "Security",
+      "integrationType": "local_skills",
       "keywords": [
         "security",
         "code-review",
@@ -298,6 +304,7 @@
       "displayName": "Expo",
       "description": "Official Expo skills for building, deploying, upgrading, and debugging Expo and React Native apps.",
       "category": "Developer Tools",
+      "integrationType": "local_skills",
       "keywords": [
         "expo",
         "react-native",
@@ -342,6 +349,7 @@
       "displayName": "Figma",
       "description": "Figma workflows for design implementation, Code Connect templates, and design system rule generation.",
       "category": "Creativity",
+      "integrationType": "hosted_connector",
       "keywords": [
         "figma",
         "design-to-code",
@@ -386,6 +394,7 @@
       "displayName": "Game Studio",
       "description": "Design, prototype, and ship browser games with guided 2D and 3D workflows, asset pipelines, and playtesting support.",
       "category": "Developer Tools",
+      "integrationType": "local_skills",
       "keywords": [
         "games",
         "phaser",
@@ -429,6 +438,7 @@
       "displayName": "GitHub",
       "description": "Inspect repositories, triage pull requests and issues, debug CI, and publish changes through a hybrid GitHub connector and CLI workflow.",
       "category": "Developer Tools",
+      "integrationType": "hosted_connector",
       "keywords": [
         "github",
         "pull-request",
@@ -471,6 +481,7 @@
       "displayName": "Google Drive",
       "description": "Use Google Drive as the single entrypoint for Drive, Docs, Sheets, and Slides work.",
       "category": "Productivity",
+      "integrationType": "hosted_connector",
       "keywords": [
         "google-drive",
         "google-docs",
@@ -512,6 +523,7 @@
       "displayName": "HyperFrames by HeyGen",
       "description": "Write HTML, render video. Compositions, GSAP animations, captions, voiceovers, audio-reactive visuals, and website-to-video capture for HyperFrames.",
       "category": "Creativity",
+      "integrationType": "local_skills",
       "keywords": [
         "hyperframes",
         "video",
@@ -558,6 +570,7 @@
       "displayName": "Linear",
       "description": "Find and reference issues and projects.",
       "category": "Productivity",
+      "integrationType": "hosted_connector",
       "keywords": [],
       "installationPolicy": "AVAILABLE",
       "authenticationPolicy": "ON_INSTALL",
@@ -590,6 +603,7 @@
       "displayName": "MagicPath",
       "description": "Use MagicPath to find, inspect, install, create, and edit UI components from Nap.",
       "category": "Developer Tools",
+      "integrationType": "local_skills",
       "keywords": [
         "magicpath",
         "codex",
@@ -633,6 +647,7 @@
       "displayName": "Mixpanel Headless",
       "description": "Analyze Mixpanel data with the mixpanel_headless Python SDK and Nap skills.",
       "category": "Data & Analytics",
+      "integrationType": "local_skills",
       "keywords": [
         "mixpanel",
         "analytics",
@@ -679,6 +694,7 @@
       "displayName": "Notion",
       "description": "Notion workflows for implementation planning, research synthesis, meeting preparation, and knowledge capture.",
       "category": "Productivity",
+      "integrationType": "hosted_connector",
       "keywords": [
         "notion",
         "documentation",
@@ -720,6 +736,7 @@
       "displayName": "NVIDIA",
       "description": "Skills for NVIDIAs ecosystem spans GPU acceleration, CUDA, AI agents, inference, robotics, Physical AI, Omniverse, and simulation. This plugin helps you understand the pieces, choose a path, validate your setup, and build practical NVIDIA-powered workflows.",
       "category": "Developer Tools",
+      "integrationType": "local_skills",
       "keywords": [
         "nvidia",
         "gpu",
@@ -769,6 +786,7 @@
       "displayName": "Plugin Eval",
       "description": "Evaluate Nap skills and plugins from chat with a beginner-friendly start command, local-first reports, token budget explanations, and guided benchmarking.",
       "category": "Developer Tools",
+      "integrationType": "local_skills",
       "keywords": [
         "codex",
         "plugin",
@@ -811,6 +829,7 @@
       "displayName": "Remotion",
       "description": "Remotion video creation skills — best practices, animations, audio, captions, 3D, and more for building programmatic videos with React.",
       "category": "Creativity",
+      "integrationType": "local_skills",
       "keywords": [
         "remotion",
         "video",
@@ -856,6 +875,7 @@
       "displayName": "Render",
       "description": "Skills for deploying, debugging, monitoring, and migrating apps on Render.",
       "category": "Developer Tools",
+      "integrationType": "local_skills",
       "keywords": [
         "render",
         "deploy",
@@ -898,6 +918,7 @@
       "displayName": "Sentry",
       "description": "Inspect recent issues and events in Sentry from Nap.",
       "category": "Developer Tools",
+      "integrationType": "local_skills",
       "keywords": [
         "sentry",
         "observability",
@@ -935,6 +956,7 @@
       "displayName": "Slack",
       "description": "Work with Slack using the configured Slack integration.",
       "category": "Communication",
+      "integrationType": "hosted_connector",
       "keywords": [
         "slack",
         "chat",
@@ -974,6 +996,7 @@
       "displayName": "Stripe",
       "description": "Payments and business tools",
       "category": "Finance",
+      "integrationType": "hosted_connector",
       "keywords": [],
       "installationPolicy": "AVAILABLE",
       "authenticationPolicy": "ON_INSTALL",
@@ -1006,6 +1029,7 @@
       "displayName": "Supabase",
       "description": "Access your Supabase projects and perform tasks like managing tables, fetching config, and querying data.",
       "category": "Developer Tools",
+      "integrationType": "hosted_connector",
       "keywords": [
         "supabase",
         "postgres",
@@ -1049,6 +1073,7 @@
       "displayName": "Superpowers",
       "description": "An agentic skills framework & software development methodology that works: planning, TDD, debugging, and collaboration workflows.",
       "category": "Developer Tools",
+      "integrationType": "local_skills",
       "keywords": [
         "brainstorming",
         "subagent-driven-development",
@@ -1093,6 +1118,7 @@
       "displayName": "Temporal",
       "description": "Comprehensive skill for the entire Temporal lifecycle — developing applications, using the Temporal CLI, running and managing Temporal Server, and working with Temporal Cloud.",
       "category": "Developer Tools",
+      "integrationType": "local_skills",
       "keywords": [
         "temporal",
         "workflow",
@@ -1136,6 +1162,7 @@
       "displayName": "Test Android Apps",
       "description": "Test Android apps with emulator workflows for reproduction, screenshots, UI inspection, log capture, and performance profiling.",
       "category": "Developer Tools",
+      "integrationType": "local_skills",
       "keywords": [
         "android",
         "adb",
@@ -1182,6 +1209,7 @@
       "displayName": "Twilio Developer Kit",
       "description": "Twilio Skills provide procedural knowledge for AI coding agents — which APIs to use, in what order, and what to avoid. Covers Messaging, Voice, Verify, SendGrid, and 30+ products.",
       "category": "Developer Tools",
+      "integrationType": "local_skills",
       "keywords": [
         "twilio",
         "sms",
@@ -1236,6 +1264,7 @@
       "displayName": "Vercel",
       "description": "Build and deploy web apps and agents",
       "category": "Developer Tools",
+      "integrationType": "hosted_connector",
       "keywords": [
         "vercel",
         "nextjs",
@@ -1288,6 +1317,7 @@
       "displayName": "Zotero",
       "description": "Work with Zotero from Nap: search your library, export BibTeX, insert citations, and import references through the Zotero desktop app.",
       "category": "Education & Research",
+      "integrationType": "local_skills",
       "keywords": [
         "zotero",
         "citations",
