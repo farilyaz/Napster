@@ -40,6 +40,25 @@ defineProvider({
 });
 
 defineProvider({
+    plugin: "figma",
+    authorizationUrl: "https://www.figma.com/oauth",
+    tokenUrl: "https://api.figma.com/v1/oauth/token",
+    revocationUrl: null,
+    identityUrl: "https://api.figma.com/v1/me",
+    identityIdField: "id",
+    identityDisplayNameField: "handle",
+    scopes: [
+        "current_user:read",
+        "file_content:read",
+        "file_metadata:read",
+        "file_comments:read",
+        "file_comments:write",
+        "library_content:read",
+        "library_assets:read",
+    ],
+});
+
+defineProvider({
     plugin: "google-drive",
     authorizationUrl: "https://accounts.google.com/o/oauth2/v2/auth",
     tokenUrl: "https://oauth2.googleapis.com/token",
