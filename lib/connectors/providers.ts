@@ -38,3 +38,14 @@ defineProvider({
     identityDisplayNameField: "login",
     scopes: [],
 });
+
+defineProvider({
+    plugin: "slack",
+    authorizationUrl: "https://slack.com/oauth/v2/authorize",
+    tokenUrl: "https://slack.com/api/oauth.v2.access",
+    revocationUrl: "https://slack.com/api/auth.revoke",
+    identityUrl: "https://slack.com/api/auth.test",
+    identityIdField: "user_id",
+    identityDisplayNameField: "user",
+    scopes: ["channels:read", "channels:history", "chat:write", "users:read"],
+});
