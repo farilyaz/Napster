@@ -44,6 +44,19 @@ defineProvider({
 });
 
 defineProvider({
+    plugin: "notion",
+    authorizationUrl: "https://api.notion.com/v1/oauth/authorize",
+    tokenUrl: "https://api.notion.com/v1/oauth/token",
+    revocationUrl: null,
+    identityUrl: "https://api.notion.com/v1/users/me",
+    identityIdField: "id",
+    identityDisplayNameField: "name",
+    identityHeaders: { "Notion-Version": "2025-09-03" },
+    scopes: [],
+    extraAuthorizationParams: { owner: "user" },
+});
+
+defineProvider({
     plugin: "linear",
     authorizationUrl: "https://linear.app/oauth/authorize",
     tokenUrl: "https://api.linear.app/oauth/token",
