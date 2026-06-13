@@ -6,6 +6,9 @@ export type HostedProviderDefinition = {
     identityUrl: string;
     identityIdField: string;
     identityDisplayNameField: string | null;
+    identityMethod?: "GET" | "POST";
+    identityBody?: string;
+    identityRootField?: string;
     scopes: string[];
     extraAuthorizationParams?: Record<string, string>;
 };
