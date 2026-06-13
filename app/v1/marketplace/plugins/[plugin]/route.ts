@@ -1,4 +1,4 @@
-import { readCertifiedMarketplacePlugin } from "@/lib/marketplace/catalog";
+import { readMarketplacePlugin } from "@/lib/marketplace/catalog";
 import { marketplaceErrorResponse } from "@/lib/marketplace/http";
 import { assertHostedProxyAccess } from "@/lib/proxy/access";
 import { authenticateProxyRequest, ProxyAuthError, readBearerToken } from "@/lib/proxy/auth";
@@ -21,7 +21,7 @@ export async function GET(
         await assertHostedProxyAccess(admin, context);
         const { plugin } = await params;
 
-        return Response.json({ plugin: readCertifiedMarketplacePlugin(plugin) });
+        return Response.json({ plugin: readMarketplacePlugin(plugin) });
     } catch (error) {
         return marketplaceErrorResponse(error);
     }

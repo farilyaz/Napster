@@ -1,4 +1,8 @@
-import { isPluginCertified, pluginCertification } from "@/lib/marketplace/certification";
+import {
+    isPluginCertified,
+    pluginCertification,
+    type CertificationStatus,
+} from "@/lib/marketplace/certification";
 import {
     assertIncludedPlugin,
     includedPluginScopeEntries,
@@ -18,7 +22,8 @@ export type MarketplacePluginSummary = {
     connectorIds: string[];
     surfaces: SourceCatalogPlugin["surfaces"];
     interface: SourceCatalogPlugin["interface"];
-    certificationStatus: "certified";
+    certificationStatus: CertificationStatus;
+    installable: boolean;
     integrationType: "hosted_connector" | "official_mcp" | "local_skills";
 };
 
@@ -27,6 +32,16 @@ export function listCertifiedMarketplacePlugins(): MarketplacePluginSummary[] {
         .filter((entry) => isPluginCertified(entry.plugin))
         .map(toMarketplaceSummary)
         .sort((left, right) => left.slug.localeCompare(right.slug));
+}
+
+export function listMarketplacePlugins(): MarketplacePluginSummary[] {
+    return includedPluginScopeEntries()
+        .map(toMarketplaceSummary)
+        .sort((left, right) => left.slug.localeCompare(right.slug));
+}
+
+export function readMarketplacePlugin(pluginName: string): MarketplacePluginSummary {
+    return toMarketplaceSummary(assertIncludedPlugin(pluginName));
 }
 
 export function readCertifiedMarketplacePlugin(pluginName: string): MarketplacePluginSummary {
@@ -48,7 +63,7 @@ export class UncertifiedPluginError extends Error {
 
 function toMarketplaceSummary(entry: PluginScopeEntry): MarketplacePluginSummary {
     const certification = pluginCertification(entry.plugin);
-    if (!certification || certification.status !== "certified") {
+    if (!certification) {
         throw new UncertifiedPluginError(entry.plugin);
     }
     const source = sourceCatalogPlugin(entry.plugin);
@@ -67,7 +82,8 @@ function toMarketplaceSummary(entry: PluginScopeEntry): MarketplacePluginSummary
         connectorIds: source.connectorIds,
         surfaces: source.surfaces,
         interface: source.interface,
-        certificationStatus: "certified",
+        certificationStatus: certification.status,
+        installable: certification.status === "certified",
         integrationType: certification.integrationType,
     };
 }

@@ -66,7 +66,9 @@ export function cliDirectoryItem(plugin: MarketplacePluginSummary) {
         scope: "GLOBAL",
         installation_policy: plugin.installationPolicy,
         authentication_policy: plugin.authenticationPolicy,
-        status: "AVAILABLE",
+        status: plugin.installable ? "AVAILABLE" : "PENDING_PROVIDER_SETUP",
+        certification_status: plugin.certificationStatus,
+        installable: plugin.installable,
         release: {
             version: plugin.version,
             display_name: plugin.displayName,
