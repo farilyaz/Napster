@@ -11,6 +11,8 @@ const targets = [
     "lib/marketplace",
     "lib/mcp",
     "data/plugin-catalog.json",
+    "docs/marketplace-plugins.md",
+    "env.example",
 ];
 
 const rules = [
@@ -19,6 +21,8 @@ const rules = [
     { name: "legacy connector id", pattern: /["'`]connector_[a-f0-9]{16,}/i },
     { name: "Apps SDK connector id", pattern: /["'`]asdk_app_[a-f0-9]{16,}/i },
     { name: "hosted marketplace upstream", pattern: /\bPLUGIN_UPSTREAM\b/ },
+    { name: "retired connector upstream", pattern: /NAP_(?:APPS_MCP|PLUGIN_CATALOG)_UPSTREAM_/ },
+    { name: "retired AWS connector runtime", pattern: /AWS KMS|AWS staging|Secrets Manager|CloudFront\/S3/i },
 ];
 
 export async function scanMarketplaceRelease(baseDir = root) {
