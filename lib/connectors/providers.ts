@@ -1,0 +1,29 @@
+export type HostedProviderDefinition = {
+    plugin: string;
+    authorizationUrl: string;
+    tokenUrl: string;
+    revocationUrl: string | null;
+    identityUrl: string;
+    identityIdField: string;
+    identityDisplayNameField: string | null;
+    scopes: string[];
+    extraAuthorizationParams?: Record<string, string>;
+};
+
+const providers = new Map<string, HostedProviderDefinition>();
+
+export function hostedProviderDefinition(plugin: string) {
+    return providers.get(plugin) || null;
+}
+
+export function hostedProviderDefinitions() {
+    return [...providers.values()].sort((left, right) => left.plugin.localeCompare(right.plugin));
+}
+
+function defineProvider(definition: HostedProviderDefinition) {
+    if (providers.has(definition.plugin)) throw new Error(`Duplicate hosted provider ${definition.plugin}.`);
+    for (const endpoint of [definition.authorizationUrl, definition.tokenUrl, definition.identityUrl]) {
+        if (new URL(endpoint).protocol !== "https:") throw new Error(`Hosted provider ${definition.plugin} has an unsafe endpoint.`);
+    }
+    providers.set(definition.plugin, definition);
+}
