@@ -32,7 +32,7 @@ test("connector app page renders Nap connector ids on Nap", async () => {
     assert.equal(html.includes("chatgpt.com"), false);
 });
 
-test("connector app page hides plugins outside the top 35", async () => {
+test("connector app page hides plugins outside the Nap 30", async () => {
     await assert.rejects(
         () => renderConnectorPage("asana", "nap_connector_0123456789abcdef"),
         /NEXT_HTTP_ERROR_FALLBACK;404/
