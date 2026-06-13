@@ -44,6 +44,17 @@ defineProvider({
 });
 
 defineProvider({
+    plugin: "stripe",
+    authorizationUrl: "https://connect.stripe.com/oauth/authorize",
+    tokenUrl: "https://connect.stripe.com/oauth/token",
+    revocationUrl: "https://connect.stripe.com/oauth/deauthorize",
+    identityUrl: "https://api.stripe.com/v1/account",
+    identityIdField: "id",
+    identityDisplayNameField: "display_name",
+    scopes: ["read_write"],
+});
+
+defineProvider({
     plugin: "notion",
     authorizationUrl: "https://api.notion.com/v1/oauth/authorize",
     tokenUrl: "https://api.notion.com/v1/oauth/token",
