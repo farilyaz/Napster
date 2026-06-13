@@ -12,10 +12,9 @@ type OAuthTransactionRow = {
     profile_id: string;
     organization_id: string | null;
     pkce_verifier_ciphertext: string;
-    pkce_encrypted_data_key: string;
     pkce_nonce: string;
     pkce_encryption_algorithm: "AES-256-GCM";
-    pkce_kms_key_id: string;
+    pkce_key_version: string;
     redirect_uri: string;
     requested_scopes: string[];
     return_uri: string | null;
@@ -24,10 +23,9 @@ type OAuthTransactionRow = {
 type ConnectorDefinitionRow = {
     id: string;
     connector_key: string;
+    provider: string;
     token_url: string;
     configuration: {
-        clientId?: string;
-        clientSecretArn?: string;
         identityUrl?: string;
         identityIdField?: string;
         identityDisplayNameField?: string;
@@ -54,9 +52,7 @@ export async function completeConnectorOAuth(
     const connector = await readConnector(admin, transaction.connector_id);
     const configuration = connector.configuration;
     if (
-        !configuration?.clientId
-        || !configuration.clientSecretArn
-        || !configuration.identityUrl
+        !configuration?.identityUrl
         || !configuration.identityIdField
     ) {
         throw callbackError("connector_oauth_not_configured", "Connector authorization is not configured.");
@@ -68,8 +64,8 @@ export async function completeConnectorOAuth(
         connectorKey: connector.connector_key,
     };
     const verifier = await decryptCredential(transactionEnvelope(transaction), pkceContext);
-    const providerSecret = await loadProviderOAuthSecret(configuration.clientSecretArn);
-    const tokens = await exchangeAuthorizationCode(connector, transaction, code, verifier, providerSecret.clientSecret);
+    const providerSecret = loadProviderOAuthSecret(connector.provider);
+    const tokens = await exchangeAuthorizationCode(connector, transaction, code, verifier, providerSecret);
     const identity = await fetchProviderIdentity(configuration, tokens.access_token);
     const grantedScopes = validateGrantedScopes(tokens.scope, transaction.requested_scopes);
     const credentialContext = {
@@ -90,10 +86,9 @@ export async function completeConnectorOAuth(
         p_granted_scopes: grantedScopes,
         p_metadata: {},
         p_ciphertext: bytea(encrypted.ciphertext),
-        p_encrypted_data_key: bytea(encrypted.encryptedDataKey),
         p_nonce: bytea(encrypted.nonce),
         p_encryption_algorithm: encrypted.encryptionAlgorithm,
-        p_kms_key_id: encrypted.kmsKeyId,
+        p_key_version: encrypted.keyVersion,
         p_expires_at: expiresAt?.toISOString() || null,
         p_refresh_after: refreshAfter?.toISOString() || null,
     });
@@ -120,7 +115,7 @@ async function consumeTransaction(admin: SupabaseAdmin, state: string) {
 async function readConnector(admin: SupabaseAdmin, connectorId: string) {
     const { data, error } = await admin
         .from("connector_definitions")
-        .select("id, connector_key, token_url, configuration")
+        .select("id, connector_key, provider, token_url, configuration")
         .eq("id", connectorId)
         .eq("status", "active")
         .maybeSingle<ConnectorDefinitionRow>();
@@ -135,7 +130,7 @@ async function exchangeAuthorizationCode(
     transaction: OAuthTransactionRow,
     code: string,
     verifier: Uint8Array,
-    clientSecret: string
+    providerSecret: { clientId: string; clientSecret: string }
 ) {
     const tokenUrl = new URL(connector.token_url);
     if (tokenUrl.protocol !== "https:") throw callbackError("connector_oauth_not_configured", "Connector token URL is invalid.");
@@ -146,8 +141,8 @@ async function exchangeAuthorizationCode(
             grant_type: "authorization_code",
             code,
             redirect_uri: transaction.redirect_uri,
-            client_id: connector.configuration?.clientId || "",
-            client_secret: clientSecret,
+            client_id: providerSecret.clientId,
+            client_secret: providerSecret.clientSecret,
             code_verifier: Buffer.from(verifier).toString("utf8"),
         }),
         signal: AbortSignal.timeout(15_000),
@@ -198,10 +193,9 @@ function validateGrantedScopes(scope: string | undefined, requested: string[]) {
 function transactionEnvelope(row: OAuthTransactionRow): EncryptedCredential {
     return {
         ciphertext: parseBytea(row.pkce_verifier_ciphertext),
-        encryptedDataKey: parseBytea(row.pkce_encrypted_data_key),
         nonce: parseBytea(row.pkce_nonce),
         encryptionAlgorithm: row.pkce_encryption_algorithm,
-        kmsKeyId: row.pkce_kms_key_id,
+        keyVersion: row.pkce_key_version,
     };
 }
 
