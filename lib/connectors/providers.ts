@@ -43,6 +43,20 @@ defineProvider({
 });
 
 defineProvider({
+    plugin: "linear",
+    authorizationUrl: "https://linear.app/oauth/authorize",
+    tokenUrl: "https://api.linear.app/oauth/token",
+    revocationUrl: "https://api.linear.app/oauth/revoke",
+    identityUrl: "https://api.linear.app/graphql",
+    identityIdField: "id",
+    identityDisplayNameField: "email",
+    identityMethod: "POST",
+    identityBody: JSON.stringify({ query: "query NapViewer { viewer { id email } }" }),
+    identityRootField: "data.viewer",
+    scopes: ["read", "write", "issues:create", "comments:create"],
+});
+
+defineProvider({
     plugin: "figma",
     authorizationUrl: "https://www.figma.com/oauth",
     tokenUrl: "https://api.figma.com/v1/oauth/token",
