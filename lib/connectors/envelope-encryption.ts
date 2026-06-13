@@ -1,8 +1,3 @@
-import {
-    DecryptCommand,
-    GenerateDataKeyCommand,
-    KMSClient,
-} from "@aws-sdk/client-kms";
 import crypto from "node:crypto";
 
 const ALGORITHM = "AES-256-GCM";
@@ -11,64 +6,28 @@ const AUTH_TAG_BYTES = 16;
 
 export type EncryptedCredential = {
     ciphertext: Uint8Array;
-    encryptedDataKey: Uint8Array;
     nonce: Uint8Array;
     encryptionAlgorithm: typeof ALGORITHM;
-    kmsKeyId: string;
+    keyVersion: string;
 };
 
 export async function encryptCredential(
     plaintext: Uint8Array,
-    encryptionContext: Record<string, string>,
-    kms = new KMSClient({})
+    encryptionContext: Record<string, string>
 ): Promise<EncryptedCredential> {
-    const configuredKeyId = process.env.CONNECTOR_KMS_KEY_ID;
-    if (!configuredKeyId) throw new CredentialEncryptionError("Connector KMS key is not configured.");
-
-    const response = await kms.send(new GenerateDataKeyCommand({
-        KeyId: configuredKeyId,
-        KeySpec: "AES_256",
-        EncryptionContext: encryptionContext,
-    }));
-    if (!response.Plaintext || !response.CiphertextBlob || !response.KeyId) {
-        throw new CredentialEncryptionError("KMS did not return a complete data key.");
-    }
-
-    try {
-        const encrypted = encryptWithDataKey(plaintext, response.Plaintext, encryptionContext);
-        return {
-            ...encrypted,
-            encryptedDataKey: response.CiphertextBlob,
-            encryptionAlgorithm: ALGORITHM,
-            kmsKeyId: response.KeyId,
-        };
-    } finally {
-        response.Plaintext.fill(0);
-    }
+    const { key, version } = currentEncryptionKey();
+    const encrypted = encryptWithDataKey(plaintext, key, encryptionContext);
+    return { ...encrypted, encryptionAlgorithm: ALGORITHM, keyVersion: version };
 }
 
 export async function decryptCredential(
     encrypted: EncryptedCredential,
-    encryptionContext: Record<string, string>,
-    kms = new KMSClient({})
+    encryptionContext: Record<string, string>
 ) {
     if (encrypted.encryptionAlgorithm !== ALGORITHM) {
         throw new CredentialEncryptionError("Unsupported credential encryption algorithm.");
     }
-    const response = await kms.send(new DecryptCommand({
-        CiphertextBlob: encrypted.encryptedDataKey,
-        KeyId: encrypted.kmsKeyId,
-        EncryptionContext: encryptionContext,
-    }));
-    if (!response.Plaintext) {
-        throw new CredentialEncryptionError("KMS did not return a plaintext data key.");
-    }
-
-    try {
-        return decryptWithDataKey(encrypted, response.Plaintext, encryptionContext);
-    } finally {
-        response.Plaintext.fill(0);
-    }
+    return decryptWithDataKey(encrypted, encryptionKeyForVersion(encrypted.keyVersion), encryptionContext);
 }
 
 export function encryptWithDataKey(
@@ -121,4 +80,31 @@ function assertDataKey(dataKey: Uint8Array) {
 function contextBytes(context: Record<string, string>) {
     const entries = Object.entries(context).sort(([left], [right]) => left.localeCompare(right));
     return Buffer.from(JSON.stringify(entries), "utf8");
+}
+
+function currentEncryptionKey() {
+    const version = process.env.CONNECTOR_ENCRYPTION_KEY_VERSION?.trim();
+    if (!version || !/^[a-zA-Z0-9._-]{1,32}$/.test(version)) {
+        throw new CredentialEncryptionError("Connector encryption key version is not configured.");
+    }
+    return {
+        version,
+        key: readEncryptionKey("CONNECTOR_ENCRYPTION_KEY_CURRENT"),
+    };
+}
+
+function encryptionKeyForVersion(version: string) {
+    const currentVersion = process.env.CONNECTOR_ENCRYPTION_KEY_VERSION?.trim();
+    if (version === currentVersion) return readEncryptionKey("CONNECTOR_ENCRYPTION_KEY_CURRENT");
+    const previousVersion = process.env.CONNECTOR_ENCRYPTION_KEY_PREVIOUS_VERSION?.trim();
+    if (version === previousVersion) return readEncryptionKey("CONNECTOR_ENCRYPTION_KEY_PREVIOUS");
+    throw new CredentialEncryptionError("Connector credential key version is unavailable.");
+}
+
+function readEncryptionKey(name: string) {
+    const encoded = process.env[name];
+    if (!encoded) throw new CredentialEncryptionError(`${name} is not configured.`);
+    const key = Buffer.from(encoded, "base64");
+    assertDataKey(key);
+    return key;
 }
