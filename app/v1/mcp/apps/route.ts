@@ -26,7 +26,7 @@ export async function POST(request: NextRequest) {
         const tools = message.method === "tools/list"
             ? await loadNapMcpTools(admin, context)
             : [];
-        const response = handleNapAppsMcpRequest(message, tools);
+        const response = await handleNapAppsMcpRequest(message, tools);
         if (!response) return new Response(null, { status: 202 });
         return Response.json(response, {
             headers: {
