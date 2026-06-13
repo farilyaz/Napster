@@ -47,7 +47,13 @@ export async function scanMarketplaceRelease(baseDir = root) {
 }
 
 async function filesUnder(target) {
-    const stat = await import("node:fs/promises").then(({ stat }) => stat(target));
+    const stat = await import("node:fs/promises")
+        .then(({ stat }) => stat(target))
+        .catch((error) => {
+            if (error?.code === "ENOENT") return null;
+            throw error;
+        });
+    if (!stat) return [];
     if (stat.isFile()) return [target];
 
     const files = [];
