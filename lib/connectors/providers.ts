@@ -27,3 +27,14 @@ function defineProvider(definition: HostedProviderDefinition) {
     }
     providers.set(definition.plugin, definition);
 }
+
+defineProvider({
+    plugin: "github",
+    authorizationUrl: "https://github.com/login/oauth/authorize",
+    tokenUrl: "https://github.com/login/oauth/access_token",
+    revocationUrl: null,
+    identityUrl: "https://api.github.com/user",
+    identityIdField: "id",
+    identityDisplayNameField: "login",
+    scopes: [],
+});
