@@ -18,6 +18,9 @@ const included = new Set(
         .filter((entry) => entry.status === "included")
         .map((entry) => entry.plugin)
 );
+const integrationTypes = new Map(
+    scopeRegistry.plugins.map((entry) => [entry.plugin, entry.integrationType])
+);
 const marketplaceByName = new Map(
     marketplace.plugins.map((plugin) => [plugin.name, plugin])
 );
@@ -44,6 +47,7 @@ for (const slug of [...included].sort()) {
         displayName: napText(manifest.interface?.displayName || manifest.name),
         description: napText(manifest.description),
         category: marketplaceEntry.category,
+        integrationType: integrationTypes.get(slug),
         keywords: (manifest.keywords || [])
             .map(napText)
             .filter((keyword) => keyword.toLowerCase() !== "openai"),
