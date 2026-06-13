@@ -45,6 +45,18 @@ defineProvider({
 });
 
 defineProvider({
+    plugin: "vercel",
+    authorizationUrl: "https://vercel.com/integrations/nap/new",
+    tokenUrl: "https://api.vercel.com/v2/oauth/access_token",
+    revocationUrl: null,
+    identityUrl: "https://api.vercel.com/v2/user",
+    identityIdField: "id",
+    identityDisplayNameField: "username",
+    identityRootField: "user",
+    scopes: [],
+});
+
+defineProvider({
     plugin: "supabase",
     authorizationUrl: "https://api.supabase.com/v1/oauth/authorize",
     tokenUrl: "https://api.supabase.com/v1/oauth/token",
