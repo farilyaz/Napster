@@ -1,6 +1,9 @@
 import { ProxyAuthError, type ProxyAuthContext } from "@/lib/proxy/auth";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { hasConnectorAdapter } from "@/lib/connectors/sdk";
+import { registerBuiltInConnectorAdapters } from "@/lib/connectors/built-in-adapters";
+
+registerBuiltInConnectorAdapters();
 
 type SupabaseAdmin = ReturnType<typeof createSupabaseAdminClient>;
 

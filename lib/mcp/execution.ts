@@ -1,10 +1,13 @@
 import crypto from "node:crypto";
 import { decryptCredential, type EncryptedCredential } from "@/lib/connectors/envelope-encryption";
 import { connectorAdapter, createExecutionIdentity } from "@/lib/connectors/sdk";
+import { registerBuiltInConnectorAdapters } from "@/lib/connectors/built-in-adapters";
 import { ProxyAuthError, type ProxyAuthContext } from "@/lib/proxy/auth";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 
 type SupabaseAdmin = ReturnType<typeof createSupabaseAdminClient>;
+
+registerBuiltInConnectorAdapters();
 
 type ToolRow = {
     id: string;
