@@ -29,16 +29,19 @@ async function executeProviderRequest(
     const { url, remaining } = requestUrl(spec, input);
     const request = requestBody(spec, remaining);
     return withConnectorRetry(async () => {
+        const headers = new Headers({
+            Accept: "application/json",
+            Authorization: `Bearer ${context.accessToken}`,
+            "User-Agent": "Nap-Connectors/1.0",
+        });
+        if (request.contentType) headers.set("Content-Type", request.contentType);
+        if (spec.request.method !== "GET") headers.set("Idempotency-Key", context.idempotencyKey);
+        for (const [name, value] of Object.entries(spec.request.headers)) {
+            if (typeof value === "string") headers.set(name, value);
+        }
         const response = await fetch(url, {
             method: spec.request.method,
-            headers: {
-                Accept: "application/json",
-                Authorization: `Bearer ${context.accessToken}`,
-                "User-Agent": "Nap-Connectors/1.0",
-                ...(request.contentType ? { "Content-Type": request.contentType } : {}),
-                ...(spec.request.method !== "GET" ? { "Idempotency-Key": context.idempotencyKey } : {}),
-                ...spec.request.headers,
-            },
+            headers,
             body: request.body,
             signal: AbortSignal.timeout(20_000),
         });
