@@ -1,5 +1,6 @@
 import { handleNapAppsMcpRequest, type McpJsonRpcRequest } from "@/lib/mcp/apps";
 import { loadNapMcpTools } from "@/lib/mcp/inventory";
+import { executeNapMcpTool } from "@/lib/mcp/execution";
 import { assertHostedProxyAccess } from "@/lib/proxy/access";
 import {
     authenticateProxyRequest,
@@ -26,7 +27,11 @@ export async function POST(request: NextRequest) {
         const tools = message.method === "tools/list"
             ? await loadNapMcpTools(admin, context)
             : [];
-        const response = await handleNapAppsMcpRequest(message, tools);
+        const response = await handleNapAppsMcpRequest(
+            message,
+            tools,
+            (name, input, confirmed) => executeNapMcpTool(admin, context, name, input, confirmed)
+        );
         if (!response) return new Response(null, { status: 202 });
         return Response.json(response, {
             headers: {
