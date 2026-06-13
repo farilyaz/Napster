@@ -1,11 +1,13 @@
 import rawScope from "@/data/nap-marketplace-scope.json";
 
 export type PluginScopeStatus = "included" | "excluded";
+export type PluginIntegrationType = "hosted_connector" | "local_skills" | "excluded";
 
 export type PluginScopeEntry = {
     plugin: string;
     category: string;
     status: PluginScopeStatus;
+    integrationType: PluginIntegrationType;
     reason: string;
 };
 
@@ -32,6 +34,14 @@ export function includedPluginScopeEntries() {
 
 export function excludedPluginScopeEntries() {
     return registry.plugins.filter((entry) => entry.status === "excluded");
+}
+
+export function hostedConnectorScopeEntries() {
+    return registry.plugins.filter((entry) => entry.integrationType === "hosted_connector");
+}
+
+export function localSkillScopeEntries() {
+    return registry.plugins.filter((entry) => entry.integrationType === "local_skills");
 }
 
 export function pluginScopeEntry(pluginName: string) {
@@ -77,6 +87,22 @@ function validateScopeRegistry(value: unknown): ScopeRegistry {
         }
         if (entry.status !== "included" && entry.status !== "excluded") {
             throw new Error(`Nap marketplace scope contains an invalid status for ${entry.plugin}.`);
+        }
+        const expectedIntegrationType = entry.status === "excluded"
+            ? "excluded"
+            : entry.integrationType;
+        if (
+            expectedIntegrationType !== "excluded" &&
+            expectedIntegrationType !== "hosted_connector" &&
+            expectedIntegrationType !== "local_skills"
+        ) {
+            throw new Error(`Nap marketplace scope contains an invalid integration type for ${entry.plugin}.`);
+        }
+        if (entry.status === "excluded" && entry.integrationType !== "excluded") {
+            throw new Error(`Excluded plugin ${entry.plugin} cannot expose an integration type.`);
+        }
+        if (entry.status === "included" && entry.integrationType === "excluded") {
+            throw new Error(`Included plugin ${entry.plugin} must expose an integration type.`);
         }
         if (names.has(entry.plugin)) {
             throw new Error(`Nap marketplace scope contains duplicate plugin ${entry.plugin}.`);
