@@ -16,11 +16,15 @@ export function connectorReadiness() {
             process.env[environment.clientSecret]?.trim()
         );
         const adaptersRegistered = tools.every((tool) => hasConnectorAdapter(tool.adapterKey));
+        const readToolCount = tools.filter((tool) => tool.readOnly).length;
+        const writeToolCount = tools.length - readToolCount;
         return {
             plugin: provider.plugin,
             credentialsConfigured,
             adaptersRegistered,
             toolCount: tools.length,
+            readToolCount,
+            writeToolCount,
             status: credentialsConfigured && adaptersRegistered
                 ? "configured"
                 : "pending_provider_setup",
