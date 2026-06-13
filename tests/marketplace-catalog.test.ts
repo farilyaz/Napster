@@ -9,6 +9,10 @@ import { MarketplaceScopeError } from "../lib/marketplace/scope";
 
 test("catalog excludes all pending certification records", () => {
     assert.deepEqual(listCertifiedMarketplacePlugins(), []);
+    assert.throws(
+        () => readCertifiedMarketplacePlugin("asana"),
+        (error) => error instanceof MarketplaceScopeError && error.status === 404
+    );
 });
 
 test("catalog does not reveal excluded plugin names", () => {

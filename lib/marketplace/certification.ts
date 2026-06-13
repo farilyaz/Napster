@@ -1,7 +1,7 @@
 import rawCertifications from "@/data/plugin-certifications.json";
 import { includedPluginScopeEntries } from "@/lib/marketplace/scope";
 
-export type CertificationStatus = "pending" | "certified" | "blocked";
+export type CertificationStatus = "pending_provider_setup" | "configured" | "certified" | "blocked";
 export type IntegrationType = "hosted_connector" | "official_mcp" | "local_skills";
 
 export type PluginCertification = {
@@ -59,8 +59,8 @@ function validateCertificationRegistry(value: unknown): CertificationRegistry {
     if (candidate.schemaVersion !== 1 || !Array.isArray(candidate.records)) {
         throw new Error("Unsupported plugin certification registry schema.");
     }
-    if (candidate.records.length !== candidate.expectedCount || candidate.expectedCount !== 107) {
-        throw new Error("Plugin certification registry must contain exactly 107 records.");
+    if (candidate.records.length !== candidate.expectedCount || candidate.expectedCount !== 35) {
+        throw new Error("Plugin certification registry must contain exactly 35 records.");
     }
 
     const included = new Set(includedPluginScopeEntries().map((entry) => entry.plugin));
@@ -73,7 +73,7 @@ function validateCertificationRegistry(value: unknown): CertificationRegistry {
             throw new Error(`Duplicate certification record ${record.plugin}.`);
         }
         seen.add(record.plugin);
-        if (!(["pending", "certified", "blocked"] as string[]).includes(record.status)) {
+        if (!(["pending_provider_setup", "configured", "certified", "blocked"] as string[]).includes(record.status)) {
             throw new Error(`Invalid certification status for ${record.plugin}.`);
         }
         if (record.status === "certified") validateCertifiedRecord(record);
