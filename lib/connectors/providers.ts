@@ -12,6 +12,7 @@ export type HostedProviderDefinition = {
     identityHeaders?: Record<string, string>;
     scopes: string[];
     extraAuthorizationParams?: Record<string, string>;
+    tokenClientAuth?: "client_secret_post" | "client_secret_basic";
 };
 
 const providers = new Map<string, HostedProviderDefinition>();
@@ -41,6 +42,19 @@ defineProvider({
     identityIdField: "id",
     identityDisplayNameField: "login",
     scopes: [],
+});
+
+defineProvider({
+    plugin: "supabase",
+    authorizationUrl: "https://api.supabase.com/v1/oauth/authorize",
+    tokenUrl: "https://api.supabase.com/v1/oauth/token",
+    revocationUrl: null,
+    identityUrl: "https://api.supabase.com/v1/organizations",
+    identityIdField: "id",
+    identityDisplayNameField: "name",
+    identityRootField: "0",
+    scopes: [],
+    tokenClientAuth: "client_secret_basic",
 });
 
 defineProvider({
