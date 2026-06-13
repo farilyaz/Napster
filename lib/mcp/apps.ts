@@ -19,10 +19,11 @@ type McpJsonRpcResponse = {
 
 const PROTOCOL_VERSION = "2025-06-18";
 
-export function handleNapAppsMcpRequest(
+export async function handleNapAppsMcpRequest(
     request: McpJsonRpcRequest,
-    tools: unknown[] = []
-): McpJsonRpcResponse | null {
+    tools: unknown[] = [],
+    executeTool?: (name: string, input: Record<string, unknown>, confirmed: boolean) => Promise<unknown>
+): Promise<McpJsonRpcResponse | null> {
     if (request.jsonrpc !== "2.0" || typeof request.method !== "string") {
         return errorResponse(request.id ?? null, -32600, "Invalid Request");
     }
@@ -60,9 +61,49 @@ export function handleNapAppsMcpRequest(
                     tools,
                 },
             };
+        case "tools/call": {
+            const call = parseToolCall(request.params);
+            if (!call) return errorResponse(id, -32602, "Invalid tool call parameters");
+            if (!executeTool) return errorResponse(id, -32001, "Tool execution is unavailable");
+            try {
+                const result = await executeTool(call.name, call.input, call.confirmed);
+                return {
+                    jsonrpc: "2.0",
+                    id,
+                    result: {
+                        content: [{ type: "text", text: JSON.stringify(result) }],
+                        structuredContent: result,
+                        isError: false,
+                    },
+                };
+            } catch (error) {
+                return errorResponse(
+                    id,
+                    -32000,
+                    error instanceof Error ? error.message : "Connector tool execution failed"
+                );
+            }
+        }
         default:
             return errorResponse(id, -32601, "Method not found");
     }
+}
+
+function parseToolCall(params: unknown) {
+    if (!params || typeof params !== "object") return null;
+    const value = params as { name?: unknown; arguments?: unknown; _meta?: unknown };
+    if (typeof value.name !== "string" || !value.name) return null;
+    if (value.arguments !== undefined && (!value.arguments || typeof value.arguments !== "object" || Array.isArray(value.arguments))) {
+        return null;
+    }
+    const meta = value._meta && typeof value._meta === "object"
+        ? value._meta as Record<string, unknown>
+        : {};
+    return {
+        name: value.name,
+        input: (value.arguments || {}) as Record<string, unknown>,
+        confirmed: meta["nap/confirmed"] === true,
+    };
 }
 
 function requestedProtocolVersion(params: unknown) {

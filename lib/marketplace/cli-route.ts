@@ -1,4 +1,4 @@
-import { listCertifiedMarketplacePlugins } from "@/lib/marketplace/catalog";
+import { listMarketplacePlugins } from "@/lib/marketplace/catalog";
 import { cliDirectoryItem, parseCliPluginOperation } from "@/lib/marketplace/cli-protocol";
 import {
     installCliPlugin,
@@ -27,7 +27,7 @@ export async function handleCliPluginRequest(
 
         if (operation.kind === "list") {
             return Response.json({
-                plugins: listCertifiedMarketplacePlugins().map(cliDirectoryItem),
+                plugins: listMarketplacePlugins().map(cliDirectoryItem),
                 pagination: { next_page_token: null },
             });
         }

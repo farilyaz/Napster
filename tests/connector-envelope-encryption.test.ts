@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
     CredentialEncryptionError,
+    decryptCredential,
+    encryptCredential,
     decryptWithDataKey,
     encryptWithDataKey,
 } from "../lib/connectors/envelope-encryption";
@@ -19,6 +21,29 @@ test("credential envelope encryption round trips with authenticated context", ()
 
     assert.equal(decrypted.toString("utf8"), plaintext.toString("utf8"));
     assert.notEqual(Buffer.from(encrypted.ciphertext).toString("utf8"), plaintext.toString("utf8"));
+});
+
+test("credential encryption uses the configured Vercel key version", async () => {
+    process.env.CONNECTOR_ENCRYPTION_KEY_VERSION = "v2";
+    process.env.CONNECTOR_ENCRYPTION_KEY_CURRENT = Buffer.alloc(32, 9).toString("base64");
+    const encrypted = await encryptCredential(Buffer.from("token"), context);
+
+    assert.equal(encrypted.keyVersion, "v2");
+    assert.equal((await decryptCredential(encrypted, context)).toString(), "token");
+});
+
+test("credential decryption supports one previous key during rotation", async () => {
+    process.env.CONNECTOR_ENCRYPTION_KEY_VERSION = "v3";
+    process.env.CONNECTOR_ENCRYPTION_KEY_CURRENT = Buffer.alloc(32, 10).toString("base64");
+    process.env.CONNECTOR_ENCRYPTION_KEY_PREVIOUS_VERSION = "v2";
+    process.env.CONNECTOR_ENCRYPTION_KEY_PREVIOUS = Buffer.alloc(32, 9).toString("base64");
+
+    const encrypted = {
+        ...encryptWithDataKey(Buffer.from("old-token"), Buffer.alloc(32, 9), context),
+        encryptionAlgorithm: "AES-256-GCM" as const,
+        keyVersion: "v2",
+    };
+    assert.equal((await decryptCredential(encrypted, context)).toString(), "old-token");
 });
 
 test("credential envelope encryption rejects changed account context", () => {

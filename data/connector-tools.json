@@ -1,0 +1,653 @@
+{
+  "schemaVersion": 1,
+  "tools": [
+    {
+      "provider": "github",
+      "name": "list_repositories",
+      "adapterKey": "github.list_repositories",
+      "title": "List repositories",
+      "description": "List repositories",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "per_page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "requiredScopes": [],
+      "readOnly": true,
+      "destructive": false,
+      "idempotent": true,
+      "externallyVisible": false,
+      "requiresConfirmation": false,
+      "request": {
+        "method": "GET",
+        "url": "https://api.github.com/user/repos",
+        "body": "json",
+        "pathParams": [],
+        "queryParams": [
+          "per_page"
+        ],
+        "graphql": null,
+        "headers": {}
+      }
+    },
+    {
+      "provider": "github",
+      "name": "create_issue",
+      "adapterKey": "github.create_issue",
+      "title": "Create issue",
+      "description": "Create issue",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "owner": {
+            "type": "string"
+          },
+          "repo": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "owner",
+          "repo",
+          "title"
+        ],
+        "additionalProperties": false
+      },
+      "requiredScopes": [],
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "externallyVisible": true,
+      "requiresConfirmation": true,
+      "request": {
+        "method": "POST",
+        "url": "https://api.github.com/repos/{owner}/{repo}/issues",
+        "body": "json",
+        "pathParams": [
+          "owner",
+          "repo"
+        ],
+        "queryParams": [],
+        "graphql": null,
+        "headers": {}
+      }
+    },
+    {
+      "provider": "slack",
+      "name": "list_channels",
+      "adapterKey": "slack.list_channels",
+      "title": "List channels",
+      "description": "List channels",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "requiredScopes": [
+        "channels:read"
+      ],
+      "readOnly": true,
+      "destructive": false,
+      "idempotent": true,
+      "externallyVisible": false,
+      "requiresConfirmation": false,
+      "request": {
+        "method": "GET",
+        "url": "https://slack.com/api/conversations.list",
+        "body": "json",
+        "pathParams": [],
+        "queryParams": [
+          "limit"
+        ],
+        "graphql": null,
+        "headers": {}
+      }
+    },
+    {
+      "provider": "slack",
+      "name": "post_message",
+      "adapterKey": "slack.post_message",
+      "title": "Post message",
+      "description": "Post message",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "channel": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "channel",
+          "text"
+        ],
+        "additionalProperties": false
+      },
+      "requiredScopes": [
+        "chat:write"
+      ],
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "externallyVisible": true,
+      "requiresConfirmation": true,
+      "request": {
+        "method": "POST",
+        "url": "https://slack.com/api/chat.postMessage",
+        "body": "json",
+        "pathParams": [],
+        "queryParams": [],
+        "graphql": null,
+        "headers": {}
+      }
+    },
+    {
+      "provider": "google-drive",
+      "name": "list_files",
+      "adapterKey": "google-drive.list_files",
+      "title": "List Drive files",
+      "description": "List Drive files",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "q": {
+            "type": "string"
+          },
+          "pageSize": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "requiredScopes": [
+        "https://www.googleapis.com/auth/drive.metadata.readonly"
+      ],
+      "readOnly": true,
+      "destructive": false,
+      "idempotent": true,
+      "externallyVisible": false,
+      "requiresConfirmation": false,
+      "request": {
+        "method": "GET",
+        "url": "https://www.googleapis.com/drive/v3/files",
+        "body": "json",
+        "pathParams": [],
+        "queryParams": [
+          "q",
+          "pageSize"
+        ],
+        "graphql": null,
+        "headers": {}
+      }
+    },
+    {
+      "provider": "google-drive",
+      "name": "create_folder",
+      "adapterKey": "google-drive.create_folder",
+      "title": "Create Drive folder",
+      "description": "Create Drive folder",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "additionalProperties": false
+      },
+      "requiredScopes": [
+        "https://www.googleapis.com/auth/drive.file"
+      ],
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "externallyVisible": true,
+      "requiresConfirmation": true,
+      "request": {
+        "method": "POST",
+        "url": "https://www.googleapis.com/drive/v3/files",
+        "body": "google_folder",
+        "pathParams": [],
+        "queryParams": [],
+        "graphql": null,
+        "headers": {}
+      }
+    },
+    {
+      "provider": "figma",
+      "name": "get_file",
+      "adapterKey": "figma.get_file",
+      "title": "Get Figma file",
+      "description": "Get Figma file",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "file_key": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "file_key"
+        ],
+        "additionalProperties": false
+      },
+      "requiredScopes": [
+        "file_content:read"
+      ],
+      "readOnly": true,
+      "destructive": false,
+      "idempotent": true,
+      "externallyVisible": false,
+      "requiresConfirmation": false,
+      "request": {
+        "method": "GET",
+        "url": "https://api.figma.com/v1/files/{file_key}",
+        "body": "json",
+        "pathParams": [
+          "file_key"
+        ],
+        "queryParams": [],
+        "graphql": null,
+        "headers": {}
+      }
+    },
+    {
+      "provider": "figma",
+      "name": "post_comment",
+      "adapterKey": "figma.post_comment",
+      "title": "Post Figma comment",
+      "description": "Post Figma comment",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "file_key": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "file_key",
+          "message"
+        ],
+        "additionalProperties": false
+      },
+      "requiredScopes": [
+        "file_comments:write"
+      ],
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "externallyVisible": true,
+      "requiresConfirmation": true,
+      "request": {
+        "method": "POST",
+        "url": "https://api.figma.com/v1/files/{file_key}/comments",
+        "body": "json",
+        "pathParams": [
+          "file_key"
+        ],
+        "queryParams": [],
+        "graphql": null,
+        "headers": {}
+      }
+    },
+    {
+      "provider": "linear",
+      "name": "list_issues",
+      "adapterKey": "linear.list_issues",
+      "title": "List Linear issues",
+      "description": "List Linear issues",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "first": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "requiredScopes": [
+        "read"
+      ],
+      "readOnly": true,
+      "destructive": false,
+      "idempotent": false,
+      "externallyVisible": false,
+      "requiresConfirmation": true,
+      "request": {
+        "method": "POST",
+        "url": "https://api.linear.app/graphql",
+        "body": "graphql",
+        "pathParams": [],
+        "queryParams": [],
+        "graphql": "query NapIssues($first: Int) { issues(first: $first) { nodes { id identifier title state { name } } } }",
+        "headers": {}
+      }
+    },
+    {
+      "provider": "linear",
+      "name": "create_issue",
+      "adapterKey": "linear.create_issue",
+      "title": "Create Linear issue",
+      "description": "Create Linear issue",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "teamId": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "teamId",
+          "title"
+        ],
+        "additionalProperties": false
+      },
+      "requiredScopes": [
+        "issues:create"
+      ],
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "externallyVisible": true,
+      "requiresConfirmation": true,
+      "request": {
+        "method": "POST",
+        "url": "https://api.linear.app/graphql",
+        "body": "graphql",
+        "pathParams": [],
+        "queryParams": [],
+        "graphql": "mutation NapCreateIssue($teamId: String!, $title: String!, $description: String) { issueCreate(input: { teamId: $teamId, title: $title, description: $description }) { success issue { id identifier title } } }",
+        "headers": {}
+      }
+    },
+    {
+      "provider": "notion",
+      "name": "search",
+      "adapterKey": "notion.search",
+      "title": "Search Notion",
+      "description": "Search Notion",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "requiredScopes": [],
+      "readOnly": true,
+      "destructive": false,
+      "idempotent": false,
+      "externallyVisible": false,
+      "requiresConfirmation": true,
+      "request": {
+        "method": "POST",
+        "url": "https://api.notion.com/v1/search",
+        "body": "json",
+        "pathParams": [],
+        "queryParams": [],
+        "graphql": null,
+        "headers": {
+          "Notion-Version": "2025-09-03"
+        }
+      }
+    },
+    {
+      "provider": "notion",
+      "name": "create_page",
+      "adapterKey": "notion.create_page",
+      "title": "Create Notion page",
+      "description": "Create Notion page",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "parent": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "parent",
+          "title"
+        ],
+        "additionalProperties": false
+      },
+      "requiredScopes": [],
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "externallyVisible": true,
+      "requiresConfirmation": true,
+      "request": {
+        "method": "POST",
+        "url": "https://api.notion.com/v1/pages",
+        "body": "notion_page",
+        "pathParams": [],
+        "queryParams": [],
+        "graphql": null,
+        "headers": {
+          "Notion-Version": "2025-09-03"
+        }
+      }
+    },
+    {
+      "provider": "stripe",
+      "name": "list_customers",
+      "adapterKey": "stripe.list_customers",
+      "title": "List Stripe customers",
+      "description": "List Stripe customers",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "requiredScopes": [],
+      "readOnly": true,
+      "destructive": false,
+      "idempotent": true,
+      "externallyVisible": false,
+      "requiresConfirmation": false,
+      "request": {
+        "method": "GET",
+        "url": "https://api.stripe.com/v1/customers",
+        "body": "json",
+        "pathParams": [],
+        "queryParams": [
+          "limit"
+        ],
+        "graphql": null,
+        "headers": {}
+      }
+    },
+    {
+      "provider": "stripe",
+      "name": "create_customer",
+      "adapterKey": "stripe.create_customer",
+      "title": "Create Stripe customer",
+      "description": "Create Stripe customer",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "email"
+        ],
+        "additionalProperties": false
+      },
+      "requiredScopes": [],
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "externallyVisible": true,
+      "requiresConfirmation": true,
+      "request": {
+        "method": "POST",
+        "url": "https://api.stripe.com/v1/customers",
+        "body": "form",
+        "pathParams": [],
+        "queryParams": [],
+        "graphql": null,
+        "headers": {}
+      }
+    },
+    {
+      "provider": "supabase",
+      "name": "list_projects",
+      "adapterKey": "supabase.list_projects",
+      "title": "List Supabase projects",
+      "description": "List Supabase projects",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "requiredScopes": [],
+      "readOnly": true,
+      "destructive": false,
+      "idempotent": true,
+      "externallyVisible": false,
+      "requiresConfirmation": false,
+      "request": {
+        "method": "GET",
+        "url": "https://api.supabase.com/v1/projects",
+        "body": "json",
+        "pathParams": [],
+        "queryParams": [],
+        "graphql": null,
+        "headers": {}
+      }
+    },
+    {
+      "provider": "vercel",
+      "name": "list_projects",
+      "adapterKey": "vercel.list_projects",
+      "title": "List Vercel projects",
+      "description": "List Vercel projects",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "requiredScopes": [],
+      "readOnly": true,
+      "destructive": false,
+      "idempotent": true,
+      "externallyVisible": false,
+      "requiresConfirmation": false,
+      "request": {
+        "method": "GET",
+        "url": "https://api.vercel.com/v9/projects",
+        "body": "json",
+        "pathParams": [],
+        "queryParams": [
+          "limit"
+        ],
+        "graphql": null,
+        "headers": {}
+      }
+    },
+    {
+      "provider": "vercel",
+      "name": "create_deployment",
+      "adapterKey": "vercel.create_deployment",
+      "title": "Create Vercel deployment",
+      "description": "Create Vercel deployment",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "gitSource": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "name",
+          "gitSource"
+        ],
+        "additionalProperties": false
+      },
+      "requiredScopes": [],
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "externallyVisible": true,
+      "requiresConfirmation": true,
+      "request": {
+        "method": "POST",
+        "url": "https://api.vercel.com/v13/deployments",
+        "body": "json",
+        "pathParams": [],
+        "queryParams": [],
+        "graphql": null,
+        "headers": {}
+      }
+    }
+  ]
+}

@@ -2,142 +2,12 @@
   "schemaVersion": 1,
   "plugins": [
     {
-      "slug": "atlassian-rovo",
-      "version": "1.0.2",
-      "displayName": "Atlassian Rovo",
-      "description": "Manage Jira and Confluence fast",
-      "category": "Productivity",
-      "keywords": [
-        "atlassian"
-      ],
-      "installationPolicy": "AVAILABLE",
-      "authenticationPolicy": "ON_INSTALL",
-      "interface": {
-        "displayName": "Atlassian Rovo",
-        "shortDescription": "Manage Jira and Confluence fast",
-        "longDescription": "Manage Jira and Confluence fast",
-        "category": "Productivity",
-        "capabilities": [
-          "Interactive",
-          "Write"
-        ],
-        "websiteURL": "https://www.atlassian.com",
-        "privacyPolicyURL": "https://www.atlassian.com/legal/privacy-policy",
-        "termsOfServiceURL": "https://www.atlassian.com/legal/cloud-terms-of-service",
-        "brandColor": "#0052CC",
-        "defaultPrompt": [
-          "Create Jira tasks in project Vita MVP"
-        ]
-      },
-      "connectorIds": [
-        "nap_connector_f70eb4969c98f266"
-      ],
-      "surfaces": {
-        "apps": true,
-        "mcp": false,
-        "skills": true
-      }
-    },
-    {
-      "slug": "base44",
-      "version": "1.0.2-beta.1",
-      "displayName": "Base44",
-      "description": "Build and deploy Base44 full-stack apps with CLI project management and JavaScript/TypeScript SDK development skills",
-      "category": "Developer Tools",
-      "keywords": [
-        "base44",
-        "full-stack",
-        "sdk",
-        "cli",
-        "deployment",
-        "entities",
-        "backend-functions",
-        "javascript",
-        "typescript"
-      ],
-      "installationPolicy": "AVAILABLE",
-      "authenticationPolicy": "ON_INSTALL",
-      "interface": {
-        "displayName": "Base44",
-        "shortDescription": "Build and deploy Base44 full-stack apps from Nap",
-        "longDescription": "Build and deploy Base44 full-stack apps with Nap. Includes CLI project management, JavaScript/TypeScript SDK development, and production troubleshooting skills.",
-        "category": "Developer Tools",
-        "capabilities": [
-          "Interactive",
-          "Read",
-          "Write"
-        ],
-        "websiteURL": "https://base44.com",
-        "privacyPolicyURL": null,
-        "termsOfServiceURL": null,
-        "brandColor": null,
-        "defaultPrompt": [
-          "Create a new Base44 app and deploy it.",
-          "Build a feature in my existing Base44 app.",
-          "Debug errors from my Base44 backend functions."
-        ]
-      },
-      "connectorIds": [
-        "nap_connector_4e45fbb756149462"
-      ],
-      "surfaces": {
-        "apps": true,
-        "mcp": false,
-        "skills": true
-      }
-    },
-    {
-      "slug": "build-ios-apps",
-      "version": "0.1.2",
-      "displayName": "Build iOS Apps",
-      "description": "Build iOS apps with workflows for App Intents, SwiftUI UI work, Simulator mirroring in the Nap in-app browser, performance profiling, leak investigation, and simulator debugging.",
-      "category": "Developer Tools",
-      "keywords": [
-        "ios",
-        "swift",
-        "swiftui",
-        "app-intents",
-        "shortcuts",
-        "siri",
-        "spotlight",
-        "xcode",
-        "performance",
-        "debugging",
-        "previews"
-      ],
-      "installationPolicy": "AVAILABLE",
-      "authenticationPolicy": "ON_INSTALL",
-      "interface": {
-        "displayName": "Build iOS Apps",
-        "shortDescription": "Build, refine, and debug iOS apps with App Intents, SwiftUI, and Xcode workflows",
-        "longDescription": "Use Build iOS Apps to design App Intents and App Shortcuts, build or refactor SwiftUI UI, render SwiftUI previews in the Nap in-app browser, adopt modern iOS patterns such as Liquid Glass, audit runtime performance, capture ETTrace profiles, investigate memory leaks, and debug apps on simulators with XcodeBuildMCP-backed workflows.",
-        "category": "Developer Tools",
-        "capabilities": [
-          "Interactive",
-          "Read",
-          "Write"
-        ],
-        "websiteURL": null,
-        "privacyPolicyURL": null,
-        "termsOfServiceURL": null,
-        "brandColor": "#0A84FF",
-        "defaultPrompt": [
-          "Build or debug an iOS app with SwiftUI, App Intents, and Simulator."
-        ]
-      },
-      "connectorIds": [],
-      "surfaces": {
-        "apps": false,
-        "mcp": true,
-        "skills": true
-      }
-    },
-    {
       "slug": "build-macos-apps",
       "version": "0.1.4",
       "displayName": "Build macOS Apps",
       "description": "Build, run, test, debug, instrument, and implement local macOS apps using Xcode, SwiftUI, AppKit interop, unified logging, and shell-first desktop workflows.",
       "category": "Developer Tools",
+      "integrationType": "local_skills",
       "keywords": [
         "macos",
         "swift",
@@ -179,11 +49,140 @@
       }
     },
     {
+      "slug": "build-web-apps",
+      "version": "0.1.2",
+      "displayName": "Build Web Apps",
+      "description": "Build web apps with frontend asset design, browser testing, UI components, payments, and database guidance.",
+      "category": "Developer Tools",
+      "integrationType": "local_skills",
+      "keywords": [
+        "build-web-apps",
+        "build",
+        "product-apps",
+        "frontend",
+        "image-generation",
+        "browser-testing",
+        "frontend-debugging",
+        "stripe",
+        "supabase",
+        "shadcn",
+        "full-stack",
+        "frontend-qa"
+      ],
+      "installationPolicy": "AVAILABLE",
+      "authenticationPolicy": "ON_USE",
+      "interface": {
+        "displayName": "Build Web Apps",
+        "shortDescription": "Build frontend-focused web apps with generated assets, browser testing, payments, and databases",
+        "longDescription": "Use Build Web Apps to create frontend application surfaces with Nap-generated visual assets, verify them with the Browser plugin and built-in app browser, compose shadcn/ui, wire Stripe payments, and design or tune Supabase/Postgres data flows.",
+        "category": "Developer Tools",
+        "capabilities": [
+          "Interactive",
+          "Read",
+          "Write"
+        ],
+        "websiteURL": null,
+        "privacyPolicyURL": null,
+        "termsOfServiceURL": null,
+        "brandColor": "#111111",
+        "defaultPrompt": [
+          "Design a new landing page for my new SaaS product."
+        ]
+      },
+      "connectorIds": [],
+      "surfaces": {
+        "apps": false,
+        "mcp": false,
+        "skills": true
+      }
+    },
+    {
+      "slug": "build-web-data-visualization",
+      "version": "0.1.21",
+      "displayName": "Build Web Data Visualization",
+      "description": "Design, critique, implement, test, and export web data visualizations in Nap, including charts, maps, dashboards, Gantt, UML, scrollytelling, reports, slides, mobile views, shareable state, and advanced WebGL concepts.",
+      "category": "Developer Tools",
+      "integrationType": "local_skills",
+      "keywords": [
+        "build-web-data-visualization",
+        "web-data-visualization",
+        "data-visualization",
+        "charts",
+        "dashboards",
+        "maps",
+        "geospatial",
+        "vega-lite",
+        "observable-plot",
+        "d3",
+        "canvas",
+        "webgl",
+        "threejs",
+        "react",
+        "nextjs",
+        "typescript",
+        "svg",
+        "accessibility",
+        "testing",
+        "visual-regression",
+        "reports",
+        "slides",
+        "infographics",
+        "scrollytelling",
+        "parallax",
+        "gantt",
+        "uml",
+        "software-architecture",
+        "graph-layout",
+        "node-link",
+        "mobile",
+        "responsive",
+        "shareable-state",
+        "visual-design",
+        "visual-design-contract",
+        "color-contrast",
+        "uncertainty",
+        "export",
+        "diagrams",
+        "operational-workspaces",
+        "humanitarian",
+        "geopolitical"
+      ],
+      "installationPolicy": "AVAILABLE",
+      "authenticationPolicy": "ON_USE",
+      "interface": {
+        "displayName": "Build Web Data Visualization",
+        "shortDescription": "Design, build, test, and export web data visualizations",
+        "longDescription": "Use Build Web Data Visualization to choose, design, implement, test, and export browser charts, dashboards, maps, WebGL/Three.js scenes, Canvas/D3 visuals, Gantt charts, UML/software diagrams, scrollytelling, reports, PDFs, and slide decks. It emphasizes source-backed data, accessible responsive layouts, URL-shareable analysis state, and concept-first design for advanced visual stories.",
+        "category": "Developer Tools",
+        "capabilities": [
+          "Interactive",
+          "Read",
+          "Write"
+        ],
+        "websiteURL": null,
+        "privacyPolicyURL": null,
+        "termsOfServiceURL": null,
+        "brandColor": "#0B7285",
+        "defaultPrompt": [
+          "Visually design this advanced visualization with large-screen and mobile concepts",
+          "Choose the best chart, layout, shareable state, grammar, and stack for this dataset",
+          "Design QA for this chart, dashboard, map, or WebGL visualization"
+        ]
+      },
+      "connectorIds": [],
+      "surfaces": {
+        "apps": false,
+        "mcp": false,
+        "skills": true
+      }
+    },
+    {
       "slug": "circleci",
       "version": "1.0.3",
       "displayName": "CircleCI",
       "description": "Build, test, and deploy any application",
       "category": "Developer Tools",
+      "integrationType": "local_skills",
       "keywords": [
         "circleci",
         "ci/cd",
@@ -218,55 +217,12 @@
       }
     },
     {
-      "slug": "cloudflare",
-      "version": "0.1.2",
-      "displayName": "Cloudflare",
-      "description": "Cloudflare platform plugin with curated skills for Workers, Wrangler, and Agents SDK plus the official Cloudflare API MCP server.",
-      "category": "Developer Tools",
-      "keywords": [
-        "cloudflare",
-        "workflow",
-        "deployment",
-        "edge-functions",
-        "edge",
-        "analytics",
-        "wrangler",
-        "agents-sdk",
-        "serverless",
-        "ai-gateway"
-      ],
-      "installationPolicy": "AVAILABLE",
-      "authenticationPolicy": "ON_INSTALL",
-      "interface": {
-        "displayName": "Cloudflare",
-        "shortDescription": "Cloudflare platform guidance with official MCP",
-        "longDescription": "Bring Cloudflare platform guidance into Nap with curated skills for the broader platform, Wrangler CLI, and the Agents SDK, plus the official Cloudflare API MCP server for authenticated access to live account data and workflows across Workers, Pages, storage, AI, networking, security, and analytics services.",
-        "category": "Developer Tools",
-        "capabilities": [
-          "Interactive",
-          "Write"
-        ],
-        "websiteURL": "https://workers.cloudflare.com/",
-        "privacyPolicyURL": "https://www.cloudflare.com/privacypolicy/",
-        "termsOfServiceURL": "https://www.cloudflare.com/website-terms/",
-        "brandColor": "#F48120",
-        "defaultPrompt": [
-          "Help me choose the right Cloudflare product, configure Wrangler, and use Cloudflare MCP to inspect or deploy this project"
-        ]
-      },
-      "connectorIds": [],
-      "surfaces": {
-        "apps": false,
-        "mcp": true,
-        "skills": true
-      }
-    },
-    {
       "slug": "coderabbit",
       "version": "1.1.3",
       "displayName": "CodeRabbit",
       "description": "AI-powered code review in Nap, powered by CodeRabbit.",
       "category": "Developer Tools",
+      "integrationType": "local_skills",
       "keywords": [
         "code-review",
         "ai",
@@ -305,6 +261,7 @@
       "displayName": "Nap Security",
       "description": "Nap Security workflows for security scans, analysis, and investigation.",
       "category": "Security",
+      "integrationType": "local_skills",
       "keywords": [
         "security",
         "code-review",
@@ -342,114 +299,12 @@
       }
     },
     {
-      "slug": "convex",
-      "version": "0.1.2",
-      "displayName": "Convex",
-      "description": "Add a reactive, type-safe backend, database, server functions, and scaling guidance to JavaScript and TypeScript apps with Convex.",
-      "category": "Developer Tools",
-      "keywords": [
-        "convex",
-        "backend",
-        "database",
-        "realtime",
-        "reactive",
-        "websocket",
-        "auth",
-        "storage",
-        "scheduler",
-        "cron",
-        "server functions",
-        "crud",
-        "full-stack",
-        "typescript",
-        "javascript",
-        "react",
-        "nextjs",
-        "expo",
-        "mobile",
-        "mcp"
-      ],
-      "installationPolicy": "AVAILABLE",
-      "authenticationPolicy": "ON_INSTALL",
-      "interface": {
-        "displayName": "Convex",
-        "shortDescription": "Add a backend to JS/TS apps.",
-        "longDescription": "Use the reviewed Convex Nap app from Nap whenever a project needs a backend: database schema, reactive queries, mutations, server functions, auth-aware data access, real-time features, file storage, scheduled jobs, mobile/web app backends, or production scaling guidance. Convex helps coding agents choose backend primitives that are type-safe, reactive, and suitable for full-stack JavaScript and TypeScript apps.",
-        "category": "Developer Tools",
-        "capabilities": [
-          "Backend setup",
-          "Database schema",
-          "Reactive queries",
-          "Server functions",
-          "Auth-aware data access",
-          "Realtime apps",
-          "Scheduled jobs",
-          "File storage",
-          "Mobile backends",
-          "Scaling guidance"
-        ],
-        "websiteURL": null,
-        "privacyPolicyURL": "https://mcp.convex.dev/privacy",
-        "termsOfServiceURL": "https://www.convex.dev/legal/tos",
-        "brandColor": "#EE342F",
-        "defaultPrompt": [
-          "Add a backend to this app.",
-          "Design the database schema.",
-          "Add real-time data updates."
-        ]
-      },
-      "connectorIds": [
-        "nap_connector_14b8142520694196"
-      ],
-      "surfaces": {
-        "apps": true,
-        "mcp": false,
-        "skills": false
-      }
-    },
-    {
-      "slug": "datadog",
-      "version": "0.1.2",
-      "displayName": "Datadog (Preview)",
-      "description": "Investigate Datadog telemetry and workflows from Nap",
-      "category": "Developer Tools",
-      "keywords": [],
-      "installationPolicy": "AVAILABLE",
-      "authenticationPolicy": "ON_INSTALL",
-      "interface": {
-        "displayName": "Datadog (Preview)",
-        "shortDescription": "Investigate logs, metrics, traces, and incidents",
-        "longDescription": "Analyze, investigate, and act on your Datadog telemetry directly from Nap using natural language. Ask questions about your production applications, identify, visualize, and remediate issues in your critical services. Run agentic loops to ensure you continue to maintain good observability and service management posture.",
-        "category": "Developer Tools",
-        "capabilities": [
-          "Interactive",
-          "Writes"
-        ],
-        "websiteURL": "https://www.datadoghq.com/",
-        "privacyPolicyURL": "https://www.datadoghq.com/legal/privacy/",
-        "termsOfServiceURL": "https://www.datadoghq.com/legal/terms/",
-        "brandColor": "#632CA6",
-        "defaultPrompt": [
-          "What are the top errors in my services? Include links and widgets.",
-          "What monitors are alerting right now for my team's services?",
-          "How does the p99 latency for services with the most traffic compare to what we usually see? Provide evidence"
-        ]
-      },
-      "connectorIds": [
-        "nap_connector_4b26bb9e23573a24"
-      ],
-      "surfaces": {
-        "apps": true,
-        "mcp": false,
-        "skills": false
-      }
-    },
-    {
       "slug": "expo",
       "version": "1.0.2",
       "displayName": "Expo",
       "description": "Official Expo skills for building, deploying, upgrading, and debugging Expo and React Native apps.",
       "category": "Developer Tools",
+      "integrationType": "local_skills",
       "keywords": [
         "expo",
         "react-native",
@@ -494,6 +349,7 @@
       "displayName": "Figma",
       "description": "Figma workflows for design implementation, Code Connect templates, and design system rule generation.",
       "category": "Creativity",
+      "integrationType": "hosted_connector",
       "keywords": [
         "figma",
         "design-to-code",
@@ -533,11 +389,56 @@
       }
     },
     {
+      "slug": "game-studio",
+      "version": "0.1.2",
+      "displayName": "Game Studio",
+      "description": "Design, prototype, and ship browser games with guided 2D and 3D workflows, asset pipelines, and playtesting support.",
+      "category": "Developer Tools",
+      "integrationType": "local_skills",
+      "keywords": [
+        "games",
+        "phaser",
+        "threejs",
+        "react-three-fiber",
+        "gltf",
+        "rapier",
+        "webgl",
+        "sprites",
+        "playtest"
+      ],
+      "installationPolicy": "AVAILABLE",
+      "authenticationPolicy": "ON_INSTALL",
+      "interface": {
+        "displayName": "Game Studio",
+        "shortDescription": "Design, prototype, and ship browser games",
+        "longDescription": "Plan, prototype, and build browser games with guided workflows for gameplay systems, UI, asset pipelines, and playtesting across 2D and 3D projects.",
+        "category": "Developer Tools",
+        "capabilities": [
+          "Interactive",
+          "Write"
+        ],
+        "websiteURL": null,
+        "privacyPolicyURL": null,
+        "termsOfServiceURL": null,
+        "brandColor": "#0F766E",
+        "defaultPrompt": [
+          "Design a browser game and plan the core loop"
+        ]
+      },
+      "connectorIds": [],
+      "surfaces": {
+        "apps": false,
+        "mcp": false,
+        "skills": true
+      }
+    },
+    {
       "slug": "github",
       "version": "0.1.2",
       "displayName": "GitHub",
       "description": "Inspect repositories, triage pull requests and issues, debug CI, and publish changes through a hybrid GitHub connector and CLI workflow.",
       "category": "Developer Tools",
+      "integrationType": "hosted_connector",
       "keywords": [
         "github",
         "pull-request",
@@ -580,6 +481,7 @@
       "displayName": "Google Drive",
       "description": "Use Google Drive as the single entrypoint for Drive, Docs, Sheets, and Slides work.",
       "category": "Productivity",
+      "integrationType": "hosted_connector",
       "keywords": [
         "google-drive",
         "google-docs",
@@ -616,43 +518,48 @@
       }
     },
     {
-      "slug": "hugging-face",
-      "version": "1.0.2",
-      "displayName": "Hugging Face",
-      "description": "Inspect models, datasets, Spaces, and research",
-      "category": "Developer Tools",
+      "slug": "hyperframes",
+      "version": "0.1.2",
+      "displayName": "HyperFrames by HeyGen",
+      "description": "Write HTML, render video. Compositions, GSAP animations, captions, voiceovers, audio-reactive visuals, and website-to-video capture for HyperFrames.",
+      "category": "Creativity",
+      "integrationType": "local_skills",
       "keywords": [
-        "hugging-face",
-        "models",
-        "datasets",
-        "spaces",
-        "machine-learning"
+        "hyperframes",
+        "video",
+        "html",
+        "gsap",
+        "animation",
+        "composition",
+        "rendering",
+        "captions",
+        "tts",
+        "audio-reactive"
       ],
       "installationPolicy": "AVAILABLE",
       "authenticationPolicy": "ON_INSTALL",
       "interface": {
-        "displayName": "Hugging Face",
-        "shortDescription": "Inspect models, datasets, Spaces, and research",
-        "longDescription": "Connect to the Hugging Face Hub to explore Models and Datasets, access SDK Documentation and more. Manage Machine Learning Jobs and connect to thousands of AI applications via Spaces.",
-        "category": "Developer Tools",
+        "displayName": "HyperFrames by HeyGen",
+        "shortDescription": "Write HTML, render video",
+        "longDescription": "Build videos from HTML with HyperFrames. Author compositions with HTML + CSS + GSAP, use the CLI for init/preview/render/transcribe/tts, install reusable registry blocks and components, follow the GSAP animation reference, and turn any website into a video with the 7-step capture-to-video pipeline.",
+        "category": "Creativity",
         "capabilities": [
-          "Interactive",
           "Read",
           "Write"
         ],
-        "websiteURL": "https://huggingface.co",
-        "privacyPolicyURL": "https://huggingface.co/privacy",
-        "termsOfServiceURL": "https://huggingface.co/terms-of-service",
-        "brandColor": "#FFD21E",
+        "websiteURL": "https://hyperframes.heygen.com",
+        "privacyPolicyURL": null,
+        "termsOfServiceURL": null,
+        "brandColor": "#0a0a0a",
         "defaultPrompt": [
-          "Generate a realistic farm using FLUX.1"
+          "Turn this website into a 20-second product promo",
+          "Create an animated title card with kinetic type",
+          "Add synced captions to this voiceover"
         ]
       },
-      "connectorIds": [
-        "nap_connector_ce37aa045f783711"
-      ],
+      "connectorIds": [],
       "surfaces": {
-        "apps": true,
+        "apps": false,
         "mcp": false,
         "skills": true
       }
@@ -663,6 +570,7 @@
       "displayName": "Linear",
       "description": "Find and reference issues and projects.",
       "category": "Productivity",
+      "integrationType": "hosted_connector",
       "keywords": [],
       "installationPolicy": "AVAILABLE",
       "authenticationPolicy": "ON_INSTALL",
@@ -690,118 +598,92 @@
       }
     },
     {
-      "slug": "lovable",
-      "version": "1.0.2",
-      "displayName": "Lovable",
-      "description": "Build and inspect Lovable app projects from connected workspace context",
+      "slug": "magicpath",
+      "version": "0.1.1",
+      "displayName": "MagicPath",
+      "description": "Use MagicPath to find, inspect, install, create, and edit UI components from Nap.",
       "category": "Developer Tools",
-      "keywords": [],
-      "installationPolicy": "AVAILABLE",
-      "authenticationPolicy": "ON_INSTALL",
-      "interface": {
-        "displayName": "Lovable",
-        "shortDescription": "Build and inspect Lovable app projects from connected workspace context",
-        "longDescription": "Build and inspect Lovable app projects from connected workspace context",
-        "category": "Developer Tools",
-        "capabilities": [],
-        "websiteURL": "https://lovable.dev",
-        "privacyPolicyURL": "https://lovable.dev/privacy",
-        "termsOfServiceURL": "https://lovable.dev/terms",
-        "brandColor": "#FC5A28",
-        "defaultPrompt": [
-          "Find my Lovable app projects and summarize recent changes.",
-          "Review this Lovable project and identify what is ready to ship.",
-          "Draft a Lovable prompt to add authentication to this app."
-        ]
-      },
-      "connectorIds": [
-        "nap_connector_7ef1e851c7676e46"
-      ],
-      "surfaces": {
-        "apps": true,
-        "mcp": false,
-        "skills": false
-      }
-    },
-    {
-      "slug": "neon-postgres",
-      "version": "1.0.2",
-      "displayName": "Neon Postgres",
-      "description": "Manage Neon Serverless Postgres projects and databases with the neon-postgres agent skill and the Neon MCP Server",
-      "category": "Developer Tools",
+      "integrationType": "local_skills",
       "keywords": [
-        "neon",
-        "postgres",
-        "serverless",
-        "database",
-        "mcp",
-        "sql"
+        "magicpath",
+        "codex",
+        "ui-components",
+        "design",
+        "react",
+        "tailwind"
       ],
       "installationPolicy": "AVAILABLE",
       "authenticationPolicy": "ON_INSTALL",
       "interface": {
-        "displayName": "Neon Postgres",
-        "shortDescription": "Manage Neon Serverless Postgres projects and databases",
-        "longDescription": "Use the Neon Postgres plugin to create and manage Neon Serverless Postgres projects and databases. Includes the Neon MCP Server for project and database management, and the neon-postgres skill with guides on connection methods, branching, autoscaling, Neon Auth, and more.",
+        "displayName": "MagicPath",
+        "shortDescription": "Find, install, and author MagicPath UI components from Nap",
+        "longDescription": "Use MagicPath through the magicpath-ai CLI to search UI components, inspect source, install React and TypeScript components into applications, work with team projects and themes, and create or edit canvas components from local code.",
         "category": "Developer Tools",
         "capabilities": [
           "Interactive",
+          "Read",
           "Write"
         ],
-        "websiteURL": "https://neon.com",
-        "privacyPolicyURL": "https://neon.com/privacy-policy",
-        "termsOfServiceURL": "https://neon.com/terms-of-service",
-        "brandColor": "#37C38F",
+        "websiteURL": "https://www.magicpath.ai/",
+        "privacyPolicyURL": "https://www.magicpath.ai/privacy",
+        "termsOfServiceURL": "https://www.magicpath.ai/terms",
+        "brandColor": "#111827",
         "defaultPrompt": [
-          "Use Neon to create a new Serverless Postgres database for my project and help me connect to it."
+          "Find a MagicPath button component and help me add it to this app.",
+          "Create a new MagicPath canvas component from this repository UI.",
+          "Use my MagicPath theme to adapt this component."
         ]
       },
-      "connectorIds": [
-        "nap_connector_4aa417502fe6b3f8"
-      ],
+      "connectorIds": [],
       "surfaces": {
-        "apps": true,
+        "apps": false,
         "mcp": false,
         "skills": true
       }
     },
     {
-      "slug": "netlify",
-      "version": "1.1.2",
-      "displayName": "Netlify",
-      "description": "Deploy projects and manage preview or production releases on Netlify.",
-      "category": "Developer Tools",
+      "slug": "mixpanel-headless",
+      "version": "0.1.2",
+      "displayName": "Mixpanel Headless",
+      "description": "Analyze Mixpanel data with the mixpanel_headless Python SDK and Nap skills.",
+      "category": "Data & Analytics",
+      "integrationType": "local_skills",
       "keywords": [
-        "netlify",
-        "deployment",
-        "hosting",
-        "preview",
-        "static-sites"
+        "mixpanel",
+        "analytics",
+        "product-analytics",
+        "python",
+        "data-science",
+        "funnels",
+        "retention",
+        "flows",
+        "dashboards"
       ],
       "installationPolicy": "AVAILABLE",
       "authenticationPolicy": "ON_INSTALL",
       "interface": {
-        "displayName": "Netlify",
-        "shortDescription": "Deploy projects and manage releases",
-        "longDescription": "Use Netlify to inspect deployment state, manage sites, and pair the Netlify app with the curated deployment skill for preview and production workflows.",
-        "category": "Developer Tools",
+        "displayName": "Mixpanel Headless",
+        "shortDescription": "Analyze Mixpanel data with Python",
+        "longDescription": "Use Mixpanel Headless skills to install and authenticate the mixpanel_headless Python SDK, discover Mixpanel schemas, run segmentation, funnel, retention, flow, and user-profile analyses, and build or inspect Mixpanel dashboards from Nap.",
+        "category": "Data & Analytics",
         "capabilities": [
           "Interactive",
+          "Read",
           "Write"
         ],
-        "websiteURL": "https://www.netlify.com",
-        "privacyPolicyURL": "https://www.netlify.com/privacy/",
-        "termsOfServiceURL": "https://www.netlify.com/legal/terms-of-use/",
-        "brandColor": "#00AD9F",
+        "websiteURL": "https://mixpanel.com/home",
+        "privacyPolicyURL": "https://mixpanel.com/legal/privacy-policy/",
+        "termsOfServiceURL": "https://mixpanel.com/legal/terms-of-use/",
+        "brandColor": "#7856FF",
         "defaultPrompt": [
-          "Deploy this project to Netlify and return the preview URL plus any required fixes"
+          "Analyze my Mixpanel signup funnel with Python",
+          "Find product analytics insights in Mixpanel",
+          "Build a Mixpanel dashboard from key events"
         ]
       },
-      "connectorIds": [
-        "nap_connector_7a3489fd16433255"
-      ],
+      "connectorIds": [],
       "surfaces": {
-        "apps": true,
+        "apps": false,
         "mcp": false,
         "skills": true
       }
@@ -812,6 +694,7 @@
       "displayName": "Notion",
       "description": "Notion workflows for implementation planning, research synthesis, meeting preparation, and knowledge capture.",
       "category": "Productivity",
+      "integrationType": "hosted_connector",
       "keywords": [
         "notion",
         "documentation",
@@ -853,6 +736,7 @@
       "displayName": "NVIDIA",
       "description": "Skills for NVIDIAs ecosystem spans GPU acceleration, CUDA, AI agents, inference, robotics, Physical AI, Omniverse, and simulation. This plugin helps you understand the pieces, choose a path, validate your setup, and build practical NVIDIA-powered workflows.",
       "category": "Developer Tools",
+      "integrationType": "local_skills",
       "keywords": [
         "nvidia",
         "gpu",
@@ -897,99 +781,90 @@
       }
     },
     {
-      "slug": "openai-developers",
-      "version": "1.2.2",
-      "displayName": "OpenAI Developers",
-      "description": "Build with OpenAI APIs, Agents SDK, and Nap Apps, and create and save OpenAI API keys from Nap.",
+      "slug": "plugin-eval",
+      "version": "0.1.2",
+      "displayName": "Plugin Eval",
+      "description": "Evaluate Nap skills and plugins from chat with a beginner-friendly start command, local-first reports, token budget explanations, and guided benchmarking.",
       "category": "Developer Tools",
+      "integrationType": "local_skills",
       "keywords": [
-        "openai-platform",
-        "api-key",
-        "agents-sdk",
-        "agents",
-        "chatgpt-apps",
-        "apps-sdk",
-        "mcp",
-        "submissions",
-        "codex"
+        "codex",
+        "plugin",
+        "skill",
+        "evaluation",
+        "quality",
+        "budget"
       ],
       "installationPolicy": "AVAILABLE",
       "authenticationPolicy": "ON_INSTALL",
       "interface": {
-        "displayName": "OpenAI Developers",
-        "shortDescription": "Develop AI apps, agents, and Nap Apps with OpenAI best practices",
-        "longDescription": "Use OpenAI Developers in Nap to build AI applications, agents, and Nap Apps with OpenAI docs, the OpenAI API, Apps SDK, and Agents SDK. Connect to the OpenAI Platform (platform.openai.com) and see your Nap-built apps work right out of the box with real OpenAI API keys. Run and locally deploy Agents SDK projects through the Deployment Manager, scaffold Nap Apps, and prepare Nap Apps submission artifacts.",
+        "displayName": "Plugin Eval",
+        "shortDescription": "Start from chat, then evaluate or benchmark locally",
+        "longDescription": "Ask Nap to evaluate a plugin or skill, give you a full analysis of a named plugin such as game-studio, explain why it scored that way, show what to fix first, explain its token budget, measure real token usage, benchmark a plugin, or tell you what to run next. Plugin Eval keeps the path engineer-friendly: start with a natural chat request, then use the local `plugin-eval start` entrypoint or the routed workflow command it recommends.",
         "category": "Developer Tools",
         "capabilities": [
           "Interactive",
-          "Read",
           "Write"
         ],
         "websiteURL": null,
         "privacyPolicyURL": null,
         "termsOfServiceURL": null,
-        "brandColor": "#10A37F",
+        "brandColor": "#0F766E",
         "defaultPrompt": [
-          "Create an OpenAI API key to use in this project",
-          "Build an agent with the Agents SDK",
-          "Build a Nap app from my local MCP server and widget idea."
+          "Give me an analysis of the game studio plugin.",
+          "Evaluate this plugin.",
+          "Why did this score that way?"
         ]
       },
-      "connectorIds": [
-        "nap_connector_d5ccddc9ec53fbbc"
-      ],
+      "connectorIds": [],
       "surfaces": {
-        "apps": true,
-        "mcp": true,
+        "apps": false,
+        "mcp": false,
         "skills": true
       }
     },
     {
-      "slug": "posthog",
-      "version": "0.1.2",
-      "displayName": "PostHog",
-      "description": "Query product analytics and manage feature flags, experiments, and errors in PostHog.",
-      "category": "Data & Analytics",
+      "slug": "remotion",
+      "version": "1.0.2",
+      "displayName": "Remotion",
+      "description": "Remotion video creation skills — best practices, animations, audio, captions, 3D, and more for building programmatic videos with React.",
+      "category": "Creativity",
+      "integrationType": "local_skills",
       "keywords": [
-        "posthog",
-        "analytics",
-        "product-analytics",
-        "feature-flags",
-        "experiments",
-        "error-tracking",
-        "session-replay",
-        "surveys",
-        "llm-analytics",
-        "hogql",
-        "developer-tools"
+        "remotion",
+        "video",
+        "react",
+        "animation",
+        "composition",
+        "rendering",
+        "ffmpeg",
+        "captions",
+        "audio"
       ],
       "installationPolicy": "AVAILABLE",
       "authenticationPolicy": "ON_INSTALL",
       "interface": {
-        "displayName": "PostHog",
-        "shortDescription": "Query analytics, flags, experiments, and errors",
-        "longDescription": "Bring PostHog into Nap and Nap. Ask product-analytics questions in plain language and run HogQL, create and manage feature flags, launch and read experiments, triage error-tracking issues, explore session replays and surveys, inspect LLM analytics, and build dashboards — all grounded in your real PostHog data. With the PostHog app connected, the assistant reasons about your product alongside your code and decisions, and discovers the right PostHog tools and skills at runtime instead of relying on stale knowledge.",
-        "category": "Data & Analytics",
+        "displayName": "Remotion",
+        "shortDescription": "Create motion graphics from prompts",
+        "longDescription": "Build videos programmatically with Remotion and React. Covers animations, timing, audio, captions, 3D, transitions, charts, text effects, and more.",
+        "category": "Creativity",
         "capabilities": [
-          "Interactive",
           "Read",
           "Write"
         ],
-        "websiteURL": "https://posthog.com",
-        "privacyPolicyURL": "https://posthog.com/privacy",
-        "termsOfServiceURL": "https://posthog.com/terms",
-        "brandColor": "#1D4AFF",
+        "websiteURL": "https://remotion.dev",
+        "privacyPolicyURL": "https://remotion.pro/privacy",
+        "termsOfServiceURL": "https://remotion.pro/terms",
+        "brandColor": "#0B84F3",
         "defaultPrompt": [
-          "Show me signups this month",
-          "Create a feature flag for the new checkout",
-          "Why are users dropping off in onboarding?"
+          "Create an animated chart with 5 bars",
+          "Make an animated call-to-action subscribe button for our YouTube channel",
+          "Use Remotion to add captions and audio to a video composition."
         ]
       },
-      "connectorIds": [
-        "nap_connector_0ca20454a2328317"
-      ],
+      "connectorIds": [],
       "surfaces": {
-        "apps": true,
+        "apps": false,
         "mcp": false,
         "skills": true
       }
@@ -1000,6 +875,7 @@
       "displayName": "Render",
       "description": "Skills for deploying, debugging, monitoring, and migrating apps on Render.",
       "category": "Developer Tools",
+      "integrationType": "local_skills",
       "keywords": [
         "render",
         "deploy",
@@ -1037,77 +913,12 @@
       }
     },
     {
-      "slug": "replit",
-      "version": "1.0.2",
-      "displayName": "Replit",
-      "description": "Work with Replit projects, apps, deployments, and workspace context",
-      "category": "Developer Tools",
-      "keywords": [],
-      "installationPolicy": "AVAILABLE",
-      "authenticationPolicy": "ON_INSTALL",
-      "interface": {
-        "displayName": "Replit",
-        "shortDescription": "Work with Replit projects, apps, deployments, and workspace context",
-        "longDescription": "Work with Replit projects, apps, deployments, and workspace context",
-        "category": "Developer Tools",
-        "capabilities": [],
-        "websiteURL": "https://replit.com",
-        "privacyPolicyURL": "https://replit.com/site/privacy",
-        "termsOfServiceURL": "https://replit.com/site/terms",
-        "brandColor": "#FD5402",
-        "defaultPrompt": [
-          "Find my Replit projects and summarize the most recent activity.",
-          "Open a Replit workspace and explain the app structure.",
-          "Review Replit deployments for this project and flag issues."
-        ]
-      },
-      "connectorIds": [
-        "nap_connector_e837f81dedcc2124"
-      ],
-      "surfaces": {
-        "apps": true,
-        "mcp": false,
-        "skills": false
-      }
-    },
-    {
-      "slug": "sendgrid",
-      "version": "0.1.2",
-      "displayName": "SendGrid",
-      "description": "Connector for interacting with the SendGrid email API.",
-      "category": "Developer Tools",
-      "keywords": [],
-      "installationPolicy": "AVAILABLE",
-      "authenticationPolicy": "ON_INSTALL",
-      "interface": {
-        "displayName": "SendGrid",
-        "shortDescription": "Connector for interacting with the SendGrid email API.",
-        "longDescription": "Connector for interacting with the SendGrid email API.",
-        "category": "Developer Tools",
-        "capabilities": [],
-        "websiteURL": "https://sendgrid.com/",
-        "privacyPolicyURL": "https://www.twilio.com/legal/privacy",
-        "termsOfServiceURL": null,
-        "brandColor": null,
-        "defaultPrompt": [
-          "Review email metrics and summarize deliverability"
-        ]
-      },
-      "connectorIds": [
-        "nap_connector_55d279ba98afa38b"
-      ],
-      "surfaces": {
-        "apps": true,
-        "mcp": false,
-        "skills": false
-      }
-    },
-    {
       "slug": "sentry",
       "version": "0.1.2",
       "displayName": "Sentry",
       "description": "Inspect recent issues and events in Sentry from Nap.",
       "category": "Developer Tools",
+      "integrationType": "local_skills",
       "keywords": [
         "sentry",
         "observability",
@@ -1145,6 +956,7 @@
       "displayName": "Slack",
       "description": "Work with Slack using the configured Slack integration.",
       "category": "Communication",
+      "integrationType": "hosted_connector",
       "keywords": [
         "slack",
         "chat",
@@ -1179,43 +991,12 @@
       }
     },
     {
-      "slug": "statsig",
-      "version": "2.0.2",
-      "displayName": "Statsig",
-      "description": "Bring your Statsig workspace into Nap.",
-      "category": "Developer Tools",
-      "keywords": [],
-      "installationPolicy": "AVAILABLE",
-      "authenticationPolicy": "ON_INSTALL",
-      "interface": {
-        "displayName": "Statsig",
-        "shortDescription": "Bring your Statsig workspace into Nap.",
-        "longDescription": "Bring your Statsig workspace into Nap. Product builders can now explore, manage, and create Statsig experiments, feature gates, dynamic configs, and more directly in Nap conversations.\n\nAsk things like:\n“Move this experiment to 50% rollout.”\n“Turn on this feature gate for all users.”\n“Show me which dynamic configs changed this week.”\n\"Explain how the DAU metric is defined.”\n\nYou can both read and write to Statsig: inspect experiment settings, read metric definitions, update allocations, toggle feature flags, edit targeting rules, and modify dynamic config values directly from Nap.\n\nThe app connects through Statsig’s MCP server and honors your existing Statsig permissions, so you only see and change what you’re authorized to access—across projects, environments, and teams.",
-        "category": "Developer Tools",
-        "capabilities": [],
-        "websiteURL": "https://statsig.com",
-        "privacyPolicyURL": "https://www.statsig.com/privacy",
-        "termsOfServiceURL": "https://www.statsig.com/enterprise-terms",
-        "brandColor": null,
-        "defaultPrompt": [
-          "Analyze results of Statsig experiment shorter_blog_titles"
-        ]
-      },
-      "connectorIds": [
-        "nap_connector_3f13b6162b2cb914"
-      ],
-      "surfaces": {
-        "apps": true,
-        "mcp": false,
-        "skills": false
-      }
-    },
-    {
       "slug": "stripe",
       "version": "1.0.2",
       "displayName": "Stripe",
       "description": "Payments and business tools",
       "category": "Finance",
+      "integrationType": "hosted_connector",
       "keywords": [],
       "installationPolicy": "AVAILABLE",
       "authenticationPolicy": "ON_INSTALL",
@@ -1248,6 +1029,7 @@
       "displayName": "Supabase",
       "description": "Access your Supabase projects and perform tasks like managing tables, fetching config, and querying data.",
       "category": "Developer Tools",
+      "integrationType": "hosted_connector",
       "keywords": [
         "supabase",
         "postgres",
@@ -1286,11 +1068,57 @@
       }
     },
     {
+      "slug": "superpowers",
+      "version": "5.1.3",
+      "displayName": "Superpowers",
+      "description": "An agentic skills framework & software development methodology that works: planning, TDD, debugging, and collaboration workflows.",
+      "category": "Developer Tools",
+      "integrationType": "local_skills",
+      "keywords": [
+        "brainstorming",
+        "subagent-driven-development",
+        "skills",
+        "planning",
+        "tdd",
+        "debugging",
+        "code-review",
+        "workflow"
+      ],
+      "installationPolicy": "AVAILABLE",
+      "authenticationPolicy": "ON_INSTALL",
+      "interface": {
+        "displayName": "Superpowers",
+        "shortDescription": "Planning, TDD, debugging, and delivery workflows for coding agents",
+        "longDescription": "Use Superpowers to guide agent work through brainstorming, implementation planning, test-driven development, systematic debugging, parallel execution, code review, and finish-the-branch workflows.",
+        "category": "Developer Tools",
+        "capabilities": [
+          "Interactive",
+          "Read",
+          "Write"
+        ],
+        "websiteURL": "https://github.com/obra/superpowers",
+        "privacyPolicyURL": "https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement",
+        "termsOfServiceURL": "https://docs.github.com/en/site-policy/github-terms/github-terms-of-service",
+        "brandColor": "#F59E0B",
+        "defaultPrompt": [
+          "I've got an idea for something I'd like to build.",
+          "Let's add a feature to this project."
+        ]
+      },
+      "connectorIds": [],
+      "surfaces": {
+        "apps": false,
+        "mcp": false,
+        "skills": true
+      }
+    },
+    {
       "slug": "temporal",
       "version": "0.2.2",
       "displayName": "Temporal",
       "description": "Comprehensive skill for the entire Temporal lifecycle — developing applications, using the Temporal CLI, running and managing Temporal Server, and working with Temporal Cloud.",
       "category": "Developer Tools",
+      "integrationType": "local_skills",
       "keywords": [
         "temporal",
         "workflow",
@@ -1334,6 +1162,7 @@
       "displayName": "Test Android Apps",
       "description": "Test Android apps with emulator workflows for reproduction, screenshots, UI inspection, log capture, and performance profiling.",
       "category": "Developer Tools",
+      "integrationType": "local_skills",
       "keywords": [
         "android",
         "adb",
@@ -1380,6 +1209,7 @@
       "displayName": "Twilio Developer Kit",
       "description": "Twilio Skills provide procedural knowledge for AI coding agents — which APIs to use, in what order, and what to avoid. Covers Messaging, Voice, Verify, SendGrid, and 30+ products.",
       "category": "Developer Tools",
+      "integrationType": "local_skills",
       "keywords": [
         "twilio",
         "sms",
@@ -1434,6 +1264,7 @@
       "displayName": "Vercel",
       "description": "Build and deploy web apps and agents",
       "category": "Developer Tools",
+      "integrationType": "hosted_connector",
       "keywords": [
         "vercel",
         "nextjs",
@@ -1476,6 +1307,52 @@
       ],
       "surfaces": {
         "apps": true,
+        "mcp": false,
+        "skills": true
+      }
+    },
+    {
+      "slug": "zotero",
+      "version": "0.1.2",
+      "displayName": "Zotero",
+      "description": "Work with Zotero from Nap: search your library, export BibTeX, insert citations, and import references through the Zotero desktop app.",
+      "category": "Education & Research",
+      "integrationType": "local_skills",
+      "keywords": [
+        "zotero",
+        "citations",
+        "bibliography",
+        "bibtex",
+        "references",
+        "research",
+        "papers",
+        "latex"
+      ],
+      "installationPolicy": "AVAILABLE",
+      "authenticationPolicy": "ON_INSTALL",
+      "interface": {
+        "displayName": "Zotero",
+        "shortDescription": "Find papers and add citations from Zotero",
+        "longDescription": "Connect Nap to your Zotero desktop library so it can find saved papers, export BibTeX, add citation keys to drafts, read indexed attachment text when you ask, and import new reference records into Zotero with your approval.",
+        "category": "Education & Research",
+        "capabilities": [
+          "Interactive",
+          "Read",
+          "Write"
+        ],
+        "websiteURL": null,
+        "privacyPolicyURL": null,
+        "termsOfServiceURL": null,
+        "brandColor": "#EF4444",
+        "defaultPrompt": [
+          "@Zotero find papers in my library about transformers and add citations to my draft",
+          "@Zotero export my Zotero library to references.bib",
+          "@Zotero search my Zotero library and show the BibTeX keys"
+        ]
+      },
+      "connectorIds": [],
+      "surfaces": {
+        "apps": false,
         "mcp": false,
         "skills": true
       }

@@ -2,9 +2,6 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { normalizeInventory } from "../lib/mcp/inventory";
-import { registerConnectorAdapter } from "../lib/connectors/sdk";
-
-registerConnectorAdapter({ key: "github.create_issue", execute: async () => ({}) });
 
 test("MCP inventory namespaces tools and preserves safety annotations", () => {
     const tools = normalizeInventory([{

@@ -17,11 +17,16 @@ export function validateSourceCatalog() {
         throw new SourceCatalogError("Unsupported plugin catalog schema version.");
     }
 
-    const approved = new Set(includedPluginScopeEntries().map((entry) => entry.plugin));
+    const approvedEntries = includedPluginScopeEntries();
+    const approved = new Map(approvedEntries.map((entry) => [entry.plugin, entry]));
     const seen = new Set<string>();
     for (const plugin of catalogJson.plugins) {
-        if (!approved.has(plugin.slug)) {
+        const scopeEntry = approved.get(plugin.slug);
+        if (!scopeEntry) {
             throw new SourceCatalogError(`Catalog contains unapproved plugin ${plugin.slug}.`);
+        }
+        if (plugin.integrationType !== scopeEntry.integrationType) {
+            throw new SourceCatalogError(`Catalog integration type does not match scope for ${plugin.slug}.`);
         }
         if (seen.has(plugin.slug)) {
             throw new SourceCatalogError(`Catalog contains duplicate plugin ${plugin.slug}.`);
@@ -32,7 +37,7 @@ export function validateSourceCatalog() {
         seen.add(plugin.slug);
     }
 
-    if (seen.size !== approved.size || [...approved].some((slug) => !seen.has(slug))) {
+    if (seen.size !== approved.size || [...approved.keys()].some((slug) => !seen.has(slug))) {
         throw new SourceCatalogError("Catalog does not exactly match the approved plugin scope.");
     }
 }

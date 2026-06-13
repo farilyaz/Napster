@@ -12,20 +12,18 @@ type ConnectorAccountRow = {
     provider_account_id: string;
     connector_definitions: {
         connector_key: string;
+        provider: string;
         revocation_url: string | null;
         configuration: {
-            clientId?: string;
-            clientSecretArn?: string;
             revocationClientAuth?: "client_secret_basic" | "client_secret_post" | "none";
             revocationTokenParam?: string;
         } | null;
     };
     connector_credentials: {
         ciphertext: string;
-        encrypted_data_key: string;
         nonce: string;
         encryption_algorithm: "AES-256-GCM";
-        kms_key_id: string;
+        key_version: string;
     } | null;
 };
 
@@ -55,7 +53,7 @@ export async function revokeConnectorAccount(
 async function readOwnedAccount(admin: SupabaseAdmin, context: ProxyAuthContext, accountId: string) {
     let query = admin
         .from("connector_accounts")
-        .select("id, profile_id, organization_id, provider_account_id, connector_definitions!inner(connector_key, revocation_url, configuration), connector_credentials(ciphertext, encrypted_data_key, nonce, encryption_algorithm, kms_key_id)")
+        .select("id, profile_id, organization_id, provider_account_id, connector_definitions!inner(connector_key, provider, revocation_url, configuration), connector_credentials(ciphertext, nonce, encryption_algorithm, key_version)")
         .eq("id", accountId)
         .is("revoked_at", null);
     query = context.organizationId
@@ -92,7 +90,7 @@ async function revokeAtProvider(account: ConnectorAccountRow) {
     const configuration = connector.configuration || {};
     const body = new URLSearchParams({ [configuration.revocationTokenParam || "token"]: token });
     const headers = new Headers({ Accept: "application/json", "Content-Type": "application/x-www-form-urlencoded" });
-    await applyClientAuthentication(configuration, body, headers);
+    await applyClientAuthentication(connector.provider, configuration, body, headers);
     const response = await fetch(endpoint, { method: "POST", headers, body, signal: AbortSignal.timeout(15_000) });
     if (!response.ok) {
         throw new ProxyAuthError(502, "provider_revocation_failed", "Provider credential revocation failed.");
@@ -100,20 +98,18 @@ async function revokeAtProvider(account: ConnectorAccountRow) {
 }
 
 async function applyClientAuthentication(
+    provider: string,
     configuration: NonNullable<ConnectorAccountRow["connector_definitions"]["configuration"]>,
     body: URLSearchParams,
     headers: Headers
 ) {
     const method = configuration.revocationClientAuth || "none";
     if (method === "none") return;
-    if (!configuration.clientId || !configuration.clientSecretArn) {
-        throw new ProxyAuthError(503, "connector_revocation_not_configured", "Connector revocation is not configured.");
-    }
-    const { clientSecret } = await loadProviderOAuthSecret(configuration.clientSecretArn);
+    const { clientId, clientSecret } = loadProviderOAuthSecret(provider);
     if (method === "client_secret_basic") {
-        headers.set("Authorization", `Basic ${Buffer.from(`${configuration.clientId}:${clientSecret}`).toString("base64")}`);
+        headers.set("Authorization", `Basic ${Buffer.from(`${clientId}:${clientSecret}`).toString("base64")}`);
     } else {
-        body.set("client_id", configuration.clientId);
+        body.set("client_id", clientId);
         body.set("client_secret", clientSecret);
     }
 }
@@ -131,10 +127,9 @@ function parseStoredTokens(value: Uint8Array): StoredTokens {
 function credentialEnvelope(row: NonNullable<ConnectorAccountRow["connector_credentials"]>): EncryptedCredential {
     return {
         ciphertext: parseBytea(row.ciphertext),
-        encryptedDataKey: parseBytea(row.encrypted_data_key),
         nonce: parseBytea(row.nonce),
         encryptionAlgorithm: row.encryption_algorithm,
-        kmsKeyId: row.kms_key_id,
+        keyVersion: row.key_version,
     };
 }
 

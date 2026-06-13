@@ -4,7 +4,7 @@ import { sourceCatalogPlugin, sourceCatalogPlugins, validateSourceCatalog } from
 
 test("source catalog exactly matches the approved scope", () => {
     assert.doesNotThrow(validateSourceCatalog);
-    assert.equal(sourceCatalogPlugins().length, 35);
+    assert.equal(sourceCatalogPlugins().length, 30);
 });
 
 test("source catalog contains only Nap connector identifiers", () => {
@@ -30,4 +30,15 @@ test("source catalog exposes provider metadata for approved plugins", () => {
     assert.equal(linear?.displayName, "Linear");
     assert.equal(linear?.interface.websiteURL, "https://linear.app/");
     assert.equal(sourceCatalogPlugin("alpaca"), null);
+});
+
+test("local skill plugins never expose hosted app connectors", () => {
+    const localPlugins = sourceCatalogPlugins().filter(
+        (plugin) => plugin.integrationType === "local_skills"
+    );
+
+    assert.equal(localPlugins.length, 21);
+    assert.equal(localPlugins.every((plugin) => plugin.connectorIds.length === 0), true);
+    assert.equal(localPlugins.every((plugin) => plugin.surfaces.apps === false), true);
+    assert.equal(localPlugins.every((plugin) => plugin.surfaces.mcp === false), true);
 });

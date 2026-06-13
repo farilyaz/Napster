@@ -1,0 +1,31 @@
+-- Seed the additional pure-local skill packages in the Nap 30 milestone.
+
+insert into public.plugin_catalog (
+  slug, display_name, description, category, scope_status, certification_status, integration_type,
+  developer_name, homepage_url, privacy_policy_url, terms_url, metadata
+)
+values
+  ('build-web-apps', 'Build Web Apps', 'Build web apps with frontend asset design, browser testing, UI components, payments, and database guidance.', 'Developer Tools', 'included', 'certified', 'local_skills', 'Nap', null, null, null, '{"keywords":["build-web-apps","build","product-apps","frontend","image-generation","browser-testing","frontend-debugging","stripe","supabase","shadcn","full-stack","frontend-qa"],"surfaces":{"apps":false,"mcp":false,"skills":true},"localPrerequisites":true}'::jsonb),
+  ('build-web-data-visualization', 'Build Web Data Visualization', 'Design, critique, implement, test, and export web data visualizations in Nap, including charts, maps, dashboards, Gantt, UML, scrollytelling, reports, slides, mobile views, shareable state, and advanced WebGL concepts.', 'Developer Tools', 'included', 'certified', 'local_skills', 'Nap', null, null, null, '{"keywords":["build-web-data-visualization","web-data-visualization","data-visualization","charts","dashboards","maps","geospatial","vega-lite","observable-plot","d3","canvas","webgl","threejs","react","nextjs","typescript","svg","accessibility","testing","visual-regression","reports","slides","infographics","scrollytelling","parallax","gantt","uml","software-architecture","graph-layout","node-link","mobile","responsive","shareable-state","visual-design","visual-design-contract","color-contrast","uncertainty","export","diagrams","operational-workspaces","humanitarian","geopolitical"],"surfaces":{"apps":false,"mcp":false,"skills":true},"localPrerequisites":true}'::jsonb),
+  ('game-studio', 'Game Studio', 'Design, prototype, and ship browser games with guided 2D and 3D workflows, asset pipelines, and playtesting support.', 'Developer Tools', 'included', 'certified', 'local_skills', 'Nap', null, null, null, '{"keywords":["games","phaser","threejs","react-three-fiber","gltf","rapier","webgl","sprites","playtest"],"surfaces":{"apps":false,"mcp":false,"skills":true},"localPrerequisites":true}'::jsonb),
+  ('hyperframes', 'HyperFrames by HeyGen', 'Write HTML, render video. Compositions, GSAP animations, captions, voiceovers, audio-reactive visuals, and website-to-video capture for HyperFrames.', 'Creativity', 'included', 'certified', 'local_skills', 'Nap', 'https://hyperframes.heygen.com', null, null, '{"keywords":["hyperframes","video","html","gsap","animation","composition","rendering","captions","tts","audio-reactive"],"surfaces":{"apps":false,"mcp":false,"skills":true},"localPrerequisites":true}'::jsonb),
+  ('magicpath', 'MagicPath', 'Use MagicPath to find, inspect, install, create, and edit UI components from Nap.', 'Developer Tools', 'included', 'certified', 'local_skills', 'Nap', 'https://www.magicpath.ai/', 'https://www.magicpath.ai/privacy', 'https://www.magicpath.ai/terms', '{"keywords":["magicpath","codex","ui-components","design","react","tailwind"],"surfaces":{"apps":false,"mcp":false,"skills":true},"localPrerequisites":true}'::jsonb),
+  ('mixpanel-headless', 'Mixpanel Headless', 'Analyze Mixpanel data with the mixpanel_headless Python SDK and Nap skills.', 'Data & Analytics', 'included', 'certified', 'local_skills', 'Nap', 'https://mixpanel.com/home', 'https://mixpanel.com/legal/privacy-policy/', 'https://mixpanel.com/legal/terms-of-use/', '{"keywords":["mixpanel","analytics","product-analytics","python","data-science","funnels","retention","flows","dashboards"],"surfaces":{"apps":false,"mcp":false,"skills":true},"localPrerequisites":true}'::jsonb),
+  ('plugin-eval', 'Plugin Eval', 'Evaluate Nap skills and plugins from chat with a beginner-friendly start command, local-first reports, token budget explanations, and guided benchmarking.', 'Developer Tools', 'included', 'certified', 'local_skills', 'Nap', null, null, null, '{"keywords":["codex","plugin","skill","evaluation","quality","budget"],"surfaces":{"apps":false,"mcp":false,"skills":true},"localPrerequisites":true}'::jsonb),
+  ('remotion', 'Remotion', 'Remotion video creation skills — best practices, animations, audio, captions, 3D, and more for building programmatic videos with React.', 'Creativity', 'included', 'certified', 'local_skills', 'Nap', 'https://remotion.dev', 'https://remotion.pro/privacy', 'https://remotion.pro/terms', '{"keywords":["remotion","video","react","animation","composition","rendering","ffmpeg","captions","audio"],"surfaces":{"apps":false,"mcp":false,"skills":true},"localPrerequisites":true}'::jsonb),
+  ('superpowers', 'Superpowers', 'An agentic skills framework & software development methodology that works: planning, TDD, debugging, and collaboration workflows.', 'Developer Tools', 'included', 'certified', 'local_skills', 'Nap', 'https://github.com/obra/superpowers', 'https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement', 'https://docs.github.com/en/site-policy/github-terms/github-terms-of-service', '{"keywords":["brainstorming","subagent-driven-development","skills","planning","tdd","debugging","code-review","workflow"],"surfaces":{"apps":false,"mcp":false,"skills":true},"localPrerequisites":true}'::jsonb),
+  ('zotero', 'Zotero', 'Work with Zotero from Nap: search your library, export BibTeX, insert citations, and import references through the Zotero desktop app.', 'Education & Research', 'included', 'certified', 'local_skills', 'Nap', null, null, null, '{"keywords":["zotero","citations","bibliography","bibtex","references","research","papers","latex"],"surfaces":{"apps":false,"mcp":false,"skills":true},"localPrerequisites":true}'::jsonb)
+on conflict (slug) do update set
+  display_name = excluded.display_name,
+  description = excluded.description,
+  category = excluded.category,
+  scope_status = 'included',
+  certification_status = 'certified',
+  integration_type = 'local_skills',
+  developer_name = excluded.developer_name,
+  homepage_url = excluded.homepage_url,
+  privacy_policy_url = excluded.privacy_policy_url,
+  terms_url = excluded.terms_url,
+  metadata = excluded.metadata,
+  updated_at = now();
+

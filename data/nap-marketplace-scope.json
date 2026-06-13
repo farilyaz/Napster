@@ -2,1047 +2,1220 @@
   "schemaVersion": 1,
   "expectedCounts": {
     "total": 173,
-    "included": 35,
-    "excluded": 138
+    "included": 30,
+    "excluded": 143
   },
   "plugins": [
     {
       "plugin": "actively",
       "category": "Business & Operations",
       "status": "excluded",
-      "reason": "outside_software_development_scope"
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "aiera",
       "category": "Finance",
       "status": "excluded",
-      "reason": "outside_software_development_scope"
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "airtable",
       "category": "Productivity",
       "status": "excluded",
-      "reason": "outside_current_top35_scope"
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "alation",
       "category": "Data & Analytics",
       "status": "excluded",
-      "reason": "outside_current_top35_scope"
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "alpaca",
       "category": "Finance",
       "status": "excluded",
-      "reason": "outside_software_development_scope"
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "amplitude",
       "category": "Data & Analytics",
       "status": "excluded",
-      "reason": "outside_current_top35_scope"
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "apollo",
       "category": "Business & Operations",
       "status": "excluded",
-      "reason": "outside_software_development_scope"
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "asana",
       "category": "Productivity",
       "status": "excluded",
-      "reason": "outside_current_top35_scope"
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "atlassian-rovo",
       "category": "Productivity",
-      "status": "included",
-      "reason": "top35_developer_marketplace_scope"
+      "status": "excluded",
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "attio",
       "category": "Business & Operations",
       "status": "excluded",
-      "reason": "outside_software_development_scope"
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "base44",
       "category": "Developer Tools",
-      "status": "included",
-      "reason": "top35_developer_marketplace_scope"
+      "status": "excluded",
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "binance",
       "category": "Finance",
       "status": "excluded",
-      "reason": "outside_software_development_scope"
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "biorender",
       "category": "Creativity",
       "status": "excluded",
-      "reason": "outside_software_development_scope"
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "box",
       "category": "Productivity",
       "status": "excluded",
-      "reason": "outside_current_top35_scope"
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "brand24",
       "category": "Productivity",
       "status": "excluded",
-      "reason": "outside_software_development_scope"
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "brex",
       "category": "Finance",
       "status": "excluded",
-      "reason": "outside_software_development_scope"
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "brighthire",
       "category": "Productivity",
       "status": "excluded",
-      "reason": "outside_software_development_scope"
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "build-ios-apps",
       "category": "Developer Tools",
-      "status": "included",
-      "reason": "top35_developer_marketplace_scope"
+      "status": "excluded",
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "build-macos-apps",
       "category": "Developer Tools",
       "status": "included",
-      "reason": "top35_developer_marketplace_scope"
+      "reason": "nap_30_plugin_milestone",
+      "integrationType": "local_skills"
     },
     {
       "plugin": "build-web-apps",
       "category": "Developer Tools",
-      "status": "excluded",
-      "reason": "outside_current_top35_scope"
+      "status": "included",
+      "reason": "nap_30_plugin_milestone",
+      "integrationType": "local_skills"
     },
     {
       "plugin": "build-web-data-visualization",
       "category": "Developer Tools",
-      "status": "excluded",
-      "reason": "outside_current_top35_scope"
+      "status": "included",
+      "reason": "nap_30_plugin_milestone",
+      "integrationType": "local_skills"
     },
     {
       "plugin": "calendly",
       "category": "Productivity",
       "status": "excluded",
-      "reason": "outside_current_top35_scope"
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "canva",
       "category": "Creativity",
       "status": "excluded",
-      "reason": "outside_current_top35_scope"
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "carta-crm",
       "category": "Business & Operations",
       "status": "excluded",
-      "reason": "outside_software_development_scope"
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "catalyst-by-zoho",
       "category": "Developer Tools",
       "status": "excluded",
-      "reason": "outside_current_top35_scope"
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "cb-insights",
       "category": "Finance",
       "status": "excluded",
-      "reason": "outside_software_development_scope"
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "channel99",
       "category": "Productivity",
       "status": "excluded",
-      "reason": "outside_software_development_scope"
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "chronograph",
       "category": "Finance",
       "status": "excluded",
-      "reason": "outside_software_development_scope"
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "circleback",
       "category": "Communication",
       "status": "excluded",
-      "reason": "outside_current_top35_scope"
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "circleci",
       "category": "Developer Tools",
       "status": "included",
-      "reason": "top35_developer_marketplace_scope"
+      "reason": "nap_30_plugin_milestone",
+      "integrationType": "local_skills"
     },
     {
       "plugin": "clay",
       "category": "Business & Operations",
       "status": "excluded",
-      "reason": "outside_software_development_scope"
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "clickup",
       "category": "Productivity",
       "status": "excluded",
-      "reason": "outside_current_top35_scope"
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "close",
       "category": "Business & Operations",
       "status": "excluded",
-      "reason": "outside_software_development_scope"
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "cloudflare",
       "category": "Developer Tools",
-      "status": "included",
-      "reason": "top35_developer_marketplace_scope"
+      "status": "excluded",
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "cloudinary",
       "category": "Developer Tools",
       "status": "excluded",
-      "reason": "outside_current_top35_scope"
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "coderabbit",
       "category": "Developer Tools",
       "status": "included",
-      "reason": "top35_developer_marketplace_scope"
+      "reason": "nap_30_plugin_milestone",
+      "integrationType": "local_skills"
     },
     {
       "plugin": "codex-security",
       "category": "Security",
       "status": "included",
-      "reason": "top35_developer_marketplace_scope"
+      "reason": "nap_30_plugin_milestone",
+      "integrationType": "local_skills"
     },
     {
       "plugin": "cogedim",
       "category": "Other",
       "status": "excluded",
-      "reason": "outside_software_development_scope"
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "common-room",
       "category": "Productivity",
       "status": "excluded",
-      "reason": "outside_software_development_scope"
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "conductor",
       "category": "Productivity",
       "status": "excluded",
-      "reason": "outside_current_top35_scope"
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "convex",
       "category": "Developer Tools",
-      "status": "included",
-      "reason": "top35_developer_marketplace_scope"
+      "status": "excluded",
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "coupler-io",
       "category": "Data & Analytics",
       "status": "excluded",
-      "reason": "outside_current_top35_scope"
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "coveo",
       "category": "Productivity",
       "status": "excluded",
-      "reason": "outside_current_top35_scope"
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "cube",
       "category": "Finance",
       "status": "excluded",
-      "reason": "outside_software_development_scope"
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "daloopa",
       "category": "Finance",
       "status": "excluded",
-      "reason": "outside_software_development_scope"
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "datadog",
       "category": "Developer Tools",
-      "status": "included",
-      "reason": "top35_developer_marketplace_scope"
+      "status": "excluded",
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "datasite",
       "category": "Productivity",
       "status": "excluded",
-      "reason": "outside_software_development_scope"
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "deepnote",
       "category": "Data & Analytics",
       "status": "excluded",
-      "reason": "outside_current_top35_scope"
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "demandbase",
       "category": "Business & Operations",
       "status": "excluded",
-      "reason": "outside_software_development_scope"
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "dnb-finance-analytics",
       "category": "Finance",
       "status": "excluded",
-      "reason": "outside_software_development_scope"
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "docket",
       "category": "Productivity",
       "status": "excluded",
-      "reason": "outside_software_development_scope"
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "docusign",
       "category": "Productivity",
       "status": "excluded",
-      "reason": "outside_current_top35_scope"
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "domotz-preview",
       "category": "Productivity",
       "status": "excluded",
-      "reason": "outside_current_top35_scope"
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "dovetail",
       "category": "Productivity",
       "status": "excluded",
-      "reason": "outside_current_top35_scope"
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "dow-jones-factiva",
       "category": "Education & Research",
       "status": "excluded",
-      "reason": "outside_software_development_scope"
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "egnyte",
       "category": "Productivity",
       "status": "excluded",
-      "reason": "outside_current_top35_scope"
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "expo",
       "category": "Developer Tools",
       "status": "included",
-      "reason": "top35_developer_marketplace_scope"
+      "reason": "nap_30_plugin_milestone",
+      "integrationType": "local_skills"
     },
     {
       "plugin": "factset",
       "category": "Finance",
       "status": "excluded",
-      "reason": "outside_software_development_scope"
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "fal",
       "category": "Creativity",
       "status": "excluded",
-      "reason": "outside_current_top35_scope"
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "figma",
       "category": "Creativity",
       "status": "included",
-      "reason": "top35_developer_marketplace_scope"
+      "reason": "nap_30_plugin_milestone",
+      "integrationType": "hosted_connector"
     },
     {
       "plugin": "finn",
       "category": "Travel",
       "status": "excluded",
-      "reason": "outside_software_development_scope"
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "fireflies",
       "category": "Communication",
       "status": "excluded",
-      "reason": "outside_current_top35_scope"
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "fiscal-ai",
       "category": "Finance",
       "status": "excluded",
-      "reason": "outside_software_development_scope"
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "fyxer",
       "category": "Communication",
       "status": "excluded",
-      "reason": "outside_current_top35_scope"
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "game-studio",
       "category": "Developer Tools",
-      "status": "excluded",
-      "reason": "outside_current_top35_scope"
+      "status": "included",
+      "reason": "nap_30_plugin_milestone",
+      "integrationType": "local_skills"
     },
     {
       "plugin": "github",
       "category": "Developer Tools",
       "status": "included",
-      "reason": "top35_developer_marketplace_scope"
+      "reason": "nap_30_plugin_milestone",
+      "integrationType": "hosted_connector"
     },
     {
       "plugin": "gmail",
       "category": "Communication",
       "status": "excluded",
-      "reason": "outside_current_top35_scope"
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "google-calendar",
       "category": "Productivity",
       "status": "excluded",
-      "reason": "outside_current_top35_scope"
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "google-drive",
       "category": "Productivity",
       "status": "included",
-      "reason": "top35_developer_marketplace_scope"
+      "reason": "nap_30_plugin_milestone",
+      "integrationType": "hosted_connector"
     },
     {
       "plugin": "govtribe",
       "category": "Education & Research",
       "status": "excluded",
-      "reason": "outside_software_development_scope"
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "granola",
       "category": "Communication",
       "status": "excluded",
-      "reason": "outside_current_top35_scope"
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "happenstance",
       "category": "Productivity",
       "status": "excluded",
-      "reason": "outside_software_development_scope"
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "hebbia",
       "category": "Business & Operations",
       "status": "excluded",
-      "reason": "outside_software_development_scope"
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "help-scout",
       "category": "Productivity",
       "status": "excluded",
-      "reason": "outside_current_top35_scope"
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "heygen",
       "category": "Creativity",
       "status": "excluded",
-      "reason": "outside_current_top35_scope"
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "hg-insights",
       "category": "Productivity",
       "status": "excluded",
-      "reason": "outside_software_development_scope"
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "highlevel",
       "category": "Productivity",
       "status": "excluded",
-      "reason": "outside_software_development_scope"
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "hostinger",
       "category": "Developer Tools",
       "status": "excluded",
-      "reason": "outside_current_top35_scope"
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "hubspot",
       "category": "Business & Operations",
       "status": "excluded",
-      "reason": "outside_current_top35_scope"
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "hugging-face",
       "category": "Developer Tools",
-      "status": "included",
-      "reason": "top35_developer_marketplace_scope"
+      "status": "excluded",
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "hyperframes",
       "category": "Creativity",
-      "status": "excluded",
-      "reason": "outside_current_top35_scope"
+      "status": "included",
+      "reason": "nap_30_plugin_milestone",
+      "integrationType": "local_skills"
     },
     {
       "plugin": "intercom",
       "category": "Business & Operations",
       "status": "excluded",
-      "reason": "outside_current_top35_scope"
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "jam",
       "category": "Productivity",
       "status": "excluded",
-      "reason": "outside_current_top35_scope"
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "keybid-puls",
       "category": "Finance",
       "status": "excluded",
-      "reason": "outside_software_development_scope"
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "life-science-research",
       "category": "Education & Research",
       "status": "excluded",
-      "reason": "outside_software_development_scope"
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "linear",
       "category": "Productivity",
       "status": "included",
-      "reason": "top35_developer_marketplace_scope"
+      "reason": "nap_30_plugin_milestone",
+      "integrationType": "hosted_connector"
     },
     {
       "plugin": "lovable",
       "category": "Developer Tools",
-      "status": "included",
-      "reason": "top35_developer_marketplace_scope"
+      "status": "excluded",
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "lseg",
       "category": "Finance",
       "status": "excluded",
-      "reason": "outside_software_development_scope"
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "magicpath",
       "category": "Developer Tools",
-      "status": "excluded",
-      "reason": "outside_current_top35_scope"
+      "status": "included",
+      "reason": "nap_30_plugin_milestone",
+      "integrationType": "local_skills"
     },
     {
       "plugin": "marcopolo",
       "category": "Developer Tools",
       "status": "excluded",
-      "reason": "outside_current_top35_scope"
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "mem",
       "category": "Productivity",
       "status": "excluded",
-      "reason": "outside_current_top35_scope"
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "meticulate",
       "category": "Productivity",
       "status": "excluded",
-      "reason": "outside_software_development_scope"
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "midpage",
       "category": "Education & Research",
       "status": "excluded",
-      "reason": "outside_software_development_scope"
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "mixpanel",
       "category": "Data & Analytics",
       "status": "excluded",
-      "reason": "outside_current_top35_scope"
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "mixpanel-headless",
       "category": "Data & Analytics",
-      "status": "excluded",
-      "reason": "outside_current_top35_scope"
+      "status": "included",
+      "reason": "nap_30_plugin_milestone",
+      "integrationType": "local_skills"
     },
     {
       "plugin": "monday-com",
       "category": "Productivity",
       "status": "excluded",
-      "reason": "outside_current_top35_scope"
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "moody-s",
       "category": "Finance",
       "status": "excluded",
-      "reason": "outside_software_development_scope"
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "morningstar",
       "category": "Finance",
       "status": "excluded",
-      "reason": "outside_software_development_scope"
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "motherduck",
       "category": "Data & Analytics",
       "status": "excluded",
-      "reason": "outside_current_top35_scope"
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "mt-newswires",
       "category": "Finance",
       "status": "excluded",
-      "reason": "outside_software_development_scope"
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "myregistry-com",
       "category": "Other",
       "status": "excluded",
-      "reason": "outside_software_development_scope"
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "neon-postgres",
       "category": "Developer Tools",
-      "status": "included",
-      "reason": "top35_developer_marketplace_scope"
+      "status": "excluded",
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "netlify",
       "category": "Developer Tools",
-      "status": "included",
-      "reason": "top35_developer_marketplace_scope"
+      "status": "excluded",
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "network-solutions",
       "category": "Productivity",
       "status": "excluded",
-      "reason": "outside_current_top35_scope"
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "ngs-analysis",
       "category": "Education & Research",
       "status": "excluded",
-      "reason": "outside_software_development_scope"
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "notion",
       "category": "Productivity",
       "status": "included",
-      "reason": "top35_developer_marketplace_scope"
+      "reason": "nap_30_plugin_milestone",
+      "integrationType": "hosted_connector"
     },
     {
       "plugin": "nvidia",
       "category": "Developer Tools",
       "status": "included",
-      "reason": "top35_developer_marketplace_scope"
+      "reason": "nap_30_plugin_milestone",
+      "integrationType": "local_skills"
     },
     {
       "plugin": "omni-analytics",
       "category": "Data & Analytics",
       "status": "excluded",
-      "reason": "outside_current_top35_scope"
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "openai-developers",
       "category": "Developer Tools",
-      "status": "included",
-      "reason": "top35_developer_marketplace_scope"
+      "status": "excluded",
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "otter-ai",
       "category": "Communication",
       "status": "excluded",
-      "reason": "outside_current_top35_scope"
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "outlook-calendar",
       "category": "Productivity",
       "status": "excluded",
-      "reason": "outside_current_top35_scope"
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "outlook-email",
       "category": "Communication",
       "status": "excluded",
-      "reason": "outside_current_top35_scope"
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "outreach",
       "category": "Business & Operations",
       "status": "excluded",
-      "reason": "outside_software_development_scope"
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "particl-market-research",
       "category": "Education & Research",
       "status": "excluded",
-      "reason": "outside_software_development_scope"
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "picsart",
       "category": "Creativity",
       "status": "excluded",
-      "reason": "outside_current_top35_scope"
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "pipedrive",
       "category": "Business & Operations",
       "status": "excluded",
-      "reason": "outside_software_development_scope"
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "pitchbook",
       "category": "Finance",
       "status": "excluded",
-      "reason": "outside_software_development_scope"
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "plugin-eval",
       "category": "Developer Tools",
-      "status": "excluded",
-      "reason": "outside_current_top35_scope"
+      "status": "included",
+      "reason": "nap_30_plugin_milestone",
+      "integrationType": "local_skills"
     },
     {
       "plugin": "policynote",
       "category": "Education & Research",
       "status": "excluded",
-      "reason": "outside_software_development_scope"
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "posthog",
       "category": "Data & Analytics",
-      "status": "included",
-      "reason": "top35_developer_marketplace_scope"
+      "status": "excluded",
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "pylon",
       "category": "Productivity",
       "status": "excluded",
-      "reason": "outside_current_top35_scope"
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "quartr",
       "category": "Finance",
       "status": "excluded",
-      "reason": "outside_software_development_scope"
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "quickbooks",
       "category": "Finance",
       "status": "excluded",
-      "reason": "outside_current_top35_scope"
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "quicknode",
       "category": "Developer Tools",
       "status": "excluded",
-      "reason": "outside_current_top35_scope"
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "ranked-ai",
       "category": "Productivity",
       "status": "excluded",
-      "reason": "outside_software_development_scope"
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "razorpay",
       "category": "Finance",
       "status": "excluded",
-      "reason": "outside_current_top35_scope"
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "read-ai",
       "category": "Communication",
       "status": "excluded",
-      "reason": "outside_current_top35_scope"
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "readwise",
       "category": "Education & Research",
       "status": "excluded",
-      "reason": "outside_current_top35_scope"
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "remotion",
       "category": "Creativity",
-      "status": "excluded",
-      "reason": "outside_current_top35_scope"
+      "status": "included",
+      "reason": "nap_30_plugin_milestone",
+      "integrationType": "local_skills"
     },
     {
       "plugin": "render",
       "category": "Developer Tools",
       "status": "included",
-      "reason": "top35_developer_marketplace_scope"
+      "reason": "nap_30_plugin_milestone",
+      "integrationType": "local_skills"
     },
     {
       "plugin": "replit",
       "category": "Developer Tools",
-      "status": "included",
-      "reason": "top35_developer_marketplace_scope"
+      "status": "excluded",
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "responsive",
       "category": "Productivity",
       "status": "excluded",
-      "reason": "outside_current_top35_scope"
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "rox",
       "category": "Productivity",
       "status": "excluded",
-      "reason": "outside_software_development_scope"
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "s-p",
       "category": "Finance",
       "status": "excluded",
-      "reason": "outside_software_development_scope"
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "scite",
       "category": "Education & Research",
       "status": "excluded",
-      "reason": "outside_software_development_scope"
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "semrush",
       "category": "Productivity",
       "status": "excluded",
-      "reason": "outside_current_top35_scope"
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "sendgrid",
       "category": "Developer Tools",
-      "status": "included",
-      "reason": "top35_developer_marketplace_scope"
+      "status": "excluded",
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "sentry",
       "category": "Developer Tools",
       "status": "included",
-      "reason": "top35_developer_marketplace_scope"
+      "reason": "nap_30_plugin_milestone",
+      "integrationType": "local_skills"
     },
     {
       "plugin": "setu-bharat-connect-billpay",
       "category": "Finance",
       "status": "excluded",
-      "reason": "outside_software_development_scope"
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "sharepoint",
       "category": "Productivity",
       "status": "excluded",
-      "reason": "outside_current_top35_scope"
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "shopify",
       "category": "Developer Tools",
       "status": "excluded",
-      "reason": "outside_current_top35_scope"
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "shutterstock",
       "category": "Creativity",
       "status": "excluded",
-      "reason": "outside_current_top35_scope"
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "signnow",
       "category": "Productivity",
       "status": "excluded",
-      "reason": "outside_current_top35_scope"
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "similarweb",
       "category": "Data & Analytics",
       "status": "excluded",
-      "reason": "outside_software_development_scope"
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "skywatch",
       "category": "Productivity",
       "status": "excluded",
-      "reason": "outside_software_development_scope"
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "slack",
       "category": "Communication",
       "status": "included",
-      "reason": "top35_developer_marketplace_scope"
+      "reason": "nap_30_plugin_milestone",
+      "integrationType": "hosted_connector"
     },
     {
       "plugin": "statsig",
       "category": "Developer Tools",
-      "status": "included",
-      "reason": "top35_developer_marketplace_scope"
+      "status": "excluded",
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "streak",
       "category": "Business & Operations",
       "status": "excluded",
-      "reason": "outside_software_development_scope"
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "stripe",
       "category": "Finance",
       "status": "included",
-      "reason": "top35_developer_marketplace_scope"
+      "reason": "nap_30_plugin_milestone",
+      "integrationType": "hosted_connector"
     },
     {
       "plugin": "supabase",
       "category": "Developer Tools",
       "status": "included",
-      "reason": "top35_developer_marketplace_scope"
+      "reason": "nap_30_plugin_milestone",
+      "integrationType": "hosted_connector"
     },
     {
       "plugin": "superhuman",
       "category": "Communication",
       "status": "excluded",
-      "reason": "outside_current_top35_scope"
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "superpowers",
       "category": "Developer Tools",
-      "status": "excluded",
-      "reason": "outside_current_top35_scope"
+      "status": "included",
+      "reason": "nap_30_plugin_milestone",
+      "integrationType": "local_skills"
     },
     {
       "plugin": "taxdown",
       "category": "Finance",
       "status": "excluded",
-      "reason": "outside_software_development_scope"
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "teams",
       "category": "Communication",
       "status": "excluded",
-      "reason": "outside_current_top35_scope"
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "teamwork-com",
       "category": "Productivity",
       "status": "excluded",
-      "reason": "outside_current_top35_scope"
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "temporal",
       "category": "Developer Tools",
       "status": "included",
-      "reason": "top35_developer_marketplace_scope"
+      "reason": "nap_30_plugin_milestone",
+      "integrationType": "local_skills"
     },
     {
       "plugin": "test-android-apps",
       "category": "Developer Tools",
       "status": "included",
-      "reason": "top35_developer_marketplace_scope"
+      "reason": "nap_30_plugin_milestone",
+      "integrationType": "local_skills"
     },
     {
       "plugin": "third-bridge",
       "category": "Finance",
       "status": "excluded",
-      "reason": "outside_software_development_scope"
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "thoughtspot",
       "category": "Data & Analytics",
       "status": "excluded",
-      "reason": "outside_current_top35_scope"
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "tinman-ai",
       "category": "Finance",
       "status": "excluded",
-      "reason": "outside_software_development_scope"
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "twilio-developer-kit",
       "category": "Developer Tools",
       "status": "included",
-      "reason": "top35_developer_marketplace_scope"
+      "reason": "nap_30_plugin_milestone",
+      "integrationType": "local_skills"
     },
     {
       "plugin": "united-rentals",
       "category": "Productivity",
       "status": "excluded",
-      "reason": "outside_software_development_scope"
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "vantage",
       "category": "Developer Tools",
       "status": "excluded",
-      "reason": "outside_current_top35_scope"
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "vercel",
       "category": "Developer Tools",
       "status": "included",
-      "reason": "top35_developer_marketplace_scope"
+      "reason": "nap_30_plugin_milestone",
+      "integrationType": "hosted_connector"
     },
     {
       "plugin": "waldo",
       "category": "Productivity",
       "status": "excluded",
-      "reason": "outside_software_development_scope"
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "weatherpromise",
       "category": "Travel",
       "status": "excluded",
-      "reason": "outside_software_development_scope"
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "windsor-ai",
       "category": "Data & Analytics",
       "status": "excluded",
-      "reason": "outside_software_development_scope"
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "wix",
       "category": "Developer Tools",
       "status": "excluded",
-      "reason": "outside_current_top35_scope"
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "yepcode",
       "category": "Developer Tools",
       "status": "excluded",
-      "reason": "outside_current_top35_scope"
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "zoho",
       "category": "Business & Operations",
       "status": "excluded",
-      "reason": "outside_software_development_scope"
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "zoom",
       "category": "Communication",
       "status": "excluded",
-      "reason": "outside_current_top35_scope"
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "zoominfo",
       "category": "Business & Operations",
       "status": "excluded",
-      "reason": "outside_software_development_scope"
+      "reason": "outside_current_nap_30_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "zotero",
       "category": "Education & Research",
-      "status": "excluded",
-      "reason": "outside_current_top35_scope"
+      "status": "included",
+      "reason": "nap_30_plugin_milestone",
+      "integrationType": "local_skills"
     }
   ]
 }

@@ -12,10 +12,9 @@ type OAuthTransactionRow = {
     profile_id: string;
     organization_id: string | null;
     pkce_verifier_ciphertext: string;
-    pkce_encrypted_data_key: string;
     pkce_nonce: string;
     pkce_encryption_algorithm: "AES-256-GCM";
-    pkce_kms_key_id: string;
+    pkce_key_version: string;
     redirect_uri: string;
     requested_scopes: string[];
     return_uri: string | null;
@@ -24,13 +23,17 @@ type OAuthTransactionRow = {
 type ConnectorDefinitionRow = {
     id: string;
     connector_key: string;
+    provider: string;
     token_url: string;
     configuration: {
-        clientId?: string;
-        clientSecretArn?: string;
         identityUrl?: string;
         identityIdField?: string;
         identityDisplayNameField?: string;
+        identityMethod?: "GET" | "POST";
+        identityBody?: string | null;
+        identityRootField?: string | null;
+        identityHeaders?: Record<string, string>;
+        tokenClientAuth?: "client_secret_post" | "client_secret_basic";
     } | null;
 };
 
@@ -54,9 +57,7 @@ export async function completeConnectorOAuth(
     const connector = await readConnector(admin, transaction.connector_id);
     const configuration = connector.configuration;
     if (
-        !configuration?.clientId
-        || !configuration.clientSecretArn
-        || !configuration.identityUrl
+        !configuration?.identityUrl
         || !configuration.identityIdField
     ) {
         throw callbackError("connector_oauth_not_configured", "Connector authorization is not configured.");
@@ -68,8 +69,8 @@ export async function completeConnectorOAuth(
         connectorKey: connector.connector_key,
     };
     const verifier = await decryptCredential(transactionEnvelope(transaction), pkceContext);
-    const providerSecret = await loadProviderOAuthSecret(configuration.clientSecretArn);
-    const tokens = await exchangeAuthorizationCode(connector, transaction, code, verifier, providerSecret.clientSecret);
+    const providerSecret = loadProviderOAuthSecret(connector.provider);
+    const tokens = await exchangeAuthorizationCode(connector, transaction, code, verifier, providerSecret);
     const identity = await fetchProviderIdentity(configuration, tokens.access_token);
     const grantedScopes = validateGrantedScopes(tokens.scope, transaction.requested_scopes);
     const credentialContext = {
@@ -90,10 +91,9 @@ export async function completeConnectorOAuth(
         p_granted_scopes: grantedScopes,
         p_metadata: {},
         p_ciphertext: bytea(encrypted.ciphertext),
-        p_encrypted_data_key: bytea(encrypted.encryptedDataKey),
         p_nonce: bytea(encrypted.nonce),
         p_encryption_algorithm: encrypted.encryptionAlgorithm,
-        p_kms_key_id: encrypted.kmsKeyId,
+        p_key_version: encrypted.keyVersion,
         p_expires_at: expiresAt?.toISOString() || null,
         p_refresh_after: refreshAfter?.toISOString() || null,
     });
@@ -120,7 +120,7 @@ async function consumeTransaction(admin: SupabaseAdmin, state: string) {
 async function readConnector(admin: SupabaseAdmin, connectorId: string) {
     const { data, error } = await admin
         .from("connector_definitions")
-        .select("id, connector_key, token_url, configuration")
+        .select("id, connector_key, provider, token_url, configuration")
         .eq("id", connectorId)
         .eq("status", "active")
         .maybeSingle<ConnectorDefinitionRow>();
@@ -135,21 +135,30 @@ async function exchangeAuthorizationCode(
     transaction: OAuthTransactionRow,
     code: string,
     verifier: Uint8Array,
-    clientSecret: string
+    providerSecret: { clientId: string; clientSecret: string }
 ) {
     const tokenUrl = new URL(connector.token_url);
     if (tokenUrl.protocol !== "https:") throw callbackError("connector_oauth_not_configured", "Connector token URL is invalid.");
+    const body = new URLSearchParams({
+        grant_type: "authorization_code",
+        code,
+        redirect_uri: transaction.redirect_uri,
+        code_verifier: Buffer.from(verifier).toString("utf8"),
+    });
+    const headers: Record<string, string> = {
+        "Content-Type": "application/x-www-form-urlencoded",
+        Accept: "application/json",
+    };
+    if (connector.configuration?.tokenClientAuth === "client_secret_basic") {
+        headers.Authorization = `Basic ${Buffer.from(`${providerSecret.clientId}:${providerSecret.clientSecret}`).toString("base64")}`;
+    } else {
+        body.set("client_id", providerSecret.clientId);
+        body.set("client_secret", providerSecret.clientSecret);
+    }
     const response = await fetch(tokenUrl, {
         method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded", Accept: "application/json" },
-        body: new URLSearchParams({
-            grant_type: "authorization_code",
-            code,
-            redirect_uri: transaction.redirect_uri,
-            client_id: connector.configuration?.clientId || "",
-            client_secret: clientSecret,
-            code_verifier: Buffer.from(verifier).toString("utf8"),
-        }),
+        headers,
+        body,
         signal: AbortSignal.timeout(15_000),
     });
     if (!response.ok) throw callbackError("provider_token_exchange_failed", "Provider authorization failed.");
@@ -167,11 +176,19 @@ async function fetchProviderIdentity(
     const identityUrl = new URL(configuration.identityUrl || "");
     if (identityUrl.protocol !== "https:") throw callbackError("connector_oauth_not_configured", "Connector identity URL is invalid.");
     const response = await fetch(identityUrl, {
-        headers: { Authorization: `Bearer ${accessToken}`, Accept: "application/json" },
+        method: configuration.identityMethod || "GET",
+        headers: {
+            Authorization: `Bearer ${accessToken}`,
+            Accept: "application/json",
+            ...(configuration.identityBody ? { "Content-Type": "application/json" } : {}),
+            ...configuration.identityHeaders,
+        },
+        body: configuration.identityBody || undefined,
         signal: AbortSignal.timeout(15_000),
     });
     if (!response.ok) throw callbackError("provider_identity_failed", "Could not verify the provider account.");
-    const identity = await response.json() as Record<string, unknown>;
+    const payload = await response.json() as Record<string, unknown>;
+    const identity = resolveObjectPath(payload, configuration.identityRootField) || payload;
     const id = identity[configuration.identityIdField || ""];
     const displayName = configuration.identityDisplayNameField
         ? identity[configuration.identityDisplayNameField]
@@ -183,6 +200,16 @@ async function fetchProviderIdentity(
         id: String(id),
         displayName: typeof displayName === "string" ? displayName : String(id),
     };
+}
+
+function resolveObjectPath(value: unknown, path?: string | null): Record<string, unknown> | null {
+    if (!path) return value && typeof value === "object" ? value as Record<string, unknown> : null;
+    let current: unknown = value;
+    for (const segment of path.split(".")) {
+        if (!current || typeof current !== "object") return null;
+        current = (current as Record<string, unknown>)[segment];
+    }
+    return current && typeof current === "object" ? current as Record<string, unknown> : null;
 }
 
 function validateGrantedScopes(scope: string | undefined, requested: string[]) {
@@ -198,10 +225,9 @@ function validateGrantedScopes(scope: string | undefined, requested: string[]) {
 function transactionEnvelope(row: OAuthTransactionRow): EncryptedCredential {
     return {
         ciphertext: parseBytea(row.pkce_verifier_ciphertext),
-        encryptedDataKey: parseBytea(row.pkce_encrypted_data_key),
         nonce: parseBytea(row.pkce_nonce),
         encryptionAlgorithm: row.pkce_encryption_algorithm,
-        kmsKeyId: row.pkce_kms_key_id,
+        keyVersion: row.pkce_key_version,
     };
 }
 
