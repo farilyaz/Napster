@@ -31,3 +31,14 @@ test("source catalog exposes provider metadata for approved plugins", () => {
     assert.equal(linear?.interface.websiteURL, "https://linear.app/");
     assert.equal(sourceCatalogPlugin("alpaca"), null);
 });
+
+test("local skill plugins never expose hosted app connectors", () => {
+    const localPlugins = sourceCatalogPlugins().filter(
+        (plugin) => plugin.integrationType === "local_skills"
+    );
+
+    assert.equal(localPlugins.length, 21);
+    assert.equal(localPlugins.every((plugin) => plugin.connectorIds.length === 0), true);
+    assert.equal(localPlugins.every((plugin) => plugin.surfaces.apps === false), true);
+    assert.equal(localPlugins.every((plugin) => plugin.surfaces.mcp === false), true);
+});
