@@ -17,7 +17,7 @@ const context: ProxyAuthContext = {
     email: "developer@example.com",
 };
 
-test("installed plugin listing hides entries that are not statically certified", async () => {
+test("installed plugin listing includes configured hosted connectors", async () => {
     const admin = fakeAdmin({
         installations: [{
             enabled: true,
@@ -25,20 +25,25 @@ test("installed plugin listing hides entries that are not statically certified",
         }],
     });
 
-    assert.deepEqual(await listCliPluginInstallations(admin, context), []);
+    const installations = await listCliPluginInstallations(admin, context);
+    assert.equal(installations.length, 1);
+    assert.equal(installations[0]?.id, "github");
 });
 
-test("plugin install fails closed before database mutation when certification is pending", async () => {
+test("plugin install permits configured hosted connectors", async () => {
     let rpcCalled = false;
     const admin = fakeAdmin({
         rpc: async () => {
             rpcCalled = true;
-            return { data: null, error: null };
+            return { data: [{ plugin_slug: "github", enabled: true }], error: null };
         },
     });
 
-    await assert.rejects(() => installCliPlugin(admin, context, "github"), /not available/i);
-    assert.equal(rpcCalled, false);
+    assert.deepEqual(await installCliPlugin(admin, context, "github"), {
+        id: "github",
+        enabled: true,
+    });
+    assert.equal(rpcCalled, true);
 });
 
 function fakeAdmin(options: {

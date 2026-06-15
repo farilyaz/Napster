@@ -1,4 +1,4 @@
-import { readCertifiedMarketplacePlugin } from "@/lib/marketplace/catalog";
+import { readInstallableMarketplacePlugin } from "@/lib/marketplace/catalog";
 import { cliDirectoryItem } from "@/lib/marketplace/cli-protocol";
 import { ProxyAuthError } from "@/lib/proxy/auth";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
@@ -14,13 +14,13 @@ type VersionRow = {
 };
 
 export async function readCliPluginDetail(admin: SupabaseAdmin, slug: string) {
-    const plugin = readCertifiedMarketplacePlugin(slug);
+    const plugin = readInstallableMarketplacePlugin(slug);
     const { data: catalog, error: catalogError } = await admin
         .from("plugin_catalog")
         .select("id")
         .eq("slug", slug)
         .eq("scope_status", "included")
-        .eq("certification_status", "certified")
+        .in("certification_status", ["configured", "certified"])
         .maybeSingle<CatalogRow>();
     if (catalogError) throw storageError();
     if (!catalog) throw notFound();
