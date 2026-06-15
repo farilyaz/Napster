@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Fustat, Geist, Geist_Mono, Sarina } from "next/font/google";
+import Script from "next/script";
 import "./globals.css";
 import { absoluteUrl, pageMetadata, siteUrl } from "@/lib/seo";
 
@@ -144,6 +145,18 @@ export default function RootLayout({children}: Readonly<{children: React.ReactNo
         />
       </head>
       <body className="min-h-full flex flex-col" suppressHydrationWarning>
+        <Script
+          src="https://www.googletagmanager.com/gtag/js?id=G-GE0ZBNMT7G"
+          strategy="afterInteractive"
+        />
+        <Script id="google-analytics" strategy="afterInteractive">
+          {`
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            gtag('js', new Date());
+            gtag('config', 'G-GE0ZBNMT7G');
+          `}
+        </Script>
 
         {children}
 
