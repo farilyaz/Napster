@@ -1,6 +1,6 @@
 import rawTools from "@/data/connector-tools.json";
+import { providerRequestHeaders, validateProviderPayload } from "@/lib/connectors/provider-adapters";
 import {
-    ConnectorSdkError,
     providerHttpError,
     registerConnectorAdapter,
     withConnectorRetry,
@@ -35,7 +35,9 @@ async function executeProviderRequest(
             "User-Agent": "Nap-Connectors/1.0",
         });
         if (request.contentType) headers.set("Content-Type", request.contentType);
-        if (spec.request.method !== "GET") headers.set("Idempotency-Key", context.idempotencyKey);
+        for (const [name, value] of Object.entries(providerRequestHeaders(spec.provider, context))) {
+            headers.set(name, value);
+        }
         for (const [name, value] of Object.entries(spec.request.headers)) {
             if (typeof value === "string") headers.set(name, value);
         }
@@ -47,10 +49,7 @@ async function executeProviderRequest(
         });
         if (!response.ok) throw providerHttpError(response.status, response.headers.get("retry-after"));
         const payload = await response.json() as Record<string, unknown>;
-        if (payload.ok === false) {
-            throw new ConnectorSdkError("provider_request_failed", "Provider rejected the connector request.", false);
-        }
-        return payload;
+        return validateProviderPayload(spec.provider, payload);
     });
 }
 
