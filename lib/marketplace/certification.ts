@@ -59,8 +59,8 @@ function validateCertificationRegistry(value: unknown): CertificationRegistry {
     if (candidate.schemaVersion !== 1 || !Array.isArray(candidate.records)) {
         throw new Error("Unsupported plugin certification registry schema.");
     }
-    if (candidate.records.length !== candidate.expectedCount || candidate.expectedCount !== 30) {
-        throw new Error("Plugin certification registry must contain exactly 30 records.");
+    if (candidate.records.length !== candidate.expectedCount || candidate.expectedCount !== 29) {
+        throw new Error("Plugin certification registry must contain exactly 29 records.");
     }
 
     const included = new Set(includedPluginScopeEntries().map((entry) => entry.plugin));

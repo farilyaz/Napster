@@ -64,7 +64,8 @@
         "write",
         "issues:create",
         "comments:create"
-      ]
+      ],
+      "scopeSeparator": ","
     },
     {
       "plugin": "notion",
@@ -80,7 +81,8 @@
       "scopes": [],
       "extraAuthorizationParams": {
         "owner": "user"
-      }
+      },
+      "tokenClientAuth": "client_secret_basic"
     },
     {
       "plugin": "slack",
@@ -95,18 +97,6 @@
         "channels:history",
         "chat:write",
         "users:read"
-      ]
-    },
-    {
-      "plugin": "stripe",
-      "authorizationUrl": "https://connect.stripe.com/oauth/authorize",
-      "tokenUrl": "https://connect.stripe.com/oauth/token",
-      "revocationUrl": "https://connect.stripe.com/oauth/deauthorize",
-      "identityUrl": "https://api.stripe.com/v1/account",
-      "identityIdField": "id",
-      "identityDisplayNameField": "display_name",
-      "scopes": [
-        "read_write"
       ]
     },
     {

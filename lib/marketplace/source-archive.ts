@@ -5,6 +5,6 @@ export const CURATED_SOURCE_DOWNLOAD_URL =
 export function curatedSourceArchiveMetadata() {
     return {
         download_url: CURATED_SOURCE_DOWNLOAD_URL,
-        scope: { included: 30, excluded: 143, total: 173 },
+        scope: { included: 29, excluded: 144, total: 173 },
     };
 }

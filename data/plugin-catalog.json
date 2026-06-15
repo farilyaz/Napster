@@ -991,39 +991,6 @@
       }
     },
     {
-      "slug": "stripe",
-      "version": "1.0.2",
-      "displayName": "Stripe",
-      "description": "Payments and business tools",
-      "category": "Finance",
-      "integrationType": "hosted_connector",
-      "keywords": [],
-      "installationPolicy": "AVAILABLE",
-      "authenticationPolicy": "ON_INSTALL",
-      "interface": {
-        "displayName": "Stripe",
-        "shortDescription": "Payments and business tools",
-        "longDescription": "Payments and business tools",
-        "category": "Finance",
-        "capabilities": [],
-        "websiteURL": "https://stripe.com",
-        "privacyPolicyURL": "https://stripe.com/privacy",
-        "termsOfServiceURL": "https://stripe.com/legal/ssa",
-        "brandColor": "#635BFF",
-        "defaultPrompt": [
-          "Use Stripe to help with this task"
-        ]
-      },
-      "connectorIds": [
-        "nap_connector_9c732bfbb5c27970"
-      ],
-      "surfaces": {
-        "apps": true,
-        "mcp": false,
-        "skills": true
-      }
-    },
-    {
       "slug": "supabase",
       "version": "0.1.6",
       "displayName": "Supabase",

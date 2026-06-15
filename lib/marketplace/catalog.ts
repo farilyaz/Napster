@@ -52,6 +52,12 @@ export function readCertifiedMarketplacePlugin(pluginName: string): MarketplaceP
     return toMarketplaceSummary(entry);
 }
 
+export function readInstallableMarketplacePlugin(pluginName: string): MarketplacePluginSummary {
+    const plugin = readMarketplacePlugin(pluginName);
+    if (!plugin.installable) throw new UncertifiedPluginError(pluginName);
+    return plugin;
+}
+
 export class UncertifiedPluginError extends Error {
     readonly code = "plugin_not_found";
     readonly status = 404;
@@ -83,7 +89,11 @@ function toMarketplaceSummary(entry: PluginScopeEntry): MarketplacePluginSummary
         surfaces: source.surfaces,
         interface: source.interface,
         certificationStatus: certification.status,
-        installable: certification.status === "certified",
+        installable: certification.status === "certified"
+            || (
+                certification.status === "configured"
+                && certification.integrationType === "hosted_connector"
+            ),
         integrationType: certification.integrationType,
     };
 }

@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "expectedCounts": {
     "total": 173,
-    "included": 30,
-    "excluded": 143
+    "included": 29,
+    "excluded": 144
   },
   "plugins": [
     {
@@ -1045,9 +1045,9 @@
     {
       "plugin": "stripe",
       "category": "Finance",
-      "status": "included",
-      "reason": "nap_30_plugin_milestone",
-      "integrationType": "hosted_connector"
+      "status": "excluded",
+      "reason": "removed_from_current_nap_scope",
+      "integrationType": "excluded"
     },
     {
       "plugin": "supabase",

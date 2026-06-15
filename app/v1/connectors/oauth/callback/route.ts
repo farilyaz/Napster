@@ -1,4 +1,4 @@
-import { completeConnectorOAuth } from "@/lib/connectors/oauth-callback";
+import { cancelConnectorOAuth, completeConnectorOAuth } from "@/lib/connectors/oauth-callback";
 import { proxyAuthErrorResponse, ProxyAuthError } from "@/lib/proxy/auth";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { NextRequest, NextResponse } from "next/server";
@@ -11,7 +11,12 @@ export async function GET(request: NextRequest) {
         const url = new URL(request.url);
         const providerError = url.searchParams.get("error");
         if (providerError) {
-            throw new ProxyAuthError(400, "provider_authorization_denied", "Provider authorization was not completed.");
+            const state = url.searchParams.get("state") || "";
+            if (!state) throw new ProxyAuthError(400, "provider_authorization_denied", "Provider authorization was not completed.");
+            const result = await cancelConnectorOAuth(createSupabaseAdminClient(), state);
+            const destination = new URL(result.returnUri || "/dashboard", "https://nap-code.com");
+            destination.searchParams.set("connector", "denied");
+            return NextResponse.redirect(destination, 303);
         }
         const state = url.searchParams.get("state") || "";
         const code = url.searchParams.get("code") || "";

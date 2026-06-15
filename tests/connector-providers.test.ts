@@ -12,12 +12,11 @@ const expected = [
     "linear",
     "notion",
     "slack",
-    "stripe",
     "supabase",
     "vercel",
 ];
 
-test("hosted provider registry contains exactly the approved nine", () => {
+test("hosted provider registry contains exactly the approved eight", () => {
     assert.deepEqual(hostedProviderDefinitions().map((provider) => provider.plugin), expected);
 });
 

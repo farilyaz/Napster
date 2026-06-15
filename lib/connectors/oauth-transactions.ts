@@ -20,6 +20,7 @@ type ConnectorDefinitionRow = {
     default_scopes: string[];
     configuration: {
         extraAuthorizationParams?: Record<string, string>;
+        scopeSeparator?: " " | ",";
     } | null;
 };
 
@@ -74,7 +75,7 @@ async function readActiveOAuthConnector(admin: SupabaseAdmin, connectorKey: stri
         .eq("connector_key", connectorKey)
         .eq("status", "active")
         .eq("plugin_catalog.scope_status", "included")
-        .eq("plugin_catalog.certification_status", "certified")
+        .in("plugin_catalog.certification_status", ["configured", "certified"])
         .maybeSingle<ConnectorDefinitionRow>();
     if (error) {
         throw new ProxyAuthError(503, "connector_lookup_failed", "Could not load connector configuration.");
@@ -91,6 +92,7 @@ function providerConfig(connector: ConnectorDefinitionRow): OAuthProviderConfig 
         authorizationUrl: connector.authorization_url,
         clientId: loadProviderOAuthSecret(connector.provider).clientId,
         scopes: connector.default_scopes,
+        scopeSeparator: connector.configuration?.scopeSeparator,
         extraAuthorizationParams: connector.configuration?.extraAuthorizationParams,
     };
 }

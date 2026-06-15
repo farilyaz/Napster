@@ -15,6 +15,7 @@ export type OAuthProviderConfig = {
     authorizationUrl: string;
     clientId: string;
     scopes: string[];
+    scopeSeparator?: " " | ",";
     extraAuthorizationParams?: Record<string, string>;
 };
 
@@ -54,7 +55,7 @@ export function buildProviderAuthorizationUrl(
         client_id: provider.clientId,
         response_type: "code",
         redirect_uri: transaction.redirectUri,
-        scope: provider.scopes.join(" "),
+        scope: provider.scopes.join(provider.scopeSeparator || " "),
         state: transaction.state,
         code_challenge: transaction.pkceChallenge,
         code_challenge_method: "S256",

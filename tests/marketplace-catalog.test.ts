@@ -21,13 +21,13 @@ test("catalog exposes certified local skills and excludes pending hosted connect
 
 test("catalog lists all approved plugins with hosted setup state", () => {
     const plugins = listMarketplacePlugins();
-    assert.equal(plugins.length, 30);
-    assert.equal(plugins.filter((plugin) => plugin.installable).length, 21);
-    assert.equal(plugins.filter((plugin) => plugin.integrationType === "hosted_connector").length, 9);
+    assert.equal(plugins.length, 29);
+    assert.equal(plugins.filter((plugin) => plugin.installable).length, 29);
+    assert.equal(plugins.filter((plugin) => plugin.integrationType === "hosted_connector").length, 8);
 
     const github = readMarketplacePlugin("github");
-    assert.equal(github.certificationStatus, "pending_provider_setup");
-    assert.equal(github.installable, false);
+    assert.equal(github.certificationStatus, "configured");
+    assert.equal(github.installable, true);
 });
 
 test("catalog does not reveal excluded plugin names", () => {

@@ -1,4 +1,4 @@
-import { readCertifiedMarketplacePlugin } from "@/lib/marketplace/catalog";
+import { readInstallableMarketplacePlugin } from "@/lib/marketplace/catalog";
 import { cliDirectoryItem } from "@/lib/marketplace/cli-protocol";
 import { ProxyAuthError, type ProxyAuthContext } from "@/lib/proxy/auth";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
@@ -29,7 +29,7 @@ export async function listCliPluginInstallations(
 
         try {
             return [{
-                ...cliDirectoryItem(readCertifiedMarketplacePlugin(slug)),
+                ...cliDirectoryItem(readInstallableMarketplacePlugin(slug)),
                 enabled: installation.enabled,
                 disabled_skill_names: [],
             }];
@@ -44,7 +44,7 @@ export async function installCliPlugin(
     context: ProxyAuthContext,
     slug: string
 ) {
-    readCertifiedMarketplacePlugin(slug);
+    readInstallableMarketplacePlugin(slug);
     const { data, error } = await admin.rpc("install_marketplace_plugin", {
         p_profile_id: context.profileId,
         p_plugin_slug: slug,

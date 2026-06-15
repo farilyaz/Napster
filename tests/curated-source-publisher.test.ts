@@ -10,7 +10,7 @@ const publisher = readFileSync(
 test("curated source publisher copies only included plugins", () => {
     assert.match(publisher, /scope\.plugins/);
     assert.match(publisher, /record\.status === "included"/);
-    assert.match(publisher, /Expected 30 included plugins/);
+    assert.match(publisher, /Expected 29 included plugins/);
     assert.match(publisher, /\.filter\(\(plugin\) => included\.has\(plugin\.name\)\)/);
 });
 

@@ -20,8 +20,8 @@ const included = new Set(
         .map((record) => record.plugin)
 );
 
-if (included.size !== 30) {
-    throw new Error(`Expected 30 included plugins, found ${included.size}.`);
+if (included.size !== 29) {
+    throw new Error(`Expected 29 included plugins, found ${included.size}.`);
 }
 
 const sourceEntries = new Map(

@@ -1,5 +1,8 @@
 import crypto from "node:crypto";
-import { decryptCredential, type EncryptedCredential } from "@/lib/connectors/envelope-encryption";
+import {
+    resolveConnectorAccessToken,
+    type RefreshableConnectorAccount,
+} from "@/lib/connectors/credential-refresh";
 import { connectorAdapter, createExecutionIdentity } from "@/lib/connectors/sdk";
 import { registerBuiltInConnectorAdapters } from "@/lib/connectors/built-in-adapters";
 import { ProxyAuthError, type ProxyAuthContext } from "@/lib/proxy/auth";
@@ -9,20 +12,19 @@ type SupabaseAdmin = ReturnType<typeof createSupabaseAdminClient>;
 
 registerBuiltInConnectorAdapters();
 
-type ToolRow = {
+type ToolRow = RefreshableConnectorAccount & {
     id: string;
     profile_id: string | null;
     organization_id: string | null;
     provider_account_id: string;
     granted_scopes: string[];
-    connector_credentials: {
-        ciphertext: string;
-        nonce: string;
-        encryption_algorithm: "AES-256-GCM";
-        key_version: string;
-    } | null;
     connector_definitions: {
         connector_key: string;
+        provider: string;
+        token_url: string;
+        configuration: {
+            tokenClientAuth?: "client_secret_post" | "client_secret_basic";
+        } | null;
         connector_tools: Array<{
             tool_name: string;
             adapter_key: string;
@@ -49,16 +51,7 @@ export async function executeNapMcpTool(
     }
     assertRequiredScopes(account.granted_scopes, tool.required_scopes);
     assertRequiredInput(tool.input_schema, input);
-    if (!account.connector_credentials?.key_version) {
-        throw executionError("connector_reconnect_required", "Connector credentials must be reconnected.");
-    }
-
-    const tokens = parseTokens(await decryptCredential(credentialEnvelope(account.connector_credentials), {
-        purpose: "connector-credential",
-        connectorKey: account.connector_definitions.connector_key,
-        profileId: account.profile_id || "",
-        providerAccountId: account.provider_account_id,
-    }));
+    const accessToken = await resolveConnectorAccessToken(admin, account);
     const identity = createExecutionIdentity(crypto.randomUUID(), crypto.randomUUID());
     const adapter = connectorAdapter(tool.adapter_key);
 
@@ -68,7 +61,7 @@ export async function executeNapMcpTool(
             connectorKey: account.connector_definitions.connector_key,
             connectorAccountId: account.id,
             providerAccountId: account.provider_account_id,
-            accessToken: tokens.access_token,
+            accessToken,
             grantedScopes: account.granted_scopes,
             requestId: identity.requestId,
             idempotencyKey: identity.idempotencyKey,
@@ -90,13 +83,13 @@ async function readToolAccount(
 ) {
     let query = admin
         .from("connector_accounts")
-        .select("id, profile_id, organization_id, provider_account_id, granted_scopes, connector_credentials(ciphertext, nonce, encryption_algorithm, key_version), connector_definitions!inner(connector_key, status, plugin_catalog!inner(scope_status, certification_status), connector_tools!inner(tool_name, adapter_key, input_schema, required_scopes, requires_confirmation, status))")
+        .select("id, profile_id, organization_id, provider_account_id, granted_scopes, connector_credentials(ciphertext, nonce, encryption_algorithm, key_version, credential_version, expires_at, refresh_after), connector_definitions!inner(connector_key, provider, token_url, configuration, status, plugin_catalog!inner(scope_status, certification_status), connector_tools!inner(tool_name, adapter_key, input_schema, required_scopes, requires_confirmation, status))")
         .eq("status", "active")
         .is("revoked_at", null)
         .eq("connector_definitions.connector_key", connectorKey)
         .eq("connector_definitions.status", "active")
         .eq("connector_definitions.plugin_catalog.scope_status", "included")
-        .eq("connector_definitions.plugin_catalog.certification_status", "certified")
+        .in("connector_definitions.plugin_catalog.certification_status", ["configured", "certified"])
         .eq("connector_definitions.connector_tools.tool_name", toolName)
         .eq("connector_definitions.connector_tools.status", "active")
         .limit(2);
@@ -130,32 +123,6 @@ function assertRequiredInput(schema: Record<string, unknown>, input: Record<stri
     if (required.some((key) => typeof key === "string" && input[key] === undefined)) {
         throw executionError("invalid_tool_input", "Connector tool input is missing required fields.");
     }
-}
-
-function credentialEnvelope(row: NonNullable<ToolRow["connector_credentials"]>): EncryptedCredential {
-    return {
-        ciphertext: parseBytea(row.ciphertext),
-        nonce: parseBytea(row.nonce),
-        encryptionAlgorithm: row.encryption_algorithm,
-        keyVersion: row.key_version,
-    };
-}
-
-function parseTokens(value: Uint8Array) {
-    try {
-        const tokens = JSON.parse(Buffer.from(value).toString("utf8")) as { access_token?: unknown };
-        if (typeof tokens.access_token !== "string" || !tokens.access_token) throw new Error();
-        return { access_token: tokens.access_token };
-    } catch {
-        throw executionError("connector_credentials_invalid", "Connector credentials are invalid.");
-    }
-}
-
-function parseBytea(value: string) {
-    if (!value.startsWith("\\x") || !/^[a-f0-9]+$/i.test(value.slice(2))) {
-        throw executionError("connector_credentials_invalid", "Connector credentials are invalid.");
-    }
-    return Buffer.from(value.slice(2), "hex");
 }
 
 async function audit(
