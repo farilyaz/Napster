@@ -1,6 +1,11 @@
 import { decryptCredential, encryptCredential, type EncryptedCredential } from "@/lib/connectors/envelope-encryption";
 import { hashOAuthState } from "@/lib/connectors/oauth";
 import { loadProviderOAuthSecret } from "@/lib/connectors/provider-secrets";
+import {
+    parseGrantedScopes,
+    parseProviderTokenResponse,
+    ProviderResponseError,
+} from "@/lib/connectors/provider-responses";
 import { ProxyAuthError } from "@/lib/proxy/auth";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 
@@ -37,14 +42,6 @@ type ConnectorDefinitionRow = {
     } | null;
 };
 
-type OAuthTokenResponse = {
-    access_token: string;
-    refresh_token?: string;
-    token_type?: string;
-    expires_in?: number;
-    scope?: string;
-};
-
 export async function completeConnectorOAuth(
     admin: SupabaseAdmin,
     state: string,
@@ -72,7 +69,7 @@ export async function completeConnectorOAuth(
     const providerSecret = loadProviderOAuthSecret(connector.provider);
     const tokens = await exchangeAuthorizationCode(connector, transaction, code, verifier, providerSecret);
     const identity = await fetchProviderIdentity(configuration, tokens.access_token);
-    const grantedScopes = validateGrantedScopes(tokens.scope, transaction.requested_scopes);
+    const grantedScopes = validateGrantedScopes(connector.provider, tokens.scope, transaction.requested_scopes);
     const credentialContext = {
         purpose: "connector-credential",
         connectorKey: connector.connector_key,
@@ -162,11 +159,13 @@ async function exchangeAuthorizationCode(
         signal: AbortSignal.timeout(15_000),
     });
     if (!response.ok) throw callbackError("provider_token_exchange_failed", "Provider authorization failed.");
-    const value = await response.json() as Partial<OAuthTokenResponse>;
-    if (typeof value.access_token !== "string" || !value.access_token) {
+    const value = await response.json();
+    try {
+        return parseProviderTokenResponse(connector.provider, value);
+    } catch (error) {
+        if (!(error instanceof ProviderResponseError)) throw error;
         throw callbackError("provider_token_exchange_failed", "Provider returned an invalid token response.");
     }
-    return value as OAuthTokenResponse;
 }
 
 async function fetchProviderIdentity(
@@ -212,9 +211,8 @@ function resolveObjectPath(value: unknown, path?: string | null): Record<string,
     return current && typeof current === "object" ? current as Record<string, unknown> : null;
 }
 
-function validateGrantedScopes(scope: string | undefined, requested: string[]) {
-    if (!scope) return requested;
-    const granted = [...new Set(scope.split(/\s+/).filter(Boolean))].sort();
+function validateGrantedScopes(provider: string, scope: string | undefined, requested: string[]) {
+    const granted = parseGrantedScopes(provider, scope, requested);
     const requestedSet = new Set(requested);
     if (granted.some((value) => !requestedSet.has(value))) {
         throw callbackError("provider_scope_mismatch", "Provider granted unexpected permissions.");
