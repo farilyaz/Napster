@@ -10,7 +10,6 @@ const PROVIDER_ENV: Record<string, { clientId: string; clientSecret: string }> =
     figma: { clientId: "FIGMA_CONNECTOR_CLIENT_ID", clientSecret: "FIGMA_CONNECTOR_CLIENT_SECRET" },
     linear: { clientId: "LINEAR_CONNECTOR_CLIENT_ID", clientSecret: "LINEAR_CONNECTOR_CLIENT_SECRET" },
     notion: { clientId: "NOTION_CONNECTOR_CLIENT_ID", clientSecret: "NOTION_CONNECTOR_CLIENT_SECRET" },
-    stripe: { clientId: "STRIPE_CONNECTOR_CLIENT_ID", clientSecret: "STRIPE_CONNECTOR_CLIENT_SECRET" },
     supabase: { clientId: "SUPABASE_CONNECTOR_CLIENT_ID", clientSecret: "SUPABASE_CONNECTOR_CLIENT_SECRET" },
     vercel: { clientId: "VERCEL_CONNECTOR_CLIENT_ID", clientSecret: "VERCEL_CONNECTOR_CLIENT_SECRET" },
 };
