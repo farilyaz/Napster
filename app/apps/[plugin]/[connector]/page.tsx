@@ -36,7 +36,7 @@ export default async function ConnectorSetupPage({
         <main className="min-h-screen bg-black text-white">
             <div className="mx-auto flex min-h-[987px] w-full max-w-[1511px] flex-col px-5 sm:px-10 lg:px-[189px]">
                 <nav className="flex h-[110px] items-center gap-3 text-[13px] font-medium">
-                    <Link className="text-white transition-opacity hover:opacity-70" href="/plugins">
+                    <Link className="text-white transition-opacity hover:opacity-70" href="/dashboard">
                         Plugins
                     </Link>
                     <span aria-hidden="true" className="text-[#555]">›</span>
@@ -136,7 +136,7 @@ function ConnectorFooter() {
             <nav className="flex flex-wrap items-center gap-x-4 gap-y-2">
                 <Link href="/privacy">Privacy Policy</Link>
                 <span className="text-[#222]">|</span>
-                <Link href="/terms">Terms of Use</Link>
+                <Link href="/tc">Terms of Use</Link>
                 <span className="text-[#222]">|</span>
                 <Link href="/privacy">Data Usage</Link>
                 <span className="text-[#222]">|</span>
