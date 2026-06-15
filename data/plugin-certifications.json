@@ -421,25 +421,6 @@
       "lastCompatibilityTestAt": null
     },
     {
-      "plugin": "stripe",
-      "status": "pending_provider_setup",
-      "integrationType": "hosted_connector",
-      "officialDocsUrl": null,
-      "providerApplicationStatus": "not_registered",
-      "authMethods": [],
-      "oauthScopes": [],
-      "readTools": [],
-      "writeTools": [],
-      "webhookVerification": null,
-      "rateLimitPolicy": null,
-      "privacyPolicyUrl": null,
-      "termsUrl": null,
-      "dataRetentionPolicy": null,
-      "sandboxVerified": false,
-      "productionVerified": false,
-      "lastCompatibilityTestAt": null
-    },
-    {
       "plugin": "supabase",
       "status": "pending_provider_setup",
       "integrationType": "hosted_connector",
