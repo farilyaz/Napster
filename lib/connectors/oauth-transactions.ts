@@ -74,7 +74,7 @@ async function readActiveOAuthConnector(admin: SupabaseAdmin, connectorKey: stri
         .eq("connector_key", connectorKey)
         .eq("status", "active")
         .eq("plugin_catalog.scope_status", "included")
-        .eq("plugin_catalog.certification_status", "certified")
+        .in("plugin_catalog.certification_status", ["configured", "certified"])
         .maybeSingle<ConnectorDefinitionRow>();
     if (error) {
         throw new ProxyAuthError(503, "connector_lookup_failed", "Could not load connector configuration.");
