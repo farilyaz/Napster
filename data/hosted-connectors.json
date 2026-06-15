@@ -98,18 +98,6 @@
       ]
     },
     {
-      "plugin": "stripe",
-      "authorizationUrl": "https://connect.stripe.com/oauth/authorize",
-      "tokenUrl": "https://connect.stripe.com/oauth/token",
-      "revocationUrl": "https://connect.stripe.com/oauth/deauthorize",
-      "identityUrl": "https://api.stripe.com/v1/account",
-      "identityIdField": "id",
-      "identityDisplayNameField": "display_name",
-      "scopes": [
-        "read_write"
-      ]
-    },
-    {
       "plugin": "supabase",
       "authorizationUrl": "https://api.supabase.com/v1/oauth/authorize",
       "tokenUrl": "https://api.supabase.com/v1/oauth/token",
