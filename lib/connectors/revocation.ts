@@ -34,7 +34,7 @@ type StoredTokens = {
 
 export async function revokeConnectorAccount(
     admin: SupabaseAdmin,
-    context: ProxyAuthContext,
+    context: Pick<ProxyAuthContext, "profileId" | "organizationId">,
     accountId: string
 ) {
     const account = await readOwnedAccount(admin, context, accountId);
@@ -50,7 +50,11 @@ export async function revokeConnectorAccount(
     }
 }
 
-async function readOwnedAccount(admin: SupabaseAdmin, context: ProxyAuthContext, accountId: string) {
+async function readOwnedAccount(
+    admin: SupabaseAdmin,
+    context: Pick<ProxyAuthContext, "profileId" | "organizationId">,
+    accountId: string
+) {
     let query = admin
         .from("connector_accounts")
         .select("id, profile_id, organization_id, provider_account_id, connector_definitions!inner(connector_key, provider, revocation_url, configuration), connector_credentials(ciphertext, nonce, encryption_algorithm, key_version)")

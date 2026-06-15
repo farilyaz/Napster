@@ -1,4 +1,5 @@
 import { revokeConnectorAccount } from "@/lib/connectors/revocation";
+import { authenticateBrowserConnectorRequest } from "@/lib/connectors/browser-auth";
 import { assertHostedProxyAccess } from "@/lib/proxy/access";
 import {
     authenticateProxyRequest,
@@ -26,8 +27,10 @@ export async function POST(
         }
 
         const admin = createSupabaseAdminClient();
-        const context = await authenticateProxyRequest(request, admin);
-        await assertHostedProxyAccess(admin, context);
+        const context = request.headers.get("x-nap-auth-mode") === "browser"
+            ? await authenticateBrowserConnectorRequest(request)
+            : await authenticateProxyRequest(request, admin);
+        if ("cliSessionId" in context) await assertHostedProxyAccess(admin, context);
         await revokeConnectorAccount(admin, context, account);
         return new Response(null, { status: 204, headers: { "Cache-Control": "no-store" } });
     } catch (error) {
