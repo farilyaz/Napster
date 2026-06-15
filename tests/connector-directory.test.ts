@@ -11,7 +11,8 @@ test("connector directory exposes approved Nap app metadata", () => {
     assert.equal(apps.every((app) => app.id.startsWith("nap_connector_")), true);
     assert.equal(JSON.stringify(apps).includes("chatgpt.com"), false);
     assert.equal(apps.some((app) => app.name === "Asana"), false);
-    assert.equal(apps.length, 9);
+    assert.equal(apps.length, 8);
+    assert.equal(apps.some((app) => app.name === "Stripe"), false);
 });
 
 test("connector directory omits plugins without an app surface", () => {

@@ -10,7 +10,7 @@ test("connector authorization uses the Nap browser-session client flow", () => {
         returnUri: "https://nap-code.com/apps/figma/nap_connector_0123456789abcdef",
     }));
 
-    assert.match(html, /Continue to provider/);
+    assert.match(html, /Loading/);
     assert.equal(html.includes("<form"), false);
     assert.equal(html.includes("chatgpt.com"), false);
 });
