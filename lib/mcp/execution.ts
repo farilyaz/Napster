@@ -89,7 +89,7 @@ async function readToolAccount(
         .eq("connector_definitions.connector_key", connectorKey)
         .eq("connector_definitions.status", "active")
         .eq("connector_definitions.plugin_catalog.scope_status", "included")
-        .eq("connector_definitions.plugin_catalog.certification_status", "certified")
+        .in("connector_definitions.plugin_catalog.certification_status", ["configured", "certified"])
         .eq("connector_definitions.connector_tools.tool_name", toolName)
         .eq("connector_definitions.connector_tools.status", "active")
         .limit(2);
