@@ -54,14 +54,14 @@ export default function ConnectorAuthorizeButton({ connector, returnUri }: Props
     }
 
     return (
-        <div className="mt-8">
+        <div className="mt-6 flex flex-col items-center">
             <button
-                className="w-full bg-white px-5 py-3 font-semibold text-black disabled:cursor-wait disabled:opacity-60"
+                className="h-[41px] min-w-[115px] rounded-full bg-white px-6 text-[14.5px] font-semibold tracking-[-0.29px] text-black transition-colors hover:bg-[#e8e8e8] disabled:cursor-wait disabled:opacity-60"
                 type="button"
                 disabled={loading}
                 onClick={authorize}
             >
-                {loading ? "Opening provider..." : "Continue to provider"}
+                {loading ? "Opening..." : "Connect"}
             </button>
             {error ? <p className="mt-3 text-sm text-red-300" role="alert">{error}</p> : null}
         </div>
