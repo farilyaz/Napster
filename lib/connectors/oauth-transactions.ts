@@ -20,6 +20,7 @@ type ConnectorDefinitionRow = {
     default_scopes: string[];
     configuration: {
         extraAuthorizationParams?: Record<string, string>;
+        scopeSeparator?: " " | ",";
     } | null;
 };
 
@@ -91,6 +92,7 @@ function providerConfig(connector: ConnectorDefinitionRow): OAuthProviderConfig 
         authorizationUrl: connector.authorization_url,
         clientId: loadProviderOAuthSecret(connector.provider).clientId,
         scopes: connector.default_scopes,
+        scopeSeparator: connector.configuration?.scopeSeparator,
         extraAuthorizationParams: connector.configuration?.extraAuthorizationParams,
     };
 }

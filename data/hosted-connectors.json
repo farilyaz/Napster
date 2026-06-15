@@ -64,7 +64,8 @@
         "write",
         "issues:create",
         "comments:create"
-      ]
+      ],
+      "scopeSeparator": ","
     },
     {
       "plugin": "notion",
@@ -80,7 +81,8 @@
       "scopes": [],
       "extraAuthorizationParams": {
         "owner": "user"
-      }
+      },
+      "tokenClientAuth": "client_secret_basic"
     },
     {
       "plugin": "slack",

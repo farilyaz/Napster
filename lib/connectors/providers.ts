@@ -14,6 +14,7 @@ export type HostedProviderDefinition = {
     identityHeaders?: Record<string, string>;
     scopes: string[];
     extraAuthorizationParams?: Record<string, string>;
+    scopeSeparator?: " " | ",";
     tokenClientAuth?: "client_secret_post" | "client_secret_basic";
 };
 

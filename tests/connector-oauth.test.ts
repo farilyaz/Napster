@@ -39,6 +39,20 @@ test("provider authorization URLs preserve exact Nap redirect and minimum scopes
     });
 });
 
+test("provider authorization URLs support comma-delimited scopes", () => {
+    withRedirectUri(() => {
+        const transaction = createOAuthTransaction();
+        const authorizationUrl = buildProviderAuthorizationUrl({
+            authorizationUrl: "https://provider.example.com/oauth/authorize",
+            clientId: "nap-client-id",
+            scopes: ["read", "write", "issues:create"],
+            scopeSeparator: ",",
+        }, transaction);
+
+        assert.equal(new URL(authorizationUrl).searchParams.get("scope"), "read,write,issues:create");
+    });
+});
+
 test("OAuth authorization parameters cannot override security fields", () => {
     withRedirectUri(() => {
         const transaction = createOAuthTransaction();
