@@ -104,6 +104,11 @@ export async function completeConnectorOAuth(
     };
 }
 
+export async function cancelConnectorOAuth(admin: SupabaseAdmin, state: string) {
+    const transaction = await consumeTransaction(admin, state);
+    return { returnUri: transaction.return_uri };
+}
+
 async function consumeTransaction(admin: SupabaseAdmin, state: string) {
     if (!state || state.length > 512) throw callbackError("invalid_oauth_state", "Authorization state is invalid.");
     const { data, error } = await admin.rpc("consume_connector_oauth_transaction", {
