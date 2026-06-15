@@ -9,6 +9,10 @@ test("MCP inventory namespaces tools and preserves safety annotations", () => {
         granted_scopes: ["issues:write"],
         connector_definitions: {
             connector_key: "nap_connector_0123456789abcdef",
+            plugin_catalog: {
+                display_name: "GitHub",
+                description: "GitHub development workflows",
+            },
             connector_tools: [{
                 tool_name: "create_issue",
                 adapter_key: "github.create_issue",
@@ -34,11 +38,16 @@ test("MCP inventory namespaces tools and preserves safety annotations", () => {
     });
     assert.equal(tools[0]?._meta["nap/requiresConfirmation"], true);
     assert.deepEqual(tools[0]?._meta["nap/scopes"], ["issues:write"]);
+    assert.equal(tools[0]?._meta.connector_name, "GitHub");
 });
 
 test("MCP inventory sorts tools for stable discovery", () => {
     const connector = {
         connector_key: "nap_connector_0123456789abcdef",
+        plugin_catalog: {
+            display_name: "GitHub",
+            description: "GitHub development workflows",
+        },
         connector_tools: [tool("z_tool"), tool("a_tool")],
     };
     const tools = normalizeInventory([{ id: "account-1", granted_scopes: [], connector_definitions: connector }]);
