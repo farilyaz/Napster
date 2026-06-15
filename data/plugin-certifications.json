@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "expectedCount": 30,
+  "expectedCount": 29,
   "records": [
     {
       "plugin": "build-macos-apps",
