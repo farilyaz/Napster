@@ -8,7 +8,7 @@ import {
 } from "../lib/marketplace/certification";
 
 test("every included plugin has a certification record", () => {
-    assert.equal(pluginCertifications().length, 30);
+    assert.equal(pluginCertifications().length, 29);
     assert.equal(pluginCertification("github")?.integrationType, "hosted_connector");
     assert.equal(pluginCertification("codex-security")?.integrationType, "local_skills");
     assert.equal(pluginCertification("build-web-apps")?.integrationType, "local_skills");

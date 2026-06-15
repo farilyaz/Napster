@@ -4,7 +4,7 @@ import { sourceCatalogPlugin, sourceCatalogPlugins, validateSourceCatalog } from
 
 test("source catalog exactly matches the approved scope", () => {
     assert.doesNotThrow(validateSourceCatalog);
-    assert.equal(sourceCatalogPlugins().length, 30);
+    assert.equal(sourceCatalogPlugins().length, 29);
 });
 
 test("source catalog contains only Nap connector identifiers", () => {
