@@ -1,6 +1,7 @@
 import rawTools from "@/data/connector-tools.json";
 import { providerRequestHeaders, validateProviderPayload } from "@/lib/connectors/provider-adapters";
 import {
+    ConnectorSdkError,
     providerHttpError,
     registerConnectorAdapter,
     withConnectorRetry,
