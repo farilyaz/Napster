@@ -23,12 +23,19 @@ export const publicPlanPricing: Record<string, PublicPlanPricing> = {
         monthlyLabel: "$20",
         yearlyLabel: "$200",
     },
-    ultra: {
-        monthlyPriceCents: 5000,
-        yearlyPriceCents: 50000,
+    max: {
+        monthlyPriceCents: 4000,
+        yearlyPriceCents: 40000,
         currency: "USD",
-        monthlyLabel: "$50",
-        yearlyLabel: "$500",
+        monthlyLabel: "$40",
+        yearlyLabel: "$400",
+    },
+    ultra: {
+        monthlyPriceCents: 10000,
+        yearlyPriceCents: 100000,
+        currency: "USD",
+        monthlyLabel: "$100",
+        yearlyLabel: "$1000",
     },
     enterprise: {
         monthlyPriceCents: null,

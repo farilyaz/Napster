@@ -19,7 +19,7 @@ const plans = [
         yearlyPeriod: "/ user",
         yearlyNote: "2 months free included",
         description: "For builders shipping real features with manually granted Nap usage.",
-        cta: "Request Pro Access",
+        cta: "Get Pro",
         href: "/enterprise?plan=pro",
         features: [
             "Priority model access",
@@ -30,18 +30,36 @@ const plans = [
     },
     {
         name: "Max",
+        slug: "max",
+        monthlyPrice: publicPlanPricing.max.monthlyLabel,
+        yearlyPrice: publicPlanPricing.max.yearlyLabel,
+        monthlyPeriod: "/ user / month",
+        yearlyPeriod: "/ user",
+        yearlyNote: "2 months free included",
+        description: "For heavy usage, larger projects, and deeper manually approved coding sessions.",
+        cta: "Get Max",
+        href: "/enterprise?plan=max",
+        features: [
+            "Higher monthly usage",
+            "Parallel coding workflows",
+            "Advanced security checks",
+            "Priority support",
+        ],
+    },
+    {
+        name: "Ultra",
         slug: "ultra",
         monthlyPrice: publicPlanPricing.ultra.monthlyLabel,
         yearlyPrice: publicPlanPricing.ultra.yearlyLabel,
         monthlyPeriod: "/ user / month",
         yearlyPeriod: "/ user",
         yearlyNote: "2 months free included",
-        description: "For heavy usage, larger projects, and deeper manually approved coding sessions.",
-        cta: "Request Max Access",
+        description: "For the highest usage, long projects, and serious production coding sessions.",
+        cta: "Get Ultra",
         href: "/enterprise?plan=ultra",
         features: [
+            "Highest usage tier",
             "High-reasoning coding sessions",
-            "Security review workflows",
             "Longer project context",
             "24/7 dedicated support",
         ],
@@ -119,7 +137,7 @@ export default function Pricing() {
                     </div>
                 </section>
 
-                <section className="mt-16 grid gap-6 lg:grid-cols-3">
+                <section className="mt-16 grid gap-6 lg:grid-cols-4">
                     {plans.map((plan) => {
                         const billingCycle = billingCycles[plan.slug] || "monthly";
                         const displayedBillingCycle = displayedBillingCycles[plan.slug] || "monthly";
