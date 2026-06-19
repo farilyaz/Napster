@@ -62,6 +62,21 @@ test("builds localhost CLI callback URL from approval code", () => {
     assert.equal(url.searchParams.get("state"), "state-123");
 });
 
+test("accepts explicit loopback CLI redirect URI", () => {
+    const params = new URLSearchParams({
+        response_type: "code",
+        client_id: CLI_CLIENT_ID,
+        redirect_uri: "http://127.0.0.1:1455/auth/callback",
+        code_challenge: "challenge",
+        code_challenge_method: "S256",
+    });
+
+    assert.equal(
+        readCliAuthorizeParams(params).redirectUri,
+        "http://127.0.0.1:1455/auth/callback"
+    );
+});
+
 test("rejects unsafe redirect URIs", () => {
     const params = new URLSearchParams({
         response_type: "code",

@@ -6,6 +6,8 @@ export const CLI_CLIENT_ID = "app_EMoamEEZ73f0CkXaXp7hrann";
 export const CLI_ALLOWED_REDIRECT_URIS = new Set([
     "http://localhost:1455/auth/callback",
     "http://localhost:1457/auth/callback",
+    "http://127.0.0.1:1455/auth/callback",
+    "http://127.0.0.1:1457/auth/callback",
 ]);
 
 const CODE_TTL_MS = 5 * 60 * 1000;

@@ -4,6 +4,7 @@ import { NextRequest } from "next/server";
 import {
     appendCliAuthParams,
     buildCliApprovalUrl,
+    cliAuthPayload,
     cliStatusForSession,
     initialCliLoginStatus,
     isFreshCliLogin,
@@ -131,4 +132,40 @@ test("Supabase callback returns CLI users to login approval page", () => {
     assert.equal(url.searchParams.get("code"), null);
     assert.equal(url.searchParams.get("next"), null);
     assert.equal(shouldAutoAuthorizeCliLogin(true, url.searchParams), true);
+});
+
+test("Supabase callback preserves original CLI state when provider state changes", () => {
+    const source = new URLSearchParams({
+        mode: "cli",
+        response_type: "code",
+        client_id: "app_EMoamEEZ73f0CkXaXp7hrann",
+        redirect_uri: "http://localhost:1455/auth/callback",
+        code_challenge: "challenge",
+        code_challenge_method: "S256",
+        state: "provider-state",
+        nap_cli_oauth_state: "cli-state",
+        cli_login_started: "1",
+    });
+
+    const approvalUrl = new URL(buildCliApprovalUrl("https://www.nap-code.com", source));
+
+    assert.equal(approvalUrl.searchParams.get("state"), "cli-state");
+    assert.equal(approvalUrl.searchParams.get("nap_cli_oauth_state"), "cli-state");
+});
+
+test("CLI authorize payload restores original CLI state from backup", () => {
+    const source = new URLSearchParams({
+        mode: "cli",
+        response_type: "code",
+        client_id: "app_EMoamEEZ73f0CkXaXp7hrann",
+        redirect_uri: "http://localhost:1455/auth/callback",
+        code_challenge: "challenge",
+        code_challenge_method: "S256",
+        state: "provider-state",
+        nap_cli_oauth_state: "cli-state",
+    });
+
+    const payload = cliAuthPayload(source);
+
+    assert.equal(payload.state, "cli-state");
 });

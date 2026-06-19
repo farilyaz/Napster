@@ -7,6 +7,7 @@ const cliAuthParamKeys = [
     "code_challenge_method",
     "state",
     "scope",
+    "nap_cli_oauth_state",
     "cli_login_started",
     "cli_login_completed",
 ];
@@ -54,21 +55,31 @@ export function appendCliAuthParams(target: URL, searchParams: URLSearchParams) 
         const value = searchParams.get(key);
         if (value) target.searchParams.set(key, value);
     }
+    const state = searchParams.get("state");
+    if (state) target.searchParams.set("nap_cli_oauth_state", state);
 }
 
 export function buildCliApprovalUrl(origin: string, searchParams: URLSearchParams) {
     const approvalUrl = new URL("/login", origin);
-    appendCliAuthParams(approvalUrl, searchParams);
+    appendCliAuthParams(approvalUrl, cliAuthParamsWithRestoredState(searchParams));
     markCliLoginCompleted(approvalUrl);
     return approvalUrl;
 }
 
 export function cliAuthPayload(searchParams: URLSearchParams) {
+    const params = cliAuthParamsWithRestoredState(searchParams);
     return cliAuthParamKeys.reduce<Record<string, string>>((payload, key) => {
-        const value = searchParams.get(key);
+        const value = params.get(key);
         if (value) payload[key] = value;
         return payload;
     }, {});
+}
+
+function cliAuthParamsWithRestoredState(searchParams: URLSearchParams) {
+    const params = new URLSearchParams(searchParams);
+    const cliState = params.get("nap_cli_oauth_state");
+    if (cliState) params.set("state", cliState);
+    return params;
 }
 
 export async function requestCliRedirectUrl(accessToken: string, searchParams: URLSearchParams) {
