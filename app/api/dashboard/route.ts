@@ -57,7 +57,7 @@ export async function GET(request: NextRequest) {
                 .order("price_cents", { ascending: true }),
             admin
                 .from("usage_rollups_daily")
-                .select("usage_date, input_tokens, output_tokens, cached_tokens, billable_tokens, cost_cents, action_count, security_review_count")
+                .select("usage_date, input_tokens, output_tokens, cached_tokens, billable_tokens, exact_total_tokens, cost_cents, billable_cost_cents, action_count, security_review_count")
                 .eq("profile_id", profileId)
                 .gte("usage_date", usageStartKey)
                 .order("usage_date", { ascending: true }),
@@ -67,16 +67,16 @@ export async function GET(request: NextRequest) {
                 .eq("profile_id", profileId)
                 .gte("created_at", usageStart.toISOString()),
             admin
-                .from("payments")
+                .from("manual_payments")
                 .select("id, amount_cents, currency, status, provider, paid_at, created_at")
                 .eq("profile_id", profileId)
                 .order("created_at", { ascending: false })
                 .limit(12),
             admin
-                .from("billing_periods")
-                .select("id, period_start, period_end, amount_due_cents, amount_paid_cents, tokens_included, tokens_used, action_count, status")
+                .from("billing_invoices")
+                .select("id, invoice_number, status, currency, amount_cents, seats, period_start, period_end, issued_at, due_at, paid_at, hosted_invoice_url, pdf_url")
                 .eq("profile_id", profileId)
-                .order("period_start", { ascending: false })
+                .order("issued_at", { ascending: false })
                 .limit(12),
             admin
                 .from("organization_members")
@@ -124,7 +124,7 @@ export async function GET(request: NextRequest) {
         }
 
         const nowIso = new Date().toISOString();
-        const accessGrantColumns = "id, account_kind, profile_id, organization_id, status, seat_limit, usage_budget_cents, usage_used_cents, period_start, period_end, metadata, created_at";
+        const accessGrantColumns = "id, account_kind, profile_id, organization_id, status, seat_limit, usage_budget_cents, usage_used_cents, usage_reserved_cents, period_start, period_end, metadata, created_at";
         const individualGrantResult = await admin
             .from("access_grants")
             .select(accessGrantColumns)
@@ -167,6 +167,8 @@ export async function GET(request: NextRequest) {
         const rollupRequests = (usageResult.data || []).reduce((sum, item) => sum + Number(item.action_count || 0), 0);
         const eventCount = usageEventsCountResult.count || 0;
         const grantUsedCents = Number(accessGrant?.usage_used_cents || 0);
+        const grantReservedCents = Number(accessGrant?.usage_reserved_cents || 0);
+        const grantBudgetCents = Number(accessGrant?.usage_budget_cents || 0);
         const hasDashboardShell = Boolean(profile || account);
         const hasAccess = Boolean(accessGrant || hasLegacySubscription || hasDashboardShell);
         const hasUsage = rollupBillableTokens > 0 || rollupRequests > 0 || eventCount > 0 || grantUsedCents > 0;
@@ -179,6 +181,14 @@ export async function GET(request: NextRequest) {
         if ((accessGrant || hasLegacySubscription) && !individualGrantResult.data && organizationIds.length === 0 && !hasLegacySubscription) {
             dashboardState = "organization_setup_needed";
         }
+
+        const accountPlanSlug = account?.plan_slug || organizationsResult.data?.[0]?.plan_slug || null;
+        const subscriptionPlan = (plansResult.data || []).find((plan) => plan.id === subscriptionResult.data?.plan_id);
+        const accountPlan = (plansResult.data || []).find((plan) => plan.slug === accountPlanSlug);
+        const grantMetadata = accessGrant?.metadata && typeof accessGrant.metadata === "object" ? accessGrant.metadata as Record<string, unknown> : {};
+        const planName = subscriptionPlan?.name || accountPlan?.name || readString(grantMetadata.planName) || "Manual access";
+        const exactTokens = (usageResult.data || []).reduce((sum, item) => sum + Number(item.exact_total_tokens || item.billable_tokens || 0), 0);
+        const requestCount = (usageResult.data || []).reduce((sum, item) => sum + Number(item.action_count || 0), 0);
 
         return NextResponse.json({
             user: {
@@ -194,13 +204,33 @@ export async function GET(request: NextRequest) {
                 usage: usageResult.data || [],
                 usageEvents: [],
                 payments: paymentsResult.data || [],
-                billingPeriods: billingResult.data || [],
+                billingPeriods: [],
+                invoices: billingResult.data || [],
                 organizations: organizationsResult.data || [],
                 accessGrant,
                 dashboardState,
+                entitlement: {
+                    planSlug: subscriptionPlan?.slug || accountPlanSlug || readString(grantMetadata.planSlug) || "manual",
+                    planName,
+                    status: accessGrant?.status || subscriptionResult.data?.status || account?.subscription_status || "inactive",
+                    periodStart: accessGrant?.period_start || subscriptionResult.data?.current_period_start || account?.current_period_start || null,
+                    periodEnd: accessGrant?.period_end || subscriptionResult.data?.current_period_end || account?.current_period_end || null,
+                    budgetCents: grantBudgetCents,
+                    usedCents: grantUsedCents,
+                    reservedCents: grantReservedCents,
+                    remainingCents: Math.max(grantBudgetCents - grantUsedCents - grantReservedCents, 0),
+                    exactTokens,
+                    requestCount,
+                    seats: accessGrant?.seat_limit || organizationsResult.data?.[0]?.seat_count || 1,
+                    currency: subscriptionResult.data?.currency || billingResult.data?.[0]?.currency || "USD",
+                },
             },
         });
     } catch (error) {
         return NextResponse.json({ error: error instanceof Error ? error.message : "Unknown error." }, { status: 500 });
     }
+}
+
+function readString(value: unknown) {
+    return typeof value === "string" && value.trim() ? value.trim() : null;
 }
