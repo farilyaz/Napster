@@ -603,6 +603,13 @@ test("hosted usage migrations include atomic cost-based finalization", () => {
     assert.equal(migration.includes("remaining_tokens <= 0"), false);
 });
 
+test("hosted usage migration restores daily rollups from the event ledger", () => {
+    const migration = readFileSync("supabase/migrations/202606210003_usage_rollup_trigger.sql", "utf8");
+    assert.match(migration, /after insert on public\.usage_events/);
+    assert.match(migration, /group by account_kind, profile_id, organization_id, created_at::date/);
+    assert.equal(migration.includes("update public.individual_accounts"), false);
+});
+
 test("hosted proxy parses OpenAI usage token categories exactly", () => {
     const usage = usageFromOpenAiResponse({
         usage: {
