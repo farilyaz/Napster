@@ -57,7 +57,9 @@ type UsageRollup = {
     output_tokens: number;
     cached_tokens: number;
     billable_tokens: number;
+    exact_total_tokens?: number;
     cost_cents: number;
+    billable_cost_cents?: number;
     action_count: number;
     security_review_count: number;
 };
@@ -119,10 +121,43 @@ type AccessGrant = {
     seat_limit: number | null;
     usage_budget_cents: number | null;
     usage_used_cents: number | null;
+    usage_reserved_cents: number | null;
     period_start: string | null;
     period_end: string | null;
     metadata: Record<string, unknown> | null;
     created_at: string;
+};
+
+type Invoice = {
+    id: string;
+    invoice_number: string | null;
+    status: string;
+    currency: string;
+    amount_cents: number;
+    seats: number | null;
+    period_start: string | null;
+    period_end: string | null;
+    issued_at: string;
+    due_at: string | null;
+    paid_at: string | null;
+    hosted_invoice_url: string | null;
+    pdf_url: string | null;
+};
+
+type EntitlementSummary = {
+    planSlug: string;
+    planName: string;
+    status: string;
+    periodStart: string | null;
+    periodEnd: string | null;
+    budgetCents: number;
+    usedCents: number;
+    reservedCents: number;
+    remainingCents: number;
+    exactTokens: number;
+    requestCount: number;
+    seats: number;
+    currency: string;
 };
 
 type DashboardState = "no_access" | "access_active_no_usage" | "access_active_with_usage" | "organization_setup_needed";
@@ -178,7 +213,9 @@ type DashboardData = {
     usageEvents: UsageEvent[];
     payments: Payment[];
     billingPeriods: BillingPeriod[];
+    invoices: Invoice[];
     organizations: Organization[];
+    entitlement: EntitlementSummary | null;
 };
 
 type CalendarDay = {
@@ -300,7 +337,8 @@ function formatModelDisplayName(model: string) {
         "claude-opus-4-8": "Claude Opus 4.8",
         "claude-opus-4.8": "Claude Opus 4.8",
         "claude-opus-4-7": "Claude Opus 4.8",
-        "claude-sonnet-4-6": "Claude Sonnet 4.6",
+        "claude-sonnet-4-7": "Claude Sonnet 4.7",
+        "claude-sonnet-4-6": "Claude Sonnet 4.7",
         "claude-sonnet-4.6": "Claude Sonnet 4.6",
         "minimax-m3": "MiniMax M3",
         "minimax-m2.7": "MiniMax M2.7",
@@ -643,6 +681,19 @@ function getRecentDailyUsage(usage: UsageRollup[], days = 7) {
 }
 
 function getDashboardUsageSummary(data: DashboardData) {
+    if (data.entitlement) {
+        const entitlement = data.entitlement;
+        return {
+            tokensUsed: entitlement.exactTokens,
+            requestsMade: entitlement.requestCount,
+            usedCostCents: entitlement.usedCents,
+            budgetCents: entitlement.budgetCents,
+            currency: entitlement.currency,
+            progressPercent: entitlement.budgetCents > 0 ? Math.min(100, (entitlement.usedCents / entitlement.budgetCents) * 100) : 0,
+            planName: entitlement.planName,
+            periodEnd: entitlement.periodEnd,
+        };
+    }
     const rollupTokens = data.usage.reduce((sum, item) => sum + Number(item.billable_tokens || 0), 0);
     const eventTokens = data.usageEvents.reduce((sum, item) => sum + Number(item.billable_tokens || item.exact_total_tokens || 0), 0);
     const rollupCostCents = data.usage.reduce((sum, item) => sum + Number(item.cost_cents || 0), 0);
@@ -704,7 +755,9 @@ export default function DashboardPage() {
         usageEvents: [],
         payments: [],
         billingPeriods: [],
+        invoices: [],
         organizations: [],
+        entitlement: null,
     });
     const [loading, setLoading] = useState(true);
     const [errorMessage, setErrorMessage] = useState("");
@@ -857,6 +910,20 @@ export default function DashboardPage() {
         if (!supabase) return null;
         const { data } = await supabase.auth.getSession();
         return data.session?.access_token || null;
+    };
+
+    const downloadDashboardFile = async (path: string, filename: string) => {
+        const accessToken = await getAccessToken();
+        if (!accessToken) return setErrorMessage("Login required.");
+        const response = await fetch(path, { headers: { Authorization: `Bearer ${accessToken}` } });
+        if (!response.ok) return setErrorMessage("Could not download dashboard data.");
+        const blob = await response.blob();
+        const url = URL.createObjectURL(blob);
+        const anchor = document.createElement("a");
+        anchor.href = url;
+        anchor.download = filename;
+        anchor.click();
+        URL.revokeObjectURL(url);
     };
 
     const deleteAccount = async (confirmationName: string) => {
@@ -1517,9 +1584,9 @@ export default function DashboardPage() {
                             onLoadMembers={loadOrganisationMembers}
                         />
                     ) : null}
-                    {activeTab === "usage" ? <UsageTab data={dashboardData} user={user} usageEventsLoading={usageEventsLoading} /> : null}
+                    {activeTab === "usage" ? <UsageTab data={dashboardData} user={user} usageEventsLoading={usageEventsLoading} onExport={() => downloadDashboardFile("/api/dashboard/export?kind=usage", "nap-usage.csv")} /> : null}
                     {activeTab === "spending" ? <SpendingTab account={dashboardData.account} payments={dashboardData.payments} usage={dashboardData.usage} /> : null}
-                    {activeTab === "billing" ? <BillingOverviewTab data={dashboardData} /> : null}
+                    {activeTab === "billing" ? <BillingOverviewTab data={dashboardData} onExport={() => downloadDashboardFile("/api/dashboard/export?kind=billing", "nap-billing.csv")} onInvoice={(id) => downloadDashboardFile(`/api/dashboard/invoices/${encodeURIComponent(id)}`, `nap-invoice-${id}.html`)} /> : null}
                 </section>
                 </div>
             </div>
@@ -1816,7 +1883,7 @@ function UsageCalendar({ usage }: { usage: UsageRollup[] }) {
     );
 }
 
-function UsageTab({ data, user, usageEventsLoading }: { data: DashboardData; user: DashboardUser | null; usageEventsLoading: boolean }) {
+function UsageTab({ data, user, usageEventsLoading, onExport }: { data: DashboardData; user: DashboardUser | null; usageEventsLoading: boolean; onExport: () => void }) {
     if (!hasDashboardAccess(data)) {
         return (
             <div className="mt-6">
@@ -1831,12 +1898,12 @@ function UsageTab({ data, user, usageEventsLoading }: { data: DashboardData; use
     return (
         <div className="mt-6 space-y-6">
             <OverviewStatsCard data={data} />
-            <UsageDetailsTable events={data.usageEvents} user={user} loading={usageEventsLoading} />
+            <UsageDetailsTable events={data.usageEvents} user={user} loading={usageEventsLoading} onExport={onExport} />
         </div>
     );
 }
 
-function UsageDetailsTable({ events, user, loading }: { events: UsageEvent[]; user: DashboardUser | null; loading: boolean }) {
+function UsageDetailsTable({ events, user, loading, onExport }: { events: UsageEvent[]; user: DashboardUser | null; loading: boolean; onExport: () => void }) {
     const rows = events.map((event) => ({
         id: event.id,
         date: new Intl.DateTimeFormat("en", {
@@ -1862,6 +1929,7 @@ function UsageDetailsTable({ events, user, loading }: { events: UsageEvent[]; us
                 </div>
                 <button
                     type="button"
+                    onClick={onExport}
                     className="inline-flex w-fit items-center justify-center gap-2 rounded-full bg-[#1C1C1C] px-5 py-2 text-sm font-medium text-[#919191] transition hover:bg-[#232323] hover:text-white"
                 >
                     <svg viewBox="0 0 20 20" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
@@ -1926,21 +1994,21 @@ function UsageDetailsTable({ events, user, loading }: { events: UsageEvent[]; us
     );
 }
 
-function BillingOverviewTab({ data }: { data: DashboardData }) {
+function BillingOverviewTab({ data, onExport, onInvoice }: { data: DashboardData; onExport: () => void; onInvoice: (id: string) => void }) {
     const summary = getDashboardUsageSummary(data);
-    const planSeats = Math.max(1, data.organizations[0]?.seat_count || 1);
-    const currentPlanName = "Hobby";
+    const planSeats = Math.max(1, data.entitlement?.seats || data.organizations[0]?.seat_count || 1);
+    const currentPlanName = summary.planName;
     const nextPlanName = "Pro";
     const nextPlanPrice = getPublicPlanPricing("pro")?.monthlyLabel || "$20";
-    const periodRows = data.billingPeriods.map((period) => ({
-        id: period.id,
-        date: formatLongDate(period.period_start),
+    const periodRows = data.invoices.map((invoice) => ({
+        id: invoice.id,
+        date: formatLongDate(invoice.issued_at),
         plan: currentPlanName,
-        status: period.status,
-        seats: planSeats,
-        pricing: data.subscription ? formatMoney(data.subscription.amount_cents, data.subscription.currency) : "Manual",
-        amount: formatMoney(period.amount_paid_cents || period.amount_due_cents, data.subscription?.currency || "USD"),
-        invoice: period.id,
+        status: invoice.status,
+        seats: invoice.seats || planSeats,
+        pricing: invoice.amount_cents > 0 ? formatMoney(invoice.amount_cents, invoice.currency) : "Included",
+        amount: formatMoney(invoice.amount_cents, invoice.currency),
+        invoice: invoice.invoice_number || invoice.id,
     }));
 
     if (!hasDashboardAccess(data)) {
@@ -1961,15 +2029,15 @@ function BillingOverviewTab({ data }: { data: DashboardData }) {
                 <div className="mt-5">
                     <h2 className="text-2xl font-bold tracking-[-0.04em] text-white">{currentPlanName}</h2>
                     <p className="mt-3 text-2xl font-bold tracking-[-0.04em] text-white">
-                        $0
+                        {formatMoney(summary.budgetCents, summary.currency)}
                         <span className="ml-1 text-sm tracking-normal text-[#555555]">included usage</span>
                     </p>
-                    <p className="mt-2 text-sm text-[#525252]">1 seat</p>
+                    <p className="mt-2 text-sm text-[#525252]">{formatNumber(planSeats)} {planSeats === 1 ? "seat" : "seats"}</p>
                 </div>
 
                 <div className="mt-8">
                     <p className="text-2xl font-bold tracking-[-0.04em] text-white">
-                        {formatMoney(summary.usedCostCents, summary.currency)} <span className="text-lg text-[#555555]">/ $0</span>
+                        {formatMoney(summary.usedCostCents, summary.currency)} <span className="text-lg text-[#555555]">/ {formatMoney(summary.budgetCents, summary.currency)}</span>
                     </p>
                     <div className="mt-3 h-2 overflow-hidden rounded-full bg-[#232323]">
                         <div className="h-full rounded-full bg-white" style={{ width: `${summary.progressPercent}%` }} />
@@ -2026,6 +2094,7 @@ function BillingOverviewTab({ data }: { data: DashboardData }) {
                     </div>
                     <button
                         type="button"
+                        onClick={onExport}
                         className="inline-flex w-fit items-center justify-center gap-2 rounded-full bg-[#1C1C1C] px-5 py-2 text-sm font-medium text-[#919191] transition hover:bg-[#232323] hover:text-white"
                     >
                         <svg viewBox="0 0 20 20" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
@@ -2062,6 +2131,7 @@ function BillingOverviewTab({ data }: { data: DashboardData }) {
                                     <td className="py-4 pr-5">
                                         <button
                                             type="button"
+                                            onClick={() => onInvoice(row.id)}
                                             className="grid h-8 w-8 place-items-center rounded-full bg-[#1C1C1C] text-[#919191] transition hover:bg-[#232323] hover:text-white"
                                             aria-label={`Download ${row.invoice}`}
                                         >
