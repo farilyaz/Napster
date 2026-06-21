@@ -4,6 +4,7 @@ import { fetchProviderResponse, providerCompactRequestConfig, providerMeteringFr
 import { prepareResponsesBody, ProxyRequestError } from "@/lib/proxy/responses";
 import { additionalReservationForReportedCost, assertModelPricingConfigured, authorizeProxyUsageReservation, extendProxyUsageReservation, finalizeProxyUsageOverrun, finalizeProxyUsageReservation, hasProxyQuota, recordProxyUsage, releaseProxyUsageReservation, usageFromOpenAiResponse } from "@/lib/proxy/usage";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+import { getOpenRouterModelRegistry } from "@/lib/proxy/openrouter-models";
 import crypto from "crypto";
 import { NextRequest } from "next/server";
 
@@ -27,7 +28,7 @@ export async function POST(request: NextRequest) {
         const prepared = prepareResponsesBody({
             ...body,
             max_output_tokens: body.max_output_tokens ?? 4096,
-        });
+        }, await getOpenRouterModelRegistry());
         publicModel = prepared.publicModel;
         upstreamModel = prepared.upstreamModel;
         reasoningEffort = prepared.reasoningEffort;

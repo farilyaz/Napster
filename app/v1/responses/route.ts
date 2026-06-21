@@ -5,6 +5,7 @@ import { fetchProviderResponse, isProviderStream, providerMeteringFromResponse, 
 import { prepareResponsesBody, ProxyRequestError } from "@/lib/proxy/responses";
 import { additionalReservationForReportedCost, assertModelPricingConfigured, authorizeProxyUsageReservation, extendProxyUsageReservation, finalizeProxyUsageOverrun, finalizeProxyUsageReservation, hasProxyQuota, recordProxyUsage, releaseProxyUsageReservation, usageFromOpenAiResponse } from "@/lib/proxy/usage";
 import type { NapProvider } from "@/lib/proxy/models";
+import { getOpenRouterModelRegistry } from "@/lib/proxy/openrouter-models";
 import { NextRequest } from "next/server";
 import crypto from "crypto";
 
@@ -26,7 +27,7 @@ export async function POST(request: NextRequest) {
     try {
         context = await authenticateProxyRequest(request, admin);
         const body = await request.json() as Record<string, unknown>;
-        const prepared = prepareResponsesBody(body);
+        const prepared = prepareResponsesBody(body, await getOpenRouterModelRegistry());
         publicModel = prepared.publicModel;
         upstreamModel = prepared.upstreamModel;
         provider = prepared.provider;

@@ -241,6 +241,23 @@ test("hosted proxy clamps max output tokens to model cap", () => {
     assert.equal(prepared.body.max_output_tokens, 128_000);
 });
 
+test("hosted proxy clamps output to refreshed upstream metadata", () => {
+    const registry = new Map([["openai/gpt-5.5", {
+        id: "openai/gpt-5.5",
+        contextLength: 100_000,
+        maxCompletionTokens: 12_345,
+        supportedParameters: [],
+        promptPricePerToken: 0,
+        completionPricePerToken: 0,
+        cachedPromptPricePerToken: 0,
+        fetchedAt: "2026-06-21T00:00:00Z",
+        stale: false,
+    }]]);
+    const prepared = prepareResponsesBody({ model: "gpt-5.5", max_output_tokens: 99_999 }, registry);
+    assert.equal(prepared.body.max_output_tokens, 12_345);
+    assert.equal(prepared.maxOutputTokens, 12_345);
+});
+
 test("hosted proxy prepares MiniMax profiles through OpenRouter", () => {
     const prepared = prepareResponsesBody({
         model: "minimax-m3",
