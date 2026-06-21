@@ -71,7 +71,17 @@ export async function POST(request: NextRequest) {
         const requestId = providerRequestId(upstream.headers);
         const contentType = upstream.headers.get("content-type") || "";
         if (upstream.body && isProviderStream(contentType)) {
-            const { stream, usagePromise } = meterStreamingBody(upstream.body, provider);
+            let streamingReservationAllowed = true;
+            const reservationTrancheCents = reservationEstimateCents;
+            const { stream, usagePromise } = meterStreamingBody(upstream.body, provider, async () => {
+                if (!streamingReservationAllowed || reservationTrancheCents <= 0) return;
+                const extension = await extendProxyUsageReservation(admin, reservationId, reservationTrancheCents);
+                if (extension.allowed) {
+                    reservationEstimateCents += reservationTrancheCents;
+                } else {
+                    streamingReservationAllowed = false;
+                }
+            });
             usagePromise.then(async (metering) => {
                 if (!context) return;
                 const extension = await extendProxyUsageReservation(
@@ -92,7 +102,7 @@ export async function POST(request: NextRequest) {
                     providerCostCents: metering.providerCostCents,
                     generationId: metering.generationId,
                 };
-                if (!extension.allowed && reservationId) {
+                if ((!streamingReservationAllowed || !extension.allowed) && reservationId) {
                     await finalizeProxyUsageOverrun(admin, reservationId, usageInput);
                 } else {
                     await finalizeProxyUsageReservation(admin, reservationId, usageInput);
@@ -185,21 +195,31 @@ function responseHeaders(upstreamHeaders: Headers) {
     return headers;
 }
 
-function meterStreamingBody(body: ReadableStream<Uint8Array>, provider: NapProvider) {
+function meterStreamingBody(
+    body: ReadableStream<Uint8Array>,
+    provider: NapProvider,
+    reserveNextTranche: () => Promise<void> = async () => undefined
+) {
     const decoder = new TextDecoder();
     const encoder = new TextEncoder();
     let buffered = "";
     let metering = providerMeteringFromResponse(provider, null);
+    let bytesSinceReservation = 0;
     let resolveUsage: (value: typeof metering) => void;
     const usagePromise = new Promise<typeof metering>((resolve) => {
         resolveUsage = resolve;
     });
 
     const stream = body.pipeThrough(new TransformStream<Uint8Array, Uint8Array>({
-        transform(chunk, controller) {
+        async transform(chunk, controller) {
             const text = decoder.decode(chunk, { stream: true });
             buffered += text;
             metering = usageFromStreamBuffer(buffered, metering, provider);
+            bytesSinceReservation += chunk.byteLength;
+            if (bytesSinceReservation >= 16 * 1024) {
+                bytesSinceReservation %= 16 * 1024;
+                await reserveNextTranche();
+            }
             controller.enqueue(encoder.encode(text));
         },
         flush(controller) {
