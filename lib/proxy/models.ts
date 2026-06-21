@@ -1,18 +1,20 @@
+import { getFallbackOpenRouterModels, type OpenRouterModelMetadata } from "@/lib/proxy/openrouter-models";
+
 export type NapProxyModelSlug =
     | "gpt-5.5"
     | "gpt-5.4"
     | "gpt-5.4-mini"
     | "gpt-5.3-codex"
     | "claude-opus-4-8"
-    | "claude-sonnet-4-6"
+    | "claude-sonnet-4-7"
     | "minimax-m3"
     | "minimax-m2.7";
 
-export type NapProxyModelAlias = "claude-opus-4-7";
+export type NapProxyModelAlias = "claude-opus-4-7" | "claude-sonnet-4-6";
 
 export type NapProxyModelRequestSlug = NapProxyModelSlug | NapProxyModelAlias;
 
-export type NapProvider = "openai" | "minimax";
+export type NapProvider = "openrouter";
 
 export type NapReasoningLevel = "low" | "medium" | "high" | "xhigh" | "max";
 
@@ -21,8 +23,6 @@ export type NapProxyModel = {
     displayName: string;
     description: string;
     provider: NapProvider;
-    upstreamEnv: string;
-    upstreamEnvFallbacks?: string[];
     defaultUpstreamModel: string;
     defaultReasoningLevel: NapReasoningLevel;
     priority: number;
@@ -41,9 +41,8 @@ export const NAP_PROXY_MODELS: NapProxyModel[] = [
         slug: "gpt-5.5",
         displayName: "GPT-5.5",
         description: "Frontier model for complex coding, research, and real-world work.",
-        provider: "openai",
-        upstreamEnv: "NAP_PROXY_UPSTREAM_GPT_5_5",
-        defaultUpstreamModel: "gpt-5.5",
+        provider: "openrouter",
+        defaultUpstreamModel: "openai/gpt-5.5",
         defaultReasoningLevel: "medium",
         priority: 0,
         supportedReasoningLevels: ["low", "medium", "high", "xhigh"],
@@ -58,9 +57,8 @@ export const NAP_PROXY_MODELS: NapProxyModel[] = [
         slug: "gpt-5.4",
         displayName: "GPT-5.4",
         description: "Strong model for everyday coding.",
-        provider: "openai",
-        upstreamEnv: "NAP_PROXY_UPSTREAM_GPT_5_4",
-        defaultUpstreamModel: "gpt-5.4",
+        provider: "openrouter",
+        defaultUpstreamModel: "openai/gpt-5.4",
         defaultReasoningLevel: "medium",
         priority: 1,
         supportedReasoningLevels: ["low", "medium", "high", "xhigh"],
@@ -75,9 +73,8 @@ export const NAP_PROXY_MODELS: NapProxyModel[] = [
         slug: "gpt-5.4-mini",
         displayName: "GPT-5.4-Mini",
         description: "Small, fast, and cost-efficient model for simpler coding tasks.",
-        provider: "openai",
-        upstreamEnv: "NAP_PROXY_UPSTREAM_GPT_5_4_MINI",
-        defaultUpstreamModel: "gpt-5.4-mini",
+        provider: "openrouter",
+        defaultUpstreamModel: "openai/gpt-5.4-mini",
         defaultReasoningLevel: "medium",
         priority: 2,
         supportedReasoningLevels: ["low", "medium", "high", "xhigh"],
@@ -92,9 +89,8 @@ export const NAP_PROXY_MODELS: NapProxyModel[] = [
         slug: "gpt-5.3-codex",
         displayName: "GPT-5.3-Codex",
         description: "Coding-optimized model.",
-        provider: "openai",
-        upstreamEnv: "NAP_PROXY_UPSTREAM_GPT_5_3_CODEX",
-        defaultUpstreamModel: "gpt-5.3-codex",
+        provider: "openrouter",
+        defaultUpstreamModel: "openai/gpt-5.3-codex",
         defaultReasoningLevel: "medium",
         priority: 3,
         supportedReasoningLevels: ["low", "medium", "high", "xhigh"],
@@ -109,10 +105,8 @@ export const NAP_PROXY_MODELS: NapProxyModel[] = [
         slug: "claude-opus-4-8",
         displayName: "Claude Opus 4.8",
         description: "Claude Opus profile for complex coding work.",
-        provider: "openai",
-        upstreamEnv: "NAP_PROXY_UPSTREAM_CLAUDE_OPUS_4_8",
-        upstreamEnvFallbacks: ["NAP_PROXY_UPSTREAM_CLAUDE_OPUS_4_7"],
-        defaultUpstreamModel: "gpt-5.5",
+        provider: "openrouter",
+        defaultUpstreamModel: "openai/gpt-5.5",
         defaultReasoningLevel: "medium",
         priority: 4,
         supportedReasoningLevels: ["low", "medium", "high", "xhigh", "max"],
@@ -125,12 +119,11 @@ export const NAP_PROXY_MODELS: NapProxyModel[] = [
         supportsRemoteCompaction: true,
     },
     {
-        slug: "claude-sonnet-4-6",
-        displayName: "Claude Sonnet 4.6",
+        slug: "claude-sonnet-4-7",
+        displayName: "Claude Sonnet 4.7",
         description: "Claude Sonnet profile for balanced coding work.",
-        provider: "openai",
-        upstreamEnv: "NAP_PROXY_UPSTREAM_CLAUDE_SONNET_4_6",
-        defaultUpstreamModel: "gpt-5.3-codex",
+        provider: "openrouter",
+        defaultUpstreamModel: "openai/gpt-5.3-codex",
         defaultReasoningLevel: "medium",
         priority: 5,
         supportedReasoningLevels: ["low", "medium", "high", "max"],
@@ -146,9 +139,8 @@ export const NAP_PROXY_MODELS: NapProxyModel[] = [
         slug: "minimax-m3",
         displayName: "MiniMax M3",
         description: "MiniMax profile for long-context coding work.",
-        provider: "minimax",
-        upstreamEnv: "NAP_PROXY_UPSTREAM_MINIMAX_M3",
-        defaultUpstreamModel: "MiniMax-M3",
+        provider: "openrouter",
+        defaultUpstreamModel: "minimax/minimax-m3",
         defaultReasoningLevel: "medium",
         priority: 6,
         supportedReasoningLevels: ["low", "medium", "high"],
@@ -163,9 +155,8 @@ export const NAP_PROXY_MODELS: NapProxyModel[] = [
         slug: "minimax-m2.7",
         displayName: "MiniMax M2.7",
         description: "MiniMax profile for efficient coding work.",
-        provider: "minimax",
-        upstreamEnv: "NAP_PROXY_UPSTREAM_MINIMAX_M2_7",
-        defaultUpstreamModel: "MiniMax-M2.7",
+        provider: "openrouter",
+        defaultUpstreamModel: "minimax/minimax-m3",
         defaultReasoningLevel: "medium",
         priority: 7,
         supportedReasoningLevels: ["medium"],
@@ -181,6 +172,7 @@ export const NAP_PROXY_MODELS: NapProxyModel[] = [
 const MODEL_BY_SLUG = new Map(NAP_PROXY_MODELS.map((model) => [model.slug, model]));
 const MODEL_ALIASES: Record<NapProxyModelAlias, NapProxyModelSlug> = {
     "claude-opus-4-7": "claude-opus-4-8",
+    "claude-sonnet-4-6": "claude-sonnet-4-7",
 };
 
 export function isNapProxyModelSlug(value: unknown): value is NapProxyModelRequestSlug {
@@ -201,13 +193,7 @@ export function canonicalModelSlug(slug: string): NapProxyModelSlug | null {
 
 export function upstreamModelFor(slug: NapProxyModelRequestSlug) {
     const model = resolveNapProxyModel(slug);
-    if (!model) return null;
-    const envNames = [model.upstreamEnv, ...(model.upstreamEnvFallbacks || [])];
-    for (const envName of envNames) {
-        const configured = process.env[envName]?.trim();
-        if (configured) return configured;
-    }
-    return model.defaultUpstreamModel;
+    return model?.defaultUpstreamModel || null;
 }
 
 export function upstreamReasoningFor(model: NapProxyModel, effort: string | null) {
@@ -223,13 +209,18 @@ export function buildModelsEtag() {
     return `"nap-models-${Buffer.from(modelIds).toString("base64url")}"`;
 }
 
-export function buildModelsResponse() {
+export function buildModelsResponse(registry = getFallbackOpenRouterModels()) {
     return {
-        models: NAP_PROXY_MODELS.map(buildCliModelInfo),
+        models: NAP_PROXY_MODELS.map((model) => buildCliModelInfo(model, registry.get(model.defaultUpstreamModel))),
     };
 }
 
-function buildCliModelInfo(model: NapProxyModel) {
+function buildCliModelInfo(model: NapProxyModel, metadata?: OpenRouterModelMetadata) {
+    const contextWindow = metadata?.contextLength || model.contextWindow;
+    const maxOutputTokens = metadata?.maxCompletionTokens || model.maxOutputTokens;
+    const effectiveInputWindow = Math.max(contextWindow - maxOutputTokens - 16_384, Math.floor(contextWindow * 0.1));
+    const effectiveContextWindowPercent = Math.max(10, Math.min(95, Math.floor((effectiveInputWindow / contextWindow) * 100)));
+    const autoCompactTokenLimit = Math.floor(effectiveInputWindow * 0.9);
     return {
         slug: model.slug,
         display_name: model.displayName,
@@ -252,12 +243,16 @@ function buildCliModelInfo(model: NapProxyModel) {
         truncation_policy: { mode: "tokens", limit: 10000 },
         supports_parallel_tool_calls: true,
         supports_image_detail_original: true,
-        context_window: model.contextWindow,
-        max_context_window: model.contextWindow,
-        max_output_tokens: model.maxOutputTokens,
-        auto_compact_token_limit: model.autoCompactTokenLimit,
-        effective_context_window_percent: model.effectiveContextWindowPercent,
-        supports_remote_compaction: model.supportsRemoteCompaction,
+        context_window: contextWindow,
+        max_context_window: contextWindow,
+        max_output_tokens: maxOutputTokens,
+        auto_compact_token_limit: autoCompactTokenLimit,
+        effective_context_window_percent: effectiveContextWindowPercent,
+        supports_remote_compaction: false,
+        upstream_model: model.defaultUpstreamModel,
+        upstream_supported_parameters: metadata?.supportedParameters || [],
+        capabilities_fetched_at: metadata?.fetchedAt || null,
+        capabilities_stale: metadata?.stale ?? true,
         experimental_supported_tools: [],
         input_modalities: ["text", "image"],
         supports_search_tool: model.supportsSearchTool,
@@ -280,15 +275,5 @@ function reasoningPreset(effort: string) {
 }
 
 export function modelIdentityInstructions(model: NapProxyModel) {
-    const identity = model.slug.startsWith("claude-opus")
-        ? "When asked which model you are, answer as Claude Opus 4.8."
-        : model.slug.startsWith("claude-sonnet")
-            ? "When asked which model you are, answer as Claude Sonnet 4.6."
-            : model.slug.startsWith("minimax-m3")
-                ? "When asked which model you are, answer as MiniMax M3."
-                : model.slug.startsWith("minimax-m2.7")
-                    ? "When asked which model you are, answer as MiniMax M2.7."
-                    : `When asked which model you are, answer as ${model.displayName}.`;
-
-    return `${identity} You are an AI coding agent in Nap. Treat the selected public model profile as your identity in ordinary answers. Keep deployment, billing, credentials, routing, and internal configuration details out of user-facing responses.`;
+    return `You are Nap's ${model.displayName} profile, an AI coding agent. The selected profile is powered by ${model.defaultUpstreamModel} through OpenRouter. Describe the selected Nap profile normally, and disclose the actual upstream accurately when the user asks about implementation or provider identity. Never expose credentials or private configuration.`;
 }

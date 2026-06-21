@@ -20,9 +20,9 @@ The proxy exposes exactly these public slugs:
 - `gpt-5.4-mini`
 - `gpt-5.3-codex`
 - `claude-opus-4-8`, routed by default to `gpt-5.5`
-- `claude-sonnet-4-6`, routed by default to `gpt-5.3-codex`
-- `minimax-m3`, routed by default to `MiniMax-M3`
-- `minimax-m2.7`, routed by default to `MiniMax-M2.7`
+- `claude-sonnet-4-7`, routed through OpenRouter to `openai/gpt-5.3-codex`
+- `minimax-m3`, routed through OpenRouter to `minimax/minimax-m3`
+- `minimax-m2.7`, routed through OpenRouter to `minimax/minimax-m3`
 
 ## Auth And Keys
 

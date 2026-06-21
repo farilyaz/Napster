@@ -1,5 +1,6 @@
 import { authenticateProxyRequest, proxyAuthErrorResponse } from "@/lib/proxy/auth";
 import { buildModelsEtag, buildModelsResponse } from "@/lib/proxy/models";
+import { getOpenRouterModelRegistry } from "@/lib/proxy/openrouter-models";
 import { NextRequest } from "next/server";
 
 export const dynamic = "force-dynamic";
@@ -17,7 +18,8 @@ export async function GET(request: NextRequest) {
             });
         }
 
-        return Response.json(buildModelsResponse(), {
+        const registry = await getOpenRouterModelRegistry();
+        return Response.json(buildModelsResponse(registry), {
             headers: modelHeaders(etag),
         });
     } catch (error) {

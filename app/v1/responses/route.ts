@@ -17,7 +17,7 @@ export async function POST(request: NextRequest) {
     let context: Awaited<ReturnType<typeof authenticateProxyRequest>> | null = null;
     let publicModel = "";
     let upstreamModel = "";
-    let provider: NapProvider = "openai";
+    let provider: NapProvider = "openrouter";
     let reasoningEffort: string | null = null;
     let reservationId: string | null = null;
     let upstreamAttempted = false;

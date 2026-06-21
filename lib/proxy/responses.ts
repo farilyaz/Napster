@@ -56,7 +56,7 @@ export function prepareResponsesBody(input: Record<string, unknown>): PreparedRe
     return {
         publicModel,
         upstreamModel,
-        provider: modelConfig?.provider || "openai",
+        provider: modelConfig?.provider || "openrouter",
         reasoningEffort: requestedReasoningEffort || modelConfig?.defaultReasoningLevel || null,
         maxOutputTokens: modelConfig?.maxOutputTokens || 4096,
         body,
