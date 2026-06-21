@@ -45,6 +45,10 @@ export function prepareResponsesBody(input: Record<string, unknown>): PreparedRe
             ...(isPlainRecord(input.reasoning) ? input.reasoning : {}),
             effort: upstreamReasoningEffort,
         },
+        provider: {
+            require_parameters: true,
+            allow_fallbacks: true,
+        },
         metadata: {
             ...(isPlainRecord(input.metadata) ? input.metadata : {}),
             nap_public_model: publicModel,

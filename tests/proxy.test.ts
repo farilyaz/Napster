@@ -165,6 +165,10 @@ test("hosted proxy rewrites Claude profile slugs to locked OpenRouter upstreams"
     assert.equal(prepared.upstreamModel, "openai/gpt-5.5");
     assert.equal(prepared.reasoningEffort, "max");
     assert.equal(prepared.body.model, "openai/gpt-5.5");
+    assert.deepEqual(prepared.body.provider, {
+        require_parameters: true,
+        allow_fallbacks: true,
+    });
     assert.deepEqual((prepared.body.reasoning as Record<string, unknown>), { effort: "xhigh" });
     assert.deepEqual(prepared.body.metadata, {
         caller: "test",
