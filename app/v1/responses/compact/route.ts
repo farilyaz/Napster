@@ -1,8 +1,8 @@
 import { messageForProxyAccessReason, statusForProxyAccessReason } from "@/lib/proxy/access";
 import { authenticateProxyRequest, ProxyAuthError, proxyAuthErrorResponse } from "@/lib/proxy/auth";
-import { fetchProviderResponse, providerCompactRequestConfig, providerRequestId, providerUsageFromResponse } from "@/lib/proxy/providers";
+import { fetchProviderResponse, providerCompactRequestConfig, providerMeteringFromResponse, providerRequestId } from "@/lib/proxy/providers";
 import { prepareResponsesBody, ProxyRequestError } from "@/lib/proxy/responses";
-import { assertModelPricingConfigured, authorizeProxyUsageReservation, hasProxyQuota, recordProxyUsage, releaseProxyUsageReservation, usageFromOpenAiResponse } from "@/lib/proxy/usage";
+import { additionalReservationForReportedCost, assertModelPricingConfigured, authorizeProxyUsageReservation, extendProxyUsageReservation, finalizeProxyUsageOverrun, finalizeProxyUsageReservation, hasProxyQuota, recordProxyUsage, releaseProxyUsageReservation, usageFromOpenAiResponse } from "@/lib/proxy/usage";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import crypto from "crypto";
 import { NextRequest } from "next/server";
@@ -18,6 +18,7 @@ export async function POST(request: NextRequest) {
     let upstreamModel = "";
     let reasoningEffort: string | null = null;
     let reservationId: string | null = null;
+    let reservationEstimateCents = 0;
     let upstreamAttempted = false;
 
     try {
@@ -59,6 +60,7 @@ export async function POST(request: NextRequest) {
             throw new ProxyAuthError(statusForProxyAccessReason(reason), reason, messageForProxyAccessReason(reason));
         }
         reservationId = reservation.reservationId;
+        reservationEstimateCents = reservation.estimatedBillableCostCents;
 
         upstreamAttempted = true;
         const providerConfig = providerCompactRequestConfig(prepared.provider, request);
@@ -69,8 +71,14 @@ export async function POST(request: NextRequest) {
 
         const text = await upstream.text();
         const json = tryParseJson(text);
-        const usage = providerUsageFromResponse(prepared.provider, json);
-        await recordProxyUsage(admin, {
+        const responseText = upstream.ok ? JSON.stringify(synthesizeCompactResponse(json)) : text;
+        const metering = providerMeteringFromResponse(prepared.provider, json);
+        const extension = await extendProxyUsageReservation(
+            admin,
+            reservationId,
+            additionalReservationForReportedCost(metering.providerCostCents, reservationEstimateCents)
+        );
+        const usageInput: Parameters<typeof finalizeProxyUsageReservation>[2] = {
             profileId: context.profileId,
             cliSessionId: context.cliSessionId,
             modelSlug: publicModel,
@@ -79,14 +87,18 @@ export async function POST(request: NextRequest) {
             status: upstream.ok ? "success" : "error",
             durationMs: Date.now() - startedAt,
             requestId: providerRequestId(upstream.headers),
-            usage,
+            usage: metering.usage,
+            providerCostCents: metering.providerCostCents,
+            generationId: metering.generationId,
             metadata: { proxy_endpoint: "responses_compact" },
-        }).catch((error) => {
+        };
+        const finalization = !extension.allowed && reservationId
+            ? finalizeProxyUsageOverrun(admin, reservationId, usageInput)
+            : finalizeProxyUsageReservation(admin, reservationId, usageInput);
+        await finalization.catch((error) => {
             throw proxyUsageError(error);
         });
-        await releaseProxyUsageReservation(admin, reservationId, "finalized");
 
-        const responseText = upstream.ok ? JSON.stringify(synthesizeCompactResponse(json)) : text;
         return new Response(responseText, {
             status: upstream.status,
             statusText: upstream.statusText,
