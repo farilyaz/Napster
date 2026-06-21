@@ -6,7 +6,7 @@ import { createTokenSet } from "../lib/auth/cli-oauth";
 import { authenticateProxyRequest, proxyAuthErrorResponse, ProxyAuthError, verifyCliJwt } from "../lib/proxy/auth";
 import { buildModelsResponse, NAP_PROXY_MODELS } from "../lib/proxy/models";
 import { calculateUsageCost, usageFromOpenAiResponse, type PricingRow } from "../lib/proxy/pricing";
-import { providerCompactRequestConfig, providerConfigStatus, providerMeteringFromResponse, providerRequestConfig, providerUsageFromResponse } from "../lib/proxy/providers";
+import { fetchProviderResponse, providerCompactRequestConfig, providerConfigStatus, providerMeteringFromResponse, providerRequestConfig, providerRetryDelayMs, providerUsageFromResponse } from "../lib/proxy/providers";
 import { prepareResponsesBody, ProxyRequestError } from "../lib/proxy/responses";
 import { authorizeProxyUsageReservation, hasProxyQuota, recordProxyUsage } from "../lib/proxy/usage";
 import { buildUsageStatusPayload } from "../lib/proxy/usage-status";
@@ -255,6 +255,29 @@ test("hosted proxy provider health status redacts secrets", () => {
     assert.equal(status.openrouter.responsesUrl.endsWith("/responses"), true);
     assert.equal(serialized.includes("openrouter-secret"), false);
     restoreEnv("OPENROUTER_API_KEY", previousKey);
+});
+
+test("OpenRouter retry honors Retry-After and stops after a successful pre-stream response", async () => {
+    const statuses = [429, 503, 200];
+    const delays: number[] = [];
+    const response = await fetchProviderResponse(
+        { provider: "openrouter", url: "https://openrouter.test/responses", headers: new Headers() },
+        "{}",
+        {
+            fetchImpl: async () => new Response("{}", {
+                status: statuses.shift() || 500,
+                headers: { "retry-after": "0.01" },
+            }),
+            sleep: async (milliseconds) => { delays.push(milliseconds); },
+        }
+    );
+    assert.equal(response.status, 200);
+    assert.deepEqual(delays, [10, 10]);
+});
+
+test("OpenRouter retry delay uses bounded exponential jitter without a server hint", () => {
+    assert.equal(providerRetryDelayMs(new Headers(), 1, () => 0.5), 250);
+    assert.equal(providerRetryDelayMs(new Headers(), 3, () => 0.5), 1000);
 });
 
 test("hosted proxy parses OpenRouter cache usage", () => {

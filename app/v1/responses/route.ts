@@ -1,7 +1,7 @@
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { messageForProxyAccessReason, statusForProxyAccessReason } from "@/lib/proxy/access";
 import { authenticateProxyRequest, proxyAuthErrorResponse, ProxyAuthError } from "@/lib/proxy/auth";
-import { isProviderStream, providerMeteringFromResponse, providerRequestConfig, providerRequestId } from "@/lib/proxy/providers";
+import { fetchProviderResponse, isProviderStream, providerMeteringFromResponse, providerRequestConfig, providerRequestId } from "@/lib/proxy/providers";
 import { prepareResponsesBody, ProxyRequestError } from "@/lib/proxy/responses";
 import { assertModelPricingConfigured, authorizeProxyUsageReservation, finalizeProxyUsageReservation, hasProxyQuota, recordProxyUsage, releaseProxyUsageReservation, usageFromOpenAiResponse } from "@/lib/proxy/usage";
 import type { NapProvider } from "@/lib/proxy/models";
@@ -61,11 +61,10 @@ export async function POST(request: NextRequest) {
 
         upstreamAttempted = true;
         const providerConfig = providerRequestConfig(provider, request);
-        const upstream = await fetch(providerConfig.url, {
-            method: "POST",
-            headers: providerConfig.headers,
-            body: JSON.stringify(prepared.body),
-        });
+        const upstream = await fetchProviderResponse(providerConfig, JSON.stringify(prepared.body));
+        if (upstream.status === 402) {
+            throw new ProxyAuthError(503, "openrouter_credits_exhausted", "Nap's model provider is temporarily unavailable.");
+        }
 
         const requestId = providerRequestId(upstream.headers);
         const contentType = upstream.headers.get("content-type") || "";

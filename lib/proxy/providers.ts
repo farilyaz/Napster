@@ -54,6 +54,39 @@ export function providerConfigStatus() {
     };
 }
 
+export async function fetchProviderResponse(
+    config: ProviderRequestConfig,
+    body: string,
+    options: {
+        fetchImpl?: typeof fetch;
+        sleep?: (milliseconds: number) => Promise<void>;
+        random?: () => number;
+        maxAttempts?: number;
+    } = {}
+) {
+    const fetchImpl = options.fetchImpl || fetch;
+    const sleep = options.sleep || ((milliseconds: number) => new Promise((resolve) => setTimeout(resolve, milliseconds)));
+    const maxAttempts = Math.max(1, options.maxAttempts || 3);
+    let response: Response | null = null;
+    for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
+        response = await fetchImpl(config.url, { method: "POST", headers: config.headers, body });
+        if (!isRetryableProviderStatus(response.status) || attempt === maxAttempts) return response;
+        await sleep(providerRetryDelayMs(response.headers, attempt, options.random));
+    }
+    return response as Response;
+}
+
+export function isRetryableProviderStatus(status: number) {
+    return status === 429 || status === 502 || status === 503;
+}
+
+export function providerRetryDelayMs(headers: Headers, attempt: number, random: () => number = Math.random) {
+    const retryAfter = Number(headers.get("retry-after"));
+    if (Number.isFinite(retryAfter) && retryAfter > 0) return Math.min(retryAfter * 1000, 30_000);
+    const exponential = Math.min(250 * (2 ** Math.max(attempt - 1, 0)), 4_000);
+    return Math.round(exponential * (0.8 + random() * 0.4));
+}
+
 function openRouterBaseUrl() {
     return (process.env.OPENROUTER_BASE_URL?.trim() || "https://openrouter.ai/api/v1").replace(/\/$/, "");
 }
