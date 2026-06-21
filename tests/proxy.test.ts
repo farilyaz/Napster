@@ -556,6 +556,13 @@ test("hosted usage status exposes plan usage without provider audit fields", () 
     assert.equal(JSON.stringify(payload).includes("provider"), false);
 });
 
+test("canonical entitlement migration reports reserved spend and exact requests", () => {
+    const migration = readFileSync("supabase/migrations/202606210004_canonical_entitlement.sql", "utf8");
+    assert.match(migration, /usage_reserved_cents/);
+    assert.match(migration, /sum\(exact_total_tokens\)/);
+    assert.match(migration, /count\(\*\)/);
+});
+
 test("hosted proxy keeps exact and billable token counts identical", async () => {
     const captured: { payload?: Record<string, unknown> } = {};
     const admin = fakeUsageRecorderAdmin(captured);
@@ -757,7 +764,7 @@ function fakeAdminSession(row: Record<string, unknown>) {
 function fakeAccessResolver(row: Record<string, unknown> | null, error: Record<string, unknown> | null = null) {
     return {
         rpc(name: string, args: Record<string, unknown>) {
-            assert.equal(name, "resolve_proxy_access");
+            assert.equal(name, "resolve_proxy_entitlement");
             assert.deepEqual(args, {
                 target_profile_id: "profile-1",
                 target_cli_session_id: "session-1",

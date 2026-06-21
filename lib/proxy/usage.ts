@@ -61,13 +61,20 @@ type ProxyAccessResolution = {
     seatLimit?: number | string | null;
     budgetCents?: number | string | null;
     usedCents?: number | string | null;
+    reservedCents?: number | string | null;
     remainingCents?: number | string | null;
+    planName?: string | null;
+    planSlug?: string | null;
+    periodStart?: string | null;
+    periodEnd?: string | null;
+    tokenUsedTokens?: number | string | null;
+    requestCount?: number | string | null;
     diagnostics?: Record<string, unknown> | null;
 };
 
 export async function hasProxyQuota(admin: SupabaseAdmin, profileId: string, cliSessionId: string) {
     const { data, error } = await admin
-        .rpc("resolve_proxy_access", {
+        .rpc("resolve_proxy_entitlement", {
             target_profile_id: profileId,
             target_cli_session_id: cliSessionId,
         })
@@ -105,7 +112,14 @@ export async function hasProxyQuota(admin: SupabaseAdmin, profileId: string, cli
         seatLimit: readOptionalNumber(data.seatLimit),
         budgetCents: readNumeric(data.budgetCents),
         usedCents: readNumeric(data.usedCents),
+        reservedCents: readNumeric(data.reservedCents),
         remainingCents: readNumeric(data.remainingCents),
+        planName: data.planName || "Manual access",
+        planSlug: data.planSlug || "manual",
+        periodStart: data.periodStart || null,
+        periodEnd: data.periodEnd || null,
+        tokenUsedTokens: readNumeric(data.tokenUsedTokens),
+        requestCount: readNumeric(data.requestCount),
         diagnostics: {
             ...(data.diagnostics || {}),
             cost_budget_ok: true,
@@ -363,6 +377,7 @@ function reasonFromAccessResolverError(error: unknown): ProxyQuotaReason {
         record.code === "PGRST202" ||
         record.code === "42883" ||
         text.includes("resolve_proxy_access") ||
+        text.includes("resolve_proxy_entitlement") ||
         text.includes("access_grants") ||
         text.includes("does not exist") ||
         text.includes("schema cache")
