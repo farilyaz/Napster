@@ -42,6 +42,33 @@ test("hosted proxy catalog does not expose disabled reasoning levels", () => {
     }
 });
 
+test("hosted model limits derive compaction from refreshed upstream capacity", () => {
+    const registry = new Map([["openai/gpt-5.5", {
+        id: "openai/gpt-5.5",
+        contextLength: 100_000,
+        maxCompletionTokens: 10_000,
+        supportedParameters: ["reasoning", "tools"],
+        promptPricePerToken: 0.000001,
+        completionPricePerToken: 0.000002,
+        cachedPromptPricePerToken: 0,
+        fetchedAt: "2026-06-21T00:00:00Z",
+        stale: false,
+    }]]);
+
+    const model = buildModelsResponse(registry).models[0];
+    assert.equal(model.context_window, 100_000);
+    assert.equal(model.max_output_tokens, 10_000);
+    assert.equal(model.auto_compact_token_limit, Math.floor((100_000 - 10_000 - 16_384) * 0.9));
+    assert.equal(model.capabilities_stale, false);
+});
+
+test("OpenRouter model snapshots are service-role-only last-known-good state", () => {
+    const migration = readFileSync("supabase/migrations/202606210005_openrouter_model_snapshots.sql", "utf8");
+    assert.match(migration, /enable row level security/i);
+    assert.match(migration, /revoke all .* anon, authenticated/i);
+    assert.match(migration, /grant all .* service_role/i);
+});
+
 test("hosted proxy pricing migration covers every configured upstream", () => {
     const migration = [
         "supabase/migrations/202606100001_sync_model_pricing.sql",
