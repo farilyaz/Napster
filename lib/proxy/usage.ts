@@ -198,6 +198,35 @@ export async function releaseProxyUsageReservation(
     });
 }
 
+export async function extendProxyUsageReservation(
+    admin: SupabaseAdmin,
+    reservationId: string | null,
+    additionalCents: number
+) {
+    if (!reservationId || additionalCents <= 0) return { allowed: true, reason: null as string | null };
+    const { data, error } = await admin
+        .rpc("extend_proxy_usage_reservation", {
+            target_reservation_id: reservationId,
+            additional_cents: additionalCents,
+        })
+        .single<Record<string, unknown>>();
+    if (error) throw new Error(error.message || "usage_reservation_extend_failed");
+    return {
+        allowed: data?.allowed === true,
+        reason: typeof data?.reason === "string" ? data.reason : null,
+    };
+}
+
+export function additionalReservationForReportedCost(
+    providerCostCents: number | null,
+    estimatedBillableCostCents: number,
+    multiplier = configuredRetailMultiplier()
+) {
+    if (providerCostCents === null || providerCostCents <= 0) return 0;
+    const finalBillable = providerCostCents * multiplier;
+    return Math.max(Math.round((finalBillable - estimatedBillableCostCents) * 1_000_000) / 1_000_000, 0);
+}
+
 export async function recordProxyUsage(admin: SupabaseAdmin, usage: ProxyUsageInput) {
     const payload = await buildProxyUsagePayload(admin, usage);
 
@@ -233,6 +262,19 @@ export async function finalizeProxyUsageReservation(
         throw new Error(error.message || "usage_finalize_failed");
     }
 
+    return data;
+}
+
+export async function finalizeProxyUsageOverrun(
+    admin: SupabaseAdmin,
+    reservationId: string,
+    usage: ProxyUsageInput
+) {
+    const payload = await buildProxyUsagePayload(admin, usage);
+    const { data, error } = await admin
+        .rpc("finalize_proxy_usage_overrun", { target_reservation_id: reservationId, payload })
+        .single();
+    if (error) throw new Error(error.message || "usage_overrun_finalize_failed");
     return data;
 }
 
@@ -280,7 +322,9 @@ export { usageFromOpenAiResponse };
 function estimateReservationUsage(body: Record<string, unknown>, maxOutputTokens: number): OpenAiUsageBreakdown {
     const serializedInput = JSON.stringify(body.input ?? body.messages ?? body);
     const inputTokens = Math.ceil(serializedInput.length / 4);
-    const outputTokens = Math.max(Math.floor(maxOutputTokens), 1);
+    const configuredTranche = Number(process.env.NAP_INITIAL_OUTPUT_RESERVATION_TOKENS || "4096");
+    const tranche = Number.isFinite(configuredTranche) && configuredTranche > 0 ? Math.floor(configuredTranche) : 4096;
+    const outputTokens = Math.max(Math.min(Math.floor(maxOutputTokens), tranche), 1);
 
     return {
         inputTokens,
@@ -290,6 +334,11 @@ function estimateReservationUsage(body: Record<string, unknown>, maxOutputTokens
         reasoningOutputTokens: 0,
         totalTokens: inputTokens + outputTokens,
     };
+}
+
+function configuredRetailMultiplier() {
+    const configured = Number(process.env.NAP_USAGE_RETAIL_MULTIPLIER || "1.25");
+    return Number.isFinite(configured) && configured >= 1 ? configured : 1.25;
 }
 
 function readReservationReason(value: unknown): ProxyUsageReservation["reason"] {

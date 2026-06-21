@@ -8,7 +8,7 @@ import { buildModelsResponse, NAP_PROXY_MODELS } from "../lib/proxy/models";
 import { calculateUsageCost, usageFromOpenAiResponse, type PricingRow } from "../lib/proxy/pricing";
 import { fetchProviderResponse, providerCompactRequestConfig, providerConfigStatus, providerMeteringFromResponse, providerRequestConfig, providerRetryDelayMs, providerUsageFromResponse } from "../lib/proxy/providers";
 import { prepareResponsesBody, ProxyRequestError } from "../lib/proxy/responses";
-import { authorizeProxyUsageReservation, hasProxyQuota, recordProxyUsage } from "../lib/proxy/usage";
+import { additionalReservationForReportedCost, authorizeProxyUsageReservation, hasProxyQuota, recordProxyUsage } from "../lib/proxy/usage";
 import { buildUsageStatusPayload } from "../lib/proxy/usage-status";
 
 function restoreEnv(name: string, value: string | undefined) {
@@ -498,6 +498,25 @@ test("hosted proxy reservation fails closed when pricing is missing", async () =
         accessGrantId: null,
         estimatedBillableCostCents: 0,
     });
+});
+
+test("hosted proxy reserves a bounded output tranche instead of the model maximum", async () => {
+    const captured: { payload?: Record<string, unknown> } = {};
+    await authorizeProxyUsageReservation(fakeReservationAdmin(captured), {
+        profileId: "profile-1",
+        cliSessionId: "session-1",
+        modelSlug: "gpt-5.3-codex",
+        upstreamModel: "gpt-5.3-codex",
+        body: { input: "hello" },
+        maxOutputTokens: 128_000,
+        requestId: "request-large",
+    });
+    assert.equal((captured.payload?.metadata as Record<string, unknown>).estimated_output_tokens, 4096);
+});
+
+test("hosted proxy extends only the unreserved portion of exact retail cost", () => {
+    assert.equal(additionalReservationForReportedCost(10, 8, 1.25), 4.5);
+    assert.equal(additionalReservationForReportedCost(5, 10, 1.25), 0);
 });
 
 test("hosted usage status exposes plan usage without provider audit fields", () => {

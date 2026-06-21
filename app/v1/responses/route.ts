@@ -3,7 +3,7 @@ import { messageForProxyAccessReason, statusForProxyAccessReason } from "@/lib/p
 import { authenticateProxyRequest, proxyAuthErrorResponse, ProxyAuthError } from "@/lib/proxy/auth";
 import { fetchProviderResponse, isProviderStream, providerMeteringFromResponse, providerRequestConfig, providerRequestId } from "@/lib/proxy/providers";
 import { prepareResponsesBody, ProxyRequestError } from "@/lib/proxy/responses";
-import { assertModelPricingConfigured, authorizeProxyUsageReservation, finalizeProxyUsageReservation, hasProxyQuota, recordProxyUsage, releaseProxyUsageReservation, usageFromOpenAiResponse } from "@/lib/proxy/usage";
+import { additionalReservationForReportedCost, assertModelPricingConfigured, authorizeProxyUsageReservation, extendProxyUsageReservation, finalizeProxyUsageOverrun, finalizeProxyUsageReservation, hasProxyQuota, recordProxyUsage, releaseProxyUsageReservation, usageFromOpenAiResponse } from "@/lib/proxy/usage";
 import type { NapProvider } from "@/lib/proxy/models";
 import { NextRequest } from "next/server";
 import crypto from "crypto";
@@ -20,6 +20,7 @@ export async function POST(request: NextRequest) {
     let provider: NapProvider = "openrouter";
     let reasoningEffort: string | null = null;
     let reservationId: string | null = null;
+    let reservationEstimateCents = 0;
     let upstreamAttempted = false;
 
     try {
@@ -58,6 +59,7 @@ export async function POST(request: NextRequest) {
             throw new ProxyAuthError(statusForProxyAccessReason(reason), reason, messageForProxyAccessReason(reason));
         }
         reservationId = reservation.reservationId;
+        reservationEstimateCents = reservation.estimatedBillableCostCents;
 
         upstreamAttempted = true;
         const providerConfig = providerRequestConfig(provider, request);
@@ -72,7 +74,12 @@ export async function POST(request: NextRequest) {
             const { stream, usagePromise } = meterStreamingBody(upstream.body, provider);
             usagePromise.then(async (metering) => {
                 if (!context) return;
-                await finalizeProxyUsageReservation(admin, reservationId, {
+                const extension = await extendProxyUsageReservation(
+                    admin,
+                    reservationId,
+                    additionalReservationForReportedCost(metering.providerCostCents, reservationEstimateCents)
+                );
+                const usageInput: Parameters<typeof finalizeProxyUsageReservation>[2] = {
                     profileId: context.profileId,
                     cliSessionId: context.cliSessionId,
                     modelSlug: publicModel,
@@ -84,7 +91,12 @@ export async function POST(request: NextRequest) {
                     usage: metering.usage,
                     providerCostCents: metering.providerCostCents,
                     generationId: metering.generationId,
-                });
+                };
+                if (!extension.allowed && reservationId) {
+                    await finalizeProxyUsageOverrun(admin, reservationId, usageInput);
+                } else {
+                    await finalizeProxyUsageReservation(admin, reservationId, usageInput);
+                }
             }).catch(async () => {
                 await releaseProxyUsageReservation(admin, reservationId, "released");
             });
@@ -99,7 +111,12 @@ export async function POST(request: NextRequest) {
         const text = await upstream.text();
         const json = tryParseJson(text);
         const metering = providerMeteringFromResponse(provider, json);
-        await finalizeProxyUsageReservation(admin, reservationId, {
+        const extension = await extendProxyUsageReservation(
+            admin,
+            reservationId,
+            additionalReservationForReportedCost(metering.providerCostCents, reservationEstimateCents)
+        );
+        const usageInput: Parameters<typeof finalizeProxyUsageReservation>[2] = {
             profileId: context.profileId,
             cliSessionId: context.cliSessionId,
             modelSlug: publicModel,
@@ -111,7 +128,11 @@ export async function POST(request: NextRequest) {
             usage: metering.usage,
             providerCostCents: metering.providerCostCents,
             generationId: metering.generationId,
-        }).catch((error) => {
+        };
+        const finalization = !extension.allowed && reservationId
+            ? finalizeProxyUsageOverrun(admin, reservationId, usageInput)
+            : finalizeProxyUsageReservation(admin, reservationId, usageInput);
+        await finalization.catch((error) => {
             throw proxyUsageError(error);
         });
 
