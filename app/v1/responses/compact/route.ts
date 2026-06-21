@@ -86,7 +86,8 @@ export async function POST(request: NextRequest) {
         });
         await releaseProxyUsageReservation(admin, reservationId, "finalized");
 
-        return new Response(text, {
+        const responseText = upstream.ok ? JSON.stringify(synthesizeCompactResponse(json)) : text;
+        return new Response(responseText, {
             status: upstream.status,
             statusText: upstream.statusText,
             headers: responseHeaders(upstream.headers),
@@ -140,9 +141,43 @@ function responseHeaders(upstreamHeaders: Headers) {
 
 function compactProviderBody(body: Record<string, unknown>) {
     const compactBody = { ...body };
-    delete compactBody.max_output_tokens;
+    compactBody.stream = false;
+    compactBody.max_output_tokens = Math.min(Number(body.max_output_tokens) || 4096, 16_384);
+    compactBody.instructions = [
+        typeof body.instructions === "string" ? body.instructions : "",
+        "Summarize the conversation state for another model continuing the same task. Preserve decisions, constraints, pending work, tool results, identifiers, and exact file paths. Do not continue the task or add commentary.",
+    ].filter(Boolean).join("\n\n");
     delete compactBody.metadata;
     return compactBody;
+}
+
+function synthesizeCompactResponse(value: unknown) {
+    const response = value && typeof value === "object" ? value as Record<string, unknown> : {};
+    const summary = responseOutputText(response);
+    if (!summary) throw new ProxyAuthError(502, "invalid_compaction_response", "The model provider returned an empty compaction summary.");
+    return {
+        id: typeof response.id === "string" ? response.id : `compact_${crypto.randomUUID()}`,
+        output: [{
+            type: "message",
+            role: "user",
+            content: [{ type: "input_text", text: `[Compacted conversation state]\n${summary}` }],
+        }],
+    };
+}
+
+function responseOutputText(response: Record<string, unknown>) {
+    if (typeof response.output_text === "string" && response.output_text.trim()) return response.output_text.trim();
+    if (!Array.isArray(response.output)) return "";
+    return response.output.flatMap((item) => {
+        if (!item || typeof item !== "object") return [];
+        const content = (item as Record<string, unknown>).content;
+        if (!Array.isArray(content)) return [];
+        return content.flatMap((part) => {
+            if (!part || typeof part !== "object") return [];
+            const text = (part as Record<string, unknown>).text;
+            return typeof text === "string" ? [text] : [];
+        });
+    }).join("\n").trim();
 }
 
 function tryParseJson(value: string): unknown {
