@@ -1,3 +1,5 @@
+import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+
 export type OpenRouterModelMetadata = {
     id: string;
     contextLength: number;
@@ -64,13 +66,59 @@ async function refreshOpenRouterModels() {
         for (const [id, fallbackModel] of fallbackRegistry()) {
             if (!models.has(id)) models.set(id, fallbackModel);
         }
+        await persistRegistry(models).catch((error) => {
+            console.error("OpenRouter model registry persistence failed", error instanceof Error ? error.message : error);
+        });
         cached = { expiresAt: Date.now() + CACHE_TTL_MS, models };
         return models;
     } catch (error) {
         console.error("OpenRouter model registry refresh failed", error instanceof Error ? error.message : error);
         if (cached) return markRegistryStale(cached.models);
+        const persisted = await loadPersistedRegistry().catch(() => null);
+        if (persisted?.size) {
+            cached = { expiresAt: Date.now() + CACHE_TTL_MS, models: persisted };
+            return persisted;
+        }
         return fallbackRegistry();
     }
+}
+
+async function persistRegistry(models: Map<string, OpenRouterModelMetadata>) {
+    const admin = createSupabaseAdminClient();
+    const rows = Array.from(models.values()).filter((model) => !model.stale).map((model) => ({
+        model_id: model.id,
+        metadata: model,
+        fetched_at: model.fetchedAt,
+    }));
+    if (!rows.length) return;
+    const { error } = await admin.from("openrouter_model_snapshots").upsert(rows, { onConflict: "model_id" });
+    if (error) throw error;
+}
+
+async function loadPersistedRegistry() {
+    const admin = createSupabaseAdminClient();
+    const { data, error } = await admin
+        .from("openrouter_model_snapshots")
+        .select("model_id, metadata, fetched_at");
+    if (error) throw error;
+    const models = new Map<string, OpenRouterModelMetadata>();
+    for (const row of data || []) {
+        const raw = row.metadata as Partial<OpenRouterModelMetadata> | null;
+        if (!raw || typeof row.model_id !== "string") continue;
+        const fallbackModel = FALLBACK_MODELS[row.model_id];
+        if (!fallbackModel) continue;
+        models.set(row.model_id, {
+            ...fallbackModel,
+            ...raw,
+            id: row.model_id,
+            fetchedAt: typeof row.fetched_at === "string" ? row.fetched_at : raw.fetchedAt || new Date(0).toISOString(),
+            stale: true,
+        });
+    }
+    for (const [id, fallbackModel] of fallbackRegistry()) {
+        if (!models.has(id)) models.set(id, fallbackModel);
+    }
+    return models;
 }
 
 function parseModel(raw: NonNullable<OpenRouterModelResponse["data"]>[number], fetchedAt: string): OpenRouterModelMetadata | null {
