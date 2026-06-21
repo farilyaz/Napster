@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import { createTokenSet } from "../lib/auth/cli-oauth";
 import { authenticateProxyRequest, proxyAuthErrorResponse, ProxyAuthError, verifyCliJwt } from "../lib/proxy/auth";
-import { buildModelsResponse, NAP_PROXY_MODELS } from "../lib/proxy/models";
+import { buildModelsEtag, buildModelsResponse, NAP_PROXY_MODELS } from "../lib/proxy/models";
 import { calculateUsageCost, usageFromOpenAiResponse, type PricingRow } from "../lib/proxy/pricing";
 import { fetchProviderResponse, providerCompactRequestConfig, providerConfigStatus, providerMeteringFromResponse, providerRequestConfig, providerRetryDelayMs, providerUsageFromResponse } from "../lib/proxy/providers";
 import { prepareResponsesBody, ProxyRequestError } from "../lib/proxy/responses";
@@ -60,6 +60,7 @@ test("hosted model limits derive compaction from refreshed upstream capacity", (
     assert.equal(model.max_output_tokens, 10_000);
     assert.equal(model.auto_compact_token_limit, Math.floor((100_000 - 10_000 - 16_384) * 0.9));
     assert.equal(model.capabilities_stale, false);
+    assert.notEqual(buildModelsEtag(registry), buildModelsEtag());
 });
 
 test("OpenRouter model snapshots are service-role-only last-known-good state", () => {

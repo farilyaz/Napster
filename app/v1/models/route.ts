@@ -10,7 +10,8 @@ export async function GET(request: NextRequest) {
     try {
         await authenticateProxyRequest(request);
 
-        const etag = buildModelsEtag();
+        const registry = await getOpenRouterModelRegistry();
+        const etag = buildModelsEtag(registry);
         if (request.headers.get("if-none-match") === etag) {
             return new Response(null, {
                 status: 304,
@@ -18,7 +19,6 @@ export async function GET(request: NextRequest) {
             });
         }
 
-        const registry = await getOpenRouterModelRegistry();
         return Response.json(buildModelsResponse(registry), {
             headers: modelHeaders(etag),
         });

@@ -204,8 +204,18 @@ export function upstreamReasoningFor(model: NapProxyModel, effort: string | null
     return model.upstreamReasoningMap?.[selected as NapReasoningLevel] || selected;
 }
 
-export function buildModelsEtag() {
-    const modelIds = NAP_PROXY_MODELS.map((model) => `${model.slug}:${upstreamModelFor(model.slug)}`).join("|");
+export function buildModelsEtag(registry = getFallbackOpenRouterModels()) {
+    const modelIds = NAP_PROXY_MODELS.map((model) => {
+        const metadata = registry.get(model.defaultUpstreamModel);
+        return [
+            model.slug,
+            upstreamModelFor(model.slug),
+            metadata?.contextLength,
+            metadata?.maxCompletionTokens,
+            metadata?.fetchedAt,
+            metadata?.stale,
+        ].join(":");
+    }).join("|");
     return `"nap-models-${Buffer.from(modelIds).toString("base64url")}"`;
 }
 
