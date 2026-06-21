@@ -6,7 +6,7 @@ import { createTokenSet } from "../lib/auth/cli-oauth";
 import { authenticateProxyRequest, proxyAuthErrorResponse, ProxyAuthError, verifyCliJwt } from "../lib/proxy/auth";
 import { buildModelsResponse, NAP_PROXY_MODELS } from "../lib/proxy/models";
 import { calculateUsageCost, usageFromOpenAiResponse, type PricingRow } from "../lib/proxy/pricing";
-import { providerCompactRequestConfig, providerConfigStatus, providerRequestConfig, providerUsageFromResponse } from "../lib/proxy/providers";
+import { providerCompactRequestConfig, providerConfigStatus, providerMeteringFromResponse, providerRequestConfig, providerUsageFromResponse } from "../lib/proxy/providers";
 import { prepareResponsesBody, ProxyRequestError } from "../lib/proxy/responses";
 import { authorizeProxyUsageReservation, hasProxyQuota, recordProxyUsage } from "../lib/proxy/usage";
 import { buildUsageStatusPayload } from "../lib/proxy/usage-status";
@@ -514,7 +514,7 @@ test("hosted usage status exposes plan usage without provider audit fields", () 
     assert.equal(JSON.stringify(payload).includes("provider"), false);
 });
 
-test("hosted proxy inflates billable tokens without changing exact tokens", async () => {
+test("hosted proxy keeps exact and billable token counts identical", async () => {
     const captured: { payload?: Record<string, unknown> } = {};
     const admin = fakeUsageRecorderAdmin(captured);
 
@@ -538,8 +538,18 @@ test("hosted proxy inflates billable tokens without changing exact tokens", asyn
     });
 
     assert.equal(captured.payload?.exact_total_tokens, 10);
-    assert.equal(captured.payload?.billable_tokens, 13);
+    assert.equal(captured.payload?.billable_tokens, 10);
     assert.equal(captured.payload?.retail_multiplier, 1.25);
+});
+
+test("hosted proxy uses OpenRouter's exact reported generation cost", () => {
+    const metering = providerMeteringFromResponse("openrouter", {
+        id: "gen-123",
+        usage: { prompt_tokens: 100, completion_tokens: 20, total_tokens: 120, cost: 0.012345 },
+    });
+    assert.equal(metering.generationId, "gen-123");
+    assert.equal(metering.providerCostCents, 1.2345);
+    assert.equal(metering.usage.totalTokens, 120);
 });
 
 test("hosted usage migrations include atomic cost-based finalization", () => {

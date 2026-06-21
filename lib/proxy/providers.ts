@@ -33,6 +33,17 @@ export function providerUsageFromResponse(_provider: NapProvider, value: unknown
     return usageFromOpenAiResponse(value);
 }
 
+export function providerMeteringFromResponse(provider: NapProvider, value: unknown) {
+    const record = value && typeof value === "object" ? value as Record<string, unknown> : {};
+    const usage = record.usage && typeof record.usage === "object" ? record.usage as Record<string, unknown> : {};
+    const costDollars = typeof usage.cost === "number" && Number.isFinite(usage.cost) ? usage.cost : null;
+    return {
+        usage: providerUsageFromResponse(provider, value),
+        providerCostCents: costDollars === null ? null : Math.round(costDollars * 100_000_000) / 1_000_000,
+        generationId: typeof record.id === "string" ? record.id : null,
+    };
+}
+
 export function providerConfigStatus() {
     return {
         openrouter: {

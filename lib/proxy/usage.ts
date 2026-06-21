@@ -13,6 +13,8 @@ export type ProxyUsageInput = {
     status: "success" | "error";
     durationMs: number;
     requestId: string | null;
+    providerCostCents?: number | null;
+    generationId?: string | null;
     metadata?: Record<string, unknown>;
 };
 
@@ -241,6 +243,8 @@ async function buildProxyUsagePayload(admin: SupabaseAdmin, usage: ProxyUsageInp
     }
 
     const cost = calculateUsageCost(usage.usage, pricing);
+    const providerCostCents = usage.providerCostCents ?? cost.providerCostCents;
+    const billableCostCents = Math.round(providerCostCents * cost.retailMultiplier * 1_000_000) / 1_000_000;
     return {
         cli_session_id: usage.cliSessionId,
         public_model_slug: usage.modelSlug,
@@ -253,9 +257,9 @@ async function buildProxyUsagePayload(admin: SupabaseAdmin, usage: ProxyUsageInp
         uncached_input_tokens: usage.usage.uncachedInputTokens,
         reasoning_output_tokens: usage.usage.reasoningOutputTokens,
         exact_total_tokens: usage.usage.totalTokens,
-        billable_tokens: Math.ceil(usage.usage.totalTokens * cost.retailMultiplier),
-        provider_cost_cents: cost.providerCostCents,
-        billable_cost_cents: cost.billableCostCents,
+        billable_tokens: usage.usage.totalTokens,
+        provider_cost_cents: providerCostCents,
+        billable_cost_cents: billableCostCents,
         pricing_id: cost.pricingId,
         retail_multiplier: cost.retailMultiplier,
         request_id: usage.requestId,
@@ -265,6 +269,7 @@ async function buildProxyUsagePayload(admin: SupabaseAdmin, usage: ProxyUsageInp
         metadata: {
             currency: cost.currency,
             upstream_request_id: usage.requestId,
+            openrouter_generation_id: usage.generationId || null,
             ...usage.metadata,
         },
     };

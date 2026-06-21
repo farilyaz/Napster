@@ -1,7 +1,7 @@
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { messageForProxyAccessReason, statusForProxyAccessReason } from "@/lib/proxy/access";
 import { authenticateProxyRequest, proxyAuthErrorResponse, ProxyAuthError } from "@/lib/proxy/auth";
-import { isProviderStream, providerRequestConfig, providerRequestId, providerUsageFromResponse } from "@/lib/proxy/providers";
+import { isProviderStream, providerMeteringFromResponse, providerRequestConfig, providerRequestId } from "@/lib/proxy/providers";
 import { prepareResponsesBody, ProxyRequestError } from "@/lib/proxy/responses";
 import { assertModelPricingConfigured, authorizeProxyUsageReservation, finalizeProxyUsageReservation, hasProxyQuota, recordProxyUsage, releaseProxyUsageReservation, usageFromOpenAiResponse } from "@/lib/proxy/usage";
 import type { NapProvider } from "@/lib/proxy/models";
@@ -71,7 +71,7 @@ export async function POST(request: NextRequest) {
         const contentType = upstream.headers.get("content-type") || "";
         if (upstream.body && isProviderStream(contentType)) {
             const { stream, usagePromise } = meterStreamingBody(upstream.body, provider);
-            usagePromise.then(async (usage) => {
+            usagePromise.then(async (metering) => {
                 if (!context) return;
                 await finalizeProxyUsageReservation(admin, reservationId, {
                     profileId: context.profileId,
@@ -82,7 +82,9 @@ export async function POST(request: NextRequest) {
                     status: upstream.ok ? "success" : "error",
                     durationMs: Date.now() - startedAt,
                     requestId,
-                    usage,
+                    usage: metering.usage,
+                    providerCostCents: metering.providerCostCents,
+                    generationId: metering.generationId,
                 });
             }).catch(async () => {
                 await releaseProxyUsageReservation(admin, reservationId, "released");
@@ -97,7 +99,7 @@ export async function POST(request: NextRequest) {
 
         const text = await upstream.text();
         const json = tryParseJson(text);
-        const usage = providerUsageFromResponse(provider, json);
+        const metering = providerMeteringFromResponse(provider, json);
         await finalizeProxyUsageReservation(admin, reservationId, {
             profileId: context.profileId,
             cliSessionId: context.cliSessionId,
@@ -107,7 +109,9 @@ export async function POST(request: NextRequest) {
             status: upstream.ok ? "success" : "error",
             durationMs: Date.now() - startedAt,
             requestId,
-            usage,
+            usage: metering.usage,
+            providerCostCents: metering.providerCostCents,
+            generationId: metering.generationId,
         }).catch((error) => {
             throw proxyUsageError(error);
         });
@@ -165,9 +169,9 @@ function meterStreamingBody(body: ReadableStream<Uint8Array>, provider: NapProvi
     const decoder = new TextDecoder();
     const encoder = new TextEncoder();
     let buffered = "";
-    let usage = usageFromOpenAiResponse(null);
-    let resolveUsage: (value: typeof usage) => void;
-    const usagePromise = new Promise<typeof usage>((resolve) => {
+    let metering = providerMeteringFromResponse(provider, null);
+    let resolveUsage: (value: typeof metering) => void;
+    const usagePromise = new Promise<typeof metering>((resolve) => {
         resolveUsage = resolve;
     });
 
@@ -175,24 +179,24 @@ function meterStreamingBody(body: ReadableStream<Uint8Array>, provider: NapProvi
         transform(chunk, controller) {
             const text = decoder.decode(chunk, { stream: true });
             buffered += text;
-            usage = usageFromStreamBuffer(buffered, usage, provider);
+            metering = usageFromStreamBuffer(buffered, metering, provider);
             controller.enqueue(encoder.encode(text));
         },
         flush(controller) {
             const text = decoder.decode();
             if (text) {
                 buffered += text;
-                usage = usageFromStreamBuffer(buffered, usage, provider);
+                metering = usageFromStreamBuffer(buffered, metering, provider);
                 controller.enqueue(encoder.encode(text));
             }
-            resolveUsage(usage);
+            resolveUsage(metering);
         },
     }));
 
     return { stream, usagePromise };
 }
 
-function usageFromStreamBuffer(buffer: string, fallback: ReturnType<typeof usageFromOpenAiResponse>, provider: NapProvider) {
+function usageFromStreamBuffer(buffer: string, fallback: ReturnType<typeof providerMeteringFromResponse>, provider: NapProvider) {
     let current = fallback;
     for (const line of buffer.split("\n")) {
         if (!line.startsWith("data:")) continue;
@@ -201,9 +205,9 @@ function usageFromStreamBuffer(buffer: string, fallback: ReturnType<typeof usage
         const parsed = tryParseJson(data);
         if (!isPlainRecord(parsed)) continue;
         if (parsed.type === "response.completed" && isPlainRecord(parsed.response)) {
-            current = providerUsageFromResponse(provider, parsed.response);
+            current = providerMeteringFromResponse(provider, parsed.response);
         } else if (isPlainRecord(parsed.usage)) {
-            current = providerUsageFromResponse(provider, parsed);
+            current = providerMeteringFromResponse(provider, parsed);
         }
     }
     return current;
