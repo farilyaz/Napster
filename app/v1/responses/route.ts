@@ -69,6 +69,12 @@ export async function POST(request: NextRequest) {
         }
 
         const requestId = providerRequestId(upstream.headers);
+        const clientRequestId = request.headers.get("idempotency-key") || requestId;
+        const requestIdentityMetadata = {
+            upstream_request_id: requestId,
+            root_request_id: request.headers.get("x-nap-root-request-id"),
+            segment_index: request.headers.get("x-nap-segment-index"),
+        };
         const contentType = upstream.headers.get("content-type") || "";
         if (upstream.body && isProviderStream(contentType)) {
             let streamingReservationAllowed = true;
@@ -97,10 +103,11 @@ export async function POST(request: NextRequest) {
                     reasoningEffort,
                     status: upstream.ok ? "success" : "error",
                     durationMs: Date.now() - startedAt,
-                    requestId,
+                    requestId: clientRequestId,
                     usage: metering.usage,
                     providerCostCents: metering.providerCostCents,
                     generationId: metering.generationId,
+                    metadata: requestIdentityMetadata,
                 };
                 if ((!streamingReservationAllowed || !extension.allowed) && reservationId) {
                     await finalizeProxyUsageOverrun(admin, reservationId, usageInput);
@@ -134,10 +141,11 @@ export async function POST(request: NextRequest) {
             reasoningEffort,
             status: upstream.ok ? "success" : "error",
             durationMs: Date.now() - startedAt,
-            requestId,
+            requestId: clientRequestId,
             usage: metering.usage,
             providerCostCents: metering.providerCostCents,
             generationId: metering.generationId,
+            metadata: requestIdentityMetadata,
         };
         const finalization = !extension.allowed && reservationId
             ? finalizeProxyUsageOverrun(admin, reservationId, usageInput)

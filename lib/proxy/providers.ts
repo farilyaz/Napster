@@ -107,7 +107,13 @@ function openRouterHeaders(request: NextRequest) {
         "HTTP-Referer": process.env.OPENROUTER_SITE_URL?.trim() || "https://nap-code.com",
         "X-OpenRouter-Title": process.env.OPENROUTER_APP_NAME?.trim() || "Nap Code",
     });
-    for (const name of ["x-stainless-timeout", "x-stainless-retry-count", "idempotency-key"]) {
+    for (const name of [
+        "x-stainless-timeout",
+        "x-stainless-retry-count",
+        "idempotency-key",
+        "x-nap-root-request-id",
+        "x-nap-segment-index",
+    ]) {
         const value = request.headers.get(name);
         if (value) headers.set(name, value);
     }
