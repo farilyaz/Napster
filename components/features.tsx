@@ -40,7 +40,7 @@ const featureCallouts = [
         afterIndex: 1,
         title: "The best frontier models",
         description: "Nap provides frontier models of OpenAI, Anthropic, XAI and Moonshot with some fine tuned.",
-        logos: Array.from({ length: 8 }, (_, index) => `/ai-logos/${index + 1}.svg`),
+        logos: ["OAI", "ANT", "XAI", "KS", "MM", "QW", "DS", "NP"],
         boxLayout: "grid grid-cols-4 sm:grid-cols-8",
         containerLayout: "lg:grid-cols-[minmax(0,1fr)_minmax(340px,0.95fr)]",
     },
@@ -48,7 +48,7 @@ const featureCallouts = [
         afterIndex: 3,
         title: "Run anywhere you want",
         description: "/security scans and identifies all the potential vulnerabilities and fix it",
-        logos: Array.from({ length: 7 }, (_, index) => `/terminal-logos/${index + 1}.svg`),
+        logos: ["SH", "GIT", "NPM", "DB", "CI", "API", "SSH"],
         boxLayout: "grid grid-cols-4 sm:grid-cols-7",
         containerLayout: "lg:grid-cols-[minmax(0,1fr)_minmax(320px,0.8fr)]",
     },
@@ -103,16 +103,11 @@ export default function Features() {
                                         </p>
                                     </div>
                                     <div className={`${callout.boxLayout} gap-3`}>
-                                        {callout.logos.map((logo, logoIndex) => (
+                                        {callout.logos.map((logo) => (
                                             <div key={`${callout.title}-${logo}`} className="flex aspect-square items-center justify-center overflow-hidden rounded-xl bg-[#181818]">
-                                                <Image
-                                                    src={assetPath(logo)}
-                                                    alt={`${callout.title} logo ${logoIndex + 1}`}
-                                                    width={36}
-                                                    height={36}
-                                                    loading="lazy"
-                                                    className="h-full w-full object-cover"
-                                                />
+                                                <span className="text-[10px] font-semibold tracking-[-0.03em] text-[#6f6f6f] sm:text-xs">
+                                                    {logo}
+                                                </span>
                                             </div>
                                         ))}
                                     </div>
