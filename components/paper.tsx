@@ -12,7 +12,7 @@ const gasoekOne = Gasoek_One({
 
 export default function Paper() {
     return (
-        <div className="w-full flex flex-col items-center justify-center gap-6 site-x-padding pb-24 pt-8 sm:gap-10 sm:py-24 lg:py-40 ">
+        <div className="w-full flex flex-col items-center justify-center gap-6 site-x-padding  pt-8 sm:gap-10 sm:py-20 lg:py-30 ">
             <div className="w-full ">
             
             <h2 className="mt-3 text-2xl font-semibold leading-tight tracking-[-0.02em] sm:text-4xl"><span className="text-[#393939]">The frontier</span> research.</h2>
