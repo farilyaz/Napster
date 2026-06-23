@@ -14,7 +14,7 @@ const features = [
         title: "Context that stays with the task.",
         description:
             "Large codebases punish shallow context. Nap keeps the goal, boundaries, touched files, and verification path close while it works, so the final diff still matches what you actually asked for.",
-        image: "/images/Group 690 (1).png",
+        image: "/images/feature.png",
         imageAlt: "Nap memory and context research preview",
         reverse: true,
     },
@@ -22,14 +22,14 @@ const features = [
         title: "Parallel agents without chaos.",
         description:
             "Split work into focused lanes for UI, APIs, reviews, tests, and security passes. Nap keeps each lane understandable instead of turning parallel work into a pile of conflicting edits.",
-        image: "/images/Group 690 (1).png",
+        image: "/images/feature.png",
         imageAlt: "Parallel agents in terminal panes",
     },
     {
         title: "Anti-slop reviews before shipping.",
         description:
             "Nap looks for fake data, broad rewrites, missing checks, unclear state, and risky generated code. The goal is not more output. The goal is cleaner code you can explain.",
-        image: "/images/Group 690 (1).png",
+        image: "/images/feature.png",
         imageAlt: "Nap evaluation and review preview",
         reverse: true,
     },
@@ -80,13 +80,13 @@ export default function Features() {
                                     </p>
                                 </div>
 
-                                <div className={`p-7 w-full ${feature.reverse ? "lg:order-1" : ""}`}>
+                                <div className={`p-3 w-full ${feature.reverse ? "lg:order-1" : ""}`}>
                                     <Image
                                         src={assetPath(feature.image)}
                                         alt={feature.imageAlt}
                                         width={568}
                                         height={517}
-                                        sizes="(min-width: 1024px) 50vw, 100vw"
+                                        sizes="(min-width: 1024px) 42vw, (min-width: 640px) calc(100vw - 160px), calc(100vw - 40px)"
                                         className="h-auto w-full rounded-lg object-cover"
                                     />
                                 </div>
@@ -110,6 +110,7 @@ export default function Features() {
                                                     alt={`${callout.title} logo ${logoIndex + 1}`}
                                                     width={36}
                                                     height={36}
+                                                    loading="lazy"
                                                     className="h-full w-full object-cover"
                                                 />
                                             </div>

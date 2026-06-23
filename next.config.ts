@@ -5,6 +5,7 @@ const nextConfig: NextConfig = {
     root: __dirname,
   },
   images: {
+    minimumCacheTTL: 2678400,
     localPatterns: [
       {
         pathname: "/**",

@@ -78,7 +78,7 @@ export default function ContentPageView({ page }: { page: ContentPage }) {
                                 aria-label={page.title}
                             />
                         ) : (
-                            <Image src={page.image} alt={page.title} width={1400} height={780} sizes="(min-width: 1024px) 64rem, 90vw" priority className={heroImageClass} />
+                            <Image src={page.image} alt={page.title} width={1400} height={780} sizes="(min-width: 1024px) 64rem, (min-width: 640px) calc(100vw - 160px), calc(100vw - 40px)" priority className={heroImageClass} />
                         )}
                     </div>
 
@@ -91,7 +91,7 @@ export default function ContentPageView({ page }: { page: ContentPage }) {
                                 </div>
                                 {section.image ? (
                                     <figure className="mt-8 overflow-hidden rounded-xl bg-[#0b0b0b] p-3">
-                                        <Image src={section.image.src} alt={section.image.alt} width={1400} height={780} sizes="(min-width: 1024px) 64rem, 90vw" className="aspect-[16/9] w-full rounded-lg object-cover object-center" />
+                                        <Image src={section.image.src} alt={section.image.alt} width={1400} height={780} sizes="(min-width: 1024px) 64rem, (min-width: 640px) calc(100vw - 160px), calc(100vw - 40px)" className="aspect-[16/9] w-full rounded-lg object-cover object-center" />
                                         {section.image.caption ? (
                                             <figcaption className="px-1 pt-3 text-xs leading-5 text-[#8a8a8a]">{section.image.caption}</figcaption>
                                         ) : null}

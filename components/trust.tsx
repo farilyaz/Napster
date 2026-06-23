@@ -39,17 +39,17 @@ export default function Trust() {
             <div className="w-full grid grid-cols-1 gap-3 lg:grid-cols-3">
                 {trustCards.map((card) => (
                     <div key={card.title} className="relative min-h-[320px] overflow-hidden rounded-lg bg-[#111111] sm:min-h-[420px]">
-                        <Image src={assetPath(card.image)} alt="" fill sizes="(min-width: 1024px) 30vw, 90vw" className="object-cover" />
+                        <Image src={assetPath(card.image)} alt="" fill sizes="(min-width: 1024px) 30vw, (min-width: 640px) calc(100vw - 160px), calc(100vw - 40px)" className="object-cover" />
                         <div className="absolute inset-0 bg-black/35" aria-hidden="true" />
                         <div className={`absolute inset-0 flex flex-col p-5 sm:p-6 ${card.logo ? "justify-between" : card.alignBottom ? "justify-end" : "justify-start"}`}>
                             {card.logo && card.logoPosition !== "bottom" ? (
-                                <Image src={assetPath(card.logo)} alt="" width={120} height={40} className={`${card.logoAlign || "self-end"} ${card.logoClassName || "h-7"} w-auto object-contain ${card.logoWhite ? "brightness-0 invert grayscale" : ""}`} />
+                                <Image src={assetPath(card.logo)} alt="" width={120} height={40} loading="lazy" className={`${card.logoAlign || "self-end"} ${card.logoClassName || "h-7"} w-auto object-contain ${card.logoWhite ? "brightness-0 invert grayscale" : ""}`} />
                             ) : null}
                             <h3 className={`${funnelSans.className} max-w-sm text-xl font-extrabold leading-tight tracking-[-0.04em] text-white sm:text-2xl`}>
                                 {card.title}
                             </h3>
                             {card.logo && card.logoPosition === "bottom" ? (
-                                <Image src={assetPath(card.logo)} alt="" width={120} height={40} className={`${card.logoAlign || "self-end"} ${card.logoClassName || "h-7"} w-auto object-contain ${card.logoWhite ? "brightness-0 invert grayscale" : ""}`} />
+                                <Image src={assetPath(card.logo)} alt="" width={120} height={40} loading="lazy" className={`${card.logoAlign || "self-end"} ${card.logoClassName || "h-7"} w-auto object-contain ${card.logoWhite ? "brightness-0 invert grayscale" : ""}`} />
                             ) : null}
                             {!card.logo ? <span aria-hidden="true" /> : null}
                         </div>
