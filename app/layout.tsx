@@ -85,7 +85,6 @@ export default function RootLayout({children}: Readonly<{children: React.ReactNo
           dangerouslySetInnerHTML={{
             __html: `(() => {
   const root = document.documentElement;
-  const key = "nap-site-max-viewport-width";
   const desktopMinWidth = 1280;
   const minGutterTotal = 40;
   const maxGutterTotal = 160;
@@ -93,26 +92,11 @@ export default function RootLayout({children}: Readonly<{children: React.ReactNo
   let largestDesktopWidth = 0;
   let frame = 0;
 
-  const readStoredWidth = () => {
-    try {
-      return Number.parseFloat(window.sessionStorage.getItem(key) || "0") || 0;
-    } catch {
-      return 0;
-    }
-  };
-
-  const writeStoredWidth = (value) => {
-    try {
-      window.sessionStorage.setItem(key, String(value));
-    } catch {}
-  };
-
   const updateContentWidth = () => {
     const viewportWidth = window.innerWidth;
 
     if (viewportWidth >= desktopMinWidth && viewportWidth > largestDesktopWidth) {
       largestDesktopWidth = viewportWidth;
-      writeStoredWidth(largestDesktopWidth);
     }
 
     const contentWidth = largestDesktopWidth
@@ -132,7 +116,7 @@ export default function RootLayout({children}: Readonly<{children: React.ReactNo
     });
   };
 
-  largestDesktopWidth = readStoredWidth();
+  largestDesktopWidth = window.innerWidth >= desktopMinWidth ? window.innerWidth : 0;
   updateContentWidth();
   window.addEventListener("resize", scheduleUpdate, { passive: true });
 })();`,
