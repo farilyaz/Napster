@@ -7,7 +7,7 @@ const features = [
         title: "Security-first coding sessions.",
         description:
             "Nap treats auth, payments, database policies, secrets, and production routes as sensitive surfaces. It inspects first, explains the risk, and keeps patches small enough for a human to trust.",
-        image: "/images/Group 690 (1).png",
+        image: "/images/feature.png",
         imageAlt: "Nap security workflow preview",
     },
     {
@@ -56,7 +56,7 @@ const featureCallouts = [
 
 export default function Features() {
     return (
-        <section className="w-full site-x-padding pb-10 pt-24 sm:py-24 lg:py-32">
+        <section className="w-full site-x-padding pb-10 pt-24 sm:py-24 lg:py-20">
             <div className="mb-6 max-w-3xl sm:mb-10">
                 <h2 className="text-2xl font-semibold leading-tight tracking-[-0.02em] text-white sm:text-4xl">
                     <span className="text-[#3D3D3D]">Nap.</span>{" "}
@@ -70,9 +70,9 @@ export default function Features() {
 
                     return (
                         <div key={feature.title} className="grid gap-5">
-                            <div className="grid overflow-hidden rounded-2xl bg-[#1A1A1A] lg:grid-cols-2">
+                            <div className="grid overflow-hidden rounded-lg bg-[#1A1A1A] lg:grid-cols-2">
                                 <div className={`flex flex-col justify-center p-6 sm:p-10 ${feature.reverse ? "lg:order-2" : ""}`}>
-                                    <h3 className="max-w-xl text-xl font-semibold leading-tight tracking-[-0.035em] text-white sm:text-3xl">
+                                    <h3 className="max-w-xl text-lg font-semibold leading-tight tracking-[-0.035em] text-white sm:text-2xl">
                                         {feature.title}
                                     </h3>
                                     <p className="mt-3 max-w-xl text-[11px] leading-5 text-[#b8b8b8] sm:text-xs sm:leading-6">
@@ -80,20 +80,20 @@ export default function Features() {
                                     </p>
                                 </div>
 
-                                <div className={`bg-[#181818] ${feature.reverse ? "lg:order-1" : ""}`}>
+                                <div className={`p-7 w-full ${feature.reverse ? "lg:order-1" : ""}`}>
                                     <Image
                                         src={assetPath(feature.image)}
                                         alt={feature.imageAlt}
                                         width={568}
                                         height={517}
                                         sizes="(min-width: 1024px) 50vw, 100vw"
-                                        className="h-auto w-full object-cover"
+                                        className="h-auto w-full rounded-lg object-cover"
                                     />
                                 </div>
                             </div>
 
                             {callout ? (
-                                <div className={`grid items-center gap-6 rounded-2xl bg-[#1A1A1A] p-6 sm:p-8 ${callout.containerLayout}`}>
+                                <div className={`grid items-center gap-6 rounded-lg bg-[#1A1A1A] p-6 sm:p-8 ${callout.containerLayout}`}>
                                     <div>
                                         <h3 className="text-base font-semibold tracking-[-0.03em] text-white sm:text-xl">
                                             {callout.title}

@@ -38,7 +38,7 @@ export default function Trust() {
             <h2 className="text-2xl font-semibold leading-tight tracking-[-0.02em] sm:text-4xl"><span className="text-[#3D3D3D]">Teams.</span> Shipping already.</h2>
             <div className="w-full grid grid-cols-1 gap-3 lg:grid-cols-3">
                 {trustCards.map((card) => (
-                    <div key={card.title} className="relative min-h-[320px] overflow-hidden rounded-sm bg-[#111111] sm:min-h-[420px]">
+                    <div key={card.title} className="relative min-h-[320px] overflow-hidden rounded-lg bg-[#111111] sm:min-h-[420px]">
                         <Image src={assetPath(card.image)} alt="" fill sizes="(min-width: 1024px) 30vw, 90vw" className="object-cover" />
                         <div className="absolute inset-0 bg-black/35" aria-hidden="true" />
                         <div className={`absolute inset-0 flex flex-col p-5 sm:p-6 ${card.logo ? "justify-between" : card.alignBottom ? "justify-end" : "justify-start"}`}>

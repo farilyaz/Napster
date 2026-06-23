@@ -18,7 +18,7 @@ export default function Hero() {
 
 
                 <div className="mt-12.5 w-[760px] max-w-none self-start overflow-hidden rounded-lg sm:w-full sm:max-w-full sm:self-auto">
-                    <Image src={assetPath("/hero.png")} alt="Demo GIF" width={1147} height={795} className="h-auto w-full object-cover" />
+                    <Image src={assetPath("/hero1.png")} alt="Demo" width={1147} height={795} className="h-auto w-full object-cover" />
                 </div>
                 
 

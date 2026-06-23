@@ -19,7 +19,7 @@ export default function Paper() {
             </div>
 
             <div className="grid grid-cols-1 gap-10 w-full sm:grid-cols-1 lg:grid-cols-2">
-                <Link href={firstPaper.href} className="group relative min-h-[420px] overflow-hidden rounded-sm bg-[#0b0b0b] sm:min-h-[520px]">
+                <Link href={firstPaper.href} className="group relative min-h-[420px] overflow-hidden rounded-lg bg-[#0b0b0b] sm:min-h-[520px]">
                     <Image src={"/images/re1.png"} alt={firstPaper.title} fill sizes="(min-width: 1024px) 45vw, 90vw" className="object-cover transition duration-500 group-hover:scale-[1.03]" />
                     <div className="absolute inset-0 flex flex-col justify-between p-6 sm:p-8">
                         <div>
@@ -36,7 +36,7 @@ export default function Paper() {
                         </span>
                     </div>
                 </Link>
-                <Link href={secondPaper.href} className="group relative min-h-[420px] overflow-hidden rounded-sm bg-[#0b0b0b] sm:min-h-[520px]">
+                <Link href={secondPaper.href} className="group relative min-h-[420px] overflow-hidden rounded-lg bg-[#0b0b0b] sm:min-h-[520px]">
                     <Image src={"/images/re2.png"} alt={secondPaper.title} fill sizes="(min-width: 1024px) 45vw, 90vw" className="object-cover transition duration-500 group-hover:scale-[1.03]" />
                     <div className="absolute inset-0 flex flex-col justify-between p-6 sm:p-8">
                         <div>
