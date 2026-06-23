@@ -6,6 +6,8 @@ import { useState } from "react";
 const funnelSans = Funnel_Sans({
     subsets: ["latin"],
     weight: ["700", "800"],
+    display: "swap",
+    preload: false,
 });
 
 const faqs = [

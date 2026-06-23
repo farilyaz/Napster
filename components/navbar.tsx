@@ -16,6 +16,7 @@ const workSans = Work_Sans({
     subsets: ["latin"],
     weight: ["800", "900"],
     style: ["italic"],
+    display: "swap",
 });
 
 const navLinks = [

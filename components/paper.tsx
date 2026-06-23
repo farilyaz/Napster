@@ -8,6 +8,8 @@ const secondPaper = contentPages["memory-context"];
 const gasoekOne = Gasoek_One({
     subsets: ["latin"],
     weight: "400",
+    display: "swap",
+    preload: false,
 });
 
 export default function Paper() {

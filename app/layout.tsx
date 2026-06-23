@@ -8,6 +8,7 @@ import { absoluteUrl, pageMetadata, siteUrl } from "@/lib/seo";
 const fustat = Fustat({
   variable: "--font-fustat",
   subsets: ["latin"],
+  display: "swap",
 });
 
 export const metadata: Metadata = {
