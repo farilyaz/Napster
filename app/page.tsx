@@ -36,8 +36,7 @@ export default function Home() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
       />
-      <h1 className="sr-only">  Nap Code is a secure AI coding CLI for anti-slop code, AI code review, and production software development
-      </h1>
+      <h1 className="sr-only">Secure AI Coding CLI for Anti-Slop Code</h1>
       <Navbar />
       <Hero />
       <Features />
