@@ -72,7 +72,7 @@ export default function Features() {
                         <div key={feature.title} className="grid gap-5">
                             <div className="grid overflow-hidden rounded-2xl bg-[#1A1A1A] lg:grid-cols-2">
                                 <div className={`flex flex-col justify-center p-6 sm:p-10 ${feature.reverse ? "lg:order-2" : ""}`}>
-                                    <h3 className="max-w-xl text-lg font-semibold leading-tight tracking-[-0.035em] text-white sm:text-2xl">
+                                    <h3 className="max-w-xl text-xl font-semibold leading-tight tracking-[-0.035em] text-white sm:text-3xl">
                                         {feature.title}
                                     </h3>
                                     <p className="mt-3 max-w-xl text-[11px] leading-5 text-[#b8b8b8] sm:text-xs sm:leading-6">
