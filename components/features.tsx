@@ -57,8 +57,8 @@ const featureCallouts = [
 export default function Features() {
     return (
         <section className="w-full site-x-padding pb-10 pt-24 sm:py-24 lg:py-32">
-            <div className="mb-12 max-w-3xl">
-                <h2 className="text-2xl font-bold tracking-[-0.04em] text-white sm:text-4xl">
+            <div className="mb-10 max-w-3xl sm:mb-12">
+                <h2 className="text-3xl font-extrabold leading-tight tracking-[-0.02em] text-white sm:text-4xl">
                     <span className="text-[#3D3D3D]">Nap.</span>{" "}
                     <span className="text-white">Command.</span>
                 </h2>

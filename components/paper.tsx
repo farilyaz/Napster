@@ -15,7 +15,7 @@ export default function Paper() {
         <div className="w-full flex flex-col items-center justify-center gap-10 site-x-padding pb-24 pt-8 sm:py-24 lg:py-40 ">
             <div className="w-full ">
             
-            <h2 className="text-4xl mt-3 font-bold sm:text-4xl -tracking-[0.02em] "><span className="text-[#393939]">The frontier</span> research.</h2>
+            <h2 className="mt-3 text-3xl font-extrabold leading-tight tracking-[-0.02em] sm:text-4xl"><span className="text-[#393939]">The frontier</span> research.</h2>
             </div>
 
             <div className="grid grid-cols-1 gap-10 w-full sm:grid-cols-1 lg:grid-cols-2">
