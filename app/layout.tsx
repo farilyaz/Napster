@@ -79,6 +79,8 @@ export default function RootLayout({children}: Readonly<{children: React.ReactNo
   return (
     <html lang="en" className={`${fustat.className} h-full antialiased`} suppressHydrationWarning>
       <head>
+        <link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt" />
+        <link rel="llms.txt" type="text/plain" href="/llms.txt" />
         <script
           dangerouslySetInnerHTML={{
             __html: `(() => {
