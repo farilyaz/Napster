@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = pageMetadata({
     title: "Pricing",
-    description: "Choose a Nap Code plan for secure CLI coding workflows, usage tracking, and security-aware development.",
+    description: "Choose a Nap plan for secure CLI coding workflows, usage tracking, and security-aware development.",
     path: "/pricing",
 });
 

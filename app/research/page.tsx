@@ -16,7 +16,7 @@ const researchPapers = [
 
 export const metadata: Metadata = pageMetadata({
     title: "Research",
-    description: "Read Nap Code research notes on security risks, memory, context, agentic orchestration, and AI coding workflows.",
+    description: "Read Nap research notes on security risks, memory, context, agentic orchestration, and AI coding workflows.",
     path: "/research",
 });
 

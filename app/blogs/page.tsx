@@ -10,7 +10,7 @@ const writingItems = Object.values(contentPages).filter((item) => item.type !== 
 
 export const metadata: Metadata = pageMetadata({
     title: "Blogs",
-    description: "Read Nap Code articles on secure AI coding agents, visual workflows, terminal sessions, and anti-slop engineering habits.",
+    description: "Read Nap articles on secure AI coding agents, visual workflows, terminal sessions, and anti-slop engineering habits.",
     path: "/blogs",
 });
 

@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = pageMetadata({
     title: "Finishing sign in",
-    description: "Completes Nap Code authentication.",
+    description: "Completes Nap authentication.",
     path: "/auth/callback",
     noIndex: true,
 });

@@ -36,13 +36,13 @@ export function createOrganizationInviteEmail({ acceptUrl, email, expiresIn, log
     const safeLogoUrl = escapeHtml(logoUrl);
     const safeOrganizationName = escapeHtml(organizationName);
     const safeRole = escapeHtml(formatRole(role));
-    const subject = `Join ${organizationName} on Nap Code`;
-    const preheader = `${safeOrganizationName} invited you to join their Nap Code workspace.`;
+    const subject = `Join ${organizationName} on Nap`;
+    const preheader = `${safeOrganizationName} invited you to join their Nap workspace.`;
 
     return {
         subject,
         text: [
-            `${organizationName} invited you to join their Nap Code workspace as ${formatRole(role)}.`,
+            `${organizationName} invited you to join their Nap workspace as ${formatRole(role)}.`,
             `Accept the invitation: ${acceptUrl}`,
             `This invitation expires in ${expiresIn}.`,
             `If you were not expecting this, you can ignore this email.`,
@@ -54,7 +54,7 @@ export function createOrganizationInviteEmail({ acceptUrl, email, expiresIn, log
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
   <meta name="supported-color-schemes" content="dark">
-  <title>${safeOrganizationName} invited you to Nap Code</title>
+  <title>${safeOrganizationName} invited you to Nap</title>
 </head>
 <body style="margin:0;background:#050505;color:#ffffff;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
   <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;">${preheader}</div>
@@ -73,9 +73,9 @@ export function createOrganizationInviteEmail({ acceptUrl, email, expiresIn, log
                           <table role="presentation" cellspacing="0" cellpadding="0">
                             <tr>
                               <td style="vertical-align:middle;">
-                                <img src="${safeLogoUrl}" width="28" height="28" alt="Nap Code" style="display:block;border:0;outline:none;text-decoration:none;border-radius:8px;">
+                                <img src="${safeLogoUrl}" width="28" height="28" alt="Nap" style="display:block;border:0;outline:none;text-decoration:none;border-radius:8px;">
                               </td>
-                              <td style="padding-left:10px;vertical-align:middle;color:#ffffff;font-size:14px;font-weight:700;letter-spacing:-0.02em;">Nap Code</td>
+                              <td style="padding-left:10px;vertical-align:middle;color:#ffffff;font-size:14px;font-weight:700;letter-spacing:-0.02em;">Nap</td>
                             </tr>
                           </table>
                         </td>
@@ -115,14 +115,14 @@ export function createOrganizationInviteEmail({ acceptUrl, email, expiresIn, log
                     <p style="margin:26px 0 0;font-size:13px;line-height:1.7;color:#818181;">If the button does not work, paste this link into your browser:</p>
                     <p style="margin:8px 0 0;font-size:12px;line-height:1.6;color:#a8a8a8;word-break:break-all;">${safeAcceptUrl}</p>
                     <div style="height:1px;background:#1f1f1f;margin:30px 0 22px;"></div>
-                    <p style="margin:0;font-size:12px;line-height:1.7;color:#6f6f6f;">You received this because an organisation admin invited you to Nap Code. If this was not expected, you can safely ignore it.</p>
+                    <p style="margin:0;font-size:12px;line-height:1.7;color:#6f6f6f;">You received this because an organisation admin invited you to Nap. If this was not expected, you can safely ignore it.</p>
                   </td>
                 </tr>
               </table>
             </td>
           </tr>
           <tr>
-            <td align="center" style="padding:22px 12px 0;color:#5f5f5f;font-size:12px;line-height:1.6;">Nap Code<br>Security-focused coding agent workflows for production teams.</td>
+            <td align="center" style="padding:22px 12px 0;color:#5f5f5f;font-size:12px;line-height:1.6;">Nap<br>Security-focused coding agent workflows for production teams.</td>
           </tr>
         </table>
       </td>

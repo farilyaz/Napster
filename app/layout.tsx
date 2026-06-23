@@ -15,18 +15,18 @@ export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   ...pageMetadata({
     title: "Nap | Code Securely With AI",
-    description: "Nap Code is a secure AI coding CLI for anti-slop code, security reviews, and production-ready software teams.",
+    description: "Nap is a secure AI coding CLI for anti-slop code, security reviews, and production-ready software teams.",
     path: "/",
     image: "/logo.png",
   }),
   title: {
     default: "Nap | Code Securely With AI",
-    template: "%s | Nap Code",
+    template: "%s | Nap",
   },
-  applicationName: "Nap Code",
-  authors: [{ name: "Nap Code" }],
-  creator: "Nap Code",
-  publisher: "Nap Code",
+  applicationName: "Nap",
+  authors: [{ name: "Nap" }],
+  creator: "Nap",
+  publisher: "Nap",
   icons: {
     icon: [{ url: "/logo.png", type: "image/png" }],
     shortcut: ["/logo.png"],
@@ -40,8 +40,8 @@ const identityStructuredData = {
     {
       "@type": "Organization",
       "@id": `${absoluteUrl("/")}#organization`,
-      name: "Nap Code",
-      legalName: "Nap Code",
+      name: "Nap",
+      legalName: "Nap",
       url: absoluteUrl("/"),
       email: "support@nap-code.com",
       logo: {
@@ -65,12 +65,12 @@ const identityStructuredData = {
     {
       "@type": "WebSite",
       "@id": `${absoluteUrl("/")}#website`,
-      name: "Nap Code",
+      name: "Nap",
       url: absoluteUrl("/"),
       publisher: {
         "@id": `${absoluteUrl("/")}#organization`,
       },
-      description: "Nap Code is a secure AI coding CLI for anti-slop code, security reviews, and production-ready software teams.",
+      description: "Nap is a secure AI coding CLI for anti-slop code, security reviews, and production-ready software teams.",
     },
   ],
 };

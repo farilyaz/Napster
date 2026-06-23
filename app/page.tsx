@@ -10,7 +10,7 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = pageMetadata({
   title: "Nap | Code Securely With AI",
-  description: "Nap Code is a secure AI coding CLI for anti-slop code, security reviews, and production-ready software teams.",
+  description: "Nap is a secure AI coding CLI for anti-slop code, security reviews, and production-ready software teams.",
   path: "/",
 });
 
@@ -19,11 +19,11 @@ const structuredData = {
   "@type": "SoftwareApplication",
   "@id": `${absoluteUrl("/")}#software`,
   name: "Nap CLI",
-  alternateName: "Nap Code",
+  alternateName: "Nap",
   applicationCategory: "DeveloperApplication",
   operatingSystem: "macOS, Windows, Linux",
   url: absoluteUrl("/"),
-  description: "Nap Code is a secure AI coding CLI for anti-slop code, security reviews, and production-ready software teams.",
+  description: "Nap is a secure AI coding CLI for anti-slop code, security reviews, and production-ready software teams.",
   publisher: {
     "@id": `${absoluteUrl("/")}#organization`,
   },

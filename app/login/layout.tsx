@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = pageMetadata({
     title: "Log in",
-    description: "Log in to Nap Code with OAuth or email OTP.",
+    description: "Log in to Nap with OAuth or email OTP.",
     path: "/login",
     noIndex: true,
 });

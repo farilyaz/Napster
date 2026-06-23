@@ -8,7 +8,7 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = pageMetadata({
     title: "Enterprise",
-    description: "Bring Nap Code to fast-moving engineering teams with enterprise access, rollout support, and security-focused AI coding workflows.",
+    description: "Bring Nap to fast-moving engineering teams with enterprise access, rollout support, and security-focused AI coding workflows.",
     path: "/enterprise",
 });
 

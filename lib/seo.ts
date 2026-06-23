@@ -36,7 +36,7 @@ export function pageMetadata({
             title,
             description,
             url,
-            siteName: "Nap Code",
+            siteName: "Nap",
             type: "website",
             images: [{ url: absoluteUrl(image), width: 1200, height: 630, alt: title }],
         },

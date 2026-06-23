@@ -22,12 +22,12 @@ export default function ContentPageView({ page }: { page: ContentPage }) {
         datePublished: page.date,
         author: {
             "@type": "Organization",
-            name: "Nap Code",
+            name: "Nap",
             url: absoluteUrl("/"),
         },
         publisher: {
             "@type": "Organization",
-            name: "Nap Code",
+            name: "Nap",
             logo: {
                 "@type": "ImageObject",
                 url: absoluteUrl("/logo.png"),
