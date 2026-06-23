@@ -1,9 +1,10 @@
 import { messageForProxyAccessReason, statusForProxyAccessReason } from "@/lib/proxy/access";
 import { authenticateProxyRequest, ProxyAuthError, proxyAuthErrorResponse } from "@/lib/proxy/auth";
-import { providerCompactRequestConfig, providerRequestId, providerUsageFromResponse } from "@/lib/proxy/providers";
+import { fetchProviderResponse, providerCompactRequestConfig, providerMeteringFromResponse, providerRequestId } from "@/lib/proxy/providers";
 import { prepareResponsesBody, ProxyRequestError } from "@/lib/proxy/responses";
-import { assertModelPricingConfigured, authorizeProxyUsageReservation, hasProxyQuota, recordProxyUsage, releaseProxyUsageReservation, usageFromOpenAiResponse } from "@/lib/proxy/usage";
+import { additionalReservationForReportedCost, assertModelPricingConfigured, authorizeProxyUsageReservation, extendProxyUsageReservation, finalizeProxyUsageOverrun, finalizeProxyUsageReservation, hasProxyQuota, recordProxyUsage, releaseProxyUsageReservation, usageFromOpenAiResponse } from "@/lib/proxy/usage";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+import { getOpenRouterModelRegistry } from "@/lib/proxy/openrouter-models";
 import crypto from "crypto";
 import { NextRequest } from "next/server";
 
@@ -18,6 +19,7 @@ export async function POST(request: NextRequest) {
     let upstreamModel = "";
     let reasoningEffort: string | null = null;
     let reservationId: string | null = null;
+    let reservationEstimateCents = 0;
     let upstreamAttempted = false;
 
     try {
@@ -26,7 +28,7 @@ export async function POST(request: NextRequest) {
         const prepared = prepareResponsesBody({
             ...body,
             max_output_tokens: body.max_output_tokens ?? 4096,
-        });
+        }, await getOpenRouterModelRegistry());
         publicModel = prepared.publicModel;
         upstreamModel = prepared.upstreamModel;
         reasoningEffort = prepared.reasoningEffort;
@@ -59,19 +61,25 @@ export async function POST(request: NextRequest) {
             throw new ProxyAuthError(statusForProxyAccessReason(reason), reason, messageForProxyAccessReason(reason));
         }
         reservationId = reservation.reservationId;
+        reservationEstimateCents = reservation.estimatedBillableCostCents;
 
         upstreamAttempted = true;
         const providerConfig = providerCompactRequestConfig(prepared.provider, request);
-        const upstream = await fetch(providerConfig.url, {
-            method: "POST",
-            headers: providerConfig.headers,
-            body: JSON.stringify(compactBody),
-        });
+        const upstream = await fetchProviderResponse(providerConfig, JSON.stringify(compactBody));
+        if (upstream.status === 402) {
+            throw new ProxyAuthError(503, "openrouter_credits_exhausted", "Nap's model provider is temporarily unavailable.");
+        }
 
         const text = await upstream.text();
         const json = tryParseJson(text);
-        const usage = providerUsageFromResponse(prepared.provider, json);
-        await recordProxyUsage(admin, {
+        const responseText = upstream.ok ? JSON.stringify(synthesizeCompactResponse(json)) : text;
+        const metering = providerMeteringFromResponse(prepared.provider, json);
+        const extension = await extendProxyUsageReservation(
+            admin,
+            reservationId,
+            additionalReservationForReportedCost(metering.providerCostCents, reservationEstimateCents)
+        );
+        const usageInput: Parameters<typeof finalizeProxyUsageReservation>[2] = {
             profileId: context.profileId,
             cliSessionId: context.cliSessionId,
             modelSlug: publicModel,
@@ -80,14 +88,19 @@ export async function POST(request: NextRequest) {
             status: upstream.ok ? "success" : "error",
             durationMs: Date.now() - startedAt,
             requestId: providerRequestId(upstream.headers),
-            usage,
+            usage: metering.usage,
+            providerCostCents: metering.providerCostCents,
+            generationId: metering.generationId,
             metadata: { proxy_endpoint: "responses_compact" },
-        }).catch((error) => {
+        };
+        const finalization = !extension.allowed && reservationId
+            ? finalizeProxyUsageOverrun(admin, reservationId, usageInput)
+            : finalizeProxyUsageReservation(admin, reservationId, usageInput);
+        await finalization.catch((error) => {
             throw proxyUsageError(error);
         });
-        await releaseProxyUsageReservation(admin, reservationId, "finalized");
 
-        return new Response(text, {
+        return new Response(responseText, {
             status: upstream.status,
             statusText: upstream.statusText,
             headers: responseHeaders(upstream.headers),
@@ -141,9 +154,43 @@ function responseHeaders(upstreamHeaders: Headers) {
 
 function compactProviderBody(body: Record<string, unknown>) {
     const compactBody = { ...body };
-    delete compactBody.max_output_tokens;
+    compactBody.stream = false;
+    compactBody.max_output_tokens = Math.min(Number(body.max_output_tokens) || 4096, 16_384);
+    compactBody.instructions = [
+        typeof body.instructions === "string" ? body.instructions : "",
+        "Summarize the conversation state for another model continuing the same task. Preserve decisions, constraints, pending work, tool results, identifiers, and exact file paths. Do not continue the task or add commentary.",
+    ].filter(Boolean).join("\n\n");
     delete compactBody.metadata;
     return compactBody;
+}
+
+function synthesizeCompactResponse(value: unknown) {
+    const response = value && typeof value === "object" ? value as Record<string, unknown> : {};
+    const summary = responseOutputText(response);
+    if (!summary) throw new ProxyAuthError(502, "invalid_compaction_response", "The model provider returned an empty compaction summary.");
+    return {
+        id: typeof response.id === "string" ? response.id : `compact_${crypto.randomUUID()}`,
+        output: [{
+            type: "message",
+            role: "user",
+            content: [{ type: "input_text", text: `[Compacted conversation state]\n${summary}` }],
+        }],
+    };
+}
+
+function responseOutputText(response: Record<string, unknown>) {
+    if (typeof response.output_text === "string" && response.output_text.trim()) return response.output_text.trim();
+    if (!Array.isArray(response.output)) return "";
+    return response.output.flatMap((item) => {
+        if (!item || typeof item !== "object") return [];
+        const content = (item as Record<string, unknown>).content;
+        if (!Array.isArray(content)) return [];
+        return content.flatMap((part) => {
+            if (!part || typeof part !== "object") return [];
+            const text = (part as Record<string, unknown>).text;
+            return typeof text === "string" ? [text] : [];
+        });
+    }).join("\n").trim();
 }
 
 function tryParseJson(value: string): unknown {

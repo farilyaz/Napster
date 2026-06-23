@@ -13,6 +13,8 @@ export type ProxyUsageInput = {
     status: "success" | "error";
     durationMs: number;
     requestId: string | null;
+    providerCostCents?: number | null;
+    generationId?: string | null;
     metadata?: Record<string, unknown>;
 };
 
@@ -59,13 +61,20 @@ type ProxyAccessResolution = {
     seatLimit?: number | string | null;
     budgetCents?: number | string | null;
     usedCents?: number | string | null;
+    reservedCents?: number | string | null;
     remainingCents?: number | string | null;
+    planName?: string | null;
+    planSlug?: string | null;
+    periodStart?: string | null;
+    periodEnd?: string | null;
+    tokenUsedTokens?: number | string | null;
+    requestCount?: number | string | null;
     diagnostics?: Record<string, unknown> | null;
 };
 
 export async function hasProxyQuota(admin: SupabaseAdmin, profileId: string, cliSessionId: string) {
     const { data, error } = await admin
-        .rpc("resolve_proxy_access", {
+        .rpc("resolve_proxy_entitlement", {
             target_profile_id: profileId,
             target_cli_session_id: cliSessionId,
         })
@@ -103,7 +112,14 @@ export async function hasProxyQuota(admin: SupabaseAdmin, profileId: string, cli
         seatLimit: readOptionalNumber(data.seatLimit),
         budgetCents: readNumeric(data.budgetCents),
         usedCents: readNumeric(data.usedCents),
+        reservedCents: readNumeric(data.reservedCents),
         remainingCents: readNumeric(data.remainingCents),
+        planName: data.planName || "Manual access",
+        planSlug: data.planSlug || "manual",
+        periodStart: data.periodStart || null,
+        periodEnd: data.periodEnd || null,
+        tokenUsedTokens: readNumeric(data.tokenUsedTokens),
+        requestCount: readNumeric(data.requestCount),
         diagnostics: {
             ...(data.diagnostics || {}),
             cost_budget_ok: true,
@@ -196,6 +212,35 @@ export async function releaseProxyUsageReservation(
     });
 }
 
+export async function extendProxyUsageReservation(
+    admin: SupabaseAdmin,
+    reservationId: string | null,
+    additionalCents: number
+) {
+    if (!reservationId || additionalCents <= 0) return { allowed: true, reason: null as string | null };
+    const { data, error } = await admin
+        .rpc("extend_proxy_usage_reservation", {
+            target_reservation_id: reservationId,
+            additional_cents: additionalCents,
+        })
+        .single<Record<string, unknown>>();
+    if (error) throw new Error(error.message || "usage_reservation_extend_failed");
+    return {
+        allowed: data?.allowed === true,
+        reason: typeof data?.reason === "string" ? data.reason : null,
+    };
+}
+
+export function additionalReservationForReportedCost(
+    providerCostCents: number | null,
+    estimatedBillableCostCents: number,
+    multiplier = configuredRetailMultiplier()
+) {
+    if (providerCostCents === null || providerCostCents <= 0) return 0;
+    const finalBillable = providerCostCents * multiplier;
+    return Math.max(Math.round((finalBillable - estimatedBillableCostCents) * 1_000_000) / 1_000_000, 0);
+}
+
 export async function recordProxyUsage(admin: SupabaseAdmin, usage: ProxyUsageInput) {
     const payload = await buildProxyUsagePayload(admin, usage);
 
@@ -234,6 +279,19 @@ export async function finalizeProxyUsageReservation(
     return data;
 }
 
+export async function finalizeProxyUsageOverrun(
+    admin: SupabaseAdmin,
+    reservationId: string,
+    usage: ProxyUsageInput
+) {
+    const payload = await buildProxyUsagePayload(admin, usage);
+    const { data, error } = await admin
+        .rpc("finalize_proxy_usage_overrun", { target_reservation_id: reservationId, payload })
+        .single();
+    if (error) throw new Error(error.message || "usage_overrun_finalize_failed");
+    return data;
+}
+
 async function buildProxyUsagePayload(admin: SupabaseAdmin, usage: ProxyUsageInput) {
     const pricing = await lookupModelPricing(admin, usage.upstreamModel, usage.usage);
     if (!pricing) {
@@ -241,6 +299,8 @@ async function buildProxyUsagePayload(admin: SupabaseAdmin, usage: ProxyUsageInp
     }
 
     const cost = calculateUsageCost(usage.usage, pricing);
+    const providerCostCents = usage.providerCostCents ?? cost.providerCostCents;
+    const billableCostCents = Math.round(providerCostCents * cost.retailMultiplier * 1_000_000) / 1_000_000;
     return {
         cli_session_id: usage.cliSessionId,
         public_model_slug: usage.modelSlug,
@@ -253,9 +313,9 @@ async function buildProxyUsagePayload(admin: SupabaseAdmin, usage: ProxyUsageInp
         uncached_input_tokens: usage.usage.uncachedInputTokens,
         reasoning_output_tokens: usage.usage.reasoningOutputTokens,
         exact_total_tokens: usage.usage.totalTokens,
-        billable_tokens: Math.ceil(usage.usage.totalTokens * cost.retailMultiplier),
-        provider_cost_cents: cost.providerCostCents,
-        billable_cost_cents: cost.billableCostCents,
+        billable_tokens: usage.usage.totalTokens,
+        provider_cost_cents: providerCostCents,
+        billable_cost_cents: billableCostCents,
         pricing_id: cost.pricingId,
         retail_multiplier: cost.retailMultiplier,
         request_id: usage.requestId,
@@ -265,6 +325,7 @@ async function buildProxyUsagePayload(admin: SupabaseAdmin, usage: ProxyUsageInp
         metadata: {
             currency: cost.currency,
             upstream_request_id: usage.requestId,
+            openrouter_generation_id: usage.generationId || null,
             ...usage.metadata,
         },
     };
@@ -275,7 +336,9 @@ export { usageFromOpenAiResponse };
 function estimateReservationUsage(body: Record<string, unknown>, maxOutputTokens: number): OpenAiUsageBreakdown {
     const serializedInput = JSON.stringify(body.input ?? body.messages ?? body);
     const inputTokens = Math.ceil(serializedInput.length / 4);
-    const outputTokens = Math.max(Math.floor(maxOutputTokens), 1);
+    const configuredTranche = Number(process.env.NAP_INITIAL_OUTPUT_RESERVATION_TOKENS || "4096");
+    const tranche = Number.isFinite(configuredTranche) && configuredTranche > 0 ? Math.floor(configuredTranche) : 4096;
+    const outputTokens = Math.max(Math.min(Math.floor(maxOutputTokens), tranche), 1);
 
     return {
         inputTokens,
@@ -285,6 +348,11 @@ function estimateReservationUsage(body: Record<string, unknown>, maxOutputTokens
         reasoningOutputTokens: 0,
         totalTokens: inputTokens + outputTokens,
     };
+}
+
+function configuredRetailMultiplier() {
+    const configured = Number(process.env.NAP_USAGE_RETAIL_MULTIPLIER || "1.25");
+    return Number.isFinite(configured) && configured >= 1 ? configured : 1.25;
 }
 
 function readReservationReason(value: unknown): ProxyUsageReservation["reason"] {
@@ -309,6 +377,7 @@ function reasonFromAccessResolverError(error: unknown): ProxyQuotaReason {
         record.code === "PGRST202" ||
         record.code === "42883" ||
         text.includes("resolve_proxy_access") ||
+        text.includes("resolve_proxy_entitlement") ||
         text.includes("access_grants") ||
         text.includes("does not exist") ||
         text.includes("schema cache")

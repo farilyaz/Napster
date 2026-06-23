@@ -160,31 +160,25 @@ test("hosted tools health rejects missing Nap CLI auth", async () => {
 });
 
 test("hosted tools readiness reports provider and pricing setup without secrets", async () => {
-    const previousOpenAiKey = process.env.OPENAI_API_KEY;
-    const previousMiniMaxKey = process.env.MINIMAX_API_KEY;
-    process.env.OPENAI_API_KEY = "openai-secret";
-    process.env.MINIMAX_API_KEY = "minimax-secret";
+    const previousKey = process.env.OPENROUTER_API_KEY;
+    process.env.OPENROUTER_API_KEY = "openrouter-secret";
 
     try {
         const readiness = await hostedReadinessDiagnostics(fakePricingAdmin([
-            "gpt-5.5",
-            "gpt-5.4",
-            "gpt-5.4-mini",
-            "gpt-5.3-codex",
-            "MiniMax-M3",
-            "MiniMax-M2.7",
+            "openai/gpt-5.5",
+            "openai/gpt-5.4",
+            "openai/gpt-5.4-mini",
+            "openai/gpt-5.3-codex",
+            "minimax/minimax-m3",
         ]));
         const serialized = JSON.stringify(readiness);
 
-        assert.equal(readiness.providers.openai.configured, true);
-        assert.equal(readiness.providers.minimax.configured, true);
+        assert.equal(readiness.providers.openrouter.configured, true);
         assert.equal(readiness.pricing.configured, true);
-        assert.equal(readiness.pricing.rows.length, 6);
-        assert.equal(serialized.includes("openai-secret"), false);
-        assert.equal(serialized.includes("minimax-secret"), false);
+        assert.equal(readiness.pricing.rows.length, 5);
+        assert.equal(serialized.includes("openrouter-secret"), false);
     } finally {
-        restoreEnv("OPENAI_API_KEY", previousOpenAiKey);
-        restoreEnv("MINIMAX_API_KEY", previousMiniMaxKey);
+        restoreEnv("OPENROUTER_API_KEY", previousKey);
     }
 });
 

@@ -12,155 +12,110 @@ export type ProviderRequestConfig = {
 };
 
 export function providerRequestConfig(provider: NapProvider, request: NextRequest): ProviderRequestConfig {
-    return {
-        provider,
-        url: providerResponsesUrl(provider),
-        headers: providerHeaders(provider, request),
-    };
+    return { provider, url: openRouterResponsesUrl(), headers: openRouterHeaders(request) };
 }
 
+// OpenRouter does not expose OpenAI's native /responses/compact endpoint. Legacy
+// callers are adapted by the Nap route through the regular Responses endpoint.
 export function providerCompactRequestConfig(provider: NapProvider, request: NextRequest): ProviderRequestConfig {
-    return {
-        provider,
-        url: providerCompactUrl(provider),
-        headers: providerHeaders(provider, request),
-    };
+    return providerRequestConfig(provider, request);
 }
 
 export function providerRequestId(headers: Headers) {
-    return headers.get("x-request-id")
-        || headers.get("x-oai-request-id")
-        || headers.get("x-minimax-request-id");
+    return headers.get("x-request-id") || headers.get("x-openrouter-request-id") || headers.get("x-oai-request-id");
 }
 
 export function isProviderStream(contentType: string) {
     return STREAM_CONTENT_TYPES.some((type) => contentType.includes(type));
 }
 
-export function providerUsageFromResponse(provider: NapProvider, value: unknown): OpenAiUsageBreakdown {
-    if (provider === "minimax") {
-        const minimaxUsage = usageFromMiniMaxResponse(value);
-        if (minimaxUsage) return minimaxUsage;
-    }
+export function providerUsageFromResponse(_provider: NapProvider, value: unknown): OpenAiUsageBreakdown {
     return usageFromOpenAiResponse(value);
 }
 
-function usageFromMiniMaxResponse(value: unknown): OpenAiUsageBreakdown | null {
-    if (!value || typeof value !== "object") return null;
-    const response = value as { usage?: Record<string, unknown> };
-    const usage = response.usage;
-    if (!usage || typeof usage !== "object") return null;
-
-    const directCacheRead = readNumber(usage.cache_read_input_tokens);
-    const cacheCreation = readNumber(usage.cache_creation_input_tokens) ?? 0;
-    if (directCacheRead === null && cacheCreation === 0) {
-        return null;
-    }
-
-    const newInputTokens = readNumber(usage.input_tokens) ?? readNumber(usage.prompt_tokens) ?? 0;
-    const cachedInputTokens = directCacheRead ?? 0;
-    const outputTokens = readNumber(usage.output_tokens) ?? readNumber(usage.completion_tokens) ?? 0;
-    const outputDetails = readRecord(usage.output_tokens_details) || readRecord(usage.completion_tokens_details);
-    const reasoningOutputTokens = readNumber(outputDetails?.reasoning_tokens)
-        ?? readNumber(outputDetails?.reasoning_output_tokens)
-        ?? readNumber(usage.reasoning_tokens)
-        ?? readNumber(usage.reasoning_output_tokens)
-        ?? 0;
-    const uncachedInputTokens = newInputTokens + cacheCreation;
-    const inputTokens = uncachedInputTokens + cachedInputTokens;
-    const totalTokens = readNumber(usage.total_tokens) ?? inputTokens + outputTokens;
-
+export function providerMeteringFromResponse(provider: NapProvider, value: unknown) {
+    const record = value && typeof value === "object" ? value as Record<string, unknown> : {};
+    const usage = record.usage && typeof record.usage === "object" ? record.usage as Record<string, unknown> : {};
+    const costDollars = typeof usage.cost === "number" && Number.isFinite(usage.cost) ? usage.cost : null;
     return {
-        inputTokens,
-        cachedInputTokens,
-        uncachedInputTokens,
-        outputTokens,
-        reasoningOutputTokens,
-        totalTokens,
+        usage: providerUsageFromResponse(provider, value),
+        providerCostCents: costDollars === null ? null : Math.round(costDollars * 100_000_000) / 1_000_000,
+        generationId: typeof record.id === "string" ? record.id : null,
     };
 }
 
 export function providerConfigStatus() {
     return {
-        openai: {
-            configured: Boolean(process.env.OPENAI_API_KEY?.trim()),
-            responsesUrl: providerResponsesUrl("openai"),
-            compactUrl: providerCompactUrl("openai"),
-        },
-        minimax: {
-            configured: Boolean(process.env.MINIMAX_API_KEY?.trim()),
-            responsesUrl: providerResponsesUrl("minimax"),
-            compactUrl: providerCompactUrl("minimax"),
+        openrouter: {
+            configured: Boolean(process.env.OPENROUTER_API_KEY?.trim()),
+            responsesUrl: openRouterResponsesUrl(),
+            modelsUrl: `${openRouterBaseUrl()}/models`,
         },
     };
 }
 
-function providerResponsesUrl(provider: NapProvider) {
-    if (provider === "minimax") {
-        const base = process.env.MINIMAX_RESPONSES_URL?.trim()
-            || process.env.MINIMAX_OPENAI_BASE_URL?.trim()
-            || "https://api.minimax.io/v1";
-        return base.endsWith("/responses") ? base : `${base.replace(/\/$/, "")}/responses`;
+export async function fetchProviderResponse(
+    config: ProviderRequestConfig,
+    body: string,
+    options: {
+        fetchImpl?: typeof fetch;
+        sleep?: (milliseconds: number) => Promise<void>;
+        random?: () => number;
+        maxAttempts?: number;
+    } = {}
+) {
+    const fetchImpl = options.fetchImpl || fetch;
+    const sleep = options.sleep || ((milliseconds: number) => new Promise((resolve) => setTimeout(resolve, milliseconds)));
+    const maxAttempts = Math.max(1, options.maxAttempts || 3);
+    let response: Response | null = null;
+    for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
+        response = await fetchImpl(config.url, { method: "POST", headers: config.headers, body });
+        if (!isRetryableProviderStatus(response.status) || attempt === maxAttempts) return response;
+        await sleep(providerRetryDelayMs(response.headers, attempt, options.random));
     }
-
-    return process.env.OPENAI_RESPONSES_URL?.trim() || "https://api.openai.com/v1/responses";
+    return response as Response;
 }
 
-function providerCompactUrl(provider: NapProvider) {
-    if (provider === "minimax") {
-        const base = process.env.MINIMAX_RESPONSES_COMPACT_URL?.trim()
-            || process.env.MINIMAX_RESPONSES_URL?.trim()
-            || process.env.MINIMAX_OPENAI_BASE_URL?.trim()
-            || "https://api.minimax.io/v1";
-        return base.endsWith("/responses/compact")
-            ? base
-            : `${base.replace(/\/responses$/, "").replace(/\/$/, "")}/responses/compact`;
-    }
-
-    return process.env.OPENAI_RESPONSES_COMPACT_URL?.trim() || "https://api.openai.com/v1/responses/compact";
+export function isRetryableProviderStatus(status: number) {
+    return status === 429 || status === 502 || status === 503;
 }
 
-function providerHeaders(provider: NapProvider, request: NextRequest) {
-    const apiKey = providerApiKey(provider);
-    const headers = new Headers();
-    headers.set("Authorization", `Bearer ${apiKey}`);
-    headers.set("Content-Type", "application/json");
+export function providerRetryDelayMs(headers: Headers, attempt: number, random: () => number = Math.random) {
+    const retryAfter = Number(headers.get("retry-after"));
+    if (Number.isFinite(retryAfter) && retryAfter > 0) return Math.min(retryAfter * 1000, 30_000);
+    const exponential = Math.min(250 * (2 ** Math.max(attempt - 1, 0)), 4_000);
+    return Math.round(exponential * (0.8 + random() * 0.4));
+}
 
-    for (const name of forwardedProviderHeaders(provider)) {
+function openRouterBaseUrl() {
+    return (process.env.OPENROUTER_BASE_URL?.trim() || "https://openrouter.ai/api/v1").replace(/\/$/, "");
+}
+
+function openRouterResponsesUrl() {
+    return `${openRouterBaseUrl()}/responses`;
+}
+
+function openRouterHeaders(request: NextRequest) {
+    const key = process.env.OPENROUTER_API_KEY?.trim();
+    if (!key) {
+        throw new ProxyAuthError(500, "openrouter_key_missing", "OpenRouter proxy is not configured.");
+    }
+
+    const headers = new Headers({
+        Authorization: `Bearer ${key}`,
+        "Content-Type": "application/json",
+        "HTTP-Referer": process.env.OPENROUTER_SITE_URL?.trim() || "https://nap-code.com",
+        "X-OpenRouter-Title": process.env.OPENROUTER_APP_NAME?.trim() || "Nap Code",
+    });
+    for (const name of [
+        "x-stainless-timeout",
+        "x-stainless-retry-count",
+        "idempotency-key",
+        "x-nap-root-request-id",
+        "x-nap-segment-index",
+    ]) {
         const value = request.headers.get(name);
         if (value) headers.set(name, value);
     }
-
     return headers;
-}
-
-function providerApiKey(provider: NapProvider) {
-    if (provider === "minimax") {
-        const key = process.env.MINIMAX_API_KEY?.trim();
-        if (!key) {
-            throw new ProxyAuthError(500, "minimax_key_missing", "MiniMax proxy is not configured.");
-        }
-        return key;
-    }
-
-    const key = process.env.OPENAI_API_KEY?.trim();
-    if (!key) {
-        throw new ProxyAuthError(500, "openai_key_missing", "OpenAI proxy is not configured.");
-    }
-    return key;
-}
-
-function forwardedProviderHeaders(provider: NapProvider) {
-    if (provider === "minimax") {
-        return ["x-stainless-timeout", "x-stainless-retry-count"];
-    }
-    return ["openai-beta", "x-stainless-timeout", "x-stainless-retry-count"];
-}
-
-function readNumber(value: unknown) {
-    return typeof value === "number" && Number.isFinite(value) ? value : null;
-}
-
-function readRecord(value: unknown) {
-    return value && typeof value === "object" && !Array.isArray(value) ? value as Record<string, unknown> : null;
 }

@@ -4,11 +4,11 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import { createTokenSet } from "../lib/auth/cli-oauth";
 import { authenticateProxyRequest, proxyAuthErrorResponse, ProxyAuthError, verifyCliJwt } from "../lib/proxy/auth";
-import { buildModelsResponse, NAP_PROXY_MODELS } from "../lib/proxy/models";
+import { buildModelsEtag, buildModelsResponse, NAP_PROXY_MODELS } from "../lib/proxy/models";
 import { calculateUsageCost, usageFromOpenAiResponse, type PricingRow } from "../lib/proxy/pricing";
-import { providerCompactRequestConfig, providerConfigStatus, providerRequestConfig, providerUsageFromResponse } from "../lib/proxy/providers";
+import { fetchProviderResponse, providerCompactRequestConfig, providerConfigStatus, providerMeteringFromResponse, providerRequestConfig, providerRetryDelayMs, providerUsageFromResponse } from "../lib/proxy/providers";
 import { prepareResponsesBody, ProxyRequestError } from "../lib/proxy/responses";
-import { authorizeProxyUsageReservation, hasProxyQuota, recordProxyUsage } from "../lib/proxy/usage";
+import { additionalReservationForReportedCost, authorizeProxyUsageReservation, hasProxyQuota, recordProxyUsage } from "../lib/proxy/usage";
 import { buildUsageStatusPayload } from "../lib/proxy/usage-status";
 
 function restoreEnv(name: string, value: string | undefined) {
@@ -27,7 +27,7 @@ test("hosted proxy exposes exactly the public Nap models", () => {
         "gpt-5.4-mini",
         "gpt-5.3-codex",
         "claude-opus-4-8",
-        "claude-sonnet-4-6",
+        "claude-sonnet-4-7",
         "minimax-m3",
         "minimax-m2.7",
     ]);
@@ -42,8 +42,39 @@ test("hosted proxy catalog does not expose disabled reasoning levels", () => {
     }
 });
 
+test("hosted model limits derive compaction from refreshed upstream capacity", () => {
+    const registry = new Map([["openai/gpt-5.5", {
+        id: "openai/gpt-5.5",
+        contextLength: 100_000,
+        maxCompletionTokens: 10_000,
+        supportedParameters: ["reasoning", "tools"],
+        promptPricePerToken: 0.000001,
+        completionPricePerToken: 0.000002,
+        cachedPromptPricePerToken: 0,
+        fetchedAt: "2026-06-21T00:00:00Z",
+        stale: false,
+    }]]);
+
+    const model = buildModelsResponse(registry).models[0];
+    assert.equal(model.context_window, 100_000);
+    assert.equal(model.max_output_tokens, 10_000);
+    assert.equal(model.auto_compact_token_limit, Math.floor((100_000 - 10_000 - 16_384) * 0.9));
+    assert.equal(model.capabilities_stale, false);
+    assert.notEqual(buildModelsEtag(registry), buildModelsEtag());
+});
+
+test("OpenRouter model snapshots are service-role-only last-known-good state", () => {
+    const migration = readFileSync("supabase/migrations/202606210005_openrouter_model_snapshots.sql", "utf8");
+    assert.match(migration, /enable row level security/i);
+    assert.match(migration, /revoke all .* anon, authenticated/i);
+    assert.match(migration, /grant all .* service_role/i);
+});
+
 test("hosted proxy pricing migration covers every configured upstream", () => {
-    const migration = readFileSync("supabase/migrations/202606100001_sync_model_pricing.sql", "utf8");
+    const migration = [
+        "supabase/migrations/202606100001_sync_model_pricing.sql",
+        "supabase/migrations/202606210001_openrouter_pricing.sql",
+    ].map((path) => readFileSync(path, "utf8")).join("\n");
     const requiredUpstreams = new Set(NAP_PROXY_MODELS.map((model) => model.defaultUpstreamModel));
 
     for (const upstreamModel of requiredUpstreams) {
@@ -111,22 +142,18 @@ test("hosted backend docs stay aligned with sync catalog", () => {
     assert.equal(docs.includes("default `2.0`"), false);
 });
 
-test("hosted Claude profiles hide upstream provider details in identity instructions", () => {
+test("hosted Claude profiles disclose their OpenRouter upstream accurately", () => {
     const models = buildModelsResponse().models.filter((model) => model.slug.startsWith("claude-"));
 
     assert.ok(models.length >= 2);
     for (const model of models) {
-        assert.ok(model.base_instructions.includes(model.slug === "claude-opus-4-8" ? "Claude Opus 4.8" : "Claude Sonnet 4.6"));
-        assert.equal(model.base_instructions.includes("OpenAI"), false);
-        assert.equal(model.base_instructions.includes("gpt-"), false);
-        assert.equal(model.base_instructions.includes("upstream"), false);
-        assert.equal(model.base_instructions.includes("proxy"), false);
+        assert.ok(model.base_instructions.includes(model.slug === "claude-opus-4-8" ? "Claude Opus 4.8" : "Claude Sonnet 4.7"));
+        assert.match(model.base_instructions, /openai\/gpt-/);
+        assert.match(model.base_instructions, /OpenRouter/);
     }
 });
 
-test("hosted proxy rewrites Claude profile slugs to configured OpenAI upstreams", () => {
-    const previousOpus48 = process.env.NAP_PROXY_UPSTREAM_CLAUDE_OPUS_4_8;
-    process.env.NAP_PROXY_UPSTREAM_CLAUDE_OPUS_4_8 = "gpt-5.5";
+test("hosted proxy rewrites Claude profile slugs to locked OpenRouter upstreams", () => {
     const prepared = prepareResponsesBody({
         model: "claude-opus-4-8",
         reasoning: { effort: "max" },
@@ -135,9 +162,13 @@ test("hosted proxy rewrites Claude profile slugs to configured OpenAI upstreams"
     });
 
     assert.equal(prepared.publicModel, "claude-opus-4-8");
-    assert.equal(prepared.upstreamModel, "gpt-5.5");
+    assert.equal(prepared.upstreamModel, "openai/gpt-5.5");
     assert.equal(prepared.reasoningEffort, "max");
-    assert.equal(prepared.body.model, "gpt-5.5");
+    assert.equal(prepared.body.model, "openai/gpt-5.5");
+    assert.deepEqual(prepared.body.provider, {
+        require_parameters: true,
+        allow_fallbacks: true,
+    });
     assert.deepEqual((prepared.body.reasoning as Record<string, unknown>), { effort: "xhigh" });
     assert.deepEqual(prepared.body.metadata, {
         caller: "test",
@@ -145,26 +176,6 @@ test("hosted proxy rewrites Claude profile slugs to configured OpenAI upstreams"
         nap_requested_model: "claude-opus-4-8",
         nap_model_profile: "Claude Opus 4.8",
     });
-    restoreEnv("NAP_PROXY_UPSTREAM_CLAUDE_OPUS_4_8", previousOpus48);
-});
-
-test("hosted proxy accepts legacy Claude Opus upstream env name", () => {
-    const previousOpus48 = process.env.NAP_PROXY_UPSTREAM_CLAUDE_OPUS_4_8;
-    const previousOpus47 = process.env.NAP_PROXY_UPSTREAM_CLAUDE_OPUS_4_7;
-    delete process.env.NAP_PROXY_UPSTREAM_CLAUDE_OPUS_4_8;
-    process.env.NAP_PROXY_UPSTREAM_CLAUDE_OPUS_4_7 = "gpt-5.5-legacy-env";
-
-    const prepared = prepareResponsesBody({
-        model: "claude-opus-4-8",
-        reasoning: { effort: "medium" },
-        input: "hello",
-    });
-
-    assert.equal(prepared.publicModel, "claude-opus-4-8");
-    assert.equal(prepared.upstreamModel, "gpt-5.5-legacy-env");
-    assert.equal(prepared.body.model, "gpt-5.5-legacy-env");
-    restoreEnv("NAP_PROXY_UPSTREAM_CLAUDE_OPUS_4_8", previousOpus48);
-    restoreEnv("NAP_PROXY_UPSTREAM_CLAUDE_OPUS_4_7", previousOpus47);
 });
 
 test("hosted proxy accepts legacy Claude Opus 4.7 slug as Opus 4.8", () => {
@@ -175,7 +186,7 @@ test("hosted proxy accepts legacy Claude Opus 4.7 slug as Opus 4.8", () => {
     });
 
     assert.equal(prepared.publicModel, "claude-opus-4-8");
-    assert.equal(prepared.upstreamModel, "gpt-5.5");
+    assert.equal(prepared.upstreamModel, "openai/gpt-5.5");
     assert.deepEqual((prepared.body.reasoning as Record<string, unknown>), { effort: "xhigh" });
     assert.deepEqual(prepared.body.metadata, {
         nap_public_model: "claude-opus-4-8",
@@ -192,15 +203,15 @@ test("hosted proxy maps Claude Sonnet max effort to xhigh upstream reasoning", (
         input: "hello",
     });
 
-    assert.equal(prepared.publicModel, "claude-sonnet-4-6");
-    assert.equal(prepared.upstreamModel, "gpt-5.3-codex");
+    assert.equal(prepared.publicModel, "claude-sonnet-4-7");
+    assert.equal(prepared.upstreamModel, "openai/gpt-5.3-codex");
     assert.equal(prepared.reasoningEffort, "max");
-    assert.equal(prepared.body.model, "gpt-5.3-codex");
+    assert.equal(prepared.body.model, "openai/gpt-5.3-codex");
     assert.deepEqual((prepared.body.reasoning as Record<string, unknown>), { effort: "xhigh" });
     assert.deepEqual(prepared.body.metadata, {
-        nap_public_model: "claude-sonnet-4-6",
+        nap_public_model: "claude-sonnet-4-7",
         nap_requested_model: "claude-sonnet-4-6",
-        nap_model_profile: "Claude Sonnet 4.6",
+        nap_model_profile: "Claude Sonnet 4.7",
     });
 });
 
@@ -230,127 +241,116 @@ test("hosted proxy clamps max output tokens to model cap", () => {
     assert.equal(prepared.body.max_output_tokens, 128_000);
 });
 
-test("hosted proxy prepares MiniMax models through MiniMax provider", () => {
-    process.env.NAP_PROXY_UPSTREAM_MINIMAX_M3 = "MiniMax-M3";
+test("hosted proxy clamps output to refreshed upstream metadata", () => {
+    const registry = new Map([["openai/gpt-5.5", {
+        id: "openai/gpt-5.5",
+        contextLength: 100_000,
+        maxCompletionTokens: 12_345,
+        supportedParameters: [],
+        promptPricePerToken: 0,
+        completionPricePerToken: 0,
+        cachedPromptPricePerToken: 0,
+        fetchedAt: "2026-06-21T00:00:00Z",
+        stale: false,
+    }]]);
+    const prepared = prepareResponsesBody({ model: "gpt-5.5", max_output_tokens: 99_999 }, registry);
+    assert.equal(prepared.body.max_output_tokens, 12_345);
+    assert.equal(prepared.maxOutputTokens, 12_345);
+});
+
+test("hosted proxy prepares MiniMax profiles through OpenRouter", () => {
     const prepared = prepareResponsesBody({
         model: "minimax-m3",
         reasoning: { effort: "high" },
         input: "hello",
     });
 
-    assert.equal(prepared.provider, "minimax");
+    assert.equal(prepared.provider, "openrouter");
     assert.equal(prepared.publicModel, "minimax-m3");
-    assert.equal(prepared.upstreamModel, "MiniMax-M3");
-    assert.equal(prepared.body.model, "MiniMax-M3");
+    assert.equal(prepared.upstreamModel, "minimax/minimax-m3");
+    assert.equal(prepared.body.model, "minimax/minimax-m3");
     assert.deepEqual((prepared.body.reasoning as Record<string, unknown>), { effort: "high" });
 });
 
-test("hosted proxy injects MiniMax API key only server side", () => {
-    const previousKey = process.env.MINIMAX_API_KEY;
-    const previousUrl = process.env.MINIMAX_OPENAI_BASE_URL;
-    process.env.MINIMAX_API_KEY = "minimax-secret";
-    process.env.MINIMAX_OPENAI_BASE_URL = "https://api.minimax.io/v1";
-
-    const config = providerRequestConfig("minimax", new Request("https://api.nap-code.com/v1/responses") as never);
-
-    assert.equal(config.url, "https://api.minimax.io/v1/responses");
-    assert.equal(config.headers.get("authorization"), "Bearer minimax-secret");
-    if (previousKey === undefined) {
-        delete process.env.MINIMAX_API_KEY;
-    } else {
-        process.env.MINIMAX_API_KEY = previousKey;
-    }
-    if (previousUrl === undefined) {
-        delete process.env.MINIMAX_OPENAI_BASE_URL;
-    } else {
-        process.env.MINIMAX_OPENAI_BASE_URL = previousUrl;
-    }
-});
-
-test("hosted proxy reports missing OpenAI key with stable code", () => {
-    const previousKey = process.env.OPENAI_API_KEY;
-    delete process.env.OPENAI_API_KEY;
+test("hosted proxy reports missing OpenRouter key with stable code", () => {
+    const previousKey = process.env.OPENROUTER_API_KEY;
+    delete process.env.OPENROUTER_API_KEY;
 
     assert.throws(
-        () => providerRequestConfig("openai", new Request("https://api.nap-code.com/v1/responses") as never),
-        (error) => error instanceof ProxyAuthError && error.code === "openai_key_missing"
+        () => providerRequestConfig("openrouter", new Request("https://api.nap-code.com/v1/responses") as never),
+        (error) => error instanceof ProxyAuthError && error.code === "openrouter_key_missing"
     );
 
-    restoreEnv("OPENAI_API_KEY", previousKey);
+    restoreEnv("OPENROUTER_API_KEY", previousKey);
 });
 
-test("hosted proxy builds provider compact URLs without exposing client keys", () => {
-    const previousOpenAiKey = process.env.OPENAI_API_KEY;
-    const previousOpenAiUrl = process.env.OPENAI_RESPONSES_COMPACT_URL;
-    const previousMiniMaxKey = process.env.MINIMAX_API_KEY;
-    const previousMiniMaxUrl = process.env.MINIMAX_OPENAI_BASE_URL;
-    process.env.OPENAI_API_KEY = "openai-secret";
-    process.env.OPENAI_RESPONSES_COMPACT_URL = "https://proxy.test/openai/compact";
-    process.env.MINIMAX_API_KEY = "minimax-secret";
-    process.env.MINIMAX_OPENAI_BASE_URL = "https://api.minimax.io/v1";
-
-    const openai = providerCompactRequestConfig("openai", new Request("https://api.nap-code.com/v1/responses/compact") as never);
-    const minimax = providerCompactRequestConfig("minimax", new Request("https://api.nap-code.com/v1/responses/compact") as never);
-
-    assert.equal(openai.url, "https://proxy.test/openai/compact");
-    assert.equal(openai.headers.get("authorization"), "Bearer openai-secret");
-    assert.equal(minimax.url, "https://api.minimax.io/v1/responses/compact");
-    assert.equal(minimax.headers.get("authorization"), "Bearer minimax-secret");
-    restoreEnv("OPENAI_API_KEY", previousOpenAiKey);
-    restoreEnv("OPENAI_RESPONSES_COMPACT_URL", previousOpenAiUrl);
-    restoreEnv("MINIMAX_API_KEY", previousMiniMaxKey);
-    restoreEnv("MINIMAX_OPENAI_BASE_URL", previousMiniMaxUrl);
+test("legacy compact transport uses regular OpenRouter Responses without exposing keys", () => {
+    const previousKey = process.env.OPENROUTER_API_KEY;
+    process.env.OPENROUTER_API_KEY = "openrouter-secret";
+    const config = providerCompactRequestConfig("openrouter", new Request("https://api.nap-code.com/v1/responses/compact") as never);
+    assert.equal(config.url, "https://openrouter.ai/api/v1/responses");
+    assert.equal(config.headers.get("authorization"), "Bearer openrouter-secret");
+    restoreEnv("OPENROUTER_API_KEY", previousKey);
 });
 
 test("hosted proxy provider health status redacts secrets", () => {
-    const previousOpenAi = process.env.OPENAI_API_KEY;
-    const previousMiniMax = process.env.MINIMAX_API_KEY;
-    process.env.OPENAI_API_KEY = "openai-secret";
-    process.env.MINIMAX_API_KEY = "minimax-secret";
+    const previousKey = process.env.OPENROUTER_API_KEY;
+    process.env.OPENROUTER_API_KEY = "openrouter-secret";
 
     const status = providerConfigStatus();
     const serialized = JSON.stringify(status);
 
-    assert.equal(status.openai.configured, true);
-    assert.equal(status.minimax.configured, true);
-    assert.equal(status.openai.compactUrl.endsWith("/responses/compact"), true);
-    assert.equal(status.minimax.compactUrl.endsWith("/responses/compact"), true);
-    assert.equal(serialized.includes("openai-secret"), false);
-    assert.equal(serialized.includes("minimax-secret"), false);
-    if (previousOpenAi === undefined) {
-        delete process.env.OPENAI_API_KEY;
-    } else {
-        process.env.OPENAI_API_KEY = previousOpenAi;
-    }
-    if (previousMiniMax === undefined) {
-        delete process.env.MINIMAX_API_KEY;
-    } else {
-        process.env.MINIMAX_API_KEY = previousMiniMax;
-    }
+    assert.equal(status.openrouter.configured, true);
+    assert.equal(status.openrouter.responsesUrl.endsWith("/responses"), true);
+    assert.equal(serialized.includes("openrouter-secret"), false);
+    restoreEnv("OPENROUTER_API_KEY", previousKey);
 });
 
-test("hosted proxy parses MiniMax native cache usage", () => {
-    const usage = providerUsageFromResponse("minimax", {
+test("OpenRouter retry honors Retry-After and stops after a successful pre-stream response", async () => {
+    const statuses = [429, 503, 200];
+    const delays: number[] = [];
+    const response = await fetchProviderResponse(
+        { provider: "openrouter", url: "https://openrouter.test/responses", headers: new Headers() },
+        "{}",
+        {
+            fetchImpl: async () => new Response("{}", {
+                status: statuses.shift() || 500,
+                headers: { "retry-after": "0.01" },
+            }),
+            sleep: async (milliseconds) => { delays.push(milliseconds); },
+        }
+    );
+    assert.equal(response.status, 200);
+    assert.deepEqual(delays, [10, 10]);
+});
+
+test("OpenRouter retry delay uses bounded exponential jitter without a server hint", () => {
+    assert.equal(providerRetryDelayMs(new Headers(), 1, () => 0.5), 250);
+    assert.equal(providerRetryDelayMs(new Headers(), 3, () => 0.5), 1000);
+});
+
+test("hosted proxy parses OpenRouter cache usage", () => {
+    const usage = providerUsageFromResponse("openrouter", {
         usage: {
             input_tokens: 108,
-            cache_read_input_tokens: 14813,
+            input_tokens_details: { cached_tokens: 14813 },
             output_tokens: 91,
-            reasoning_tokens: 12,
+            output_tokens_details: { reasoning_tokens: 12 },
         },
     });
 
     assert.deepEqual(usage, {
-        inputTokens: 14921,
+        inputTokens: 108,
         cachedInputTokens: 14813,
-        uncachedInputTokens: 108,
+        uncachedInputTokens: 0,
         outputTokens: 91,
         reasoningOutputTokens: 12,
-        totalTokens: 15012,
+        totalTokens: 199,
     });
 });
 
-test("hosted proxy parses MiniMax OpenAI-compatible cache usage", () => {
-    const usage = providerUsageFromResponse("minimax", {
+test("hosted proxy parses OpenRouter OpenAI-compatible cache usage", () => {
+    const usage = providerUsageFromResponse("openrouter", {
         usage: {
             prompt_tokens: 2000,
             prompt_tokens_details: { cached_tokens: 1500 },
@@ -549,6 +549,25 @@ test("hosted proxy reservation fails closed when pricing is missing", async () =
     });
 });
 
+test("hosted proxy reserves a bounded output tranche instead of the model maximum", async () => {
+    const captured: { payload?: Record<string, unknown> } = {};
+    await authorizeProxyUsageReservation(fakeReservationAdmin(captured), {
+        profileId: "profile-1",
+        cliSessionId: "session-1",
+        modelSlug: "gpt-5.3-codex",
+        upstreamModel: "gpt-5.3-codex",
+        body: { input: "hello" },
+        maxOutputTokens: 128_000,
+        requestId: "request-large",
+    });
+    assert.equal((captured.payload?.metadata as Record<string, unknown>).estimated_output_tokens, 4096);
+});
+
+test("hosted proxy extends only the unreserved portion of exact retail cost", () => {
+    assert.equal(additionalReservationForReportedCost(10, 8, 1.25), 4.5);
+    assert.equal(additionalReservationForReportedCost(5, 10, 1.25), 0);
+});
+
 test("hosted usage status exposes plan usage without provider audit fields", () => {
     const payload = buildUsageStatusPayload({
         accessToken: "test-token",
@@ -586,7 +605,14 @@ test("hosted usage status exposes plan usage without provider audit fields", () 
     assert.equal(JSON.stringify(payload).includes("provider"), false);
 });
 
-test("hosted proxy inflates billable tokens without changing exact tokens", async () => {
+test("canonical entitlement migration reports reserved spend and exact requests", () => {
+    const migration = readFileSync("supabase/migrations/202606210004_canonical_entitlement.sql", "utf8");
+    assert.match(migration, /usage_reserved_cents/);
+    assert.match(migration, /sum\(exact_total_tokens\)/);
+    assert.match(migration, /count\(\*\)/);
+});
+
+test("hosted proxy keeps exact and billable token counts identical", async () => {
     const captured: { payload?: Record<string, unknown> } = {};
     const admin = fakeUsageRecorderAdmin(captured);
 
@@ -610,8 +636,18 @@ test("hosted proxy inflates billable tokens without changing exact tokens", asyn
     });
 
     assert.equal(captured.payload?.exact_total_tokens, 10);
-    assert.equal(captured.payload?.billable_tokens, 13);
+    assert.equal(captured.payload?.billable_tokens, 10);
     assert.equal(captured.payload?.retail_multiplier, 1.25);
+});
+
+test("hosted proxy uses OpenRouter's exact reported generation cost", () => {
+    const metering = providerMeteringFromResponse("openrouter", {
+        id: "gen-123",
+        usage: { prompt_tokens: 100, completion_tokens: 20, total_tokens: 120, cost: 0.012345 },
+    });
+    assert.equal(metering.generationId, "gen-123");
+    assert.equal(metering.providerCostCents, 1.2345);
+    assert.equal(metering.usage.totalTokens, 120);
 });
 
 test("hosted usage migrations include atomic cost-based finalization", () => {
@@ -621,6 +657,13 @@ test("hosted usage migrations include atomic cost-based finalization", () => {
     assert.ok(migration.includes("usage_reserved_cents"));
     assert.equal(migration.includes("target_remaining_tokens"), false);
     assert.equal(migration.includes("remaining_tokens <= 0"), false);
+});
+
+test("hosted usage migration restores daily rollups from the event ledger", () => {
+    const migration = readFileSync("supabase/migrations/202606210003_usage_rollup_trigger.sql", "utf8");
+    assert.match(migration, /after insert on public\.usage_events/);
+    assert.match(migration, /group by account_kind, profile_id, organization_id, created_at::date/);
+    assert.equal(migration.includes("update public.individual_accounts"), false);
 });
 
 test("hosted proxy parses OpenAI usage token categories exactly", () => {
@@ -770,7 +813,7 @@ function fakeAdminSession(row: Record<string, unknown>) {
 function fakeAccessResolver(row: Record<string, unknown> | null, error: Record<string, unknown> | null = null) {
     return {
         rpc(name: string, args: Record<string, unknown>) {
-            assert.equal(name, "resolve_proxy_access");
+            assert.equal(name, "resolve_proxy_entitlement");
             assert.deepEqual(args, {
                 target_profile_id: "profile-1",
                 target_cli_session_id: "session-1",

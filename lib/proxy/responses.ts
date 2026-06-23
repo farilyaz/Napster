@@ -1,5 +1,6 @@
 import { canonicalModelSlug, isNapProxyModelSlug, modelIdentityInstructions, resolveNapProxyModel, upstreamModelFor, upstreamReasoningFor } from "@/lib/proxy/models";
 import type { NapProvider } from "@/lib/proxy/models";
+import { getFallbackOpenRouterModels, type OpenRouterModelMetadata } from "@/lib/proxy/openrouter-models";
 
 export class ProxyRequestError extends Error {
     code: string;
@@ -19,7 +20,10 @@ export type PreparedResponsesBody = {
     body: Record<string, unknown>;
 };
 
-export function prepareResponsesBody(input: Record<string, unknown>): PreparedResponsesBody {
+export function prepareResponsesBody(
+    input: Record<string, unknown>,
+    registry: Map<string, OpenRouterModelMetadata> = getFallbackOpenRouterModels()
+): PreparedResponsesBody {
     const requestedModel = typeof input.model === "string" ? input.model : "";
     if (!isNapProxyModelSlug(requestedModel)) {
         throw new ProxyRequestError("unsupported_model", "Requested model is not available on Nap.");
@@ -27,6 +31,7 @@ export function prepareResponsesBody(input: Record<string, unknown>): PreparedRe
 
     const publicModel = canonicalModelSlug(requestedModel) || requestedModel;
     const upstreamModel = upstreamModelFor(requestedModel) || publicModel;
+    const upstreamMetadata = registry.get(upstreamModel);
     const modelConfig = resolveNapProxyModel(requestedModel);
     const requestedReasoningEffort = readReasoningEffort(input.reasoning);
     const upstreamReasoningEffort = modelConfig
@@ -40,10 +45,17 @@ export function prepareResponsesBody(input: Record<string, unknown>): PreparedRe
         ...input,
         model: upstreamModel,
         instructions: hostedInstructions(modelConfig, input.instructions),
-        max_output_tokens: clampMaxOutputTokens(input.max_output_tokens, modelConfig?.maxOutputTokens),
+        max_output_tokens: clampMaxOutputTokens(
+            input.max_output_tokens,
+            upstreamMetadata?.maxCompletionTokens || modelConfig?.maxOutputTokens
+        ),
         reasoning: {
             ...(isPlainRecord(input.reasoning) ? input.reasoning : {}),
             effort: upstreamReasoningEffort,
+        },
+        provider: {
+            require_parameters: true,
+            allow_fallbacks: true,
         },
         metadata: {
             ...(isPlainRecord(input.metadata) ? input.metadata : {}),
@@ -56,9 +68,9 @@ export function prepareResponsesBody(input: Record<string, unknown>): PreparedRe
     return {
         publicModel,
         upstreamModel,
-        provider: modelConfig?.provider || "openai",
+        provider: modelConfig?.provider || "openrouter",
         reasoningEffort: requestedReasoningEffort || modelConfig?.defaultReasoningLevel || null,
-        maxOutputTokens: modelConfig?.maxOutputTokens || 4096,
+        maxOutputTokens: upstreamMetadata?.maxCompletionTokens || modelConfig?.maxOutputTokens || 4096,
         body,
     };
 }
