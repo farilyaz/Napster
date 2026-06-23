@@ -29,7 +29,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   ...pageMetadata({
     title: "Nap Code | Secure AI Coding CLI for Anti-Slop Code",
-    description: "Nap Code is a secure AI coding CLI that helps teams write anti-slop code, review risky changes, and ship production software faster.",
+    description: "Nap Code is a secure AI coding CLI for anti-slop code, security reviews, and production-ready software teams.",
     path: "/",
     image: "/logo.png",
   }),
@@ -84,7 +84,7 @@ const identityStructuredData = {
       publisher: {
         "@id": `${absoluteUrl("/")}#organization`,
       },
-      description: "Nap Code is a secure AI coding CLI that helps teams write anti-slop code, review risky changes, and ship production software faster.",
+      description: "Nap Code is a secure AI coding CLI for anti-slop code, security reviews, and production-ready software teams.",
     },
   ],
 };
