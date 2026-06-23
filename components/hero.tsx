@@ -19,7 +19,7 @@ export default function Hero() {
 
                 <div className="mt-12.5 w-[760px] max-w-none self-start overflow-hidden rounded-lg sm:w-full sm:max-w-full sm:self-auto">
                     <Image
-                        src={assetPath("/hero1.webp")}
+                        src={assetPath("/hero.webp")}
                         alt="Demo"
                         width={1147}
                         height={795}
