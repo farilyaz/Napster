@@ -14,13 +14,13 @@ const fustat = Fustat({
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   ...pageMetadata({
-    title: "Nap Code | Secure AI Coding CLI for Anti-Slop Code",
+    title: "Nap | Code Securely With AI",
     description: "Nap Code is a secure AI coding CLI for anti-slop code, security reviews, and production-ready software teams.",
     path: "/",
     image: "/logo.png",
   }),
   title: {
-    default: "Nap Code | Secure AI Coding CLI for Anti-Slop Code",
+    default: "Nap | Code Securely With AI",
     template: "%s | Nap Code",
   },
   applicationName: "Nap Code",

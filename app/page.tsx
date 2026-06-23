@@ -9,7 +9,7 @@ import { absoluteUrl, pageMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Nap Code | Secure AI Coding CLI for Anti-Slop Code",
+  title: "Nap | Code Securely With AI",
   description: "Nap Code is a secure AI coding CLI for anti-slop code, security reviews, and production-ready software teams.",
   path: "/",
 });
