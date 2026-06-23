@@ -14,6 +14,11 @@ body {
   padding-right: clamp(20px, calc((100vw - var(--site-content-width)) / 2), 80px);
 }
 
+.render-later {
+  content-visibility: auto;
+  contain-intrinsic-size: 1px 900px;
+}
+
 img {
   -webkit-user-drag: none;
   -khtml-user-drag: none;

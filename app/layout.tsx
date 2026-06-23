@@ -102,6 +102,9 @@ export default function RootLayout({children}: Readonly<{children: React.ReactNo
   const minGutterTotal = 40;
   const maxGutterTotal = 160;
 
+  let largestDesktopWidth = 0;
+  let frame = 0;
+
   const readStoredWidth = () => {
     try {
       return Number.parseFloat(window.sessionStorage.getItem(key) || "0") || 0;
@@ -118,7 +121,6 @@ export default function RootLayout({children}: Readonly<{children: React.ReactNo
 
   const updateContentWidth = () => {
     const viewportWidth = window.innerWidth;
-    let largestDesktopWidth = readStoredWidth();
 
     if (viewportWidth >= desktopMinWidth && viewportWidth > largestDesktopWidth) {
       largestDesktopWidth = viewportWidth;
@@ -134,8 +136,17 @@ export default function RootLayout({children}: Readonly<{children: React.ReactNo
     root.style.setProperty("--site-content-width", Math.max(0, contentWidth) + "px");
   };
 
+  const scheduleUpdate = () => {
+    if (frame) return;
+    frame = window.requestAnimationFrame(() => {
+      frame = 0;
+      updateContentWidth();
+    });
+  };
+
+  largestDesktopWidth = readStoredWidth();
   updateContentWidth();
-  window.addEventListener("resize", updateContentWidth, { passive: true });
+  window.addEventListener("resize", scheduleUpdate, { passive: true });
 })();`,
           }}
         />
@@ -147,9 +158,9 @@ export default function RootLayout({children}: Readonly<{children: React.ReactNo
       <body className="min-h-full flex flex-col" suppressHydrationWarning>
         <Script
           src="https://www.googletagmanager.com/gtag/js?id=G-GE0ZBNMT7G"
-          strategy="afterInteractive"
+          strategy="lazyOnload"
         />
-        <Script id="google-analytics" strategy="afterInteractive">
+        <Script id="google-analytics" strategy="lazyOnload">
           {`
             window.dataLayer = window.dataLayer || [];
             function gtag(){dataLayer.push(arguments);}

@@ -65,15 +65,36 @@ export default function Navbar() {
 
         if (!supabase) return;
 
-        supabase.auth.getSession().then(({ data }) => {
-            setIsLoggedIn(Boolean(data.session));
-        });
+        let cancelled = false;
+        let idleHandle: number | ReturnType<typeof setTimeout> | null = null;
+
+        const checkSession = () => {
+            supabase.auth.getSession().then(({ data }) => {
+                if (!cancelled) setIsLoggedIn(Boolean(data.session));
+            });
+        };
+
+        if ("requestIdleCallback" in window) {
+            idleHandle = window.requestIdleCallback(checkSession, { timeout: 1500 });
+        } else {
+            idleHandle = globalThis.setTimeout(checkSession, 0);
+        }
 
         const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
             setIsLoggedIn(Boolean(session));
         });
 
-        return () => listener.subscription.unsubscribe();
+        return () => {
+            cancelled = true;
+            if (idleHandle !== null) {
+                if ("cancelIdleCallback" in window) {
+                    window.cancelIdleCallback(Number(idleHandle));
+                } else {
+                    globalThis.clearTimeout(idleHandle);
+                }
+            }
+            listener.subscription.unsubscribe();
+        };
     }, [supabase]);
 
     useEffect(() => {
