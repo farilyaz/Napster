@@ -1514,7 +1514,7 @@ export default function DashboardPage() {
                                                 <DashboardSidebarIcon name={item.icon} />
                                                 {item.label}
                                                 {item.label === "Docs" ? (
-                                                    <img src={assetPath("/icons/dashboard/redirect.png")} alt="" aria-hidden="true" className="ml-auto h-3 w-3 object-contain opacity-75 transition-opacity group-hover:opacity-100" />
+                                                    <img src={assetPath("/icons/dashboard/redirect.png")} alt="Open docs" className="ml-auto h-3 w-3 object-contain opacity-75 transition-opacity group-hover:opacity-100" />
                                                 ) : null}
                                             </Link>
                                         );
