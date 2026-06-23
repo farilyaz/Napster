@@ -137,7 +137,7 @@ export default function Pricing() {
                     </div>
                 </section>
 
-                <section className="mt-12 grid gap-5 lg:grid-cols-4">
+                <section className="mt-16 grid gap-6 lg:grid-cols-4">
                     {plans.map((plan) => {
                         const billingCycle = billingCycles[plan.slug] || "monthly";
                         const displayedBillingCycle = displayedBillingCycles[plan.slug] || "monthly";
@@ -150,7 +150,7 @@ export default function Pricing() {
                         return (
                             <article
                                 key={plan.name}
-                                className="relative flex min-h-[500px] flex-col rounded-3xl bg-[#181818] p-5 text-white transition hover:-translate-y-1"
+                                className="relative flex min-h-[540px] flex-col rounded-3xl bg-[#181818] p-6 text-white transition hover:-translate-y-1"
                             >
                                 <div>
                                     <div className="flex items-center justify-between gap-4">
@@ -177,7 +177,7 @@ export default function Pricing() {
                                         ) : null}
                                     </div>
                                     {isEnterprise ? (
-                                        <p className="mt-3 min-h-[60px] text-sm leading-5 text-[#9a9a9a]">
+                                        <p className="mt-4 min-h-[72px] text-sm leading-6 text-[#9a9a9a]">
                                             {plan.description}
                                         </p>
                                     ) : null}
@@ -189,22 +189,22 @@ export default function Pricing() {
                                             transitioningPrices[plan.slug] ? "translate-y-1 opacity-0 blur-[1px]" : "translate-y-0 opacity-100 blur-0"
                                         }`}
                                     >
-                                        <div className="mt-6 flex items-end gap-1">
+                                        <div className="mt-8 flex items-end gap-1">
                                             <span className="text-3xl font-bold tracking-[-0.04em] text-white">{price}</span>
                                             {period ? <span className="mb-1 text-xs text-[#8a8a8a]">{period}</span> : null}
                                         </div>
                                         {isDisplayedYearly && plan.yearlyNote ? (
-                                            <p className="mt-1 text-sm text-[#8a8a8a]">{plan.yearlyNote}</p>
+                                            <p className="mt-2 text-sm text-[#8a8a8a]">{plan.yearlyNote}</p>
                                         ) : (
-                                            <p className="mt-1 text-sm text-transparent">.</p>
+                                            <p className="mt-2 text-sm text-transparent">.</p>
                                         )}
                                     </div>
                                 ) : null}
 
-                                <p className="mt-6 text-sm font-medium text-[#b8b8b8]">Includes</p>
-                                <ul className="mt-3 space-y-2">
+                                <p className="mt-8 text-sm font-medium text-[#b8b8b8]">Includes</p>
+                                <ul className="mt-4 space-y-3">
                                     {plan.features.map((feature) => (
-                                        <li key={feature} className="flex gap-3 text-sm leading-5">
+                                        <li key={feature} className="flex gap-3 text-sm leading-6">
                                             <span className="mt-1 shrink-0 text-[#8a8a8a]">
                                                 <svg viewBox="0 0 20 20" className="h-4 w-4" fill="currentColor" aria-hidden="true">
                                                     <path d="M8.2 14.3 3.9 10l1.3-1.3 3 3 6.6-6.6L16.1 6z" />
@@ -215,10 +215,10 @@ export default function Pricing() {
                                     ))}
                                 </ul>
 
-                                <div className="mt-auto pt-6">
+                                <div className="mt-auto pt-8">
                                     <Link
                                         href={plan.href}
-                                        className={`inline-flex w-full items-center justify-center rounded-full px-5 py-2.5 text-sm font-medium transition ${
+                                        className={`inline-flex w-full items-center justify-center rounded-full px-5 py-3 text-sm font-medium transition ${
                                             isEnterprise
                                                 ? "bg-white text-black hover:bg-[#d9d9d9]"
                                                 : "bg-[#313131] text-white hover:bg-[#3d3d3d]"
