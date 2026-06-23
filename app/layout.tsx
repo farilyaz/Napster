@@ -1,28 +1,13 @@
 import type { Metadata } from "next";
-import { Fustat, Geist, Geist_Mono, Sarina } from "next/font/google";
+import { Fustat } from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
 import { absoluteUrl, pageMetadata, siteUrl } from "@/lib/seo";
 
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
 const fustat = Fustat({
   variable: "--font-fustat",
   subsets: ["latin"],
-});
-
-const sarina = Sarina({
-  variable: "--font-sarina",
-  subsets: ["latin"],
-  weight: "400",
 });
 
 export const metadata: Metadata = {

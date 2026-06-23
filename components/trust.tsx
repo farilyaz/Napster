@@ -5,12 +5,12 @@ import { Funnel_Sans } from "next/font/google";
 const trustCards = [
     {
         title: "WE SPUN OFF 12 PARALLEL AGENTS AND NAP REFACTORED ALL OUR CODEBASE IN 3 HOURS",
-        image: "/t1.png",
+        image: "/t1.webp",
         logo: "/supamemory.png",
     },
     {
         title: "AT ZETA, ITS IMPORTANT FOR US TO FIND BUGS AND FLAWS BEFORE WE DEPLOY. NOW ITS ENTIRELY HANDLED BY NAP",
-        image: "/t2.png",
+        image: "/t2.webp",
         logo: "/logos/55.png",
         logoWhite: true,
         logoPosition: "bottom",
@@ -19,7 +19,7 @@ const trustCards = [
     },
     {
         title: "END TO END INTEGRATION MATTER FOR OUR BUSINESS AND NAP IS GREAT FOR THAT",
-        image: "/t3.png",
+        image: "/t3.webp",
         logo: "/logos/3.png",
         logoWhite: true,
         logoClassName: "h-5",
