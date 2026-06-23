@@ -5,6 +5,10 @@ export default function robots(): MetadataRoute.Robots {
     return {
         rules: [
             {
+                userAgent: ["GPTBot", "Google-Extended", "CCBot", "Bytespider", "Amazonbot"],
+                allow: "/",
+            },
+            {
                 userAgent: "*",
                 allow: "/",
                 disallow: ["/api/", "/dashboard", "/login", "/auth/callback"],
