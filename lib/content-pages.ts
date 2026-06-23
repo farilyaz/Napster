@@ -210,7 +210,7 @@ export const contentPages: Record<string, ContentPage> = {
         eyebrow: "Research",
         date: "28th April, 2026",
         summary: "A readable research note on where coding agents can create security risk, and how to keep their work reviewable.",
-        image: assetPath("/images/re1.png"),
+        image: assetPath("/images/re1.webp"),
         href: "/research/security-risks",
         pdfHref: "/r1.pdf",
         sections: [
@@ -267,7 +267,7 @@ export const contentPages: Record<string, ContentPage> = {
         eyebrow: "Research",
         date: "12th February, 2026",
         summary: "A readable research note on how coding agents remember project intent, use context, and stay useful inside large real-world codebases.",
-        image: assetPath("/images/re2.png"),
+        image: assetPath("/images/re2.webp"),
         href: "/research/memory-context",
         pdfHref: "/r2.pdf",
         sections: [
@@ -324,7 +324,7 @@ export const contentPages: Record<string, ContentPage> = {
         eyebrow: "Research",
         date: "18th May, 2026",
         summary: "A research note on making coding agents more predictable, reviewable, and useful when they work across real production repositories.",
-        image: assetPath("/images/r3.png"),
+        image: assetPath("/images/r3.webp"),
         href: "/research/agent-reliability",
         sections: [
             {
@@ -363,7 +363,7 @@ export const contentPages: Record<string, ContentPage> = {
         eyebrow: "Research",
         date: "27th May, 2026",
         summary: "A research note on building review loops where AI-generated code stays readable, bounded, and safe enough for real engineering teams.",
-        image: assetPath("/images/r4.png"),
+        image: assetPath("/images/r4.webp"),
         href: "/research/secure-review-loops",
         sections: [
             {

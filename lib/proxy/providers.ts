@@ -105,7 +105,7 @@ function openRouterHeaders(request: NextRequest) {
         Authorization: `Bearer ${key}`,
         "Content-Type": "application/json",
         "HTTP-Referer": process.env.OPENROUTER_SITE_URL?.trim() || "https://nap-code.com",
-        "X-OpenRouter-Title": process.env.OPENROUTER_APP_NAME?.trim() || "Nap Code",
+        "X-OpenRouter-Title": process.env.OPENROUTER_APP_NAME?.trim() || "Nap",
     });
     for (const name of [
         "x-stainless-timeout",

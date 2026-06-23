@@ -17,7 +17,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     if (!page || page.type === "Research") {
         return pageMetadata({
             title: "Blog not found",
-            description: "This Nap Code blog page could not be found.",
+            description: "This Nap blog page could not be found.",
             path: `/blogs/${slug}`,
             noIndex: true,
         });

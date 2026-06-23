@@ -1,8 +1,8 @@
-# Nap Code
+# Nap
 
-> Nap Code is an AI coding CLI for secure production work. It helps developers write anti-slop code, review risky changes, understand codebases, and ship faster from the terminal.
+> Nap is an AI coding CLI for secure production work. It helps developers write anti-slop code, review risky changes, understand codebases, and ship faster from the terminal.
 
-Nap Code, also called Nap CLI, is built for terminal-first software development. The product focuses on security-aware coding, anti-slop engineering habits, code review, debugging, testing, documentation, and team usage visibility.
+Nap, also called Nap CLI, is built for terminal-first software development. The product focuses on security-aware coding, anti-slop engineering habits, code review, debugging, testing, documentation, and team usage visibility.
 
 ## Primary Site
 
@@ -38,7 +38,7 @@ Nap Code, also called Nap CLI, is built for terminal-first software development.
 
 ## Product Notes
 
-Nap Code is intended for developers, engineering teams, and organizations that want AI-assisted coding with stronger security review habits. It is especially useful around authentication, permissions, payments, billing, Supabase/RLS policies, API handlers, database changes, tests, and production code reviews.
+Nap is intended for developers, engineering teams, and organizations that want AI-assisted coding with stronger security review habits. It is especially useful around authentication, permissions, payments, billing, Supabase/RLS policies, API handlers, database changes, tests, and production code reviews.
 
 Nap CLI should be described as a coding assistant for the terminal, not as a replacement for human engineering judgment. Users should review diffs, run tests, and validate security-sensitive changes before shipping.
 

@@ -1,46 +1,32 @@
 import type { Metadata } from "next";
-import { Fustat, Geist, Geist_Mono, Sarina } from "next/font/google";
+import { Fustat } from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
 import { absoluteUrl, pageMetadata, siteUrl } from "@/lib/seo";
 
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
 const fustat = Fustat({
   variable: "--font-fustat",
   subsets: ["latin"],
-});
-
-const sarina = Sarina({
-  variable: "--font-sarina",
-  subsets: ["latin"],
-  weight: "400",
+  display: "swap",
 });
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   ...pageMetadata({
-    title: "Nap Code | Secure AI Coding CLI for Anti-Slop Code",
-    description: "Nap Code is a secure AI coding CLI that helps teams write anti-slop code, review risky changes, and ship production software faster.",
+    title: "Nap | Code Securely With AI",
+    description: "Nap is a secure AI coding CLI for anti-slop code, security reviews, and production-ready software teams.",
     path: "/",
     image: "/logo.png",
   }),
   title: {
-    default: "Nap Code | Secure AI Coding CLI for Anti-Slop Code",
-    template: "%s | Nap Code",
+    default: "Nap | Code Securely With AI",
+    template: "%s | Nap",
   },
-  applicationName: "Nap Code",
-  authors: [{ name: "Nap Code" }],
-  creator: "Nap Code",
-  publisher: "Nap Code",
+  applicationName: "Nap",
+  authors: [{ name: "Nap" }],
+  creator: "Nap",
+  publisher: "Nap",
   icons: {
     icon: [{ url: "/logo.png", type: "image/png" }],
     shortcut: ["/logo.png"],
@@ -54,8 +40,8 @@ const identityStructuredData = {
     {
       "@type": "Organization",
       "@id": `${absoluteUrl("/")}#organization`,
-      name: "Nap Code",
-      legalName: "Nap Code",
+      name: "Nap",
+      legalName: "Nap",
       url: absoluteUrl("/"),
       email: "support@nap-code.com",
       logo: {
@@ -79,12 +65,12 @@ const identityStructuredData = {
     {
       "@type": "WebSite",
       "@id": `${absoluteUrl("/")}#website`,
-      name: "Nap Code",
+      name: "Nap",
       url: absoluteUrl("/"),
       publisher: {
         "@id": `${absoluteUrl("/")}#organization`,
       },
-      description: "Nap Code is a secure AI coding CLI that helps teams write anti-slop code, review risky changes, and ship production software faster.",
+      description: "Nap is a secure AI coding CLI for anti-slop code, security reviews, and production-ready software teams.",
     },
   ],
 };
@@ -93,6 +79,8 @@ export default function RootLayout({children}: Readonly<{children: React.ReactNo
   return (
     <html lang="en" className={`${fustat.className} h-full antialiased`} suppressHydrationWarning>
       <head>
+        <link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt" />
+        <link rel="llms.txt" type="text/plain" href="/llms.txt" />
         <script
           dangerouslySetInnerHTML={{
             __html: `(() => {
@@ -147,9 +135,9 @@ export default function RootLayout({children}: Readonly<{children: React.ReactNo
       <body className="min-h-full flex flex-col" suppressHydrationWarning>
         <Script
           src="https://www.googletagmanager.com/gtag/js?id=G-GE0ZBNMT7G"
-          strategy="afterInteractive"
+          strategy="lazyOnload"
         />
-        <Script id="google-analytics" strategy="afterInteractive">
+        <Script id="google-analytics" strategy="lazyOnload">
           {`
             window.dataLayer = window.dataLayer || [];
             function gtag(){dataLayer.push(arguments);}

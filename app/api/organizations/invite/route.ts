@@ -13,7 +13,7 @@ type InviteBody = {
 
 async function sendInviteEmail({ request, email, organizationName, inviteId, role }: { request: NextRequest; email: string; organizationName: string; inviteId: string; role: string }) {
     const resendKey = process.env.RESEND_API_KEY;
-    const from = process.env.INVITE_FROM_EMAIL || "Nap Code <support@nap-code.com>";
+    const from = process.env.INVITE_FROM_EMAIL || "Nap <support@nap-code.com>";
 
     if (!resendKey) return { sent: false, reason: "RESEND_API_KEY is not configured." };
 

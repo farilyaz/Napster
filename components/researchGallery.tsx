@@ -36,7 +36,7 @@ export default function ResearchGallery({ papers }: { papers: ContentPage[] }) {
                                 src={paper.image}
                                 alt={paper.title}
                                 fill
-                                sizes={active ? "(min-width: 1024px) 58vw, 92vw" : "(min-width: 1024px) 20vw, 92vw"}
+                                sizes={active ? "(min-width: 1024px) 58vw, calc(100vw - 40px)" : "(min-width: 1024px) 16vw, calc(100vw - 40px)"}
                                 priority={index === 0}
                                 className="object-cover object-center transition duration-700 group-hover:scale-[1.02]"
                             />

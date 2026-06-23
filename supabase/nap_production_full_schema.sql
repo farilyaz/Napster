@@ -1,8 +1,8 @@
--- Nap Code production Supabase schema
+-- Nap production Supabase schema
 -- Generated: 2026-05-24
 --
 -- Purpose:
--- This is the single source-of-truth SQL document for rebuilding the Nap Code
+-- This is the single source-of-truth SQL document for rebuilding the Nap
 -- Supabase database objects used by the website, dashboard, authentication sync,
 -- canonical same-email accounts, profile avatar storage, organisations,
 -- invitations, billing, payments, token tracking, and CLI usage.

@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = pageMetadata({
     title: "Terms Of Use",
-    description: "The rules for using Nap Code, including account responsibilities, acceptable use, billing, product limitations, and ownership.",
+    description: "The rules for using Nap, including account responsibilities, acceptable use, billing, product limitations, and ownership.",
     path: "/tc",
 });
 

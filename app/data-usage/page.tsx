@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = pageMetadata({
     title: "Data Usage",
-    description: "How Nap Code may process product, code, usage, token, organization, billing, and diagnostic data.",
+    description: "How Nap may process product, code, usage, token, organization, billing, and diagnostic data.",
     path: "/data-usage",
 });
 

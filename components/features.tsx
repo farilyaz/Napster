@@ -7,14 +7,14 @@ const features = [
         title: "Security-first coding sessions.",
         description:
             "Nap treats auth, payments, database policies, secrets, and production routes as sensitive surfaces. It inspects first, explains the risk, and keeps patches small enough for a human to trust.",
-        image: "/images/Group 690 (1).png",
+        image: "/images/feature.webp",
         imageAlt: "Nap security workflow preview",
     },
     {
         title: "Context that stays with the task.",
         description:
             "Large codebases punish shallow context. Nap keeps the goal, boundaries, touched files, and verification path close while it works, so the final diff still matches what you actually asked for.",
-        image: "/images/Group 690 (1).png",
+        image: "/images/feature.webp",
         imageAlt: "Nap memory and context research preview",
         reverse: true,
     },
@@ -22,14 +22,14 @@ const features = [
         title: "Parallel agents without chaos.",
         description:
             "Split work into focused lanes for UI, APIs, reviews, tests, and security passes. Nap keeps each lane understandable instead of turning parallel work into a pile of conflicting edits.",
-        image: "/images/Group 690 (1).png",
+        image: "/images/feature.webp",
         imageAlt: "Parallel agents in terminal panes",
     },
     {
         title: "Anti-slop reviews before shipping.",
         description:
             "Nap looks for fake data, broad rewrites, missing checks, unclear state, and risky generated code. The goal is not more output. The goal is cleaner code you can explain.",
-        image: "/images/Group 690 (1).png",
+        image: "/images/feature.webp",
         imageAlt: "Nap evaluation and review preview",
         reverse: true,
     },
@@ -56,9 +56,9 @@ const featureCallouts = [
 
 export default function Features() {
     return (
-        <section className="w-full site-x-padding pb-10 pt-24 sm:py-24 lg:py-32">
-            <div className="mb-12 max-w-3xl">
-                <h2 className="text-2xl font-bold tracking-[-0.04em] text-white sm:text-4xl">
+        <section className="render-later w-full site-x-padding pb-10 pt-24 sm:py-24 lg:py-20">
+            <div className="mb-6 max-w-3xl sm:mb-10">
+                <h2 className="text-2xl font-semibold leading-tight tracking-[-0.02em] text-white sm:text-4xl">
                     <span className="text-[#3D3D3D]">Nap.</span>{" "}
                     <span className="text-white">Command.</span>
                 </h2>
@@ -70,7 +70,7 @@ export default function Features() {
 
                     return (
                         <div key={feature.title} className="grid gap-5">
-                            <div className="grid overflow-hidden rounded-2xl bg-[#1A1A1A] lg:grid-cols-2">
+                            <div className="grid overflow-hidden rounded-lg bg-[#1A1A1A] lg:grid-cols-2">
                                 <div className={`flex flex-col justify-center p-6 sm:p-10 ${feature.reverse ? "lg:order-2" : ""}`}>
                                     <h3 className="max-w-xl text-lg font-semibold leading-tight tracking-[-0.035em] text-white sm:text-2xl">
                                         {feature.title}
@@ -80,20 +80,20 @@ export default function Features() {
                                     </p>
                                 </div>
 
-                                <div className={`bg-[#181818] ${feature.reverse ? "lg:order-1" : ""}`}>
+                                <div className={`p-3 w-full ${feature.reverse ? "lg:order-1" : ""}`}>
                                     <Image
                                         src={assetPath(feature.image)}
                                         alt={feature.imageAlt}
                                         width={568}
                                         height={517}
-                                        sizes="(min-width: 1024px) 50vw, 100vw"
-                                        className="h-auto w-full object-cover"
+                                        sizes="(min-width: 1024px) 42vw, (min-width: 640px) calc(100vw - 160px), calc(100vw - 40px)"
+                                        className="h-auto w-full rounded-lg object-cover"
                                     />
                                 </div>
                             </div>
 
                             {callout ? (
-                                <div className={`grid items-center gap-6 rounded-2xl bg-[#1A1A1A] p-6 sm:p-8 ${callout.containerLayout}`}>
+                                <div className={`grid items-center gap-6 rounded-lg bg-[#1A1A1A] p-6 sm:p-8 ${callout.containerLayout}`}>
                                     <div>
                                         <h3 className="text-base font-semibold tracking-[-0.03em] text-white sm:text-xl">
                                             {callout.title}
@@ -110,6 +110,7 @@ export default function Features() {
                                                     alt={`${callout.title} logo ${logoIndex + 1}`}
                                                     width={36}
                                                     height={36}
+                                                    loading="lazy"
                                                     className="h-full w-full object-cover"
                                                 />
                                             </div>

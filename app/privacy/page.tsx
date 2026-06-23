@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = pageMetadata({
     title: "Privacy Policy",
-    description: "How Nap Code collects, uses, stores, and protects account, product, usage, authentication, and billing data.",
+    description: "How Nap collects, uses, stores, and protects account, product, usage, authentication, and billing data.",
     path: "/privacy",
 });
 

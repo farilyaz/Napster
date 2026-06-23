@@ -9,8 +9,8 @@ import { absoluteUrl, pageMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Nap Code | Secure AI Coding CLI for Anti-Slop Code",
-  description: "Nap Code is a secure AI coding CLI that helps teams write anti-slop code, review risky changes, and ship production software faster.",
+  title: "Nap | Code Securely With AI",
+  description: "Nap is a secure AI coding CLI for anti-slop code, security reviews, and production-ready software teams.",
   path: "/",
 });
 
@@ -19,11 +19,11 @@ const structuredData = {
   "@type": "SoftwareApplication",
   "@id": `${absoluteUrl("/")}#software`,
   name: "Nap CLI",
-  alternateName: "Nap Code",
+  alternateName: "Nap",
   applicationCategory: "DeveloperApplication",
   operatingSystem: "macOS, Windows, Linux",
   url: absoluteUrl("/"),
-  description: "Nap Code is a secure AI coding CLI that helps teams write anti-slop code, review risky changes, and ship production software faster.",
+  description: "Nap is a secure AI coding CLI for anti-slop code, security reviews, and production-ready software teams.",
   publisher: {
     "@id": `${absoluteUrl("/")}#organization`,
   },
@@ -36,8 +36,7 @@ export default function Home() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
       />
-      <h1 className="sr-only">  Nap Code is a secure AI coding CLI for anti-slop code, AI code review, and production software development
-      </h1>
+      <h1 className="sr-only">Secure AI Coding CLI for Anti-Slop Code</h1>
       <Navbar />
       <Hero />
       <Features />

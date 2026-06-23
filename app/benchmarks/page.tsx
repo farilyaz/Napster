@@ -7,7 +7,7 @@ import Link from "next/link";
 
 export const metadata: Metadata = pageMetadata({
     title: "Benchmarks",
-    description: "Nap Code benchmark notes for security review, Terminal Bench 2.0 style terminal tasks, open-source repo testing, and anti-slop coding agent evaluation.",
+    description: "Nap benchmark notes for security review, Terminal Bench 2.0 style terminal tasks, open-source repo testing, and anti-slop coding agent evaluation.",
     path: "/benchmarks",
     image: assetPath("/images/bench.png"),
 });

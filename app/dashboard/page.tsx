@@ -1397,7 +1397,7 @@ export default function DashboardPage() {
     return (
         <main className="min-h-screen bg-black text-white">
             <header className="fixed inset-x-0 top-0 z-50 flex min-h-12 w-full items-center justify-between bg-black site-x-padding py-3 lg:h-12 lg:py-0">
-                <Link href="/" aria-label="Nap Code home">
+                <Link href="/" aria-label="Nap home">
                     <h2 className={`${workSans.className} text-lg font-black italic tracking-[-0.1em] text-white`}>NAP</h2>
                 </Link>
                 <button
@@ -1514,7 +1514,7 @@ export default function DashboardPage() {
                                                 <DashboardSidebarIcon name={item.icon} />
                                                 {item.label}
                                                 {item.label === "Docs" ? (
-                                                    <img src={assetPath("/icons/dashboard/redirect.png")} alt="" aria-hidden="true" className="ml-auto h-3 w-3 object-contain opacity-75 transition-opacity group-hover:opacity-100" />
+                                                    <img src={assetPath("/icons/dashboard/redirect.png")} alt="Open docs" className="ml-auto h-3 w-3 object-contain opacity-75 transition-opacity group-hover:opacity-100" />
                                                 ) : null}
                                             </Link>
                                         );

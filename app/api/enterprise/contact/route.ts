@@ -57,7 +57,7 @@ export async function POST(request: NextRequest) {
         }
 
         const to = process.env.ENTERPRISE_TO_EMAIL || "support@nap-code.com";
-        const from = process.env.ENTERPRISE_FROM_EMAIL || process.env.INVITE_FROM_EMAIL || "Nap Code <support@nap-code.com>";
+        const from = process.env.ENTERPRISE_FROM_EMAIL || process.env.INVITE_FROM_EMAIL || "Nap <support@nap-code.com>";
         const subject = `Enterprise Deal - ${company}`;
         const submittedAt = new Date().toISOString();
         const text = [

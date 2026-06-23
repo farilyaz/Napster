@@ -16,6 +16,7 @@ const workSans = Work_Sans({
     subsets: ["latin"],
     weight: ["800", "900"],
     style: ["italic"],
+    display: "swap",
 });
 
 const navLinks = [
@@ -65,15 +66,36 @@ export default function Navbar() {
 
         if (!supabase) return;
 
-        supabase.auth.getSession().then(({ data }) => {
-            setIsLoggedIn(Boolean(data.session));
-        });
+        let cancelled = false;
+        let idleHandle: number | ReturnType<typeof setTimeout> | null = null;
+
+        const checkSession = () => {
+            supabase.auth.getSession().then(({ data }) => {
+                if (!cancelled) setIsLoggedIn(Boolean(data.session));
+            });
+        };
+
+        if ("requestIdleCallback" in window) {
+            idleHandle = window.requestIdleCallback(checkSession, { timeout: 1500 });
+        } else {
+            idleHandle = globalThis.setTimeout(checkSession, 0);
+        }
 
         const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
             setIsLoggedIn(Boolean(session));
         });
 
-        return () => listener.subscription.unsubscribe();
+        return () => {
+            cancelled = true;
+            if (idleHandle !== null) {
+                if ("cancelIdleCallback" in window) {
+                    window.cancelIdleCallback(Number(idleHandle));
+                } else {
+                    globalThis.clearTimeout(idleHandle);
+                }
+            }
+            listener.subscription.unsubscribe();
+        };
     }, [supabase]);
 
     useEffect(() => {
@@ -117,7 +139,7 @@ export default function Navbar() {
     return (
         <>
         <nav className="fixed inset-x-0 top-0 z-50 flex h-12 w-full items-center justify-between bg-black site-x-padding">
-            <Link href="/" onClick={() => setMobileMenuOpen(false)} className="" aria-label="Nap Code home">
+            <Link href="/" onClick={() => setMobileMenuOpen(false)} className="" aria-label="Nap home">
                 <h2 className={`${workSans.className} text-lg font-black italic tracking-[-0.1em] text-white`}>NAP</h2>
             </Link>
             <div className="hidden flex-1 items-center gap-7 px-9 text-sm lg:flex">

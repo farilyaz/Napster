@@ -5,7 +5,7 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = pageMetadata({
     title: "About",
-    description: "The story of how Nap Code started in Mumbai with Tripster, Superflights, college dropouts, messy pivots, and a lot of coding.",
+    description: "The story of how Nap started in Mumbai with Tripster, Superflights, college dropouts, messy pivots, and a lot of coding.",
     path: "/about",
 });
 
@@ -43,7 +43,7 @@ export default function About() {
                         </p>
 
                         <p>
-                            Today we are building Nap Code for developers and teams who want to ship serious software without losing their minds. Security review, code cleanup, debugging, refactors, parallel agents, terminal workflows, all of it. It is still early, still evolving, and still very much built with that college-kid-in-Mumbai energy of just opening the laptop and trying to make the thing better than it was yesterday.
+                            Today we are building Nap for developers and teams who want to ship serious software without losing their minds. Security review, code cleanup, debugging, refactors, parallel agents, terminal workflows, all of it. It is still early, still evolving, and still very much built with that college-kid-in-Mumbai energy of just opening the laptop and trying to make the thing better than it was yesterday.
                         </p>
                     </div>
                 </section>
