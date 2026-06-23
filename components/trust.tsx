@@ -35,7 +35,7 @@ const funnelSans = Funnel_Sans({
 export default function Trust() {
     return (
         <div className="w-full flex flex-col items-left justify-center gap-10 site-x-padding py-20 lg:gap-15 lg:py-30">
-            <h2 className="text-3xl font-extrabold leading-tight tracking-[-0.02em] sm:text-4xl"><span className="text-[#3D3D3D]">Teams.</span> Shipping already.</h2>
+            <h2 className="text-2xl font-semibold leading-tight tracking-[-0.02em] sm:text-4xl"><span className="text-[#3D3D3D]">Teams.</span> Shipping already.</h2>
             <div className="w-full grid grid-cols-1 gap-3 lg:grid-cols-3">
                 {trustCards.map((card) => (
                     <div key={card.title} className="relative min-h-[320px] overflow-hidden rounded-sm bg-[#111111] sm:min-h-[420px]">
