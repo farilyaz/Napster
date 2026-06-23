@@ -82,47 +82,6 @@ export default function RootLayout({children}: Readonly<{children: React.ReactNo
         <link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt" />
         <link rel="llms.txt" type="text/plain" href="/llms.txt" />
         <script
-          dangerouslySetInnerHTML={{
-            __html: `(() => {
-  const root = document.documentElement;
-  const desktopMinWidth = 1280;
-  const minGutterTotal = 40;
-  const maxGutterTotal = 160;
-
-  let largestDesktopWidth = 0;
-  let frame = 0;
-
-  const updateContentWidth = () => {
-    const viewportWidth = window.innerWidth;
-
-    if (viewportWidth >= desktopMinWidth && viewportWidth > largestDesktopWidth) {
-      largestDesktopWidth = viewportWidth;
-    }
-
-    const contentWidth = largestDesktopWidth
-      ? largestDesktopWidth - maxGutterTotal
-      : viewportWidth >= desktopMinWidth
-        ? viewportWidth - maxGutterTotal
-        : viewportWidth - minGutterTotal;
-
-    root.style.setProperty("--site-content-width", Math.max(0, contentWidth) + "px");
-  };
-
-  const scheduleUpdate = () => {
-    if (frame) return;
-    frame = window.requestAnimationFrame(() => {
-      frame = 0;
-      updateContentWidth();
-    });
-  };
-
-  largestDesktopWidth = window.innerWidth >= desktopMinWidth ? window.innerWidth : 0;
-  updateContentWidth();
-  window.addEventListener("resize", scheduleUpdate, { passive: true });
-})();`,
-          }}
-        />
-        <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(identityStructuredData) }}
         />
