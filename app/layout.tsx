@@ -28,8 +28,8 @@ export const metadata: Metadata = {
   creator: "Nap",
   publisher: "Nap",
   icons: {
-    icon: [{ url: "/logo.png", type: "image/png" }],
-    shortcut: ["/logo.png"],
+    icon: [{ url: "/favicon.ico", sizes: "any" }],
+    shortcut: ["/favicon.ico"],
     apple: "/logo.png",
   },
 };
