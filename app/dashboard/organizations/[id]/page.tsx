@@ -2,7 +2,7 @@
 
 import AppleSpinner from "@/components/appleSpinner";
 import { demoAuthBypassEnabled } from "@/lib/demo-auth";
-import { createSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase/client";
+import { createSupabaseBrowserClient, getSupabaseSessionSafely, isSupabaseConfigured } from "@/lib/supabase/client";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import type { FormEvent } from "react";
@@ -395,8 +395,8 @@ export default function OrganizationDetailPage() {
 
     const getAccessToken = async () => {
         if (!supabase) return null;
-        const { data } = await supabase.auth.getSession();
-        return data.session?.access_token || null;
+        const session = await getSupabaseSessionSafely(supabase);
+        return session?.access_token || null;
     };
 
     const loadDetail = async () => {

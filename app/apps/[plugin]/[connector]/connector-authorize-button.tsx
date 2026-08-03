@@ -1,6 +1,6 @@
 "use client";
 
-import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+import { createSupabaseBrowserClient, getSupabaseSessionSafely } from "@/lib/supabase/client";
 import { useCallback, useEffect, useState } from "react";
 
 type Props = {
@@ -24,9 +24,8 @@ export default function ConnectorAuthorizeButton({ connector, returnUri }: Props
 
     const browserToken = useCallback(async () => {
         const supabase = createSupabaseBrowserClient();
-        const { data, error: sessionError } = await supabase.auth.getSession();
-        if (sessionError) throw new Error("Website login expired.");
-        return data.session?.access_token || null;
+        const session = await getSupabaseSessionSafely(supabase);
+        return session?.access_token || null;
     }, []);
 
     const loadAccount = useCallback(async () => {

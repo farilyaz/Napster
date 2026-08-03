@@ -4,25 +4,16 @@ import { assetPath } from "@/lib/assets";
 import { trackSiteEvent } from "@/lib/analytics";
 import { authLoginUrl } from "@/lib/auth-domain";
 import { demoAuthBypassEnabled } from "@/lib/demo-auth";
-import { createSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase/client";
+import { createSupabaseBrowserClient, getSupabaseSessionSafely, isSupabaseConfigured } from "@/lib/supabase/client";
 import { siteSearchItems } from "@/lib/site-search";
 import Image from "next/image";
 import Link from "next/link";
-import { Work_Sans } from "next/font/google";
 import { useRouter } from "next/navigation";
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
-
-const workSans = Work_Sans({
-    subsets: ["latin"],
-    weight: ["800", "900"],
-    style: ["italic"],
-    display: "swap",
-});
 
 const navLinks = [
     { href: "/research", label: "Research" },
     { href: "/docs", label: "Docs" },
-    { href: "/pricing", label: "Pricing" },
     { href: "/enterprise", label: "Enterprise" },
 ];
 
@@ -70,8 +61,8 @@ export default function Navbar() {
         let idleHandle: number | ReturnType<typeof setTimeout> | null = null;
 
         const checkSession = () => {
-            supabase.auth.getSession().then(({ data }) => {
-                if (!cancelled) setIsLoggedIn(Boolean(data.session));
+            getSupabaseSessionSafely(supabase).then((session) => {
+                if (!cancelled) setIsLoggedIn(Boolean(session));
             });
         };
 
@@ -139,8 +130,8 @@ export default function Navbar() {
     return (
         <>
         <nav className="fixed inset-x-0 top-0 z-50 flex h-12 w-full items-center justify-between bg-black site-x-padding">
-            <Link href="/" onClick={() => setMobileMenuOpen(false)} className="" aria-label="Nap home">
-                <h2 className={`${workSans.className} text-lg font-black italic tracking-[-0.1em] text-white`}>NAP</h2>
+            <Link href="/" onClick={() => setMobileMenuOpen(false)} className="relative block h-7 w-7" aria-label="Nap home">
+                <Image src={assetPath("/logo.png")} alt="Nap logo" fill sizes="28px" priority className="object-contain" />
             </Link>
             <div className="hidden flex-1 items-center gap-7 px-9 text-sm lg:flex">
                 {navLinks.map((link) => (

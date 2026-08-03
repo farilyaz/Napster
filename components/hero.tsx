@@ -12,7 +12,7 @@ export default function Hero() {
             <span className="text-[#5C5C5C]">The security coding agent for </span> <br></br>
             production codebases
             </h2>
-            <div className="flex">
+            <div className="mt-3 flex">
                 <CopyInstallButton />
             </div>
 

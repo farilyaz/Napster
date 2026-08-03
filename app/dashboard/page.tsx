@@ -5,7 +5,7 @@ import { assetPath } from "@/lib/assets";
 import { demoAuthBypassEnabled } from "@/lib/demo-auth";
 import { getAvatarUrlFromUser, getDisplayNameFromUser } from "@/lib/profile";
 import { getPublicPlanPricing } from "@/lib/pricing";
-import { createSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase/client";
+import { createSupabaseBrowserClient, getSupabaseSessionSafely, isSupabaseConfigured } from "@/lib/supabase/client";
 import Link from "next/link";
 import { Work_Sans } from "next/font/google";
 import { useRouter } from "next/navigation";
@@ -801,15 +801,15 @@ export default function DashboardPage() {
                     return;
                 }
 
-                const { data } = await supabase.auth.getSession();
-                const sessionUser = data.session?.user;
+                const session = await getSupabaseSessionSafely(supabase);
+                const sessionUser = session?.user;
 
                 if (!sessionUser) {
                     router.replace("/login");
                     return;
                 }
 
-                const accessToken = data.session?.access_token;
+                const accessToken = session?.access_token;
                 if (accessToken) {
                     fetch("/api/auth/sync-profile", {
                         method: "POST",
@@ -858,8 +858,8 @@ export default function DashboardPage() {
 
         const acceptInviteFromLink = async () => {
             setInviteLinkHandled(true);
-            const { data } = await supabase.auth.getSession();
-            const accessToken = data.session?.access_token;
+            const session = await getSupabaseSessionSafely(supabase);
+            const accessToken = session?.access_token;
 
             if (!accessToken) {
                 router.replace(`/login?next=${encodeURIComponent(`/dashboard?acceptInvite=${invitationId}`)}`);
@@ -908,8 +908,8 @@ export default function DashboardPage() {
 
     const getAccessToken = async () => {
         if (!supabase) return null;
-        const { data } = await supabase.auth.getSession();
-        return data.session?.access_token || null;
+        const session = await getSupabaseSessionSafely(supabase);
+        return session?.access_token || null;
     };
 
     const downloadDashboardFile = async (path: string, filename: string) => {

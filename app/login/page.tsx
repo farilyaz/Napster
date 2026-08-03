@@ -3,7 +3,7 @@
 import { trackSiteEvent } from "@/lib/analytics";
 import { appendCliAuthParams, cliStatusForSession, currentCliAuthParams, initialCliLoginStatus, isCliAuthParams, markCliLoginStarted, requestCliRedirectUrl, shouldAutoAuthorizeCliLogin, type CliLoginStatus } from "@/lib/auth/cli-browser";
 import { demoAuthBypassEnabled } from "@/lib/demo-auth";
-import { createSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase/client";
+import { createSupabaseBrowserClient, getSupabaseSessionSafely, isSupabaseConfigured } from "@/lib/supabase/client";
 import type { Provider, Session } from "@supabase/supabase-js";
 import Link from "next/link";
 import { Work_Sans } from "next/font/google";
@@ -93,14 +93,14 @@ export default function Login() {
             return;
         }
 
-        supabase.auth.getSession().then(async ({ data }) => {
-            setActiveSession(data.session);
-            setSessionEmail(data.session?.user.email ?? null);
+        getSupabaseSessionSafely(supabase).then(async (session) => {
+            setActiveSession(session);
+            setSessionEmail(session?.user.email ?? null);
 
-            if (data.session) {
+            if (session) {
                 if (shouldAutoAuthorize()) {
                     setCheckingSession(false);
-                    await authorizeCliSession(data.session, { automatic: true });
+                    await authorizeCliSession(session, { automatic: true });
                     return;
                 }
 
@@ -214,7 +214,7 @@ export default function Login() {
         }
 
         trackSiteEvent("otp_verify_succeeded");
-        const session = (await supabase.auth.getSession()).data.session;
+        const session = await getSupabaseSessionSafely(supabase);
         if (session && isCliAuthParams(currentCliAuthParams())) {
             setActiveSession(session);
             setSessionEmail(session.user.email ?? null);

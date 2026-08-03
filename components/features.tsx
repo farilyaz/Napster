@@ -58,7 +58,7 @@ export default function Features() {
     return (
         <section className="render-later w-full site-x-padding pb-10 pt-24 sm:py-24 lg:py-20">
             <div className="mb-6 max-w-3xl sm:mb-10">
-                <h2 className="text-2xl font-semibold leading-tight tracking-[-0.02em] text-white sm:text-4xl">
+                <h2 className="text-2xl font-bold leading-tight tracking-[-0.02em] text-white sm:text-4xl">
                     <span className="text-[#3D3D3D]">Nap.</span>{" "}
                     <span className="text-white">Command.</span>
                 </h2>
@@ -72,10 +72,10 @@ export default function Features() {
                         <div key={feature.title} className="grid gap-5">
                             <div className="grid overflow-hidden rounded-lg bg-[#1A1A1A] lg:grid-cols-2">
                                 <div className={`flex flex-col justify-center p-6 sm:p-10 ${feature.reverse ? "lg:order-2" : ""}`}>
-                                    <h3 className="max-w-xl text-lg font-semibold leading-tight tracking-[-0.035em] text-white sm:text-2xl">
+                                    <h3 className="max-w-xl text-xl font-semibold leading-tight tracking-[-0.035em] text-white sm:text-3xl">
                                         {feature.title}
                                     </h3>
-                                    <p className="mt-3 max-w-xl text-[11px] leading-5 text-[#b8b8b8] sm:text-xs sm:leading-6">
+                                    <p className="mt-3 max-w-xl text-sm leading-6 text-[#b8b8b8] sm:text-base sm:leading-7">
                                         {feature.description}
                                     </p>
                                 </div>

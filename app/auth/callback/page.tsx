@@ -2,7 +2,7 @@
 
 import AppleSpinner from "@/components/appleSpinner";
 import { buildCliApprovalUrl, isCliAuthParams } from "@/lib/auth/cli-browser";
-import { createSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase/client";
+import { createSupabaseBrowserClient, getSupabaseSessionSafely, isSupabaseConfigured } from "@/lib/supabase/client";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
@@ -63,7 +63,7 @@ function AuthCallbackContent() {
                     return;
                 }
 
-                const session = data.session || (await supabase.auth.getSession()).data.session;
+                const session = data.session || await getSupabaseSessionSafely(supabase);
                 if (session?.access_token) {
                     await syncProfile(session.access_token);
                     if (redirectToCliApproval()) return;
@@ -76,21 +76,12 @@ function AuthCallbackContent() {
             // Some OAuth/email flows return a browser hash instead of a query code.
             // The client reads that session from the URL and stores it locally.
             let session = null;
-            let sessionError = null;
 
             for (let attempt = 0; attempt < 8; attempt += 1) {
-                const { data, error } = await supabase.auth.getSession();
-                session = data.session;
-                sessionError = error;
+                session = await getSupabaseSessionSafely(supabase);
 
-                if (session || error) break;
+                if (session) break;
                 await new Promise((resolve) => window.setTimeout(resolve, 200));
-            }
-
-            if (sessionError) {
-                setHasError(true);
-                setMessage(sessionError.message);
-                return;
             }
 
             if (!session) {
