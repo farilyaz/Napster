@@ -133,13 +133,6 @@ export default function Navbar() {
             <Link href="/" onClick={() => setMobileMenuOpen(false)} className="relative block h-7 w-7" aria-label="Nap home">
                 <Image src={assetPath("/logo.png")} alt="Nap logo" fill sizes="28px" priority className="object-contain" />
             </Link>
-            <div className="hidden flex-1 items-center gap-7 px-9 text-sm lg:flex">
-                {navLinks.map((link) => (
-                    <Link key={link.href} href={link.href} className="shrink-0 hover:text-gray-400">
-                        {link.label}
-                    </Link>
-                ))}
-            </div>
 
             <div className="flex items-center gap-2 sm:gap-3">
                 <div className="relative hidden h-8 w-6 lg:block">
@@ -213,6 +206,14 @@ export default function Navbar() {
                             </div>
                         ) : null}
                     </form>
+                </div>
+
+                <div className="hidden items-center gap-7 text-sm lg:flex">
+                    {navLinks.map((link) => (
+                        <Link key={link.href} href={link.href} className="shrink-0 hover:text-gray-400">
+                            {link.label}
+                        </Link>
+                    ))}
                 </div>
 
                 <Link href={isLoggedIn ? "/dashboard" : loginHref} className="text-nowrap rounded-full bg-[#161616] px-3 py-1.5 text-xs text-white transition hover:bg-[#2b2b2b] sm:px-5 sm:text-sm">
