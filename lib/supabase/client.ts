@@ -20,7 +20,7 @@ export function createSupabaseBrowserClient() {
     browserClient = createClient(supabaseUrl, supabaseAnonKey, {
         auth: {
             persistSession: true,
-            autoRefreshToken: true,
+            autoRefreshToken: false,
             detectSessionInUrl: true,
             flowType: "implicit",
         },
